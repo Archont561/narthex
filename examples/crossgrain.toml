@@ -1,0 +1,50 @@
+[project]
+name = "examples"
+description = "Runnable Narthex example applications"
+kind = "application"
+languages = ["python"]
+tags = ["examples"]
+sources = ["invoices/**/*", "wrapper/**/*"]
+dependencies = ["narthex"]
+
+# Each example has its own test root and local conftest. Keep their tasks separate
+# for direct invocation, then expose one task for repository-wide orchestration.
+[tasks.test]
+command = "python -c \"print('Example application tests complete')\""
+depends = ["invoices-test", "wrapper-test"]
+cache = false
+tags = ["test", "python", "examples"]
+
+[tasks.test.pixi]
+environment = "py"
+locked = true
+
+[tasks.invoices-test]
+command = "python -m pytest invoices"
+inputs = [
+  "invoices/**/*",
+  "../packages/narthex/src/**/*",
+  "../packages/narthex/pyproject.toml",
+  "../pyproject.toml",
+]
+cache = false
+tags = ["test", "python", "examples", "invoices"]
+
+[tasks.invoices-test.pixi]
+environment = "py"
+locked = true
+
+[tasks.wrapper-test]
+command = "python -m pytest wrapper"
+inputs = [
+  "wrapper/**/*",
+  "../packages/narthex/src/**/*",
+  "../packages/narthex/pyproject.toml",
+  "../pyproject.toml",
+]
+cache = false
+tags = ["test", "python", "examples", "wrapper"]
+
+[tasks.wrapper-test.pixi]
+environment = "py"
+locked = true

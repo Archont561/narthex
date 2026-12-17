@@ -1,0 +1,94 @@
+[project]
+name = "narthex-tools"
+description = "The Narthex developer command line and generators"
+kind = "application"
+languages = ["python"]
+tags = ["package", "tools", "cli"]
+sources = ["src/**/*", "tests/**/*", "features/**/*", "pyproject.toml", "README.md", "LICENSE"]
+
+[documentation]
+readme_template = "templates/package-scaffold-readme.md.j2"
+agents_template = "templates/package-scaffold-agents.md.j2"
+
+[tasks.test]
+command = "python -m pytest"
+inputs = ["src/**/*", "tests/**/*", "features/**/*", "pyproject.toml", "README.md", "LICENSE"]
+cache = false
+tags = ["test", "python", "package", "tools"]
+
+[tasks.test.pixi]
+environment = "py"
+locked = true
+
+[tasks.coverage]
+command = "python -m pytest --cov=narthex_tools --cov-report=xml:coverage.xml"
+inputs = ["src/**/*", "tests/**/*", "features/**/*", "pyproject.toml", "README.md", "LICENSE"]
+cache = false
+tags = ["test", "coverage", "python", "package", "tools"]
+
+[tasks.coverage.outputs.tools_coverage]
+path = "coverage.xml"
+role = "coverage"
+format = "cobertura"
+
+[tasks.coverage.pixi]
+environment = "py"
+locked = true
+
+[tasks.goldens]
+command = "python -m pytest --goldens"
+inputs = ["src/**/*", "tests/**/*", "features/**/*", "pyproject.toml", "README.md", "LICENSE"]
+cache = false
+tags = ["test", "goldens", "python", "package", "tools"]
+
+[tasks.goldens.pixi]
+environment = "py"
+locked = true
+
+[tasks.imports]
+command = "python -c \"import os, subprocess; from pathlib import Path; env = os.environ.copy(); packages = Path.cwd().parent; roots = (packages / 'narthex' / 'src', packages / 'narthex-tools' / 'src'); env['PYTHONPATH'] = os.pathsep.join(str(path.resolve()) for path in roots); raise SystemExit(subprocess.run(['lint-imports', '--no-cache', 'pyproject.toml'], env=env).returncode)\""
+cache = false
+tags = ["check", "architecture", "python", "tools"]
+
+[tasks.imports.pixi]
+environment = "py"
+locked = true
+
+[tasks.build]
+command = "python ../../scripts/build_distribution.py narthex-tools --outdir dist"
+inputs = [
+  "src/**/*",
+  "pyproject.toml",
+  "README.md",
+  "LICENSE",
+  "../../scripts/build_distribution.py",
+]
+cache = false
+tags = ["build", "release", "python", "package", "tools"]
+
+[tasks.build.outputs.distributions]
+path = "dist"
+role = "package"
+format = "python-distributions"
+
+[tasks.build.pixi]
+environment = "py"
+locked = true
+
+[tasks.docs-generate]
+command = "crossgrain project docs narthex-tools --force"
+cache = false
+tags = ["docs", "writes", "tools"]
+
+[tasks.docs-generate.pixi]
+environment = "lint"
+locked = true
+
+[tasks.docs-check]
+command = "python ../../scripts/_lib/check_crossgrain_docs.py narthex-tools"
+cache = false
+tags = ["check", "docs", "tools"]
+
+[tasks.docs-check.pixi]
+environment = "lint"
+locked = true

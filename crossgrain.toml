@@ -1,0 +1,341 @@
+[workspace]
+name = "narthex"
+description = "Repository tasks and automation for the Narthex CLI framework"
+projects = ["packages/narthex", "packages/narthex-tools", "docs", "examples"]
+
+[release]
+[[release.units]]
+name = "narthex"
+strategy = "fixed"
+version = "0.1.0"
+manifests = [
+  { path = "packages/narthex/pyproject.toml", kind = "pyproject" },
+  { path = "pixi.toml", kind = "toml", key = "workspace.version" },
+]
+
+[[release.units]]
+name = "narthex-tools"
+strategy = "fixed"
+version = "0.1.0"
+manifests = [{ path = "packages/narthex-tools/pyproject.toml", kind = "pyproject" }]
+
+# Workspace tasks cover repository-wide checks and automation. The runtime and tools
+# distributions, Fumadocs site, and runnable examples each own project-scoped tasks in
+# their respective crossgrain.toml files. Static commands are
+# declared directly; Python helpers remain for dynamic logic.
+[tasks.check]
+command = "python -c \"print('Repository checks complete')\""
+depends = [
+  "repo-alint",
+  "repo-format-check",
+  "python-lint",
+  "gherkin-feature-lint",
+  "gherkin-workflow-lint",
+  "repo-actions",
+  "repo-links",
+  "repo-vale",
+  "docs-check",
+  "backlog-lint",
+  "release-check",
+  "security-audit",
+]
+cache = false
+tags = ["check", "ci"]
+
+[tasks.repo-alint]
+command = "alint check"
+cache = false
+tags = ["check", "policy"]
+
+[tasks.repo-format-check]
+command = "python -c \"print('Repository format checks complete')\""
+depends = ["python-format-check", "repo-toml-format-check", "docs-markdown"]
+cache = false
+tags = ["check", "format"]
+
+[tasks.python-format-check]
+command = "ruff format --check packages/narthex/src packages/narthex/tests packages/narthex-tools/src packages/narthex-tools/tests examples scripts"
+cache = false
+tags = ["check", "format", "python"]
+
+[tasks.repo-toml-format-check]
+command = "taplo format --check pixi.toml crossgrain.toml isolock.toml lychee.toml docs/crossgrain.toml examples/crossgrain.toml packages/narthex/crossgrain.toml packages/narthex/pyproject.toml packages/narthex-tools/crossgrain.toml packages/narthex-tools/pyproject.toml pyproject.toml .taplo.toml"
+cache = false
+tags = ["check", "format"]
+
+[tasks.python-lint]
+command = "python -c \"print('Python lint checks complete')\""
+depends = ["python-pyflakes", "python-rude", "python-mypy", "python-imports"]
+cache = false
+tags = ["check", "lint", "python"]
+
+[tasks.python-pyflakes]
+command = "python -c \"import subprocess, sys; from scripts._paths import ROOT, python_files; raise SystemExit(subprocess.run([sys.executable, '-m', 'pyflakes', *python_files(ROOT)]).returncode)\""
+cache = false
+tags = ["check", "lint", "python"]
+
+[tasks.python-pyflakes.pixi]
+environment = "lint"
+locked = true
+
+[tasks.python-rude]
+command = "python -c \"import subprocess; from scripts._paths import ROOT, python_files; raise SystemExit(subprocess.run(['rude', 'check', *python_files(ROOT)]).returncode)\""
+cache = false
+tags = ["check", "lint", "python"]
+
+[tasks.python-rude.pixi]
+environment = "lint"
+locked = true
+
+[tasks.python-mypy]
+command = "python -m mypy"
+cache = false
+tags = ["check", "lint", "python"]
+
+[tasks.python-imports]
+command = "python -c \"print('Runtime and tools import contracts passed')\""
+depends = ["narthex:imports", "narthex-tools:imports"]
+cache = false
+tags = ["check", "architecture", "python"]
+
+[tasks.gherkin-feature-lint]
+command = "python -c \"print('Package Gherkin checks complete')\""
+depends = ["gherkin-runtime-features", "gherkin-tools-features"]
+cache = false
+tags = ["check", "lint", "gherkin"]
+
+[tasks.gherkin-runtime-features]
+command = "gherlint lint packages/narthex/features"
+cache = false
+tags = ["check", "lint", "gherkin", "runtime"]
+
+[tasks.gherkin-runtime-features.pixi]
+environment = "gherkin"
+locked = true
+
+[tasks.gherkin-tools-features]
+command = "gherlint lint packages/narthex-tools/features"
+cache = false
+tags = ["check", "lint", "gherkin", "tools"]
+
+[tasks.gherkin-tools-features.pixi]
+environment = "gherkin"
+locked = true
+
+[tasks.gherkin-workflow-lint]
+command = "gherlint lint .github/workflows"
+cache = false
+tags = ["check", "lint", "gherkin"]
+
+[tasks.gherkin-workflow-lint.pixi]
+environment = "gherkin"
+locked = true
+
+[tasks.repo-actions]
+command = "actionlint .github/workflows/ci.yml .github/workflows/publish.yml"
+cache = false
+tags = ["check", "lint", "actions"]
+
+[tasks.repo-links]
+command = "lychee README.md AGENTS.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md .github docs templates examples packages/narthex packages/narthex-tools"
+cache = false
+tags = ["check", "links", "docs"]
+
+[tasks.repo-vale]
+command = "vale --glob='!**/python-api/**' README.md AGENTS.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md .github backlog docs templates examples packages/narthex packages/narthex-tools"
+cache = false
+tags = ["check", "prose", "docs"]
+
+[tasks.docs-generate]
+command = "python -m scripts._lib.docs_render"
+depends = ["narthex:docs-generate", "narthex-tools:docs-generate"]
+cache = false
+tags = ["docs", "writes"]
+
+[tasks.docs-check]
+command = "python -m scripts._lib.docs_render --check"
+depends = ["narthex:docs-check", "narthex-tools:docs-check"]
+cache = false
+tags = ["check", "docs"]
+
+[tasks.docs-markdown]
+command = "rumdl check README.md AGENTS.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md .github docs templates examples packages/narthex packages/narthex-tools"
+cache = false
+tags = ["check", "docs"]
+
+[tasks.backlog-docs-check]
+command = "python -m scripts.backlog_docs"
+cache = false
+tags = ["check", "docs", "policy"]
+
+[tasks.backlog-docs-check.pixi]
+environment = "lint"
+locked = true
+
+# Backlog.md's doctor diagnoses task/document/decision IDs and dependency cycles.
+# Pin the npm CLI version; without --fix the command is diagnostic-only.
+[tasks.backlog-md-doctor]
+command = "npx --yes backlog.md@1.57.4 doctor"
+cache = false
+tags = ["check", "backlog", "policy"]
+
+[tasks.backlog-md-doctor.pixi]
+environment = "lint"
+locked = true
+
+[tasks.backlog-markdown]
+command = "rumdl check backlog"
+cache = false
+tags = ["check", "backlog", "markdown"]
+
+[tasks.backlog-markdown.pixi]
+environment = "lint"
+locked = true
+
+[tasks.backlog-links]
+command = "lychee backlog"
+cache = false
+tags = ["check", "backlog", "links"]
+
+[tasks.backlog-links.pixi]
+environment = "lint"
+locked = true
+
+[tasks.backlog-lint]
+command = "python -c \"print('Backlog checks complete')\""
+depends = ["backlog-docs-check", "backlog-md-doctor", "backlog-markdown", "backlog-links"]
+cache = false
+tags = ["check", "backlog"]
+
+[tasks.python-test]
+command = "python -c \"print('Repository Python tests complete')\""
+depends = [
+  "narthex:test",
+  "narthex-tools:test",
+  "examples:test",
+  "repo-script-test",
+  "isolock-local-test",
+]
+cache = false
+tags = ["test", "python", "repository"]
+
+[tasks.python-test.pixi]
+environment = "py"
+locked = true
+
+[tasks.repo-script-test]
+command = "python -m pytest scripts/tests --ignore=scripts/tests/test_isolock_storage.py"
+inputs = ["scripts/**/*.py", "pyproject.toml"]
+cache = false
+tags = ["test", "python", "repository"]
+
+[tasks.repo-script-test.pixi]
+environment = "py"
+locked = true
+
+[tasks.python-coverage]
+command = "python -c \"print('Python coverage checks complete')\""
+depends = [
+  "narthex:coverage",
+  "narthex-tools:coverage",
+  "examples:test",
+  "repo-script-test",
+  "isolock-local-test",
+]
+cache = false
+tags = ["test", "coverage", "python", "repository"]
+
+[tasks.python-coverage.pixi]
+environment = "py"
+locked = true
+
+[tasks.repo-fmt-markdown]
+command = "rumdl check --fix README.md AGENTS.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md .github backlog docs templates examples packages/narthex packages/narthex-tools"
+cache = false
+tags = ["format", "writes"]
+
+[tasks.repo-fmt-python]
+command = "ruff format packages/narthex/src packages/narthex/tests packages/narthex-tools/src packages/narthex-tools/tests examples scripts"
+cache = false
+tags = ["format", "writes", "python"]
+
+[tasks.repo-fmt-toml]
+command = "taplo format pixi.toml crossgrain.toml isolock.toml lychee.toml docs/crossgrain.toml examples/crossgrain.toml packages/narthex/crossgrain.toml packages/narthex/pyproject.toml packages/narthex-tools/crossgrain.toml packages/narthex-tools/pyproject.toml pyproject.toml .taplo.toml"
+cache = false
+tags = ["format", "writes"]
+
+[tasks.install-hooks]
+command = "lefthook install"
+cache = false
+tags = ["git", "hooks", "writes"]
+
+[tasks.lint-commit-message]
+command = "convco check --from-stdin --strip"
+cache = false
+tags = ["check", "commits"]
+
+[tasks.release-check]
+command = "crossgrain release check"
+cache = false
+tags = ["check", "release", "version"]
+
+[tasks.security-audit]
+command = "pip-audit --skip-editable"
+cache = false
+tags = ["check", "security", "dependencies"]
+
+[tasks.security-audit.pixi]
+environment = "py"
+locked = true
+
+[tasks.release-artifacts-check]
+command = "python scripts/check_distributions.py dist"
+inputs = [
+  "scripts/check_distributions.py",
+  "scripts/_lib/release.py",
+  "packages/narthex/pyproject.toml",
+  "packages/narthex-tools/pyproject.toml",
+  "pixi.toml",
+  "crossgrain.toml",
+  "dist/**/*",
+]
+cache = false
+tags = ["release", "check", "artifacts", "python"]
+
+[tasks.release-artifacts-check.pixi]
+environment = "py"
+locked = true
+
+[tasks.release-changelog]
+command = "convco changelog --output RELEASE_NOTES.md"
+cache = false
+tags = ["release", "writes"]
+
+[tasks.release-changelog.outputs.release-notes]
+path = "RELEASE_NOTES.md"
+role = "release-notes"
+format = "markdown"
+
+[tasks.release-changelog.pixi]
+environment = "lint"
+locked = true
+
+[tasks.isolock-config-check]
+command = "isolock config check --config isolock.toml"
+inputs = ["isolock.toml", "isolock.ingest.json"]
+cache = false
+tags = ["check", "isolock", "config"]
+
+[tasks.isolock-config-check.pixi]
+environment = "lint"
+locked = true
+
+[tasks.isolock-local-test]
+command = "python -m pytest scripts/tests/test_isolock_storage.py"
+inputs = ["scripts/tests/test_isolock_storage.py", "isolock.toml", "isolock.ingest.json"]
+cache = false
+tags = ["test", "isolock", "repository"]
+
+[tasks.isolock-local-test.pixi]
+environment = "py"
+locked = true

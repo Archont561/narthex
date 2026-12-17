@@ -1,0 +1,11 @@
+# gherlint 0.5.0 ships no defaults for its convention checker, and
+# `Options.from_config` marks both patterns `Optional` *without* a default -- so a file
+# with no `[convention]` section raises `ValidationError` and exits non-zero before it
+# lints anything. Before this file existed, the Crossgrain Gherkin task could never
+# have passed, whatever the features said.
+#
+# `environment` is this repository's one tag: it marks a scenario whose answer holds a
+# fact of the machine, so it records no golden (`tests/goldens.py`).
+[convention]
+feature_tags_pattern = "^(@environment )*$"
+scenario_tags_pattern = "^(@[a-z-]+ )*$"

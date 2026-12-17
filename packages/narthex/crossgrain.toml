@@ -1,0 +1,154 @@
+[project]
+name = "narthex"
+description = "The Narthex Python runtime framework"
+kind = "library"
+languages = ["python"]
+tags = ["package", "runtime"]
+sources = [
+  "src/**/*",
+  "tests/**/*",
+  "features/**/*",
+  "pyproject.toml",
+  "README.md",
+  "LICENSE",
+  "docs/**/*",
+  "backlog/docs/**/*",
+]
+
+[documentation]
+readme_template = "templates/package-scaffold-readme.md.j2"
+agents_template = "templates/package-scaffold-agents.md.j2"
+
+[tasks.test]
+command = "python -m pytest"
+inputs = [
+  "src/**/*",
+  "tests/**/*",
+  "features/**/*",
+  "pyproject.toml",
+  "pytest.toml",
+  "README.md",
+  "LICENSE",
+]
+cache = false
+tags = ["test", "python", "package", "runtime"]
+
+[tasks.test.pixi]
+environment = "py"
+locked = true
+
+[tasks.coverage]
+command = "python -m pytest --cov=narthex --cov-report=xml:coverage.xml"
+inputs = [
+  "src/**/*",
+  "tests/**/*",
+  "features/**/*",
+  "pyproject.toml",
+  "pytest.toml",
+  "README.md",
+  "LICENSE",
+]
+cache = false
+tags = ["test", "coverage", "python", "package", "runtime"]
+
+[tasks.coverage.outputs.runtime_coverage]
+path = "coverage.xml"
+role = "coverage"
+format = "cobertura"
+
+[tasks.coverage.pixi]
+environment = "py"
+locked = true
+
+[tasks.goldens]
+command = "python -m pytest --goldens"
+inputs = [
+  "src/**/*",
+  "tests/**/*",
+  "features/**/*",
+  "pyproject.toml",
+  "pytest.toml",
+  "README.md",
+  "LICENSE",
+]
+cache = false
+tags = ["test", "goldens", "python", "package", "runtime"]
+
+[tasks.goldens.pixi]
+environment = "py"
+locked = true
+
+[tasks.imports]
+command = "python -c \"import os, subprocess; from pathlib import Path; env = os.environ.copy(); env['PYTHONPATH'] = str((Path.cwd() / 'src').resolve()); raise SystemExit(subprocess.run(['lint-imports', '--no-cache', 'pyproject.toml'], env=env).returncode)\""
+cache = false
+tags = ["check", "architecture", "python", "runtime"]
+
+[tasks.imports.pixi]
+environment = "py"
+locked = true
+
+[tasks.build]
+command = "python ../../scripts/build_distribution.py narthex --outdir dist"
+inputs = [
+  "src/**/*",
+  "pyproject.toml",
+  "README.md",
+  "LICENSE",
+  "../../scripts/build_distribution.py",
+]
+cache = false
+tags = ["build", "release", "python", "package", "runtime"]
+
+[tasks.build.outputs.distributions]
+path = "dist"
+role = "package"
+format = "python-distributions"
+
+[tasks.build.pixi]
+environment = "py"
+locked = true
+
+[tasks.check-tag]
+command = "python ../../scripts/check_tag.py"
+inputs = [
+  "pyproject.toml",
+  "../narthex-tools/pyproject.toml",
+  "../../pixi.toml",
+  "../../crossgrain.toml",
+  "../../scripts/check_tag.py",
+  "../../scripts/_lib/release.py",
+]
+cache = false
+tags = ["release", "check", "version", "package", "runtime"]
+
+[tasks.check-tag.pixi]
+environment = "py"
+locked = true
+
+[tasks.version]
+command = "python -c \"import narthex; print(narthex.__version__)\""
+inputs = ["src/narthex/__init__.py", "pyproject.toml"]
+cache = false
+tags = ["release", "version", "package", "runtime"]
+
+[tasks.version.pixi]
+environment = "py"
+locked = true
+
+[tasks.docs-generate]
+command = "crossgrain project docs narthex --force"
+cache = false
+tags = ["docs", "writes", "runtime"]
+
+[tasks.docs-generate.pixi]
+environment = "lint"
+locked = true
+
+[tasks.docs-check]
+command = "python ../../scripts/_lib/check_crossgrain_docs.py narthex"
+cache = false
+tags = ["check", "docs", "runtime"]
+
+[tasks.docs-check.pixi]
+environment = "lint"
+locked = true

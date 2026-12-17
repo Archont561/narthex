@@ -1,0 +1,98 @@
+[project]
+name = "docs"
+description = "Narthex Fumadocs site"
+kind = "application"
+languages = ["typescript"]
+tags = ["docs", "site"]
+sources = [
+  "src/**/*",
+  "scripts/**/*",
+  "*.ts",
+  "*.tsx",
+  "*.mjs",
+  "*.json",
+  "package.json",
+  "uno.config.ts",
+  "../packages/narthex/src/**/*",
+  "../packages/narthex/pyproject.toml",
+  "../package.json",
+  "../package-lock.json",
+]
+
+[tasks.install]
+command = "npm ci --prefix .. --no-audit --no-fund"
+inputs = ["package.json", "../package.json", "../package-lock.json"]
+cache = false
+tags = ["docs", "install", "node"]
+
+[tasks.install.pixi]
+environment = "docs"
+locked = true
+
+[tasks.api-generate]
+command = "python scripts/generate_api.py"
+inputs = [
+  "scripts/generate_api.py",
+  "../packages/narthex/src/**/*.py",
+  "../packages/narthex/pyproject.toml",
+  "../pixi.toml",
+  "../pixi.lock",
+]
+cache = false
+tags = ["docs", "api", "writes"]
+
+[tasks.api-generate.pixi]
+environment = "docs"
+locked = true
+
+[tasks.dev]
+command = "npm run dev"
+depends = ["install", "api-generate"]
+cache = false
+tags = ["docs", "dev", "site"]
+
+[tasks.dev.pixi]
+environment = "docs"
+locked = true
+
+[tasks.typecheck]
+command = "npm run typecheck"
+depends = ["install", "api-generate"]
+inputs = [
+  "src/**/*",
+  "*.ts",
+  "*.tsx",
+  "*.mjs",
+  "*.json",
+  "package.json",
+  "uno.config.ts",
+  "../package.json",
+  "../package-lock.json",
+]
+cache = false
+tags = ["docs", "check", "typescript"]
+
+[tasks.typecheck.pixi]
+environment = "docs"
+locked = true
+
+[tasks.build]
+command = "npm run build"
+depends = ["typecheck"]
+inputs = [
+  "src/**/*",
+  "*.ts",
+  "*.tsx",
+  "*.mjs",
+  "*.json",
+  "package.json",
+  "uno.config.ts",
+  "../package.json",
+  "../package-lock.json",
+]
+cache = false
+tags = ["docs", "build", "site"]
+
+[tasks.build.pixi]
+environment = "docs"
+locked = true

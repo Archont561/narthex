@@ -1,0 +1,33 @@
+# Keep the developer/test Pixi environment restorable on Linux x86-64. The
+# isolated storage branch shares the Narthex repository URL but has no parent
+# from the source branch; local transport round-trips are covered by tests.
+schema-version = 1
+
+[storage]
+cas-dir = ".isolock/cas"
+transport = "git"
+source = "https://github.com/Archont561/narthex.git"
+reference = "isolock/v1"
+
+[profiles.dev]
+provider = "pixi"
+platforms = ["linux-64"]
+environment = "py"
+pixi-lock = "pixi.lock"
+pixi-manifest = "pixi.toml"
+
+[profiles.dev.platform-tools.linux-64.seeds.isolock]
+version = "0.2.2"
+platform = "linux-64"
+digest = "279312afa3cbbc0f820a5ffdf16428cdced79a018802ee0a1e0688e7298ccb19"
+filename = "isolock-linux-x86_64"
+source = "https://github.com/Archont561/isolock/releases/download/v0.2.2/isolock-linux-x86_64"
+format = "raw"
+
+[profiles.dev.platform-tools.linux-64.seeds.pixi]
+version = "0.87.0"
+platform = "linux-64"
+digest = "51d801ebdaec6e04d8f3c50bc1d011b3781124314d9847ad46ce84034d9f4723"
+filename = "pixi-x86_64-unknown-linux-musl"
+source = "https://github.com/prefix-dev/pixi/releases/download/v0.87.0/pixi-x86_64-unknown-linux-musl"
+format = "raw"
