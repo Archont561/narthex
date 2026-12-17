@@ -1,0 +1,7 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stderr
+wrote <tmp>/greeter/client.py
+

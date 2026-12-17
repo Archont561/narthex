@@ -1,0 +1,8 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+1
+
+## stderr
+narthex:
+`-- error: 'narthex agents' is a group; explain one of its commands
+

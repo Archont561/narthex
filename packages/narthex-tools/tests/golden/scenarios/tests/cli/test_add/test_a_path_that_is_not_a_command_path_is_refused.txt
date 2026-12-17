@@ -1,0 +1,9 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+1
+
+## stderr
+narthex:
++-- error: 'not a path' is not a command path
+`-- hint: use letters, digits, dots, dashes and underscores, separated by /
+

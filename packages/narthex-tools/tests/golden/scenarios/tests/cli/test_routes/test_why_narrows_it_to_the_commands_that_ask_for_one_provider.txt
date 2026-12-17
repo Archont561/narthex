@@ -1,0 +1,21 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+command	name	returns	cached	file
+check	get_toolchain	ToolchainPort	true	src/narthex_tools/cli/services/toolchain.py
+clients	get_toolchain	ToolchainPort	true	src/narthex_tools/cli/services/toolchain.py
+commands	get_toolchain	ToolchainPort	true	src/narthex_tools/cli/services/toolchain.py
+ir	get_toolchain	ToolchainPort	true	src/narthex_tools/cli/services/toolchain.py
+docs	get_toolchain	ToolchainPort	true	src/narthex_tools/cli/services/toolchain.py
+explain	get_toolchain	ToolchainPort	true	src/narthex_tools/cli/services/toolchain.py
+manifest	get_toolchain	ToolchainPort	true	src/narthex_tools/cli/services/toolchain.py
+routes	get_toolchain	ToolchainPort	true	src/narthex_tools/cli/services/toolchain.py
+deps	get_toolchain	ToolchainPort	true	src/narthex_tools/cli/services/toolchain.py
+run	get_toolchain	ToolchainPort	true	src/narthex_tools/cli/services/toolchain.py
+version	get_toolchain	ToolchainPort	true	src/narthex_tools/cli/services/toolchain.py
+
+## records
+[{"command": "check", "name": "get_toolchain", "module": "narthex_tools.cli.services.toolchain", "returns": "ToolchainPort", "cached": true, "file": "src/narthex_tools/cli/services/toolchain.py", "line": 166}, {"command": "clients", "name": "get_toolchain", "module": "narthex_tools.cli.services.toolchain", "returns": "ToolchainPort", "cached": true, "file": "src/narthex_tools/cli/services/toolchain.py", "line": 166}, {"command": "commands", "name": "get_toolchain", "module": "narthex_tools.cli.services.toolchain", "returns": "ToolchainPort", "cached": true, "file": "src/narthex_tools/cli/services/toolchain.py", "line": 166}, {"command": "ir", "name": "get_toolchain", "module": "narthex_tools.cli.services.toolchain", "returns": "ToolchainPort", "cached": true, "file": "src/narthex_tools/cli/services/toolchain.py", "line": 166}, {"command": "docs", "name": "get_toolchain", "module": "narthex_tools.cli.services.toolchain", "returns": "ToolchainPort", "cached": true, "file": "src/narthex_tools/cli/services/toolchain.py", "line": 166}, {"command": "explain", "name": "get_toolchain", "module": "narthex_tools.cli.services.toolchain", "returns": "ToolchainPort", "cached": true, "file": "src/narthex_tools/cli/services/toolchain.py", "line": 166}, {"command": "manifest", "name": "get_toolchain", "module": "narthex_tools.cli.services.toolchain", "returns": "ToolchainPort", "cached": true, "file": "src/narthex_tools/cli/services/toolchain.py", "line": 166}, {"command": "routes", "name": "get_toolchain", "module": "narthex_tools.cli.services.toolchain", "returns": "ToolchainPort", "cached": true, "file": "src/narthex_tools/cli/services/toolchain.py", "line": 166}, {"command": "deps", "name": "get_toolchain", "module": "narthex_tools.cli.services.toolchain", "returns": "ToolchainPort", "cached": true, "file": "src/narthex_tools/cli/services/toolchain.py", "line": 166}, {"command": "run", "name": "get_toolchain", "module": "narthex_tools.cli.services.toolchain", "returns": "ToolchainPort", "cached": true, "file": "src/narthex_tools/cli/services/toolchain.py", "line": 166}, {"command": "version", "name": "get_toolchain", "module": "narthex_tools.cli.services.toolchain", "returns": "ToolchainPort", "cached": true, "file": "src/narthex_tools/cli/services/toolchain.py", "line": 166}]
+

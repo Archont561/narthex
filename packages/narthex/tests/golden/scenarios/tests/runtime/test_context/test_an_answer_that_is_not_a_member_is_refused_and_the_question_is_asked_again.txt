@@ -1,0 +1,21 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+dev
+
+## stderr
+Environment
+  1) dev
+  2) staging
+  3) prod
+Choose: 'nope' is not one of dev, staging, prod
+Environment
+  1) dev
+  2) staging
+  3) prod
+Choose: 
+## records
+"dev"
+

@@ -1,0 +1,15 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+Check an app: its declarations, its documentation and the source of its commands. Exits 1 when something is wrong.
+--target	str	—
+--path	str	—
+depends on get_toolchain
+
+## records
+"Check an app: its declarations, its documentation and the source of its commands. Exits 1 when something is wrong."
+[["--target", "str", "—"], ["--path", "str", "—"]]
+"depends on get_toolchain"
+

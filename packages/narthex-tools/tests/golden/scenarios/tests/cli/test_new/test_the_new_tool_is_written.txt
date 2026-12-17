@@ -1,0 +1,18 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+name	demo-tool
+package	demo_tool
+directory	<tmp>/demo-tool
+files	.gitignore, README.md, features/hello.feature, pyproject.toml, src/demo_tool/__init__.py, src/demo_tool/__main__.py, src/demo_tool/cli.py, tests/test_cli.py, tests/test_features.py
+
+## stderr
+wrote 9 files under <tmp>/demo-tool
+  cd demo-tool && pip install -e .
+  demo-tool hello --name Ada
+
+## records
+{"name": "demo-tool", "package": "demo_tool", "directory": "<tmp>/demo-tool", "files": [".gitignore", "README.md", "features/hello.feature", "pyproject.toml", "src/demo_tool/__init__.py", "src/demo_tool/__main__.py", "src/demo_tool/cli.py", "tests/test_cli.py", "tests/test_features.py"]}
+

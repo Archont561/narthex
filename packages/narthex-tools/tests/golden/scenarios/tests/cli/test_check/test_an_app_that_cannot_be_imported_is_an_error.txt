@@ -1,0 +1,10 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+1
+
+## stderr
+narthex:
++-- error: cannot import 'no_such_module': ModuleNotFoundError: No module named 'no_such_module'
++-- hint: is it installed, or is its project directory the one you are in (--path)?
+`-- caused by: ModuleNotFoundError: No module named 'no_such_module'
+

@@ -1,0 +1,9 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+5
+
+## stderr
+narthex:
++-- error: <tmp>/shop/src/shop/commands/users/search.py already exists
+`-- hint: pass --force to overwrite it
+

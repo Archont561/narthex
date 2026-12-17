@@ -1,0 +1,9 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+1
+
+## stderr
+narthex:
++-- error: no app found in <tmp>
+`-- hint: pass the app as module:attribute, e.g. mytool.cli:app
+

@@ -1,0 +1,23 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+key:   retries
+value: 7
+file:  <tmp>/demo.toml
+
+## records
+{"key": "retries", "value": 7, "file": "<tmp>/demo.toml"}
+
+
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+[{"key":"url","value":"https://kept.test","source":"local"},{"key":"token","value":"********","source":"default"},{"key":"retries","value":7,"source":"local"},{"key":"tags","value":[],"source":"default"},{"key":"mode","value":"dev","source":"default"}]
+
+## records
+[{"key": "url", "value": "https://kept.test", "source": "local"}, {"key": "token", "value": "********", "source": "default"}, {"key": "retries", "value": 7, "source": "local"}, {"key": "tags", "value": [], "source": "default"}, {"key": "mode", "value": "dev", "source": "default"}]
+

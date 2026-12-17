@@ -1,0 +1,23 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
++-------------------+
+| Invoice (a-1: 12) |
+|-------------------|
+| item     |    qty |
+|----------+--------|
+| x        |      1 |
++-------------------+
++------------------+
+| Invoice (b-2: 3) |
+|------------------|
+| item     |   qty |
+|----------+-------|
+| y        |     2 |
++------------------+
+
+## records
+["<Invoice: Invoice(name='a-1', total=12, lines=[['x', 1]])>", "<Invoice: Invoice(name='b-2', total=3, lines=[['y', 2]])>"]
+

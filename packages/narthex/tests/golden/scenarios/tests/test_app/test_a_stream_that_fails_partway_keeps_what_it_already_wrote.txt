@@ -1,0 +1,16 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+1
+
+## stdout
+1
+2
+
+## stderr
+demo:
+`-- error: RuntimeError: the source went away
+
+## records
+1
+2
+

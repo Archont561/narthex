@@ -1,0 +1,21 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+# demo for agents
+
+## records
+"# demo for agents"
+
+
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+# zsh script for demo
+
+## records
+"# zsh script for demo"
+

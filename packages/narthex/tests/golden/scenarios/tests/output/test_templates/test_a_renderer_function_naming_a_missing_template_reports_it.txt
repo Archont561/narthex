@@ -1,0 +1,12 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+1
+
+## stderr
+demo:
++-- error: the renderer template 'missing.txt.j2' was not found
+`-- hint: put it in a directory of App(..., templates=...), or name a built-in template
+
+## records
+"<Invoice: Invoice(name='a-1', total=12, lines=[['x', 1], ['y', 2]])>"
+

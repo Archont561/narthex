@@ -1,0 +1,8 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+2
+
+## stderr
+demo:
+`-- error: unknown option --nocolor; did you mean --no-color?
+
