@@ -1,0 +1,27 @@
+{
+  "name": "narthex-dev-tools",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.20.0 <23"
+  },
+  "packageManager": "npm@10.9.9",
+  "workspaces": [
+    "docs"
+  ],
+  "scripts": {
+    "skills:install": "skills install --frozen-lockfile",
+    "skills:check": "skills check",
+    "skills:update": "skills update"
+  },
+  "devDependencies": {
+    "backlog.md": "1.57.4",
+    "skills": "1.10.0"
+  },
+  "overrides": {
+    "skills": {
+      "tar": "8.0.5"
+    }
+  }
+}
