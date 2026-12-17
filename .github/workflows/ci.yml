@@ -1,0 +1,112 @@
+name: ci
+
+# `permissions` is read-only at the workflow level: a step that needs to write
+# asks for it in its own job, where the reason is next to the grant.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
+        with:
+          environments: lint
+      - name: the repository's own gate
+        run: pixi run --locked -e lint crossgrain run check
+      - name: validate the Isolock configuration
+        run: pixi run --locked -e lint crossgrain run isolock-config-check
+      - name: tests, with coverage
+        run: pixi run --locked -e py crossgrain run python-coverage
+
+      # `continue-on-error` and `fail_ci_if_error: false` keep a Codecov outage
+      # from holding up a merge; the report is a signal, and the suite above is the gate.
+      - name: upload coverage
+        continue-on-error: true
+        uses: codecov/codecov-action@e28ff129e5465c2c0dcc6f003fc735cb6ae0c673 # v4.5.0
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: |
+            packages/narthex/coverage.xml
+            packages/narthex-tools/coverage.xml
+          flags: python
+          disable_search: true
+          fail_ci_if_error: false
+
+  docs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
+        with:
+          environments: docs
+      - name: typecheck and build the static Fumadocs site
+        run: pixi run --locked -e docs crossgrain run docs:build
+
+  goldens:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
+        with:
+          environments: py
+      - name: the golden contract
+        run: pixi run --locked -e py crossgrain run narthex:goldens
+      - name: the tools golden contract
+        run: pixi run --locked -e py crossgrain run narthex-tools:goldens
+
+  python-compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python-version: "3.11"
+            pixi-environment: py311
+          - python-version: "3.13"
+            pixi-environment: py313
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
+        with:
+          environments: ${{ matrix.pixi-environment }}
+      - name: confirm the matrix interpreter
+        env:
+          EXPECTED_PYTHON: ${{ matrix.python-version }}
+        run: >-
+          pixi run --locked -e ${{ matrix.pixi-environment }} python -c
+          'import os,sys; expected=tuple(map(int,os.environ["EXPECTED_PYTHON"].split("."))); actual=sys.version_info[:2]; print(sys.version); assert actual==expected,(actual,expected)'
+      - name: runtime package tests
+        run: pixi run --locked -e ${{ matrix.pixi-environment }} python -m pytest
+        working-directory: packages/narthex
+      - name: tools package tests
+        run: pixi run --locked -e ${{ matrix.pixi-environment }} python -m pytest
+        working-directory: packages/narthex-tools
+      - name: invoice example tests
+        run: pixi run --locked -e ${{ matrix.pixi-environment }} python -m pytest invoices
+        working-directory: examples
+      - name: wrapper example tests
+        run: pixi run --locked -e ${{ matrix.pixi-environment }} python -m pytest wrapper
+        working-directory: examples
+      - name: repository script tests
+        run: >-
+          pixi run --locked -e ${{ matrix.pixi-environment }} python -m pytest
+          scripts/tests --ignore=scripts/tests/test_isolock_storage.py
+      - name: local Isolock storage tests
+        run: >-
+          pixi run --locked -e ${{ matrix.pixi-environment }} python -m pytest
+          scripts/tests/test_isolock_storage.py
