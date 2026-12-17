@@ -76,6 +76,14 @@ def pytest_configure(config: pytest.Config) -> None:
 #: answer never has.
 MARK = "<tmp>"
 
+#: What the checkout of the repository itself is replaced by. A provider's file is
+#: recorded where the checkout put it, so a golden would pin the machine it was made
+#: on -- and move on every other checkout, a CI runner's included.
+REPO = "<repo>"
+
+#: The checkout these tests run from: this file sits at ``packages/<package>/tests/``.
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
 #: The environment variable a run reads its width from, and the width a recorded run is laid
 #: out for: wider than any message a scenario writes, so no line breaks on a path.
 COLUMNS = "COLUMNS"
@@ -88,10 +96,16 @@ TEMPORARY = re.compile(re.escape(str(Path(tempfile.gettempdir()))) + r"[^\s\"'\n
 
 
 def portable(text: str, roots: list[Path]) -> str:
-    """``text`` with every directory of a run replaced by ``<tmp>``.
+    """``text`` with the checkout and every directory of a run replaced by their markers.
 
     A golden that holds ``/tmp/pytest-269/...`` pins the directory the run happened
     in, so it moves on the next run and could never match another implementation.
+
+    The checkout is the same trap in a longer costume: a provider's file is recorded
+    where the checkout put it, so the golden would hold ``/home/someone/narthex/...``
+    and answer only to that machine. The root of this file's own checkout is replaced
+    before the run's directories, so the golden holds ``<repo>`` and any checkout
+    answers alike.
 
     Two ways of knowing a directory is one of the run's, and both are needed:
 
@@ -106,6 +120,7 @@ def portable(text: str, roots: list[Path]) -> str:
     is recorded the layout is pinned wide (``WIDE``), so no line breaks on the
     path and the marker never has to stand in for a wrap decision.
     """
+    text = text.replace(str(REPO_ROOT), REPO)
     for root in sorted(roots, key=lambda item: len(str(item)), reverse=True):
         text = text.replace(str(root), MARK)
     return TEMPORARY.sub(MARK, text)
