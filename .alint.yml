@@ -432,6 +432,37 @@ rules:
       the implementation of a decision, so it breaks when the decision is
       re-implemented correctly.
 
+  # The schema collector's promise, enforced: it reads classes the writing process
+  # already has, so collecting a schema can never run application code -- and never
+  # touches the outside world. `importlib` is on the list for the same reason: a
+  # collector that goes looking for a module is a collector that can be pointed at
+  # the filesystem.
+  - id: boundary-schemas-do-no-io
+    kind: import_gate
+    language: python
+    paths: "packages/narthex/src/narthex/core/schemas.py"
+    forbid: "^(os|io|pathlib|subprocess|socket|urllib|http|requests|shutil|tempfile|glob|platform|getpass|signal|selectors|mmap|importlib|pkgutil)(\\.|$)"
+    level: error
+    message: >-
+      core/schemas.py does no I/O. The document it writes is read by processes
+      that never imported the app, and this module earns that by never reaching
+      for the outside world itself.
+
+  # manifest.py states the boundary in its own docstring: "The document is the
+  # input, and it is the only input -- nothing here imports the app." This makes
+  # the sentence checkable. `narthex.core.serialize` stays allowed: the IR
+  # version is a fact about the document, not a way to run it.
+  - id: boundary-clientgen-imports-no-app
+    kind: import_gate
+    language: python
+    paths: "packages/narthex-tools/src/narthex_tools/cli/clientgen/**/*.py"
+    forbid: "^narthex$|^narthex\\.(app|runtime)(\\.|$)|^narthex_tools\\.cli\\.(app|commands|command_groups)(\\.|$)"
+    level: error
+    message: >-
+      The clients module imports no app. A generator that cannot reach the app
+      can run anywhere a manifest exists -- including a repository whose app
+      was written years ago by a language this machine does not have.
+
   # ------------------------------------------------------------------------
   # Vocabulary: the scope decision, enforced in prose
   # ------------------------------------------------------------------------

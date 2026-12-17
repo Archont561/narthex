@@ -27,7 +27,9 @@ from __future__ import annotations
 
 import enum
 import importlib.util
+import json
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, NamedTuple, TypedDict
 
 import jsonschema
@@ -88,6 +90,23 @@ if importlib.util.find_spec("pydantic") is not None:
     class Wrapper:
         """A dataclass whose one field is a pydantic model."""
 
+        item: Item
+
+    @dataclass
+    class Receipt:
+        """One table that reaches all five families: what the golden records.
+
+        ``Order`` reaches four of them and ``Wrapper`` the fifth; a consumer reads
+        one table, so the golden is one table -- dataclass, NamedTuple, enum,
+        TypedDict and pydantic in a single ``$defs`` a client generator would be
+        handed.
+        """
+
+        number: int
+        sku: Sku
+        colour: Colour
+        shipping: Shipping
+        customer: Customer
         item: Item
 
 
@@ -294,6 +313,43 @@ class TestARealPayload:
         payload["number"] = "one"
         with pytest.raises(jsonschema.ValidationError):
             jsonschema.validate(payload, _self_contained(Order))
+
+
+class TestTheTableIsTheGolden:
+    """TASK-63 AC#1: the ``$defs`` table for all five families, recorded byte for byte.
+
+    The table is what a consumer reads: a client generator types a method from it,
+    a language server completes from it. A unit test that asserts three fields
+    cannot notice that a fourth became optional, so the golden is the whole answer
+    -- a diff in ``tests/golden/defs`` is a change in the contract, nothing else.
+    Re-bake with ``test_rebake`` and read the diff, as with the client goldens.
+    """
+
+    GOLDEN = Path(__file__).resolve().parents[1] / "golden" / "defs" / "families.json"
+
+    @staticmethod
+    def text() -> str:
+        """The five-family table as bytes: sorted keys, so the order a walk happened in is not in the file."""
+        pydantic = pytest.importorskip("pydantic")
+        if not pydantic.VERSION.startswith("2."):
+            pytest.skip("the five-family table is written by a pydantic v2 model")
+        defs: dict[str, Any] = {}
+        schemas.schema_of(Receipt, defs=defs)
+        return json.dumps(defs, indent=2, sort_keys=True) + "\n"
+
+    def test_the_file_is_the_golden(self) -> None:
+        expected = self.GOLDEN
+        assert expected.is_file(), f"bake it: pytest {__file__} -k rebake"
+        assert self.text() == expected.read_text(encoding="utf-8"), (
+            f"$defs drifted from {expected}; if the change is intended, re-bake and read `git diff`"
+        )
+
+    def test_rebake(self, request: pytest.FixtureRequest) -> None:
+        """Write the golden instead of comparing -- opt-in, because rebaking on every run compares nothing."""
+        if not request.config.getoption("--update-goldens", default=False):
+            pytest.skip("pass --update-goldens to re-bake the $defs golden")
+        self.GOLDEN.parent.mkdir(parents=True, exist_ok=True)
+        self.GOLDEN.write_text(self.text(), encoding="utf-8")
 
 
 def _self_contained(annotation: Any) -> dict[str, Any]:
