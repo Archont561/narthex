@@ -1,0 +1,50 @@
+# rumdl — fast Rust Markdown & MDX linter/formatter.
+# Run with `pixi run --locked -e lint crossgrain run docs-markdown` (or `repo-fmt-markdown` to fix).
+
+[global]
+flavor = "gfm"
+line-length = 100
+respect-gitignore = true
+cache = true
+cache-dir = ".rumdl_cache"
+exclude = [
+  ".pixi/**",
+  ".agents/skills/**",
+  "coverage/**",
+  "dist/**",
+  # Fumero generates these API pages from the runtime package; it rewrites them,
+  # and their MDX component output is not authored Markdown.
+  "docs/src/content/docs/reference/python-api/**",
+]
+disable = [
+  # Prose paragraphs and wide Markdown tables frequently exceed 100 chars;
+  # keep structural rules strict while leaving line wrapping flexible.
+  "MD013",
+  # A shell block is a command line with `$` in front and no output under it -- the
+  # convention every README uses, and the one this repository's own generated README
+  # follows. Showing output would pin a version number in prose; the alternative the
+  # rule offers, dropping the `$`, is what a reader copies and gets wrong.
+  "MD014",
+]
+
+[MD004]
+style = "dash"
+
+[MD049]
+style = "asterisk"
+
+[MD050]
+style = "asterisk"
+
+# Backlog documents carry a YAML `title` and repeat it as the body H1. Treat
+# front matter as metadata rather than as a second heading; backlog_docs checks
+# that the two titles and the filename agree.
+[MD025]
+front-matter-title = ""
+
+# Decision and milestone records use top-level headings for their structured fields;
+# their title is in front matter and their contents are not prose chapters.
+[per-file-ignores]
+"backlog/decisions/*.md" = ["MD025"]
+"backlog/milestones/*.md" = ["MD025"]
+"backlog/tasks/*.md" = ["MD024", "MD025"]

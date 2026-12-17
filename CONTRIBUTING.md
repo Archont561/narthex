@@ -1,0 +1,157 @@
+# Contributing
+
+## Set up
+
+```console
+$ pixi install --locked
+$ pixi run --locked -e lint crossgrain run install-hooks
+```
+
+## The loop
+
+```console
+$ pixi run --locked -e lint crossgrain run repo-format-check   # what the hook will run
+$ pixi run --locked -e lint crossgrain run python-lint
+$ pixi run --locked -e py crossgrain run narthex:test            # runtime package tests
+$ pixi run --locked -e py crossgrain run narthex-tools:test      # CLI package tests
+$ pixi run --locked -e py crossgrain run examples:test           # invoice and wrapper examples
+$ pixi run --locked -e py crossgrain run python-test             # package, examples, scripts and Isolock
+$ pixi run --locked -e py crossgrain run narthex:goldens         # runtime goldens
+$ pixi run --locked -e py crossgrain run narthex-tools:goldens   # CLI goldens
+```
+
+Repository-wide task definitions, dependencies, Pixi environments, and artifacts
+live in the root `crossgrain.toml`; runtime and tools tasks live in
+`packages/narthex/crossgrain.toml` and `packages/narthex-tools/crossgrain.toml`,
+and runnable examples have their own test orchestration in
+`examples/crossgrain.toml`. The docs site also owns `docs/crossgrain.toml`. Put simple
+tool invocations in the manifest that owns their scope. Keep Python modules for
+dynamic file selection and nontrivial logic; do not register tasks with decorators
+or duplicate the graph in Pixi.
+
+## Documentation site
+
+`docs/` also contains the Fumadocs site. The canonical tutorial and API reference
+live in `docs/src/content/docs/tutorials/ten-minute-cli.md` and
+`docs/src/content/docs/reference/api-reference.md`; do not maintain root-level copies.
+The site is an npm workspace under the root manifest and has an isolated Node.js 22 environment:
+
+```console
+$ pixi install --locked -e docs
+$ pixi run --locked -e docs crossgrain run docs:install
+$ pixi run --locked -e docs npm --prefix docs run dev
+$ pixi run --locked -e docs crossgrain run docs:build
+```
+
+The site build is a separate CI job from the Python repository gate.
+
+## Agent skills
+
+The root `package.json` pins the npm `skills` CLI. `skills-lock.json` pins
+the upstream skill revisions, and `.agents/skills/` contains the checked-in
+copies used by repository agents. A pinned `tar` override keeps the CLI's
+archive extractor on a patched 8.x release; retain it until `skills` updates
+its dependency range. Restore the pinned set with Node 22.20+:
+
+```console
+$ pixi run --locked -e docs npm ci
+$ pixi run --locked -e docs npm run skills:install
+```
+
+To update skills intentionally, run `pixi run --locked -e docs npm run skills:update`,
+review both the skill files and `skills-lock.json`, then commit them.
+
+Declare generated files under the task's `outputs` in the owning Crossgrain
+manifest. Commands should write to those declared paths directly; avoid wrapper
+scripts whose only job is to spawn a command or forward an output path.
+
+## Commits
+
+Conventional Commits, enforced by `convco` in the `commit-msg` hook. The scopes
+this repository accepts are listed in `.convco`; the same file decides which
+sections a changelog renders, so a message that passes the hook is a message
+that appears in the release notes.
+
+```text
+feat(cli): add `narthex routes`
+fix(runtime): let an option's value stay out of the rest of the line
+docs(backlog): record the Python-only decision
+```
+
+## Versioning
+
+`narthex` and `narthex-tools` are separate distributions and separate fixed
+Crossgrain release units, but they share one release version. Both package
+manifests, the Pixi `workspace.version`, the fixed units in `crossgrain.toml`,
+and the release tag must agree. Check the release units with
+`pixi run --locked -e lint crossgrain release status`.
+
+When preparing a release, bump both units by the same level. For a patch release:
+
+```console
+$ pixi run --locked -e lint crossgrain release bump narthex patch
+$ pixi run --locked -e lint crossgrain release bump narthex-tools patch
+```
+
+Use `minor` or `major` instead of `patch` when appropriate. The `narthex` unit
+stamps `packages/narthex/pyproject.toml` and root `pixi.toml`; the `narthex-tools`
+unit stamps `packages/narthex-tools/pyproject.toml`. Do not bump or release only
+one distribution. `crossgrain run check` checks release-manifest sync, and the
+`narthex:check-tag` release task verifies that both package versions, the Pixi
+workspace, the Crossgrain units, and the tools-to-runtime dependency range agree
+with the tag. When moving to a new breaking runtime line (for example, from
+`0.1.x` to `0.2.x`), update the `narthex-tools` requirement in
+`packages/narthex-tools/pyproject.toml` to the new compatible range (for example,
+`>=0.2.0,<0.3.0`); the tag check rejects a stale or unbounded range.
+
+`narthex.__version__` and `narthex_tools.__version__` read their respective
+package manifests in a source checkout and installed distribution metadata in a
+wheel.
+
+## Publishing
+
+A `vMAJOR.MINOR.PATCH` tag starts `.github/workflows/publish.yml`. Create it
+only for a commit already reachable from the default branch; the release job
+checks that ancestry. The tagged workflow does not rely on a separate
+branch-triggered CI run: it repeats the
+repository gate, dependency audit, Isolock configuration check, coverage suite,
+docs build, and both golden suites, and tests the supported Python 3.11 and 3.13
+interpreters (the regular gate uses the pinned 3.12 environment). Only after
+those checks pass does it build both wheels and both source distributions. The artifact gate
+checks filenames and embedded metadata, then installs each wheel and source distribution in a
+fresh environment and runs the installed `narthex --help` command before upload.
+
+The workflow publishes with PyPI trusted publishing; the OIDC write permission
+is limited to the publish job. It generates the GitHub Release body from
+Conventional Commits using `.convco` and creates or updates the GitHub Release
+after PyPI publication. To preview the notes locally, use a full Git checkout
+with tags and run:
+
+```console
+$ pixi run --locked -e lint crossgrain run release-changelog
+```
+
+`RELEASE_NOTES.md` is generated and ignored; there is no hand-maintained
+changelog to edit. Commit scopes and visible/hidden sections are configured in
+`.convco`.
+
+Before the first publish, configure trusted publishers for both PyPI projects
+using the canonical GitHub repository, this workflow file, and the GitHub
+`pypi` environment. Confirm the repository's protected-branch rules require the
+CI checks, and configure any environment approval/tag restrictions in GitHub.
+Those registry and repository settings are not stored in this checkout.
+
+Crossgrain generates README and AGENTS files for both distributions. Run
+their `docs-generate` tasks directly or use the repository-wide `docs-generate`
+task to refresh all generated documentation.
+
+## Pull requests
+
+After changing a generated document's template, run
+`pixi run --locked -e lint crossgrain run docs-generate`. Then
+`pixi run --locked -e lint crossgrain run check` must be green. CI also runs
+the coverage and golden tasks from the `py` environment and tests all package,
+example, and repository-script suites on Python 3.11 and 3.13.
+
+Follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) in project spaces. For vulnerability
+reports, follow [SECURITY.md](SECURITY.md); do not post sensitive details publicly.

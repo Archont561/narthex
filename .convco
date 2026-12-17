@@ -1,0 +1,45 @@
+# convco configuration (https://github.com/convco/convco).
+#
+# convco reads YAML with camelCase keys. Crossgrain invokes it for two things here:
+#   - `pixi run --locked -e lint crossgrain run lint-commit-message` validates commits.
+#   - `pixi run --locked -e lint crossgrain run release-changelog` renders release notes.
+#
+# `host`, `owner`, and `repository` are intentionally absent: convco derives
+# them from `git remote origin`, which keeps the file correct after a fork or
+# a rename instead of pinning a stale slug.
+
+# Release tags are `v<major>.<minor>.<patch>`.
+types:
+  - type: feat
+    section: Features
+  - type: fix
+    section: Bug Fixes
+  - type: perf
+    section: Performance
+  - type: refactor
+    section: Refactoring
+  - type: revert
+    section: Reverts
+  - type: docs
+    section: Documentation
+  - type: build
+    section: Build System
+  - type: ci
+    section: CI
+    hidden: true
+  - type: test
+    section: Tests
+    hidden: true
+  - type: chore
+    section: Chores
+    hidden: true
+  - type: style
+    section: Styling
+    hidden: true
+
+# `tools` is the only automation entrypoint, and every tool lives under it.
+scopeRegex: "^(tools|docs|cli|core|runtime|output|agents|shell|settings|testing|release|policy|ci|deps|backlog|features)$"
+
+# Squash and rebase merges put the PR title in the history, so the merge
+# commit itself carries no information worth listing.
+merges: false

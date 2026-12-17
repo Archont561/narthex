@@ -1,0 +1,5 @@
+exclude = [".pixi/**", ".tox/**", "dist/**", "**/dist/**", "**/build/**"]
+
+[formatting]
+indent_string = "  "
+column_width = 100

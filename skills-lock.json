@@ -1,0 +1,40 @@
+{
+  "skills": {
+    "bdd-scenarios": {
+      "commit": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "computedHash": "ae50d92af92f77e74a4b366580b139137963d31d8d39da8fc6bd00fa88d658ae",
+      "installMode": "copy",
+      "ref": "162b86b81857c0acca9fdccfcf499120e9c6d85c",
+      "skillPath": "plugins/patterns/bdd/skills/bdd-scenarios/SKILL.md",
+      "source": "TheBushidoCollective/han",
+      "sourceType": "github"
+    },
+    "clean-code-principles": {
+      "commit": "6c9bfb8899adc4c00dd9fc37fcd7952079a944ee",
+      "computedHash": "87cd96cf3a1e5bdc8e34df085538c83d53fcd6248c525ac6e71468e1af9a9b66",
+      "installMode": "copy",
+      "ref": "6c9bfb8899adc4c00dd9fc37fcd7952079a944ee",
+      "skillPath": "skills/clean-code-principles/SKILL.md",
+      "source": "AsyrafHussin/agent-skills",
+      "sourceType": "github"
+    },
+    "python-testing-patterns": {
+      "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
+      "computedHash": "8113c05a831d4872c9294b0df26a335c09af423ee2e23d8b9b6817b300d96796",
+      "installMode": "copy",
+      "skillPath": "plugins/python-development/skills/python-testing-patterns/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "tdd": {
+      "commit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+      "computedHash": "e3e0f78ff1c2d52ffefa0378baa1e80e129d359288cf9a56f4e59afcd2aac86c",
+      "installMode": "copy",
+      "ref": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+      "skillPath": "skills/engineering/tdd/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

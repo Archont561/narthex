@@ -1,0 +1,537 @@
+# alint — this repository's own layout and architecture policy.
+#
+# `alint` answers a question the test suite cannot: does the *tree* still have the
+# shape the design says it has? A namespace that lost its task file, a workflow
+# that forgot `timeout-minutes`, a package with no README — none of
+# those fail a test, and all of them are wrong.
+#
+# Run:  pixi run --locked -e lint crossgrain run repo-alint
+# List: pixi run --locked -e lint crossgrain list    — every declared task
+# Test: alint test                                  — the policy's own regression suite
+#
+# Levels used here are deliberate:
+#   error   — the rule is a commitment. Breaking it is a defect, not a style call.
+#   warning — a real risk that occasionally has a legitimate exception.
+#   info    — advice; never fails the build on its own.
+
+version: 1
+
+extends:
+  # OSS baseline, with only the ownership and dependency-bot rules excepted: this
+  # project has no CODEOWNERS file and uses Renovate rather than Dependabot. The
+  # trailing-whitespace rule is separately excepted because golden files under
+  # `packages/*/tests/golden/` record exact output: a prompt ends in a space
+  # (`Customer: `), and so does a table cell. Trimming those bytes would make the
+  # golden disagree with the code it records. The rule is right about prose and wrong
+  # about a recording, and the recorder owns those bytes. `except` keeps each
+  # exception visible and named instead of deleting the rule.
+  - url: alint://bundled/oss-baseline@v1
+    except:
+      - oss-no-trailing-whitespace
+      - oss-codeowners-exists
+      - oss-codeowners-non-empty
+      - oss-dependency-update-tool
+  # Three rules that describe a distribution and are asked of a file that is not one:
+  # this root `pyproject.toml` is the *repository's tool configuration*. The thing
+  # `pip install` is pointed at is `narthex`, and it declares its name and
+  # its `requires-python` floor. `lockfile` is the same shape of mistake: Pixi locks
+  # the environment in `pixi.lock` and pins versions in `pixi.toml`, so a
+  # `uv.lock`/`poetry.lock` would be a second resolver nobody runs.
+  - url: alint://bundled/python@v1
+    except:
+      - python-pyproject-declares-name
+      - python-has-lockfile
+      - python-pyproject-declares-requires-python
+  - alint://bundled/hygiene/no-tracked-artifacts@v1
+  - alint://bundled/agent-context@v1
+  - alint://bundled/tooling/editorconfig@v1
+  # The workflow-hardening contract. `gha-pin-actions-to-sha` is promoted to error
+  # below, so the bundle stays at its warning level for the rest of its rules.
+  - alint://bundled/ci/github-actions@v1
+
+rules:
+  # ------------------------------------------------------------------------
+  # Root layout
+  # ------------------------------------------------------------------------
+
+  - id: require-root-files
+    kind: file_exists
+    paths:
+      - README.md
+      - AGENTS.md
+      - CONTRIBUTING.md
+      - SECURITY.md
+      - CODE_OF_CONDUCT.md
+      - LICENSE
+      - pixi.toml
+      - crossgrain.toml
+      - pyproject.toml
+      - lefthook.yml
+      - .convco
+      - .editorconfig
+      - .gitattributes
+      - .gitignore
+      - .rumdl.toml
+      - .alint.yml
+    level: error
+    message: "A file this repository's conventions depend on is missing."
+
+  - id: forbid-editor-and-os-junk
+    kind: file_absent
+    paths:
+      - ".DS_Store"
+      - "**/.DS_Store"
+      - "Thumbs.db"
+      - "*~"
+      - "*.swp"
+    level: error
+    message: "Editor and OS scratch files must not be committed."
+
+  # ------------------------------------------------------------------------
+  # The package's shape
+  #
+  # `dir_contains` passes silently when `select` matches nothing, so every
+  # required directory is paired with a `dir_exists`. One glob rule would look
+  # green on a tree that has no packages at all.
+  # ------------------------------------------------------------------------
+
+  - id: require-docs-root
+    kind: dir_exists
+    paths: docs
+    level: error
+    message: "Reader-facing documentation lives at the repository root."
+
+  - id: require-docs-pages
+    kind: file_exists
+    paths:
+      - docs/src/content/docs/reference/api-reference.md
+      - docs/src/content/docs/tutorials/ten-minute-cli.md
+    level: error
+    message: "The Fumadocs content tree carries the API reference and tutorial."
+
+  - id: require-runtime-package-root
+    kind: dir_exists
+    paths: packages/narthex
+    level: error
+    message: "The published framework runtime lives at packages/narthex."
+
+  - id: require-runtime-package-files
+    kind: dir_contains
+    select: packages/narthex
+    require:
+      - pyproject.toml
+      - README.md
+      - LICENSE
+      - src
+    level: error
+    message: >-
+      The runtime release archive carries its import source and pyproject
+      metadata; tests, features, docs, and backlog remain in the repository.
+
+  - id: require-tools-package-root
+    kind: dir_exists
+    paths: packages/narthex-tools
+    level: error
+    message: "The separately published developer CLI lives at packages/narthex-tools."
+
+  - id: require-tools-package-files
+    kind: dir_contains
+    select: packages/narthex-tools
+    require:
+      - pyproject.toml
+      - README.md
+      - LICENSE
+      - src
+    level: error
+    message: >-
+      The tools release archive carries only the CLI import source and pyproject
+      metadata; tests and Gherkin scenarios remain in the repository.
+
+  - id: require-runtime-package-sources
+    kind: dir_contains
+    select: packages/narthex/src/narthex
+    require:
+      - __init__.py
+      - py.typed
+    level: warning
+    message: >-
+      The runtime sources must declare themselves typed: `py.typed` is what makes
+      these annotations visible to a user's checker.
+
+  - id: require-tools-package-sources
+    kind: dir_contains
+    select: packages/narthex-tools/src/narthex_tools
+    require:
+      - __init__.py
+    level: error
+    message: "The tools import package must be present in its src layout."
+
+  # `dir_contains` matches `require` against direct children. Runtime scenarios
+  # and CLI scenarios live with the code whose behavior they specify.
+  - id: require-runtime-package-features
+    kind: dir_contains
+    select: packages/narthex/features
+    require:
+      - agents
+      - app
+      - core
+      - output
+      - runtime
+      - shell
+    level: error
+    message: "Each runtime surface must keep its Gherkin feature group."
+
+  - id: require-cli-package-features
+    kind: dir_contains
+    select: packages/narthex-tools/features/cli
+    require:
+      - "*.feature"
+    level: error
+    message: "The tools distribution must retain executable CLI scenarios."
+
+  # Layer 1 of the three-layer template rule: the framework's own Jinja
+  # templates ship *inside* the package, beside the code that renders them,
+  # because `PackageLoader` can only find them there.
+  - id: require-framework-templates
+    kind: dir_contains
+    select: packages/narthex/src/narthex/agents/templates
+    require:
+      - "*.j2"
+    level: error
+    message: >-
+      The framework's agent templates ship in `narthex.agents/templates`, inside
+      the runtime package. A `.j2` file outside `src/` cannot be found by
+      `PackageLoader` from an installed wheel.
+
+  - id: require-cli-package-templates
+    kind: dir_contains
+    select: packages/narthex-tools/src/narthex_tools/cli/templates
+    require:
+      - scaffold
+      - clientgen
+    level: error
+    message: "The tools distribution owns its scaffold and client-generation templates."
+
+  - id: forbid-framework-templates-at-root
+    kind: file_absent
+    paths:
+      - "templates/*.j2.d"
+      - "src/**"
+      - "packages/narthex/narthex/**"
+      - "packages/narthex/src/src/**"
+      - "packages/narthex-tools/src/src/**"
+      - "narthex/src/**"
+      - "narthex/tests/**"
+      - "narthex/features/**"
+      - "**/backlog/docs/backlog/**"
+    level: error
+    message: >-
+      Runtime and tools each have one `src/` root under `packages/`. The legacy
+      `narthex/` project must not regain implementation or tests, and a second
+      `backlog/` behind the runtime package's docs link would drift from the
+      repository's canonical backlog.
+
+  # ------------------------------------------------------------------------
+  # Layer 2 and 3 of the template rule
+  # ------------------------------------------------------------------------
+
+  - id: require-doc-templates
+    kind: dir_contains
+    select: templates
+    require:
+      - readme.md.j2
+      - agents.md.j2
+      - package-scaffold-readme.md.j2
+      - package-scaffold-agents.md.j2
+      - contributing.md.j2
+      - security.md.j2
+      - code-of-conduct.md.j2
+    level: error
+    message: >-
+      Every generated document has a template under templates/. A document with
+      no template is a document somebody hand-edited and will drift.
+
+  - id: require-doc-outputs
+    kind: file_exists
+    paths:
+      - README.md
+      - AGENTS.md
+      - CONTRIBUTING.md
+      - SECURITY.md
+      - CODE_OF_CONDUCT.md
+      - packages/narthex/README.md
+      - packages/narthex-tools/README.md
+    level: error
+    message: "A generated document is missing; run `crossgrain run docs-generate`."
+
+  # `conformance/` is empty: the cross-surface contract has not been written. It is a
+  # `file_absent` rule so the emptiness is stated once, and the rule flips to
+  # `require-conformance` the day a scenario lands there -- a directory that is allowed
+  # to be empty *and* claimed to hold a contract is the shape of a forgotten plan.
+  - id: forbid-conformance-placeholder
+    kind: file_absent
+    paths:
+      - "conformance/.gitkeep"
+    level: error
+    message: >-
+      `conformance/` holds the cross-surface contract, which does not exist yet.
+      When the first `*.feature` lands there, replace this rule with
+      `dir_contains conformance: *.feature`.
+
+  # ------------------------------------------------------------------------
+  # Python helpers for tasks that need logic, dynamic inputs, or artifacts
+  # ------------------------------------------------------------------------
+
+  - id: require-scripts-root
+    kind: dir_exists
+    paths: scripts
+    level: error
+    message: "Python helpers for repository automation live in scripts/."
+
+  - id: require-scripts-namespaces
+    kind: dir_contains
+    select: scripts
+    require:
+      - _lib
+      - tests
+    level: error
+    message: >-
+      Task helper modules stay flat under scripts/. Shared helpers live in
+      scripts/_lib/ and test-only modules in scripts/tests/. Simple commands
+      belong in crossgrain.toml, not in another one-command Python wrapper.
+
+  - id: require-scripts-helper-is-private
+    kind: dir_contains
+    select: scripts/_lib
+    require:
+      - "__init__.py"
+    level: error
+    message: >-
+      scripts/_lib/ holds shared private helpers. The package marker keeps them
+      importable by the task and documentation modules.
+
+  # Every retained scripts namespace is a package so Python helpers stay importable.
+  - id: scripts-namespaces-are-packages
+    kind: dir_contains
+    select: "scripts/*"
+    require:
+      - "__init__.py"
+    level: error
+    message: >-
+      Every directory under scripts/ is a Python package and carries __init__.py.
+
+  # Simple commands and the task graph live in crossgrain.toml; Python modules are
+  # reserved for logic that needs code, dynamic inputs, or artifact metadata.
+  - id: scripts-no-legacy-task-decorators
+    kind: file_content_forbidden
+    paths: "scripts/**/*.py"
+    pattern: "@tool"
+    level: error
+    message: "Put simple commands in crossgrain.toml; use Python only when task logic or artifacts require it."
+
+  - id: no-pixi-tasks
+    kind: json_schema_passes
+    paths: pixi.toml
+    schema_path: .alint/schemas/pixi-no-tasks.schema.json
+    expect_matches: true
+    level: error
+    message: "Define repository automation in crossgrain.toml, not Pixi tasks."
+
+  - id: lefthook-commit-msg-uses-crossgrain
+    kind: yaml_path_matches
+    paths: lefthook.yml
+    path: "$['commit-msg'].jobs[*].run"
+    matches: "^pixi run --locked -e [a-z]+ crossgrain\\b"
+    level: error
+    message: "The commit-msg hook must invoke its Crossgrain task through Pixi."
+
+  - id: lefthook-precommit-uses-crossgrain
+    kind: yaml_path_matches
+    paths: lefthook.yml
+    path: "$['pre-commit'].jobs[*].run"
+    matches: "^pixi run --locked -e [a-z]+ crossgrain\\b"
+    level: error
+    message: "Every pre-commit job must invoke a Crossgrain task through Pixi."
+
+  # pre-push groups its jobs in a piped group, so target the nested command shape.
+  - id: lefthook-prepush-uses-crossgrain
+    kind: yaml_path_matches
+    paths: lefthook.yml
+    path: "$['pre-push'].jobs[*].group.jobs[*].run"
+    matches: "^pixi run --locked -e [a-z]+ crossgrain\\b"
+    level: error
+    message: "Every pre-push job must invoke a Crossgrain task through Pixi."
+
+  # ------------------------------------------------------------------------
+  # Architecture: what may import what
+  #
+  # `import_gate` is a regex over extracted import targets, so it sees only
+  # absolute imports. These rules therefore cover the two boundaries that are
+  # written absolutely in the source; the relative-import boundary
+  # (`..settings` from inside `core`) is checked by `scripts/tests`, because a
+  # regex cannot resolve `...` and pretending otherwise would be a rule that is
+  # green because it is blind.
+  # ------------------------------------------------------------------------
+
+  - id: boundary-core-imports-no-optional-dependency
+    kind: import_gate
+    language: python
+    paths: "packages/narthex/src/narthex/core/**/*.py"
+    forbid: "^(rich|jinja2|mcp)(\\.|$)"
+    level: error
+    message: >-
+      The core must not import Rich, Jinja2 or the MCP SDK. Those are extras:
+      `pip install narthex` has none of them, and the core is the part that has
+      to import. A single module-scope import here makes the library unusable
+      without a toolchain.
+
+  - id: boundary-runtime-never-imports-tools
+    kind: import_gate
+    language: python
+    paths: "packages/narthex/src/**/*.py"
+    forbid: "^narthex_tools(\\.|$)"
+    level: error
+    message: >-
+      The runtime distribution is installable without narthex-tools. Runtime
+      source must not import the CLI package, even behind a lazy import; the
+      one-way dependency belongs to tools importing the runtime.
+
+  - id: boundary-no-http-framework
+    kind: import_gate
+    language: python
+    paths: "packages/*/src/**/*.py"
+    forbid: "^(fastapi|starlette|flask|django|aiohttp|tornado|uvicorn|sanic|falcon|bottle|quart|litestar)(\\.|$)"
+    level: error
+    message: >-
+      narthex exposes commands and MCP tools, never HTTP. An HTTP framework in
+      the dependency graph turns a CLI framework into a web framework with a
+      CLI attached, which is the scope this project refused.
+
+  - id: boundary-no-rust-builder
+    kind: import_gate
+    language: python
+    paths: "packages/*/src/**/*.py"
+    forbid: "^(maturin|setuptools_rust|rustimport|milksnake)(\\.|$)"
+    level: error
+    message: >-
+      This package is Python only. There is no Rust core, no launcher and no
+      extension module to build.
+
+  # No exemption. `tests/cli/test_ports.py` used to import the command modules because
+  # its subject *is* which module declares which command -- but the name it wants is a
+  # string, not an object, so the test reads the module path off the declaration instead.
+  # A rule with a named exception is a rule that grows exceptions.
+  - id: boundary-tests-do-not-reach-into-cli-internals
+    kind: import_gate
+    language: python
+    paths: "packages/narthex-tools/tests/**/*.py"
+    forbid: "^narthex_tools\\.cli\\.(handlers|commands)(\\.|$)"
+    level: error
+    message: >-
+      Tests call the public surface. A test that imports a handler is testing
+      the implementation of a decision, so it breaks when the decision is
+      re-implemented correctly.
+
+  # ------------------------------------------------------------------------
+  # Vocabulary: the scope decision, enforced in prose
+  # ------------------------------------------------------------------------
+
+  # The refusal text an app prints is part of its contract, and the wrong verb
+  # in it sends a reader to a feature that does not exist.
+  - id: no-http-claims-in-docs
+    kind: file_content_forbidden
+    paths:
+      - "README.md"
+      - "AGENTS.md"
+      - "CONTRIBUTING.md"
+      - "docs/**/*.md"
+      - "docs/**/*.mdx"
+      - "packages/narthex/README.md"
+      - "packages/narthex-tools/README.md"
+    pattern: "(?i)(serves? (an? )?HTTP (API|endpoint)|exposes? a REST|HTTP server)"
+    level: warning
+    message: >-
+      The documentation must not claim an HTTP surface. narthex is CLI and MCP
+      only; a stale sentence here is how a user comes to expect a server.
+
+  # Only the *affirmative* claim is forbidden. `there is no Rust core` is the
+  # honest sentence, and a rule that also fired on that would teach a writer to
+  # delete the explanation rather than the mistake.
+  #
+  # `backlog/` is excluded on purpose, and it is the only exclusion: those are the
+  # design notes as they were written, and `doc-15` specifying `narthex build` is the
+  # record of a plan this project dropped. Rewriting the archive so a rule goes green
+  # would destroy the only evidence of why the decision was made. This rule guards the
+  # documents a *user* reads.
+  - id: no-rust-claims-in-docs
+    kind: file_content_forbidden
+    paths:
+      - "README.md"
+      - "AGENTS.md"
+      - "docs/**/*.md"
+      - "docs/**/*.mdx"
+      - "packages/narthex/README.md"
+      - "packages/narthex-tools/README.md"
+    pattern: "(?i)(\\bRust (core|launcher) (is|provides|powers)\\b|\\bnarthex build\\b|\\bcargo install narthex\\b)"
+    level: warning
+    message: >-
+      The documentation must not claim a Rust component. That plan was dropped;
+      the contract it protected (the IR and `narthex manifest --check`) stayed,
+      and the implementation did not.
+
+  # ------------------------------------------------------------------------
+  # Workflow hardening, promoted above the bundle's level
+  # ------------------------------------------------------------------------
+
+  # An action pinned to a moving tag is a dependency that can change without a
+  # commit in this repository. The bundle calls this a warning; here it is a
+  # defect, because the publish workflow holds an OIDC token.
+  - id: gha-pin-actions-to-sha
+    level: error
+
+  - id: schema-workflows-hardened
+    kind: json_schema_passes
+    paths:
+      - .github/workflows/ci.yml
+      - .github/workflows/publish.yml
+    format: yaml
+    schema_path: .alint/schemas/workflow-hardening.schema.json
+    level: error
+    message: >-
+      Every hand-maintained workflow declares a name, a concurrency group,
+      read-only default permissions, and a `timeout-minutes` on every job that
+      runs steps. A job without a timeout inherits GitHub's six-hour default.
+
+  - id: publish-uses-trusted-publishing
+    kind: file_content_forbidden
+    paths: .github/workflows/publish.yml
+    pattern: "(PYPI_API_TOKEN|password:)"
+    level: error
+    message: >-
+      Publishing uses PyPI trusted publishing over OIDC. A stored API token in
+      the workflow is a long-lived credential in a public repository.
+
+  - id: no-dispatchable-publish-without-tag
+    kind: file_content_matches
+    paths: .github/workflows/publish.yml
+    pattern: "tags: \\[.v\\*."
+    level: error
+    message: >-
+      The publish workflow must be triggered by a `v*` tag. A dispatchable
+      publish is a button that ships whatever the branch happens to hold.
+
+  # The vocabulary rules above read Markdown, because Markdown is what a user
+  # reads. The `--help` a user reads is a docstring, and it went stale in the same
+  # way: `narthex manifest --help` still promised "the file the launcher embeds"
+  # a release after the launcher was dropped. A docstring is prose; guard it.
+  - id: no-dropped-features-in-code-prose
+    kind: file_content_forbidden
+    paths:
+      - "packages/narthex/src/**/*.py"
+      - "packages/narthex-tools/src/**/*.py"
+    pattern: "(?i)(\\bthe launcher embeds\\b|\\ba launcher embeds\\b|\\bthe launcher reads\\b|\\bnarthex build\\b)"
+    level: warning
+    message: >-
+      Source docstrings are help text, and this one names a component that was
+      dropped (decision-27). The launcher, the Rust core and `narthex build` do
+      not exist; a reader who finds one in `--help` goes looking for it.
