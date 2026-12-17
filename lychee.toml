@@ -10,6 +10,12 @@ include_fragments = "anchor-only"
 # `docs/tutorials/ten-minute-cli` is how the static site writes it.
 fallback_extensions = ["md"]
 
+# The backlog arrives on `main` with the very pull request that first links to it,
+# so `blob/main/backlog/...` cannot answer until that merge -- and pinning the link
+# to a branch or a commit would trade this temporary 404 for a link that dies or
+# drifts later. Skip that one pattern; every other URL stays checked.
+exclude = ['^https://github\.com/Archont561/narthex/blob/main/backlog/']
+
 # The static export writes host-root URLs that cannot be resolved from a local file,
 # and installed package READMEs are not repository docs. Keep the check on source.
 exclude_path = ["docs/node_modules/", "docs/\\.next/", "docs/out/", "docs/\\.source/"]
