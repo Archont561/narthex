@@ -1,0 +1,44 @@
+{% import "shell/header.j2" as header -%}
+{{ header.generated(app, "bash", "bash", "where bash-completion loads it from") }}
+
+_{{ fn }}_complete() {
+    COMPREPLY=()
+    local -a words
+    words=("${COMP_WORDS[@]:1:COMP_CWORD}")
+    # bash splits `--flag=value` into three words; put them back together
+    local index
+{% raw %}    for ((index = 1; index < ${#words[@]}; index++)); do{% endraw +%}
+        if [[ ${words[index]} == "=" ]]; then
+            words[index - 1]="${words[index - 1]}=${words[index + 1]-}"
+{% raw %}            if (( index + 1 < ${#words[@]} )); then{% endraw +%}
+                unset 'words[index]' 'words[index + 1]'
+            else
+                unset 'words[index]'
+            fi
+            words=("${words[@]}")
+            ((index--))
+        fi
+    done
+{% raw %}    (( ${#words[@]} )) || words=(""){% endraw +%}
+{% raw %}    local current="${words[${#words[@]} - 1]}"{% endraw +%}
+    local -a lines
+    local line
+    while IFS= read -r line; do
+        lines+=("${line%%$'\t'*}")
+    done < <(command {{ app }} __complete "${words[@]}" 2>/dev/null)
+{% raw %}    (( ${#lines[@]} )) || return 0{% endraw +%}
+    # the first line is the directive: `:file` lets bash complete file names, `:none` stops it
+    if [[ ${lines[0]} == ":file" ]]; then
+        compopt -o default 2>/dev/null || COMPREPLY+=($(compgen -f -- "$current"))
+    elif [[ ${lines[0]} == ":none" ]]; then
+        compopt +o default 2>/dev/null
+    fi
+    local candidate
+    for candidate in "${lines[@]:1}"; do
+        if [[ $current == *=* ]]; then
+            candidate="${candidate#*=}"
+        fi
+        COMPREPLY+=("$(printf '%q' "$candidate")")
+    done
+}
+complete -F _{{ fn }}_complete {{ app }}
