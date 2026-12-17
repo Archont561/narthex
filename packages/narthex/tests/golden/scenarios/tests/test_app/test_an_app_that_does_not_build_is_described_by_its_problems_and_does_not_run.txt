@@ -1,0 +1,11 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+1
+
+## stderr
+demo:
+`-- error:
+    `-- startup failed:
+        `-- demo bad: dependency needs_input: parameter 'value' has no default;
+            a dependency takes the context or other dependencies, not inputs
+

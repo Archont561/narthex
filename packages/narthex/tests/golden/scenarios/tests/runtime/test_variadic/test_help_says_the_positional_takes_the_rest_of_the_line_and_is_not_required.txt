@@ -1,0 +1,29 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+usage: wrap forward [options] ARGS
+
+Forward every word to something else.
+
+arguments:
+  ARGS ...
+
+options:
+  --verbose, --no-verbose
+                        (default: False)
+
+global options:
+  -h, --help            Show this help and exit.
+  --json                Write records as NDJSON, one JSON document per line.
+  --table               Lay records out as a table even when stdout is not a
+terminal.
+  --dry-run             Run a command's plan steps without their bodies.
+  --no-input            Never prompt; a missing input is an error.
+  -y, --yes             Answer every confirmation with yes.
+  --set KEY=VALUE       Override one setting; may be repeated.
+  --debug               Print a traceback when a command fails.
+  --no-color            Write no ANSI styles.
+  --version             Print the version of the app and exit.
+

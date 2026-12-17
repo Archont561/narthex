@@ -1,0 +1,8 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+2
+
+## stderr
+probe:
+`-- error: missing answer to 'Environment'
+

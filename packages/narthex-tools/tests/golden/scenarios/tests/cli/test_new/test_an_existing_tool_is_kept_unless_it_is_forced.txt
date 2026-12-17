@@ -1,0 +1,28 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+5
+
+## stderr
+narthex:
++-- error: <tmp>/twice/README.md already exists
+`-- hint: pass --force to overwrite it
+
+
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+name	twice
+package	twice
+directory	<tmp>/twice
+files	.gitignore, README.md, features/hello.feature, pyproject.toml, src/twice/__init__.py, src/twice/__main__.py, src/twice/cli.py, tests/test_cli.py, tests/test_features.py
+
+## stderr
+wrote 9 files under <tmp>/twice
+  cd twice && pip install -e .
+  twice hello --name Ada
+
+## records
+{"name": "twice", "package": "twice", "directory": "<tmp>/twice", "files": [".gitignore", "README.md", "features/hello.feature", "pyproject.toml", "src/twice/__init__.py", "src/twice/__main__.py", "src/twice/cli.py", "tests/test_cli.py", "tests/test_features.py"]}
+

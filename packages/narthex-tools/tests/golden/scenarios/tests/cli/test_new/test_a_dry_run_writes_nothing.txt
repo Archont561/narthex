@@ -1,0 +1,15 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+would write 9 file(s) under <tmp>/dry-tool
+name	dry-tool
+package	dry_tool
+directory	<tmp>/dry-tool
+files	.gitignore, README.md, features/hello.feature, pyproject.toml, src/dry_tool/__init__.py, src/dry_tool/__main__.py, src/dry_tool/cli.py, tests/test_cli.py, tests/test_features.py
+
+## records
+{"dry_run": true, "steps": ["write 9 file(s) under <tmp>/dry-tool"]}
+{"name": "dry-tool", "package": "dry_tool", "directory": "<tmp>/dry-tool", "files": [".gitignore", "README.md", "features/hello.feature", "pyproject.toml", "src/dry_tool/__init__.py", "src/dry_tool/__main__.py", "src/dry_tool/cli.py", "tests/test_cli.py", "tests/test_features.py"]}
+

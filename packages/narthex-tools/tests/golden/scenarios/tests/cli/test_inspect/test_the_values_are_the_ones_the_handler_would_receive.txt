@@ -1,0 +1,10 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+{"path":["narthex","check"],"summary":"Check an app: its declarations, its documentation and the source of its commands. Exits 1 when something is wrong.","inputs":[{"name":"target","flag":"--target","type":"str","required":false,"default":"."},{"name":"path","flag":"--path","type":"str","required":false,"default":"."}],"depends":["get_toolchain"],"called":true,"args":"check --target narthex_tools.cli:app","values":{"target":"narthex_tools.cli:app"}}
+
+## records
+{"path": ["narthex", "check"], "summary": "Check an app: its declarations, its documentation and the source of its commands. Exits 1 when something is wrong.", "inputs": [{"name": "target", "flag": "--target", "type": "str", "required": false, "default": "."}, {"name": "path", "flag": "--path", "type": "str", "required": false, "default": "."}], "depends": ["get_toolchain"], "called": true, "args": "check --target narthex_tools.cli:app", "values": {"target": "narthex_tools.cli:app"}}
+

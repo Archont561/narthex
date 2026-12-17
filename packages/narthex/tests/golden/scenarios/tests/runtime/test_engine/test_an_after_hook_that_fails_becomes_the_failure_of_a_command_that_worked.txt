@@ -1,0 +1,14 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+3
+
+## stdout
+ok
+
+## stderr
+root:
+`-- error: the output is not acceptable
+
+## records
+"ok"
+

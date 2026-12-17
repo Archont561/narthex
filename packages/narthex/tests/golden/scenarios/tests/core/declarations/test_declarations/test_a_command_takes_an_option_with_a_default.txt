@@ -1,0 +1,21 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+hello, world!
+
+## records
+"hello, world!"
+
+
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+hello, Ada!
+
+## records
+"hello, Ada!"
+

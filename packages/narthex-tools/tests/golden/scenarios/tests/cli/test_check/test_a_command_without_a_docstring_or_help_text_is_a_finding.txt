@@ -1,0 +1,12 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+1
+
+## stdout
+undocumented: 2 problem(s)
+  undocumented bare (undocumented/cli.py:9): has no docstring, so its help shows nothing
+  undocumented bare (undocumented/cli.py:9): input --x has no help text; give it Option(help=...) or Argument(help=...)
+
+## records
+"<Report: Report(app='undocumented', commands=6, params=8, findings=[Finding(rule='docstring', message='has no docstring, so its help shows nothing', path=('undocumented', 'bare'), file='undocumented/cli.py', line=9), Finding(rule='input-help', message='input --x has no help text; give it Option(help=...) or Argument(help=...)', path=('undocumented', 'bare'), file='undocumented/cli.py', line=9)])>"
+

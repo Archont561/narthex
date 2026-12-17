@@ -1,0 +1,13 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+1
+
+## stderr
+demo:
+`-- error:
+    `-- startup failed:
+        `-- demo: two renderers for
+            <class
+            'tests.output.test_templates
+            .Invoice'>
+

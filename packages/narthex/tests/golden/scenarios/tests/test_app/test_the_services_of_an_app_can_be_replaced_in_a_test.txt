@@ -1,0 +1,21 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+[{"key":"only","value":"other","source":"default"}]
+
+## records
+[{"key": "only", "value": "other", "source": "default"}]
+
+
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+# demo for agents
+
+## records
+"# demo for agents"
+

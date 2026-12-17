@@ -1,0 +1,9 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+5
+
+## stderr
+narthex:
++-- error: <tmp>/greeter/client.py is already there
+`-- hint: pass --force to replace it, or --out to write somewhere else
+

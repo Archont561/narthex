@@ -1,0 +1,19 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+# fish script for demo
+
+## records
+"# fish script for demo"
+
+
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+:none
+shell	An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.
+

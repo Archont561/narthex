@@ -1,0 +1,12 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+amount: 10
+tax:    2
+total:  12
+
+## records
+{"amount": 10, "tax": 2, "total": 12}
+
