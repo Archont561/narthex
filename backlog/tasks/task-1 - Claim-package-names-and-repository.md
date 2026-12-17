@@ -1,9 +1,10 @@
 ---
 id: TASK-1
 title: Claim package names and repository
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-03T22:52:41Z'
+updated_date: '2026-12-17T00:00:00Z'
 labels:
   - naming
   - packaging
@@ -68,3 +69,9 @@ Checked against the network and the release that shipped today:
 
 Task 1 stays dependent on task 45 and still closes when 45 closes; 45 carries the
 acceptance criteria that match the world as it now is.
+
+*Closed 2026-12-17: task 45 is Done — PyPI projects live, trusted publisher proven,
+`main` and the `v*` tags protected by rulesets 29851366 and 29851286. Per the design
+above, task 1 closes with it. The trademark search (#4) and the domain decision (#5)
+are recorded here as still-open human decisions, not forgotten work: if either ever
+becomes active, it belongs in a new task.

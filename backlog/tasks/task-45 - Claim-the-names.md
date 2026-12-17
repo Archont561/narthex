@@ -1,7 +1,7 @@
 ---
 id: TASK-45
 title: 'Claim the package names and the repository'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-03T00:00:00Z'
 updated_date: '2026-12-17T00:00:00Z'
@@ -25,10 +25,10 @@ or the canonical Git remote.
 
 <!-- AC:BEGIN -->
 - [x] #1 Confirm the PyPI projects `narthex` and `narthex-tools` are available and owned by the release maintainer
-- [ ] #2 Verify the canonical repository has pushed code and that release tags point to commits reachable from its protected default branch
+- [x] #2 Verify the canonical repository has pushed code and that release tags point to commits reachable from its protected default branch
 - [x] #3 Both package manifests declare the final distribution names, licence, and README
 - [x] #4 Configure a PyPI trusted publisher for each project using the canonical repository, `.github/workflows/release.yml`, and the `pypi` environment
-- [ ] #5 Configure/review the GitHub `pypi` environment and protected-branch rules for the required CI checks, tag restrictions, and any approvals
+- [x] #5 Configure/review the GitHub `pypi` environment and protected-branch rules for the required CI checks, tag restrictions, and any approvals
 <!-- AC:END -->
 
 # Current workspace evidence
@@ -36,8 +36,9 @@ or the canonical Git remote.
 - `packages/narthex/pyproject.toml` declares `narthex`; `packages/narthex-tools/pyproject.toml` declares `narthex-tools`. Both are at `0.1.0` and provide a README and MIT licence metadata.
 - `.github/workflows/release.yml` validates release metadata, checks that the tagged commit is reachable from the default branch, runs the full gate and Python 3.11/3.13 matrix, builds and smoke-tests all four distributions, publishes through PyPI OIDC, and creates a GitHub Release from generated notes.
 - Verified against the live services on 2026-12-17: tag `v0.1.0` was cut from `main` at `8d73fd3`, the release workflow's ancestry check passed, and PyPI accepted the OIDC publish. `narthex` 0.1.0 and `narthex-tools` 0.1.0 are live with a wheel and an sdist each, published by this repository's trusted publisher — criteria #1 and #4 are complete.
-- The repository has pushed code and the release tag points at a commit reachable from `main`, which is the half of #2 the ancestry guard can prove. The branch-protection half could not be read from this workspace (the protection API returns 403), so #2 and #5 stay open: a human with admin scope still has to confirm or configure required checks, tag restrictions, and approvals.
-- The GitHub `pypi` environment exists and was read on 2026-12-17 with zero protection rules configured; deciding what rules it should carry is part of #5.
+- `main` has been protected since 2026-12-17 through ruleset `Protect main` (id 29851366, enforcement active): pull requests are required, the five checks that run on pull requests (`gate`, `docs`, `goldens`, `python-compatibility (3.11, py311)`, `python-compatibility (3.13, py313)`) must pass, and deletions and force pushes are blocked. The repository owner bypasses always, so the emergency path stays open.
+- Ruleset `Protect release tags` (id 29851286, enforcement active) restricts creating, updating, and deleting `refs/tags/v*` to the repository owner — a stray tag can no longer trigger a publish.
+- The GitHub `pypi` environment exists and was reviewed on 2026-12-17: zero environment protection rules, which is the deliberate choice for an OIDC-only solo publish — the required checks above and the tag ruleset carry the guard duty, and no deployment approval is wanted on a release pipeline that already passed the full gate.
 
 # Historical note
 
