@@ -1,0 +1,669 @@
+---
+title: AppContext
+_fumero: { kind: class }
+---
+
+
+
+
+
+The per-invocation context. Subclass it and pass the subclass as ``App(ctx=...)``.
+
+The subclass is constructed with no arguments, so it needs no ``__init__``
+of its own; per-invocation resources belong in ``Depends``.
+
+
+
+
+
+
+
+## Attributes [#section-attributes]
+
+<PdxAttributes>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> app [#app]
+
+</div>
+
+
+<PdxAttribute name={"app"} type={"App[Any]"} links={{"App": "/docs/reference/python-api/narthex/App"}}>
+The root application.
+</PdxAttribute>
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> command [#command]
+
+</div>
+
+
+<PdxAttribute name={"command"} type={"str"}>
+The full command path, as typed: ``myapp invoice close``.
+</PdxAttribute>
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> argv [#argv]
+
+</div>
+
+
+<PdxAttribute name={"argv"} type={"tuple[str, ...]"}>
+The tokens of this invocation.
+</PdxAttribute>
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> env [#env]
+
+</div>
+
+
+<PdxAttribute name={"env"} type={"Mapping[str, str]"}>
+The environment the invocation sees.
+</PdxAttribute>
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> cwd [#cwd]
+
+</div>
+
+
+<PdxAttribute name={"cwd"} type={"Path"}>
+The working directory the invocation starts from.
+</PdxAttribute>
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> overrides [#overrides]
+
+</div>
+
+
+<PdxAttribute name={"overrides"} type={"Mapping[str, str]"}>
+The ``--set key=value`` settings of this invocation.
+</PdxAttribute>
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> settings [#settings]
+
+</div>
+
+
+<PdxAttribute name={"settings"} type={"SettingsT"}>
+The merged settings model (``None`` when the app has none).
+</PdxAttribute>
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> dry [#dry]
+
+</div>
+
+
+<PdxAttribute name={"dry"} type={"bool"}>
+True in a dry run (``--dry-run``, or ``dry_run: true`` on an MCP call).
+</PdxAttribute>
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> json [#json]
+
+</div>
+
+
+<PdxAttribute name={"json"} type={"bool"}>
+True when records are written as NDJSON.
+</PdxAttribute>
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> width [#width]
+
+</div>
+
+
+<PdxAttribute name={"width"} type={"int"}>
+The width to lay text out for: ``COLUMNS``, the terminal, or 80.
+</PdxAttribute>
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> color [#color]
+
+</div>
+
+
+<PdxAttribute name={"color"} type={"bool"}>
+True when styles may be written to stdout.
+</PdxAttribute>
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> clock [#clock]
+
+</div>
+
+
+<PdxAttribute name={"clock"} type={"datetime"}>
+The current time, as the app's clock says it: what a test fixes with ``run(clock=...)``.
+</PdxAttribute>
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> cancelled [#cancelled]
+
+</div>
+
+
+<PdxAttribute name={"cancelled"} type={"bool"}>
+True when the caller gave up on this invocation.
+</PdxAttribute>
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> console [#console]
+
+</div>
+
+
+<PdxAttribute name={"console"} type={"Console"}>
+Lines for a human, on stderr.
+</PdxAttribute>
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> plan [#plan]
+
+</div>
+
+
+<PdxAttribute name={"plan"} type={"Plan"}>
+The plan of this invocation.
+</PdxAttribute>
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> origins [#origins]
+
+</div>
+
+
+<PdxAttribute name={"origins"} type={"tuple[Origin, ...]"} links={{"Origin": "/docs/reference/python-api/narthex/Origin"}}>
+Where each input's value came from, in declaration order: a record with no value in it.
+</PdxAttribute>
+
+
+</PdxAttributes>
+
+
+
+## Methods [#section-methods]
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> ask [#ask]
+
+</div>
+
+<PdxFunction name={"ask"} definition={"def ask(message: str, *, default: Any = UNSET, secret: bool = False) -> Any"}>
+
+Ask for a line of text. Without a terminal the default is used, or it is an error.
+
+The answer is text: nothing converts it. Use ``pick`` to choose one
+of several values and ``confirm`` for a yes/no question.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"message"} type={"str"}>
+
+</PdxParameter>
+
+<PdxParameter name={"default"} type={"Any"} value={"UNSET"}>
+
+</PdxParameter>
+
+<PdxParameter name={"secret"} type={"bool"} value={"False"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Any"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> confirm [#confirm]
+
+</div>
+
+<PdxFunction name={"confirm"} definition={"def confirm(message: str, *, default: bool = False) -> bool"}>
+
+Ask a yes/no question. True under ``--yes`` and in a dry run; an error without a terminal.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"message"} type={"str"}>
+
+</PdxParameter>
+
+<PdxParameter name={"default"} type={"bool"} value={"False"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"bool"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> dry\_run [#dry\_run]
+
+</div>
+
+<PdxFunction name={"dry_run"} definition={"def dry_run() -> DryRun"}>
+
+Open a plan block; see ``Plan`` and ``DryRun``.
+
+
+
+
+
+
+<PdxReturns type={"DryRun"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> origin [#origin]
+
+</div>
+
+<PdxFunction name={"origin"} definition={"def origin(name: str) -> Origin"} links={{"Origin": "/docs/reference/python-api/narthex/Origin"}}>
+
+Where the value of the input ``name`` came from.
+
+A ``UsageError`` names an input this command
+does not take: asking about a value that was never resolved is a
+mistake in the handler, and it should say so rather than return
+nothing.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"name"} type={"str"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Origin"} links={{"Origin": "/docs/reference/python-api/narthex/Origin"}}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> output [#output]
+
+</div>
+
+<PdxFunction name={"output"} definition={"def output(\n    value: Any,\n    *,\n    columns: Sequence[str] | None = None,\n    shape: Any = None,\n) -> None"}>
+
+Write one record: rendered for a human, or JSON under ``--json``.
+
+``columns`` picks the columns of the built-in table for a list of
+mappings. ``shape`` states the type a renderer is looked up by, which an
+empty list or a mixed one cannot show.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"value"} type={"Any"}>
+
+</PdxParameter>
+
+<PdxParameter name={"columns"} type={"Sequence[str] | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"shape"} type={"Any"} value={"None"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> pick [#pick]
+
+</div>
+
+<PdxFunction name={"pick"} definition={"def pick(\n    options: type[E] | Sequence[E],\n    *,\n    message: str | None = None,\n    default: Any = UNSET,\n) -> E"}>
+
+Let the user choose one of ``options``: an ``Enum`` class or any sequence of values.
+
+``message`` heads the list; by default it is the name of the enum, or
+``Choose``. The answer may be the number of a row or what the row
+shows: an enum member's value or name. The result is the option itself,
+so ``ctx.pick(State)`` is a ``State``.
+
+Without a terminal the ``default`` is used, or it is a usage error.
+``default`` may be a member or the value or the name of one.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"options"} type={"type[E] | Sequence[E]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"message"} type={"str | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"default"} type={"Any"} value={"UNSET"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"E"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> progress [#progress]
+
+</div>
+
+<PdxFunction name={"progress"} definition={"def progress(label: str, *, total: int | None = None) -> Progress"}>
+
+A progress line on stderr; see ``Progress``.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"label"} type={"str"}>
+
+</PdxParameter>
+
+<PdxParameter name={"total"} type={"int | None"} value={"None"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Progress"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> render [#render]
+
+</div>
+
+<PdxFunction name={"render"} definition={"def render(value: Any) -> str"}>
+
+The text this value would be written as in text mode.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"value"} type={"Any"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"str"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> render\_template [#render\_template]
+
+</div>
+
+<PdxFunction name={"render_template"} definition={"def render_template(name: str, /, *, value: Any, **context: Any) -> str"}>
+
+Render an app template for a renderer function.
+
+The template receives ``value``, this invocation as ``ctx``, its output
+as ``out``, and any extra names passed in ``context``. Template lookup
+follows the directories of the apps the command runs under.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"name"} type={"str"}>
+
+</PdxParameter>
+
+<PdxParameter name={"value"} type={"Any"}>
+
+</PdxParameter>
+
+<PdxParameter name={"context"} type={"Any"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"str"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> style [#style]
+
+</div>
+
+<PdxFunction name={"style"} definition={"def style(\n    text: str,\n    *,\n    color: str | None = None,\n    bold: bool = False,\n    dim: bool = False,\n    italic: bool = False,\n    underline: bool = False,\n) -> str"}>
+
+Style text with ANSI sequences, or leave it alone when colour is off.
+
+``color`` is a name (``red``, ``bright_cyan``, ...) or ``#rrggbb``.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"text"} type={"str"}>
+
+</PdxParameter>
+
+<PdxParameter name={"color"} type={"str | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"bold"} type={"bool"} value={"False"}>
+
+</PdxParameter>
+
+<PdxParameter name={"dim"} type={"bool"} value={"False"}>
+
+</PdxParameter>
+
+<PdxParameter name={"italic"} type={"bool"} value={"False"}>
+
+</PdxParameter>
+
+<PdxParameter name={"underline"} type={"bool"} value={"False"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"str"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> table [#table]
+
+</div>
+
+<PdxFunction name={"table"} definition={"def table(\n    columns: Sequence[str],\n    rows: Sequence[Sequence[Any]],\n    *,\n    title: str | None = None,\n    caption: str | None = None,\n) -> str"}>
+
+A table as text, laid out for this terminal: a title above its box, a caption as one row across it.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"columns"} type={"Sequence[str]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"rows"} type={"Sequence[Sequence[Any]]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"title"} type={"str | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"caption"} type={"str | None"} value={"None"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"str"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> tree [#tree]
+
+</div>
+
+<PdxFunction name={"tree"} definition={"def tree(value: Any) -> str"}>
+
+A nested mapping or sequence as a tree.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"value"} type={"Any"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"str"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+

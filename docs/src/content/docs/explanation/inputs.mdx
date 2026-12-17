@@ -1,0 +1,30 @@
+---
+title: Arguments, options, and settings
+description: Give each value the input role that matches how a user supplies it.
+---
+
+Narthex distinguishes command-line positionals, command-line flags, and application settings. The parameter's declaration tells Narthex which role it has.
+
+```python
+from narthex import App, Argument, Option
+
+app = App("greet")
+
+@app.cmd
+def greet(
+    name: str = Argument(help="Who to greet"),
+    *,
+    greeting: str = Option("Hello", help="What to say"),
+) -> str:
+    """Greet someone."""
+    return f"{greeting}, {name}!"
+```
+
+- `Argument` is supplied by position: `greet Ada`.
+- `Option` is supplied by a flag: `greet Ada --greeting Welcome`.
+- `Field` declares a setting on a settings model, rather than a parameter on one command.
+- `Depends` asks Narthex to provide an application service or dependency to the handler; it is not user input.
+
+Annotations drive conversion. `Option` and `Argument` can also declare defaults, environment variables, prompts, validators, and secret handling. A positional `Argument` cannot be made optional with a default; use an `Option` for an optional value.
+
+See [Inputs in the API reference](../reference/api-reference.md#inputs) for the complete rules and supported declarations.

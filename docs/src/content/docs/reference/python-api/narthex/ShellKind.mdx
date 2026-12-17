@@ -1,0 +1,302 @@
+---
+title: ShellKind
+_fumero: { kind: class }
+---
+
+
+
+
+
+The shells narthex writes completion scripts for, and what each one needs.
+
+Everything that differs between the shells is a method here, so a command
+only has to name a shell: ``detect`` finds the one the invocation runs
+under, ``convert`` turns a token into one, ``script`` and ``default_path``
+are its completion script and the place it loads it from, ``filename`` is
+what the script is called in a directory of scripts, and ``next_steps`` is
+what to tell the user once the script is written.
+
+
+
+
+
+
+
+## Attributes [#section-attributes]
+
+<PdxAttributes>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> bash [#bash]
+
+</div>
+
+
+<PdxAttribute name={"bash"} value={"'bash'"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> zsh [#zsh]
+
+</div>
+
+
+<PdxAttribute name={"zsh"} value={"'zsh'"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> fish [#fish]
+
+</div>
+
+
+<PdxAttribute name={"fish"} value={"'fish'"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> powershell [#powershell]
+
+</div>
+
+
+<PdxAttribute name={"powershell"} value={"'powershell'"} />
+
+
+</PdxAttributes>
+
+
+
+## Methods [#section-methods]
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> convert [#convert]
+
+</div>
+
+<PdxFunction name={"convert"} definition={"def convert(raw: str) -> ShellKind"}>
+
+The shell a token names: what ``Option(convert=...)`` uses.
+
+``cmd`` and ``sh`` are refused with the reason: they have no
+programmable completion, so there is no script to write for them.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"raw"} type={"str"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"ShellKind"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> default\_path [#default\_path]
+
+</div>
+
+<PdxFunction name={"default_path"} definition={"def default_path(app: str, *, env: Mapping[str, str], home: Path) -> Path"}>
+
+Where this shell loads the completion script of ``app`` from.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"app"} type={"str"}>
+
+</PdxParameter>
+
+<PdxParameter name={"env"} type={"Mapping[str, str]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"home"} type={"Path"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Path"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> detect [#detect]
+
+</div>
+
+<PdxFunction name={"detect"} definition={"def detect(ctx: AppContext[Any]) -> ShellKind"} links={{"AppContext": "/docs/reference/python-api/narthex/AppContext"}}>
+
+The shell this invocation runs under: the one ``$SHELL`` names. What ``Option(default_factory=...)`` uses.
+
+Without ``$SHELL``, a ``PSModulePath`` in the environment means
+PowerShell. Otherwise a usage error: which script to write cannot be
+guessed.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"ctx"} type={"AppContext[Any]"} links={{"AppContext": "/docs/reference/python-api/narthex/AppContext"}}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"ShellKind"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> filename [#filename]
+
+</div>
+
+<PdxFunction name={"filename"} definition={"def filename(app: str) -> str"}>
+
+What this shell's script is called in a directory of scripts: ``myapp.bash``, ``_myapp``, ``myapp.fish``, ``myapp.ps1``.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"app"} type={"str"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"str"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> names [#names]
+
+</div>
+
+<PdxFunction name={"names"} definition={"def names() -> str"}>
+
+Every shell, as it is typed: ``bash, zsh, fish, powershell``.
+
+
+
+
+
+
+<PdxReturns type={"str"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> next\_steps [#next\_steps]
+
+</div>
+
+<PdxFunction name={"next_steps"} definition={"def next_steps(target: Path) -> list[str]"}>
+
+What to tell the user once this shell's script is in ``target``.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"target"} type={"Path"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"list[str]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> script [#script]
+
+</div>
+
+<PdxFunction name={"script"} definition={"def script(app: str, *, overrides: Sequence[Path] = ()) -> str"}>
+
+The completion script of this shell for the command ``app``.
+
+It is the template ``shell/<shell>.j2`` with ``app``, the command as it
+is typed, and ``fn``, its name as a function name, which a dash or a
+dot cannot be part of. ``overrides`` are the directories an app
+declares with ``App(..., templates=...)``: a template of the same name
+in one of them is rendered instead.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"app"} type={"str"}>
+
+</PdxParameter>
+
+<PdxParameter name={"overrides"} type={"Sequence[Path]"} value={"()"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"str"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+

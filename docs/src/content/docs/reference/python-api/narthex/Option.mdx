@@ -1,0 +1,64 @@
+---
+title: Option
+_fumero: { kind: class }
+---
+
+
+
+
+
+Declare an option: a value typed after its ``--name``.
+
+The keywords are the ones ``Field`` takes. Written for a parameter that
+would be positional -- no default, not keyword-only, not a ``bool`` -- it is
+refused when the command is declared, naming ``Argument`` instead.
+
+
+
+## Constructor [#section-constructor-parameters]
+
+<PdxConstructor definition={"Option(\n    default: Any = UNSET,\n    *,\n    env: str | None = None,\n    prompt: str | None = None,\n    help: str | None = None,\n    secret: bool = False,\n    convert: Callable[[str], Any] | None = None,\n    validate: Callable[[Any], Any] | None = None,\n    default_factory: Callable[..., Any] | None = None,\n    complete: Callable[..., Any] | None = None,\n)"}>
+
+<PdxParameter name={"default"} type={"Any"} value={"UNSET"}>
+
+</PdxParameter>
+
+<PdxParameter name={"env"} type={"str | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"prompt"} type={"str | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"help"} type={"str | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"secret"} type={"bool"} value={"False"}>
+
+</PdxParameter>
+
+<PdxParameter name={"convert"} type={"Callable[[str], Any] | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"validate"} type={"Callable[[Any], Any] | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"default_factory"} type={"Callable[..., Any] | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"complete"} type={"Callable[..., Any] | None"} value={"None"}>
+
+</PdxParameter>
+
+</PdxConstructor>
+
+
+
+
+
+

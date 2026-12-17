@@ -1,0 +1,629 @@
+---
+title: Settings
+_fumero: { kind: class }
+---
+
+
+
+
+
+The settings model and how it is loaded.
+
+
+
+## Constructor [#section-constructor-parameters]
+
+<PdxConstructor definition={"Settings(\n    model: type[T],\n    *,\n    global_path: str | Path | None = None,\n    file_format: str = 'toml',\n)"}>
+
+<PdxParameter name={"model"} type={"type[T]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"global_path"} type={"str | Path | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"file_format"} type={"str"} value={"'toml'"}>
+
+</PdxParameter>
+
+</PdxConstructor>
+
+
+
+
+
+## Attributes [#section-attributes]
+
+<PdxAttributes>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> facts [#facts]
+
+</div>
+
+
+<PdxAttribute name={"facts"} type={"Facts | None"} value={"None"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> kind [#kind]
+
+</div>
+
+
+<PdxAttribute name={"kind"} type={"str"} value={"'settings'"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> model [#model]
+
+</div>
+
+
+<PdxAttribute name={"model"} value={"model"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> name [#name]
+
+</div>
+
+
+<PdxAttribute name={"name"} value={"getattr(model, '__name__', str(model))"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> global\_path [#global\_path]
+
+</div>
+
+
+<PdxAttribute name={"global_path"} value={"Path(global_path).expanduser() if global_path is not None else None"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> file\_format [#file\_format]
+
+</div>
+
+
+<PdxAttribute name={"file_format"} value={"file_format"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> suffix [#suffix]
+
+</div>
+
+
+<PdxAttribute name={"suffix"} type={"str"}>
+The suffix of the settings files: ``toml`` or ``yaml``.
+</PdxAttribute>
+
+
+</PdxAttributes>
+
+
+
+## Methods [#section-methods]
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> declarations [#declarations]
+
+</div>
+
+<PdxFunction name={"declarations"} definition={"def declarations() -> tuple[Setting, ...]"}>
+
+The settings the model declares, in the order the model declares them.
+
+
+
+
+
+
+<PdxReturns type={"tuple[Setting, ...]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> discover [#discover]
+
+</div>
+
+<PdxFunction name={"discover"} definition={"def discover(cwd: Path, *, app_name: str) -> Path | None"}>
+
+The local config file for ``cwd``, or ``None``.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"cwd"} type={"Path"}>
+
+</PdxParameter>
+
+<PdxParameter name={"app_name"} type={"str"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Path | None"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> field [#field]
+
+</div>
+
+<PdxFunction name={"field"} definition={"def field(key: str) -> Setting"}>
+
+One setting by name; an unknown name is a usage error.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"key"} type={"str"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Setting"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> fields [#fields]
+
+</div>
+
+<PdxFunction name={"fields"} definition={"def fields() -> dict[str, Any]"}>
+
+The IR fields that are this shape's own.
+
+
+
+
+
+
+<PdxReturns type={"dict[str, Any]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> from\_file [#from\_file]
+
+</div>
+
+<PdxFunction name={"from_file"} definition={"def from_file(f: Setting, raw: Any, path: Path) -> Any"}>
+
+One value read from a config file; it must be of the kind the type arrives as.
+
+A choice and a sequence say what is wrong themselves; anything else is
+the conversion of the type, or of the items of a sequence.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"f"} type={"Setting"}>
+
+</PdxParameter>
+
+<PdxParameter name={"raw"} type={"Any"}>
+
+</PdxParameter>
+
+<PdxParameter name={"path"} type={"Path"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Any"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> from\_text [#from\_text]
+
+</div>
+
+<PdxFunction name={"from_text"} definition={"def from_text(f: Setting, raw: str, what: str) -> Any"}>
+
+One value from the environment, ``--set`` or ``config set``: a string converted to the field's type.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"f"} type={"Setting"}>
+
+</PdxParameter>
+
+<PdxParameter name={"raw"} type={"str"}>
+
+</PdxParameter>
+
+<PdxParameter name={"what"} type={"str"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Any"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> group [#group]
+
+</div>
+
+<PdxFunction name={"group"} definition={"def group() -> CommandGroup[Any]"} links={{"CommandGroup": "/docs/reference/python-api/narthex/CommandGroup"}}>
+
+The built-in ``<app> config`` commands: the service's own command group.
+
+
+
+
+
+
+<PdxReturns type={"CommandGroup[Any]"} links={{"CommandGroup": "/docs/reference/python-api/narthex/CommandGroup"}}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> lint [#lint]
+
+</div>
+
+<PdxFunction name={"lint"} definition={"def lint(rules: RuleSet, at: LintAt) -> list[Finding]"}>
+
+What the rules find wrong with this shape.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"rules"} type={"RuleSet"}>
+
+</PdxParameter>
+
+<PdxParameter name={"at"} type={"LintAt"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"list[Finding]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> load [#load]
+
+</div>
+
+<PdxFunction name={"load"} definition={"def load(\n    *,\n    app_name: str,\n    env: Mapping[str, str],\n    cwd: Path,\n    overrides: Mapping[str, str],\n) -> T"}>
+
+The merged settings model.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"app_name"} type={"str"}>
+
+</PdxParameter>
+
+<PdxParameter name={"env"} type={"Mapping[str, str]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"cwd"} type={"Path"}>
+
+</PdxParameter>
+
+<PdxParameter name={"overrides"} type={"Mapping[str, str]"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"T"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> mask [#mask]
+
+</div>
+
+<PdxFunction name={"mask"} definition={"def mask(f: Setting, value: Any, *, reveal: bool = False) -> Any"}>
+
+The value as it may be shown: masked when the field is a secret.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"f"} type={"Setting"}>
+
+</PdxParameter>
+
+<PdxParameter name={"value"} type={"Any"}>
+
+</PdxParameter>
+
+<PdxParameter name={"reveal"} type={"bool"} value={"False"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Any"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> merge [#merge]
+
+</div>
+
+<PdxFunction name={"merge"} definition={"def merge(\n    *,\n    app_name: str,\n    env: Mapping[str, str],\n    cwd: Path,\n    overrides: Mapping[str, str],\n) -> tuple[dict[str, Any], dict[str, str]]"}>
+
+The merged values and, for each key, the layer it came from.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"app_name"} type={"str"}>
+
+</PdxParameter>
+
+<PdxParameter name={"env"} type={"Mapping[str, str]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"cwd"} type={"Path"}>
+
+</PdxParameter>
+
+<PdxParameter name={"overrides"} type={"Mapping[str, str]"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"tuple[dict[str, Any], dict[str, str]]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> problem [#problem]
+
+</div>
+
+<PdxFunction name={"problem"} definition={"def problem(message: str) -> Problem"}>
+
+One problem of this shape, located at its source when it has one.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"message"} type={"str"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Problem"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> problems [#problems]
+
+</div>
+
+<PdxFunction name={"problems"} definition={"def problems() -> list[Problem]"}>
+
+What is wrong with the model and the format.
+
+
+
+
+
+
+<PdxReturns type={"list[Problem]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> read [#read]
+
+</div>
+
+<PdxFunction name={"read"} definition={"def read(path: Path) -> dict[str, Any]"}>
+
+The settings in one config file.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"path"} type={"Path"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"dict[str, Any]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> to\_ir [#to\_ir]
+
+</div>
+
+<PdxFunction name={"to_ir"} definition={"def to_ir(*, base: Path | None = None, source: bool = False) -> dict[str, Any]"}>
+
+The settings as IR JSON: the model, the file format and every setting it declares.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"base"} type={"Path | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"source"} type={"bool"} value={"False"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"dict[str, Any]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> write [#write]
+
+</div>
+
+<PdxFunction name={"write"} definition={"def write(path: Path, values: Mapping[str, Any]) -> None"}>
+
+Write settings to a config file, creating its directory.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"path"} type={"Path"}>
+
+</PdxParameter>
+
+<PdxParameter name={"values"} type={"Mapping[str, Any]"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+
+</PdxFunction>
+

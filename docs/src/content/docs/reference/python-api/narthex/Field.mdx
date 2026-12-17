@@ -1,0 +1,79 @@
+---
+title: Field
+_fumero: { kind: class }
+---
+
+
+
+
+
+Declare a settings field -- and, in a handler, either kind of input.
+
+This is the name a settings model uses. A handler picks a side: ``Option``
+for a value typed after its flag, ``Argument`` for one typed by position.
+``Field`` still works in a handler, and the linter names it so a new one does
+not have to guess.
+
+``default`` is the initial value; without it the input is required.
+``prompt`` is the label the engine shows when the value is missing on a
+terminal, ``help`` the text in ``--help``, ``secret`` hides the value while
+it is typed and masks it in ``config`` output.
+``convert`` turns one raw value (a token, a typed line, a JSON string) into
+the value, in place of the conversion the annotation implies; ``validate``
+checks the final value. Either raises ``ValueError`` to refuse what it is
+given, which becomes a usage error.
+A positional input has no default to put ``Field(...)`` in, so it declares
+itself in its annotation: ``month: Annotated[str, Field(prompt="Month")]``.
+``default_factory`` provides the initial value when the input is not given.
+In a command it is resolved as a dependency is, so it may take the context;
+in a settings model it is a plain ``dataclasses`` factory.
+``complete`` offers the values a shell completes this input to: it takes
+the prefix being typed and returns values or ``(value, description)``
+pairs, and may take the context as its first argument. It is called only
+while a line is being completed, and never for a settings field.
+
+
+
+## Constructor [#section-constructor-parameters]
+
+<PdxConstructor definition={"Field(\n    default: Any = UNSET,\n    *,\n    prompt: str | None = None,\n    help: str | None = None,\n    secret: bool = False,\n    convert: Callable[[str], Any] | None = None,\n    validate: Callable[[Any], Any] | None = None,\n    default_factory: Callable[..., Any] | None = None,\n    complete: Callable[..., Any] | None = None,\n)"}>
+
+<PdxParameter name={"default"} type={"Any"} value={"UNSET"}>
+
+</PdxParameter>
+
+<PdxParameter name={"prompt"} type={"str | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"help"} type={"str | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"secret"} type={"bool"} value={"False"}>
+
+</PdxParameter>
+
+<PdxParameter name={"convert"} type={"Callable[[str], Any] | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"validate"} type={"Callable[[Any], Any] | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"default_factory"} type={"Callable[..., Any] | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"complete"} type={"Callable[..., Any] | None"} value={"None"}>
+
+</PdxParameter>
+
+</PdxConstructor>
+
+
+
+
+
+

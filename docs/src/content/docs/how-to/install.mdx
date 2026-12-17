@@ -1,0 +1,49 @@
+---
+title: Install Narthex
+description: Choose between the runtime library and the separate developer-tools distribution.
+---
+
+Narthex ships as two Python distributions with a one-way dependency: `narthex-tools` depends on `narthex` and provides the developer command.
+
+| Distribution | Provides | Install it when |
+| --- | --- | --- |
+| `narthex` | The runtime framework and public Python API. It does not provide the developer `narthex` command. | Your app imports Narthex, but you do not need project scaffolding or developer checks. |
+| `narthex-tools` | The `narthex` developer command, scaffolds, checks, and client generators. It installs the runtime and the extras its commands need. | You want to create, inspect, or generate code for a Narthex app. |
+
+## Install the runtime library
+
+```console
+$ python -m pip install narthex
+```
+
+Use this distribution when your app imports `narthex`. Install optional runtime integrations as extras; see [runtime extras](#optional-runtime-extras).
+
+## Install the developer command
+
+```console
+$ python -m pip install narthex-tools
+```
+
+This distribution brings in the `narthex` runtime and the extras its developer tools need, so one install gives you both packages.
+
+Create a starter project, then install that project's editable package:
+
+```console
+$ narthex new todobox
+$ cd todobox
+$ python -m pip install -e .
+```
+
+The generated app has a `todobox` command. Start with its help, then follow the [complete tutorial](../tutorials/ten-minute-cli.md) to add a file-backed command.
+
+## Optional runtime extras
+
+These extras belong to the `narthex` runtime distribution:
+
+- `narthex[agents]` installs the MCP SDK for running an app's `agents mcp` command.
+- `narthex[rich]` adds decorated terminal output; without it, Narthex uses its plain text layout.
+- `narthex[templates]` installs Jinja2 for text help and custom templates.
+
+The `narthex-tools` distribution installs the runtime extras its own commands need. For a runtime app, install only the extras that app uses.
+
+You do not need Node.js to build or run a Narthex app. Only the Fumadocs site needs Node.js.

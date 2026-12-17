@@ -1,0 +1,244 @@
+---
+title: narthex
+_fumero: { kind: module }
+---
+
+
+
+
+
+narthex: a CLI framework where the app is the source of truth.
+
+    from narthex import App, AppContext, Argument, Depends, Field, Option
+
+An ``App`` declares commands (``@app.cmd``), renderer functions for the text
+view of a data shape (``@app.renderer``; call ``ctx.render_template(...)`` to
+use a Jinja2 template), sub-apps (``app.include``), hooks that run around every command
+(``@app.before``, ``@app.after``), settings (``Settings``) and the agent
+surface (``Agent``). The engine parses with argparse, prompts for what is
+missing on a terminal, resolves ``Depends``, runs the handler and writes the
+records: text for a human, NDJSON under ``--json``, an MCP tool result under
+``<app> agents mcp``. ``<app> shell`` starts an interactive session, and
+``<app> shell install`` sets up completion for bash, zsh, fish and PowerShell.
+Rich lays out everything a human reads; ``App(..., output=...)`` takes another
+implementation of the ``Output`` port for an app that lays its text out itself.
+
+The packages behind it are the implementation:
+
+* ``core``      what an app declares (``core.declarations``: commands, hooks,
+                renderers, settings, groups), the command tree, the IR, errors, the
+                conversion of a token (``core.conversion``) and the text, JSON and
+                config-file form of a value (``core.codecs``)
+* ``settings``  the settings service: one model layered from defaults, files, the
+                environment and ``--set``, and the built-in ``config`` commands
+* ``runtime``   one invocation: the engine, argparse, ``Depends``, the context, the host
+* ``output``    what the reader gets: text laid out by Rich, JSON, help
+* ``agents``    what an agent sees: the agent service, the skill document, the MCP server
+* ``shell``     the terminal: the shell service, completion, the session
+* ``templating`` the template environment and registry for optional companion packages
+
+The separate ``narthex-tools`` distribution supplies the developer CLI; the runtime
+package never imports it. The three services — ``Settings``, ``Agent`` and ``Shell`` — are what the
+built-in ``config``, ``agents`` and ``shell`` groups are made of. A command
+takes one with ``Depends(get_settings)``, ``Depends(get_agent)`` or
+``Depends(get_shell)``, and ``app.dependency_overrides`` replaces it in tests.
+
+
+
+
+
+## Classes [#section-classes]
+
+<Cards className="[&_[data-card]>h3]:truncate [&_[data-card]>p]:line-clamp-3">
+
+<Card title={"Agent"} description={"The agent surface of an app: the server name and, optionally, the top-level names to expose."} href={"./Agent/"} />
+
+<Card title={"App"} description={"The application: a command group plus a context class, settings, an agent surface and a way to run it."} href={"./App/"} />
+
+<Card title={"AppContext"} description={"The per-invocation context. Subclass it and pass the subclass as ``App(ctx=...)``."} href={"./AppContext/"} />
+
+<Card title={"Argument"} description={"Declare an argument: a value typed by position."} href={"./Argument/"} />
+
+<Card title={"CommandGroup"} description={"A name, a help text, and what is declared under it."} href={"./CommandGroup/"} />
+
+<Card title={"Conflict"} description={"The current state does not allow the operation: exit 5."} href={"./Conflict/"} />
+
+<Card title={"Depends"} description={"``store: Store = Depends(get_store)``."} href={"./Depends/"} />
+
+<Card title={"Field"} description={"Declare a settings field -- and, in a handler, either kind of input."} href={"./Field/"} />
+
+<Card title={"NarthexError"} description={"Base class of the typed errors."} href={"./NarthexError/"} />
+
+<Card title={"NotFound"} description={"Something the command needs does not exist: exit 4."} href={"./NotFound/"} />
+
+<Card title={"Option"} description={"Declare an option: a value typed after its ``--name``."} href={"./Option/"} />
+
+<Card title={"Origin"} description={"Where one input's value came from."} href={"./Origin/"} />
+
+<Card title={"Outcome"} description={"How a command ended, as the after hooks see it."} href={"./Outcome/"} />
+
+<Card title={"OutputError"} description={"A value could not be encoded or rendered, or a renderer misbehaved: a bug, exit 1."} href={"./OutputError/"} />
+
+<Card title={"Refused"} description={"A gate said no: exit 3."} href={"./Refused/"} />
+
+<Card title={"Secret"} description={"A value that is redacted wherever it is printed, and read only by ``expose``."} href={"./Secret/"} />
+
+<Card title={"Settings"} description={"The settings model and how it is loaded."} href={"./Settings/"} />
+
+<Card title={"Shell"} description={"The terminal side of an app: what it completes, the scripts that install it, and its session."} href={"./Shell/"} />
+
+<Card title={"ShellKind"} description={"The shells narthex writes completion scripts for, and what each one needs."} href={"./ShellKind/"} />
+
+<Card title={"StartupError"} description={"The declarations do not build a valid command tree. Every problem is listed at once."} href={"./StartupError/"} />
+
+<Card title={"UsageError"} description={"Bad argv, a missing input or an invalid value: exit 2."} href={"./UsageError/"} />
+
+</Cards>
+
+
+
+## Attributes [#section-attributes]
+
+<PdxAttributes>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> codec [#codec]
+
+</div>
+
+
+<PdxAttribute name={"codec"} type={"Codecs"} value={"Codecs()"} />
+
+
+</PdxAttributes>
+
+
+
+## Functions [#section-functions]
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">func</span> get\_agent [#get\_agent]
+
+</div>
+
+<PdxFunction name={"get_agent"} definition={"def get_agent(ctx: AppContext[Any]) -> AgentPort"} links={{"AppContext": "/docs/reference/python-api/narthex/AppContext"}}>
+
+The agent service of the running app: what ``Depends(get_agent)`` provides.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"ctx"} type={"AppContext[Any]"} links={{"AppContext": "/docs/reference/python-api/narthex/AppContext"}}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"AgentPort"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">func</span> get\_host [#get\_host]
+
+</div>
+
+<PdxFunction name={"get_host"} definition={"def get_host(ctx: AppContext[Any]) -> Host"} links={{"AppContext": "/docs/reference/python-api/narthex/AppContext"}}>
+
+The host of this invocation: what ``Depends(get_host)`` provides.
+
+A command that needs the terminal itself, such as one that starts a server
+on the process's streams, asks for the host instead of reaching into the
+engine.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"ctx"} type={"AppContext[Any]"} links={{"AppContext": "/docs/reference/python-api/narthex/AppContext"}}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Host"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">func</span> get\_settings [#get\_settings]
+
+</div>
+
+<PdxFunction name={"get_settings"} definition={"def get_settings(ctx: Context) -> Settings[Any]"} links={{"Settings": "/docs/reference/python-api/narthex/Settings"}}>
+
+The settings service of the running app: what ``Depends(get_settings)`` provides.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"ctx"} type={"Context"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Settings[Any]"} links={{"Settings": "/docs/reference/python-api/narthex/Settings"}}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">func</span> get\_shell [#get\_shell]
+
+</div>
+
+<PdxFunction name={"get_shell"} definition={"def get_shell(ctx: AppContext[Any]) -> ShellPort"} links={{"AppContext": "/docs/reference/python-api/narthex/AppContext"}}>
+
+The shell service of the running app: what ``Depends(get_shell)`` provides.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"ctx"} type={"AppContext[Any]"} links={{"AppContext": "/docs/reference/python-api/narthex/AppContext"}}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"ShellPort"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+

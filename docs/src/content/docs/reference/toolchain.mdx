@@ -1,0 +1,51 @@
+---
+title: The narthex toolchain
+description: Commands for creating, checking, and inspecting Narthex apps.
+---
+
+The runtime framework and developer CLI are separate distributions. `narthex` provides the framework but not the developer command; `narthex-tools` supplies `narthex` and depends on the runtime and extras its commands need. Install `narthex-tools` with `python -m pip install narthex-tools` to get both.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `narthex new NAME` | Scaffold a new CLI project. |
+| `narthex add PATH` | Add a command module to an existing project. |
+| `narthex check [--target TARGET]` | Check declarations, documentation, and command source. |
+| `narthex commands [--target TARGET]` | List every command path in an app. |
+| `narthex ir [--target TARGET]` | Print the app's intermediate representation as JSON. |
+| `narthex docs [--out FILE]` | Generate a Markdown command reference from an app's intermediate representation. |
+| `narthex manifest [--check]` | Write or verify the app's serialized manifest. |
+| `narthex routes` | List command paths, flags, and source locations. |
+| `narthex deps` | Inspect command dependencies. |
+| `narthex explain -- LINE` | Explain how a command line would resolve without running the handler. |
+| `narthex run TARGET` | Run one command from another app in the current process. |
+| `narthex test` | Run the app project's pytest suite. |
+| `narthex clients` | Generate a Python, TypeScript, or Rust client from an app manifest. |
+| `narthex doctor` | Report toolchain and optional-package availability. |
+| `narthex version` | Print the installed Narthex version. |
+| `APP agents skill` | Print the skill document for an app's exposed commands. |
+| `APP agents mcp` | Serve an app's exposed commands as MCP tools over stdio. |
+| `APP shell` | Start an interactive session; piped lines run as a script. |
+| `APP shell completion SHELL` | Print a completion script for bash, zsh, fish, or PowerShell. |
+| `APP shell completions DIRECTORY` | Write completion scripts for every supported shell and a README. |
+| `APP shell install` / `uninstall` | Install or remove one shell's completion script. |
+
+The exact arguments and options are shown by `narthex --help` and each command's help. App
+subcommands are mounted by their services: `shell` is available by default, `agents` when an
+`Agent` is attached, and `config` when a `Settings` model is attached.
+
+`narthex clients` writes `client.py`, `client.ts`, or `client.rs` from its packaged Jinja templates. By default, the command generates a client. Set `codegen = false` in `pyproject.toml` to turn generation off:
+
+```toml
+[tool.narthex]
+codegen = false
+```
+
+Client generation needs Jinja2, which the `narthex-tools` distribution installs through the runtime `templates` extra. For a runtime app that only renders custom templates, install `narthex[templates]`. When Jinja2 is missing, the command reports the install hint instead of a traceback.
+
+## Output and safety options
+
+The toolchain supports common flags such as `--json`, `--table`, `--dry-run`, `--no-input`, `--yes`, `--set KEY=VALUE`, `--debug`, and `--no-color`. A command's own options depend on the app it loads.
+
+For runnable examples and explanations, see the [API guide](./api-reference.md). For exact signatures, types and defaults, browse the generated [Python API reference](./python-api/narthex/).

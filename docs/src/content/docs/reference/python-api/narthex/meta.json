@@ -1,0 +1,25 @@
+{
+  "pages": [
+    "Agent",
+    "App",
+    "AppContext",
+    "Argument",
+    "CommandGroup",
+    "Conflict",
+    "Depends",
+    "Field",
+    "NarthexError",
+    "NotFound",
+    "Option",
+    "Origin",
+    "Outcome",
+    "OutputError",
+    "Refused",
+    "Secret",
+    "Settings",
+    "Shell",
+    "ShellKind",
+    "StartupError",
+    "UsageError"
+  ]
+}

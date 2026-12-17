@@ -1,0 +1,40 @@
+---
+title: Expose commands over MCP
+description: Make selected app commands available as tools to an MCP client.
+---
+
+Narthex can serve app commands to an agent over the Model Context Protocol (MCP). The MCP surface is optional and uses the same handlers as the command line.
+
+## Install the extra
+
+```console
+$ python -m pip install 'narthex[agents]'
+```
+
+## Choose what the agent can see
+
+Attach an `Agent` to the app. Use `expose` to restrict the command paths available to the agent:
+
+```python
+from narthex import Agent, App, Option
+
+app = App("invoices", agent=Agent(expose=["invoice-list"]))
+
+@app.cmd
+def invoice_list(*, state: str = Option("open", help="Which invoices to list")) -> list[dict[str, str]]:
+    """List invoices."""
+    return [{"id": "inv-001", "state": state}]
+```
+
+The function remains the command implementation. Its typed inputs become the tool's inputs, and a tool call runs that same handler.
+
+## Inspect or serve the tools
+
+Run the app's skill command to see the description prepared for an agent, or run its MCP server over standard input and output:
+
+```console
+$ invoices agents skill
+$ invoices agents mcp
+```
+
+An MCP client launches `invoices agents mcp` as a process and speaks MCP over stdio. See the [Agent section of the API reference](../reference/api-reference.md#agent) for exposure and testing details.

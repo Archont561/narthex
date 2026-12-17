@@ -1,0 +1,58 @@
+---
+title: Depends
+_fumero: { kind: class }
+---
+
+
+
+
+
+``store: Store = Depends(get_store)``.
+
+
+
+## Constructor [#section-constructor-parameters]
+
+<PdxConstructor definition={"Depends(dependency: Callable[..., Any], *, use_cache: bool = True)"}>
+
+<PdxParameter name={"dependency"} type={"Callable[..., Any]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"use_cache"} type={"bool"} value={"True"}>
+
+</PdxParameter>
+
+</PdxConstructor>
+
+
+
+
+
+## Attributes [#section-attributes]
+
+<PdxAttributes>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> dependency [#dependency]
+
+</div>
+
+
+<PdxAttribute name={"dependency"} type={"Callable[..., Any]"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> use\_cache [#use\_cache]
+
+</div>
+
+
+<PdxAttribute name={"use_cache"} type={"bool"} />
+
+
+</PdxAttributes>
+
+

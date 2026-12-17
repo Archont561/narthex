@@ -1,0 +1,46 @@
+# narthex
+
+*A CLI framework where the app is the source of truth.*
+
+Declare a typed function, get a command. One declaration produces the parser, the
+help, the `--json` machine surface and the MCP tool an agent calls.
+
+```python
+from narthex import App, Option
+
+app = App("demo", help="A demo.")
+
+@app.cmd
+def invoice_list(*, state: str = Option("open", help="Which invoices")):
+    """List invoices."""
+    return [{"id": 1, "state": state}]
+```
+
+## Install
+
+Install the runtime for an app:
+
+```console
+$ python -m pip install narthex
+```
+
+Install the developer tools; this also installs the runtime:
+
+```console
+$ python -m pip install narthex-tools
+```
+
+These are separate distributions with a one-way dependency. `narthex` is the
+runtime library; `narthex-tools` provides the `narthex` developer command and
+depends on the runtime extras its CLI and generators need. Installing
+`narthex-tools` is enough to get both the framework and developer tools. The
+runtime has a small core and offers `templates`, `rich`, and `agents` extras for
+Jinja2, Rich, and the MCP SDK.
+
+## Status
+
+A prototype, and the version number says so. This package is Python only: there is
+no Rust core and no second frontend. What exists has tests and no known broken
+behaviour; what does not exist is not pretended.
+
+This file is generated from `templates/package-readme.md.j2`.

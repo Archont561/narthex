@@ -1,0 +1,156 @@
+---
+title: StartupError
+_fumero: { kind: class }
+---
+
+
+
+
+
+The declarations do not build a valid command tree. Every problem is listed at once.
+
+``errors`` is what the engine prints, one line per problem; ``problems``
+is the same list as ``Problem`` objects, with
+the path and the source location of each.
+
+
+
+## Constructor [#section-constructor-parameters]
+
+<PdxConstructor definition={"StartupError(errors: list[str], problems: list[Problem] | None = None)"}>
+
+<PdxParameter name={"errors"} type={"list[str]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"problems"} type={"list[Problem] | None"} value={"None"}>
+
+</PdxParameter>
+
+</PdxConstructor>
+
+
+
+
+
+## Attributes [#section-attributes]
+
+<PdxAttributes>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> kind [#kind]
+
+</div>
+
+
+<PdxAttribute name={"kind"} value={"'internal'"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> exit\_code [#exit\_code]
+
+</div>
+
+
+<PdxAttribute name={"exit_code"} value={"1"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> hint [#hint]
+
+</div>
+
+
+<PdxAttribute name={"hint"} value={"hint"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> errors [#errors]
+
+</div>
+
+
+<PdxAttribute name={"errors"} value={"errors"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> problems [#problems]
+
+</div>
+
+
+<PdxAttribute name={"problems"} value={"problems if problems is not None else [Problem(error) for error in errors]"} />
+
+
+</PdxAttributes>
+
+
+
+## Methods [#section-methods]
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> of [#of]
+
+</div>
+
+<PdxFunction name={"of"} definition={"def of(problems: Sequence[Problem]) -> StartupError"}>
+
+The failure of a list of problems.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"problems"} type={"Sequence[Problem]"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"StartupError"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> render [#render]
+
+</div>
+
+<PdxFunction name={"render"} definition={"def render(ctx: Any) -> str"}>
+
+The text of the ``error`` node of the failure tree in text mode.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"ctx"} type={"Any"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"str"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+

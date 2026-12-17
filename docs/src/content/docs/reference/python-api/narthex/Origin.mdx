@@ -1,0 +1,76 @@
+---
+title: Origin
+_fumero: { kind: class }
+---
+
+
+
+
+
+Where one input's value came from.
+
+``name`` is the input's name, as the handler declares it. ``secret`` says
+whether the value was a ``Secret``, so a consumer
+knows not to go looking for it even though there is nothing here to find.
+
+
+
+## Constructor [#section-constructor-parameters]
+
+<PdxConstructor definition={"Origin(name: str, source: Source, secret: bool = False)"}>
+
+<PdxParameter name={"name"} type={"str"}>
+
+</PdxParameter>
+
+<PdxParameter name={"source"} type={"Source"}>
+
+</PdxParameter>
+
+<PdxParameter name={"secret"} type={"bool"} value={"False"}>
+
+</PdxParameter>
+
+</PdxConstructor>
+
+
+
+
+
+## Attributes [#section-attributes]
+
+<PdxAttributes>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> name [#name]
+
+</div>
+
+
+<PdxAttribute name={"name"} type={"str"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> source [#source]
+
+</div>
+
+
+<PdxAttribute name={"source"} type={"Source"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> secret [#secret]
+
+</div>
+
+
+<PdxAttribute name={"secret"} type={"bool"} value={"False"} />
+
+
+</PdxAttributes>
+
+
