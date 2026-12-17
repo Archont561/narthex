@@ -7,6 +7,20 @@ The Narthex Python runtime framework
 A Python CLI framework where one typed declaration produces the parser, help, and
 machine-readable output. The runtime library is independent of the developer CLI.
 
+```python
+from narthex import App, Option
+
+app = App("demo", help="A demo.")
+
+@app.cmd
+def invoice_list(*, state: str = Option("open", help="Which invoices")):
+    """List invoices."""
+    return [{"id": 1, "state": state}]
+```
+
+`invoice_list` is now a subcommand with `--state`, a `--json` output mode, shell
+completion, and an MCP tool. Nothing was written twice, so nothing can disagree.
+
 ## Install
 
 Install the runtime for an app:
@@ -38,22 +52,8 @@ The separate `narthex-tools` distribution owns `narthex check`, `narthex new`,
 client generation, and the `narthex` console script. Imports flow from tools to
 runtime, never from runtime back to tools.
 
-## Project
+## Status
 
-- Workspace path: `packages/narthex`
-- Kind: `library`
-- Languages: `python`
-
-## Tasks
-
-- `build`
-- `check-tag`
-- `coverage`
-- `docs-check`
-- `docs-generate`
-- `goldens`
-- `imports`
-- `test`
-- `version`
-
-Run a task with `crossgrain run 'narthex:TASK'`, replacing `TASK` with one of the names above. See `crossgrain.toml` for commands and prerequisites.
+A prototype, and the version number says so. This package is Python only: there is
+no Rust core and no second frontend. What exists has tests and no known broken
+behaviour; what does not exist is not pretended.

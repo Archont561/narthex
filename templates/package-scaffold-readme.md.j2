@@ -1,4 +1,3 @@
-{% from "builtin/markdown.j2" import name_list %}
 # {{ project.name | markdown }}
 
 {% if project.description %}
@@ -10,6 +9,20 @@
 {% if project.name == "narthex" %}
 A Python CLI framework where one typed declaration produces the parser, help, and
 machine-readable output. The runtime library is independent of the developer CLI.
+
+```python
+from narthex import App, Option
+
+app = App("demo", help="A demo.")
+
+@app.cmd
+def invoice_list(*, state: str = Option("open", help="Which invoices")):
+    """List invoices."""
+    return [{"id": 1, "state": state}]
+```
+
+`invoice_list` is now a subcommand with `--state`, a `--json` output mode, shell
+completion, and an MCP tool. Nothing was written twice, so nothing can disagree.
 
 ## Install
 
@@ -60,27 +73,8 @@ console entry point. The runtime can also be installed by itself when an app doe
 not need the developer commands. Both distributions share a release version.
 {% endif %}
 
-## Project
+## Status
 
-- Workspace path: {{ project.root | code }}
-{% if project.kind %}
-- Kind: {{ project.kind | code }}
-{% endif %}
-{% if project.version %}
-- Version: {{ project.version | code }}
-{% endif %}
-{% if project.languages %}
-- Languages: {{ project.languages | map('code') | join(', ') }}
-{% endif %}
-{% if project.dependencies %}
-- Project dependencies: {{ project.dependencies | map('code') | join(', ') }}
-{% endif %}
-
-## Tasks
-
-{% if tasks %}
-{{ name_list(tasks | map(attribute='name') | list) }}
-Run a task with `crossgrain run '{{ project.name }}:TASK'`, replacing `TASK` with one of the names above. See `crossgrain.toml` for commands and prerequisites.
-{% else %}
-No project tasks are declared in `crossgrain.toml`.
-{% endif %}
+A prototype, and the version number says so. This package is Python only: there is
+no Rust core and no second frontend. What exists has tests and no known broken
+behaviour; what does not exist is not pretended.
