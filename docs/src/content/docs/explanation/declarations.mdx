@@ -1,0 +1,36 @@
+---
+title: One declaration, several surfaces
+description: How a typed Python function becomes a Narthex command.
+---
+
+In Narthex, the app is the source of truth. A command's name, help, inputs, and return value come from the function that implements it.
+
+```python
+from narthex import App, Option
+
+app = App("demo", help="A small example.")
+
+@app.cmd
+def invoice_list(*, state: str = Option("open", help="Which invoices to list")) -> list[dict[str, str]]:
+    """List invoices."""
+    return [{"id": "inv-001", "state": state}]
+```
+
+The declaration gives Narthex the details it needs:
+
+- `invoice_list` becomes the `invoice-list` command.
+- The docstring becomes the command's help summary.
+- The keyword-only `state` input becomes a flag with a default and help text.
+- The returned list of records is rendered for a person or serialized when `--json` is requested.
+
+The same app can also provide shell workflows and, when configured, expose selected commands as MCP tools. These are projections of the declaration, not separately maintained command definitions.
+
+## Check an app
+
+Use the toolchain to inspect the declarations and their source:
+
+```console
+$ narthex check --target demo:app
+```
+
+`narthex check` reports problems with declarations, documentation, or command source. The [toolchain reference](../reference/toolchain.mdx) lists other inspection commands.

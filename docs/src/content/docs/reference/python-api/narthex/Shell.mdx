@@ -1,0 +1,312 @@
+---
+title: Shell
+_fumero: { kind: class }
+---
+
+
+
+
+
+The terminal side of an app: what it completes, the scripts that install it, and its session.
+
+
+
+
+
+
+
+
+
+## Methods [#section-methods]
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> complete [#complete]
+
+</div>
+
+<PdxFunction name={"complete"} definition={"def complete(\n    root: App[Any],\n    words: Sequence[str],\n    *,\n    host: Host,\n    env: Mapping[str, str],\n    cwd: Path,\n) -> Completion"} links={{"App": "/docs/reference/python-api/narthex/App"}}>
+
+The completions for ``words``: the tokens after the command name, ending with the one being typed.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"root"} type={"App[Any]"} links={{"App": "/docs/reference/python-api/narthex/App"}}>
+
+</PdxParameter>
+
+<PdxParameter name={"words"} type={"Sequence[str]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"host"} type={"Host"}>
+
+</PdxParameter>
+
+<PdxParameter name={"env"} type={"Mapping[str, str]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"cwd"} type={"Path"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Completion"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> complete\_line [#complete\_line]
+
+</div>
+
+<PdxFunction name={"complete_line"} definition={"def complete_line(\n    root: App[Any],\n    words: Sequence[str],\n    *,\n    host: Host,\n    env: Mapping[str, str],\n    cwd: Path,\n) -> int"} links={{"App": "/docs/reference/python-api/narthex/App"}}>
+
+Write the directive and the completions for ``words`` to the host's stdout. It always succeeds.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"root"} type={"App[Any]"} links={{"App": "/docs/reference/python-api/narthex/App"}}>
+
+</PdxParameter>
+
+<PdxParameter name={"words"} type={"Sequence[str]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"host"} type={"Host"}>
+
+</PdxParameter>
+
+<PdxParameter name={"env"} type={"Mapping[str, str]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"cwd"} type={"Path"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"int"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> default\_path [#default\_path]
+
+</div>
+
+<PdxFunction name={"default_path"} definition={"def default_path(\n    kind: ShellKind,\n    app: str,\n    *,\n    env: Mapping[str, str],\n    home: Path,\n) -> Path"} links={{"ShellKind": "/docs/reference/python-api/narthex/ShellKind"}}>
+
+Where ``kind`` loads the completion script of ``app`` from.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"kind"} type={"ShellKind"} links={{"ShellKind": "/docs/reference/python-api/narthex/ShellKind"}}>
+
+</PdxParameter>
+
+<PdxParameter name={"app"} type={"str"}>
+
+</PdxParameter>
+
+<PdxParameter name={"env"} type={"Mapping[str, str]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"home"} type={"Path"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Path"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> group [#group]
+
+</div>
+
+<PdxFunction name={"group"} definition={"def group() -> CommandGroup[Any]"} links={{"CommandGroup": "/docs/reference/python-api/narthex/CommandGroup"}}>
+
+The built-in ``<app> shell`` commands: the service's own command group.
+
+
+
+
+
+
+<PdxReturns type={"CommandGroup[Any]"} links={{"CommandGroup": "/docs/reference/python-api/narthex/CommandGroup"}}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> script [#script]
+
+</div>
+
+<PdxFunction name={"script"} definition={"def script(kind: ShellKind, app: str, *, overrides: Sequence[Path] = ()) -> str"} links={{"ShellKind": "/docs/reference/python-api/narthex/ShellKind"}}>
+
+The completion script of the app named ``app`` for one shell, from the templates of ``overrides`` first.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"kind"} type={"ShellKind"} links={{"ShellKind": "/docs/reference/python-api/narthex/ShellKind"}}>
+
+</PdxParameter>
+
+<PdxParameter name={"app"} type={"str"}>
+
+</PdxParameter>
+
+<PdxParameter name={"overrides"} type={"Sequence[Path]"} value={"()"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"str"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> session [#session]
+
+</div>
+
+<PdxFunction name={"session"} definition={"def session(\n    root: App[Any],\n    *,\n    stdin: TextIO,\n    stdout: TextIO,\n    stderr: TextIO,\n    interactive: bool,\n    env: Mapping[str, str],\n    cwd: Path,\n) -> None"} links={{"App": "/docs/reference/python-api/narthex/App"}}>
+
+Read command lines and run them until ``exit``, ``quit`` or the end of input.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"root"} type={"App[Any]"} links={{"App": "/docs/reference/python-api/narthex/App"}}>
+
+</PdxParameter>
+
+<PdxParameter name={"stdin"} type={"TextIO"}>
+
+</PdxParameter>
+
+<PdxParameter name={"stdout"} type={"TextIO"}>
+
+</PdxParameter>
+
+<PdxParameter name={"stderr"} type={"TextIO"}>
+
+</PdxParameter>
+
+<PdxParameter name={"interactive"} type={"bool"}>
+
+</PdxParameter>
+
+<PdxParameter name={"env"} type={"Mapping[str, str]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"cwd"} type={"Path"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> target [#target]
+
+</div>
+
+<PdxFunction name={"target"} definition={"def target(\n    kind: ShellKind,\n    app: str,\n    path: str | None = None,\n    *,\n    cwd: Path,\n    env: Mapping[str, str],\n) -> Path"} links={{"ShellKind": "/docs/reference/python-api/narthex/ShellKind"}}>
+
+Where to write the completion script of ``app``: ``path`` under ``cwd``, or where ``kind`` loads it from.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"kind"} type={"ShellKind"} links={{"ShellKind": "/docs/reference/python-api/narthex/ShellKind"}}>
+
+</PdxParameter>
+
+<PdxParameter name={"app"} type={"str"}>
+
+</PdxParameter>
+
+<PdxParameter name={"path"} type={"str | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"cwd"} type={"Path"}>
+
+</PdxParameter>
+
+<PdxParameter name={"env"} type={"Mapping[str, str]"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Path"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+

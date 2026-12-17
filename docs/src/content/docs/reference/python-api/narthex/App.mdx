@@ -1,0 +1,954 @@
+---
+title: App
+_fumero: { kind: class }
+---
+
+
+
+
+
+The application: a command group plus a context class, settings, an agent surface and a way to run it.
+
+``App("myapp", help=..., ctx=Ctx, settings=Settings(Model), agent=Agent())``
+declares the root; ``App("invoice", help=...)`` declares a sub-app, which
+is mounted with ``app.include(invoice)``. Everything a
+``CommandGroup`` declares is declared the same way
+here: ``@app.cmd``, ``@app.renderer``, ``@app.before``, ``@app.after`` and
+``app.include``.
+
+``settings`` and ``agent`` are the services of those names, mounted as the
+``config`` and ``agents`` groups when they are given; ``shell`` is the shell
+service, which every app has.
+
+``templates`` are directories searched before the built-in templates of
+the framework, for the help, the completion scripts, the skill document,
+the templates renderer functions call with ``ctx.render_template(...)``,
+and the files ``narthex new`` writes: a file of the same name in one of
+them is rendered instead. The skill document override is
+``agents/templates/Skill.md.j2``. A relative directory is relative to the
+working directory of the process.
+
+``output`` is what lays out the text a human reads: ``RichOutput()`` from
+``narthex.output.rich``, which draws every table, tree and style with Rich.
+Another implementation of the ``Output`` port is given here.
+
+``help_template`` is the Jinja2 template the help is rendered with, for
+this app and for everything under it: ``output/help.txt.j2`` unless
+this app or one it is mounted in names another. It is looked up in the
+``templates`` directories first, then among the built-in ones.
+
+
+
+## Constructor [#section-constructor-parameters]
+
+<PdxConstructor definition={"App(\n    name: str,\n    *,\n    version: str = '',\n    help: str = '',\n    ctx: type[CtxT] | None = None,\n    settings: Settings[Any] | None = None,\n    agent: AgentPort | None = None,\n    shell: ShellPort | None = None,\n    mcp: bool | None = None,\n    templates: str | Path | Iterable[str | Path] = (),\n    output: Output | None = None,\n    help_template: str | None = None,\n)"} links={{"Settings": "/docs/reference/python-api/narthex/Settings"}}>
+
+<PdxParameter name={"name"} type={"str"}>
+
+</PdxParameter>
+
+<PdxParameter name={"version"} type={"str"} value={"''"}>
+
+</PdxParameter>
+
+<PdxParameter name={"help"} type={"str"} value={"''"}>
+
+</PdxParameter>
+
+<PdxParameter name={"ctx"} type={"type[CtxT] | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"settings"} type={"Settings[Any] | None"} value={"None"} links={{"Settings": "/docs/reference/python-api/narthex/Settings"}}>
+
+</PdxParameter>
+
+<PdxParameter name={"agent"} type={"AgentPort | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"shell"} type={"ShellPort | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"mcp"} type={"bool | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"templates"} type={"str | Path | Iterable[str | Path]"} value={"()"}>
+
+</PdxParameter>
+
+<PdxParameter name={"output"} type={"Output | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"help_template"} type={"str | None"} value={"None"}>
+
+</PdxParameter>
+
+</PdxConstructor>
+
+
+
+
+
+## Attributes [#section-attributes]
+
+<PdxAttributes>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> name [#name]
+
+</div>
+
+
+<PdxAttribute name={"name"} value={"name"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> facts [#facts]
+
+</div>
+
+
+<PdxAttribute name={"facts"} type={"Facts | None"} value={"None"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> help [#help]
+
+</div>
+
+
+<PdxAttribute name={"help"} value={"help"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> mcp [#mcp]
+
+</div>
+
+
+<PdxAttribute name={"mcp"} value={"mcp"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> builtin [#builtin]
+
+</div>
+
+
+<PdxAttribute name={"builtin"} value={"builtin"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> declarations [#declarations]
+
+</div>
+
+
+<PdxAttribute name={"declarations"} value={"Declarations()"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> is\_ctx [#is\_ctx]
+
+</div>
+
+
+<PdxAttribute name={"is_ctx"} value={"staticmethod(is_context)"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> kind [#kind]
+
+</div>
+
+
+<PdxAttribute name={"kind"} type={"str"} value={"'app'"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> version [#version]
+
+</div>
+
+
+<PdxAttribute name={"version"} value={"version"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> ctx\_type [#ctx\_type]
+
+</div>
+
+
+<PdxAttribute name={"ctx_type"} type={"type[CtxT]"} value={"ctx if ctx is not None else cast('type[CtxT]', AppContext[Any])"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> settings [#settings]
+
+</div>
+
+
+<PdxAttribute name={"settings"} value={"settings"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> agent [#agent]
+
+</div>
+
+
+<PdxAttribute name={"agent"} value={"agent"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> shell [#shell]
+
+</div>
+
+
+<PdxAttribute name={"shell"} type={"ShellPort"} value={"shell if shell is not None else Shell()"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> output [#output]
+
+</div>
+
+
+<PdxAttribute name={"output"} type={"Output"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> help\_template [#help\_template]
+
+</div>
+
+
+<PdxAttribute name={"help_template"} type={"str | None"} value={"help_template"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> templates [#templates]
+
+</div>
+
+
+<PdxAttribute name={"templates"} type={"tuple[Path, ...]"} value={"(Path(templates),) if isinstance(templates, (str, Path)) else tuple(Path(item) for item in templates)"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> dependency\_overrides [#dependency\_overrides]
+
+</div>
+
+
+<PdxAttribute name={"dependency_overrides"} type={"dict[Callable[..., Any], Callable[..., Any]]"} value={"{}"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> clock [#clock]
+
+</div>
+
+
+<PdxAttribute name={"clock"} type={"Callable[[], datetime]"} value={"datetime.now"} />
+
+
+</PdxAttributes>
+
+
+
+## Methods [#section-methods]
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> after [#after]
+
+</div>
+
+<PdxFunction name={"after"} definition={"def after(fn: Callable[..., Any]) -> Callable[..., Any]"}>
+
+Register a hook that runs after every command of this group and of the groups under it.
+
+``@group.after`` on ``def hook(ctx: Ctx, outcome: Outcome) -> None``. The
+hook may be ``async def``. It runs whether the command succeeded, failed
+or was refused by a before hook, and sees the records, the exit code and
+the error. After hooks run from the innermost group outwards.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"fn"} type={"Callable[..., Any]"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Callable[..., Any]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> ainvoke [#ainvoke]
+
+</div>
+
+<PdxFunction name={"ainvoke"} definition={"def ainvoke(\n    argv: Sequence[str],\n    *,\n    stdout: TextIO | None = None,\n    stderr: TextIO | None = None,\n    stdin: TextIO | None = None,\n    env: Mapping[str, str] | None = None,\n    cwd: str | Path | None = None,\n    interactive: bool | None = None,\n    tty: bool | None = None,\n) -> tuple[int, list[Any]]"}>
+
+``invoke`` for an async caller: it runs on the caller's event loop.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"argv"} type={"Sequence[str]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"stdout"} type={"TextIO | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"stderr"} type={"TextIO | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"stdin"} type={"TextIO | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"env"} type={"Mapping[str, str] | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"cwd"} type={"str | Path | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"interactive"} type={"bool | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"tty"} type={"bool | None"} value={"None"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"tuple[int, list[Any]]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> before [#before]
+
+</div>
+
+<PdxFunction name={"before"} definition={"def before(fn: Callable[..., Any]) -> Callable[..., Any]"}>
+
+Register a hook that runs before every command of this group and of the groups under it.
+
+``@group.before`` on ``def hook(ctx: Ctx) -> None``. The hook may be
+``async def``. It runs after the settings are loaded and before any
+input is asked for, so raising in it refuses the command before a
+prompt. A hook of the root group runs before one of a sub-group.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"fn"} type={"Callable[..., Any]"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Callable[..., Any]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> cmd [#cmd]
+
+</div>
+
+<PdxFunction name={"cmd"} definition={"def cmd(name: Any = UNSET, *, mcp: bool | None = None) -> Any"}>
+
+Register a command. The decorated function is returned unchanged.
+
+``@group.cmd`` and ``@group.cmd()`` name the command after the function;
+``@group.cmd("close")`` names it; ``@group.cmd("")`` makes the group
+itself a command. ``mcp=False`` hides it from agents, ``mcp=True``
+exposes a command under a hidden group.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"name"} type={"Any"} value={"UNSET"}>
+
+</PdxParameter>
+
+<PdxParameter name={"mcp"} type={"bool | None"} value={"None"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Any"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> declare [#declare]
+
+</div>
+
+<PdxFunction name={"declare"} definition={"def declare(thing: Registrable) -> None"}>
+
+Declare one shape under this group: a command, a hook, a renderer.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"thing"} type={"Registrable"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> document [#document]
+
+</div>
+
+<PdxFunction name={"document"} definition={"def document(\n    *,\n    base: Path | None = None,\n    source: bool = False,\n    strict: bool = False,\n) -> dict[str, Any]"}>
+
+The whole app as data, the way ``ir`` writes it, and never a failure.
+
+An app that does not build is described by its name and its
+``problems``: the declaration problems the engine reports, the problems
+of its agent surface included. ``base`` makes file names relative to
+that directory; ``source`` adds the source of each function.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"base"} type={"Path | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"source"} type={"bool"} value={"False"}>
+
+</PdxParameter>
+
+<PdxParameter name={"strict"} type={"bool"} value={"False"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"dict[str, Any]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> fields [#fields]
+
+</div>
+
+<PdxFunction name={"fields"} definition={"def fields() -> dict[str, Any]"}>
+
+The IR fields that are this shape's own.
+
+
+
+
+
+
+<PdxReturns type={"dict[str, Any]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> include [#include]
+
+</div>
+
+<PdxFunction name={"include"} definition={"def include(\n    group: CommandGroup[Any],\n    *,\n    name: str | None = None,\n    flatten: bool = False,\n) -> None"} links={{"CommandGroup": "/docs/reference/python-api/narthex/CommandGroup"}}>
+
+Mount a sub-group under this one, as ``name`` or under its own name.
+
+The same group may be mounted more than once under different names. The
+hooks of this group run for the sub-group's commands too, around the
+sub-group's own.
+
+``flatten=True`` splices the commands and child groups into this group:
+the mounted group's name and node do not appear in the command tree or
+IR. Only a plain, namespace-only ``CommandGroup`` can be flattened: it
+cannot declare its own command, hooks, renderers or an MCP visibility
+policy. The group help does not appear. A flattened command or child
+group that collides with a sibling fails at startup and names both declarations.
+``name`` has no effect when ``flatten=True``.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"group"} type={"CommandGroup[Any]"} links={{"CommandGroup": "/docs/reference/python-api/narthex/CommandGroup"}}>
+
+</PdxParameter>
+
+<PdxParameter name={"name"} type={"str | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"flatten"} type={"bool"} value={"False"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> invoke [#invoke]
+
+</div>
+
+<PdxFunction name={"invoke"} definition={"def invoke(\n    argv: Sequence[str],\n    *,\n    stdout: TextIO | None = None,\n    stderr: TextIO | None = None,\n    stdin: TextIO | None = None,\n    env: Mapping[str, str] | None = None,\n    cwd: str | Path | None = None,\n    interactive: bool | None = None,\n    tty: bool | None = None,\n) -> tuple[int, list[Any]]"}>
+
+Run one command line in-process and return ``(exit_code, records)``.
+
+With no streams nothing is written to the terminal: output, console lines
+and errors go to in-memory buffers, and ``tty`` defaults to true because a
+caller holding the buffers is reading them. A caller that gave a real pipe
+gets a pipe: then it is sniffed. ``interactive`` forces prompts on or off;
+by default they follow the streams.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"argv"} type={"Sequence[str]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"stdout"} type={"TextIO | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"stderr"} type={"TextIO | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"stdin"} type={"TextIO | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"env"} type={"Mapping[str, str] | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"cwd"} type={"str | Path | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"interactive"} type={"bool | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"tty"} type={"bool | None"} value={"None"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"tuple[int, list[Any]]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> ir [#ir]
+
+</div>
+
+<PdxFunction name={"ir"} definition={"def ir(*, strict: bool = False) -> dict[str, Any]"}>
+
+The whole app as JSON-serializable data: apps, commands, inputs, hooks, renderers, settings.
+
+What ``document`` writes for an app that builds. An app that does
+not build is a ``StartupError``, as it is
+when it is run.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"strict"} type={"bool"} value={"False"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"dict[str, Any]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> lint [#lint]
+
+</div>
+
+<PdxFunction name={"lint"} definition={"def lint(rules: RuleSet, at: LintAt) -> list[Finding]"}>
+
+What the rules find wrong with this shape.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"rules"} type={"RuleSet"}>
+
+</PdxParameter>
+
+<PdxParameter name={"at"} type={"LintAt"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"list[Finding]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> new\_context [#new\_context]
+
+</div>
+
+<PdxFunction name={"new_context"} definition={"def new_context() -> CtxT"}>
+
+A new context of the app's class, unbound.
+
+
+
+
+
+
+<PdxReturns type={"CtxT"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> problem [#problem]
+
+</div>
+
+<PdxFunction name={"problem"} definition={"def problem(message: str) -> Problem"}>
+
+One problem of this shape, located at its source when it has one.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"message"} type={"str"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Problem"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> problems [#problems]
+
+</div>
+
+<PdxFunction name={"problems"} definition={"def problems() -> list[Problem]"}>
+
+What is wrong with the app itself and with what is declared under it.
+
+
+
+
+
+
+<PdxReturns type={"list[Problem]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> renderer [#renderer]
+
+</div>
+
+<PdxFunction name={"renderer"} definition={"def renderer(\n    shape: type[T],\n) -> Callable[[Callable[[CtxT, T], str]], Callable[[CtxT, T], str]]"}>
+
+Register a function as the text view of one data shape; see ``Renderer``.
+
+The function takes ``(ctx, value)`` and returns text. It can render a
+template with ``ctx.render_template("invoice.txt.j2", value=value)``
+or build custom text itself.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"shape"} type={"type[T]"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Callable[[Callable[[CtxT, T], str]], Callable[[CtxT, T], str]]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> renderer\_for [#renderer\_for]
+
+</div>
+
+<PdxFunction name={"renderer_for"} definition={"def renderer_for(key: Any) -> Renderer | None"}>
+
+The renderer this group declared for ``key``; the nearest group wins, so the caller asks inside out.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"key"} type={"Any"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"Renderer | None"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> run [#run]
+
+</div>
+
+<PdxFunction name={"run"} definition={"def run(argv: Sequence[str] | None = None) -> NoReturn"}>
+
+Run the CLI on the real streams and exit with its code.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"argv"} type={"Sequence[str] | None"} value={"None"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"NoReturn"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> to\_ir [#to\_ir]
+
+</div>
+
+<PdxFunction name={"to_ir"} definition={"def to_ir(\n    *,\n    base: Path | None = None,\n    source: bool = False,\n    inherited: tuple[tuple[CommandHook, ...], tuple[CommandHook, ...]] = ((), ()),\n) -> dict[str, Any]"}>
+
+The app as IR fields, its settings included.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"base"} type={"Path | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"source"} type={"bool"} value={"False"}>
+
+</PdxParameter>
+
+<PdxParameter name={"inherited"} type={"tuple[tuple[CommandHook, ...], tuple[CommandHook, ...]]"} value={"((), ())"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"dict[str, Any]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> tree [#tree]
+
+</div>
+
+<PdxFunction name={"tree"} definition={"def tree() -> Node"}>
+
+The command tree of the app: every declaration resolved, the built-in groups mounted.
+
+Every declaration problem is raised at once, as a
+``StartupError``. The tree is built once and
+kept until something is declared.
+
+
+
+
+
+
+<PdxReturns type={"Node"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+

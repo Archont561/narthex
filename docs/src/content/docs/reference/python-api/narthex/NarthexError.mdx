@@ -1,0 +1,108 @@
+---
+title: NarthexError
+_fumero: { kind: class }
+---
+
+
+
+
+
+Base class of the typed errors.
+
+``exit_code`` is the CLI exit status; 0, 2, 130 and 141 belong to the engine,
+and a subclass that takes one of them is refused when it is declared.
+``hint`` adds a ``hint`` node after the ``error`` node. ``render(ctx)`` may
+be overridden to take over the text of the ``error`` node; JSON output and
+MCP keep using ``message``.
+
+
+
+## Constructor [#section-constructor-parameters]
+
+<PdxConstructor definition={"NarthexError(message: str, *, hint: str | None = None)"}>
+
+<PdxParameter name={"message"} type={"str"}>
+
+</PdxParameter>
+
+<PdxParameter name={"hint"} type={"str | None"} value={"None"}>
+
+</PdxParameter>
+
+</PdxConstructor>
+
+
+
+
+
+## Attributes [#section-attributes]
+
+<PdxAttributes>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> kind [#kind]
+
+</div>
+
+
+<PdxAttribute name={"kind"} value={"'internal'"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> exit\_code [#exit\_code]
+
+</div>
+
+
+<PdxAttribute name={"exit_code"} value={"1"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> hint [#hint]
+
+</div>
+
+
+<PdxAttribute name={"hint"} value={"hint"} />
+
+
+</PdxAttributes>
+
+
+
+## Methods [#section-methods]
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> render [#render]
+
+</div>
+
+<PdxFunction name={"render"} definition={"def render(ctx: Any) -> str"}>
+
+The text of the ``error`` node of the failure tree in text mode.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"ctx"} type={"Any"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"str"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+

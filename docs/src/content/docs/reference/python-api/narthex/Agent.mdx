@@ -1,0 +1,186 @@
+---
+title: Agent
+_fumero: { kind: class }
+---
+
+
+
+
+
+The agent surface of an app: the server name and, optionally, the top-level names to expose.
+
+
+
+## Constructor [#section-constructor-parameters]
+
+<PdxConstructor definition={"Agent(*, name: str | None = None, expose: Sequence[str] | None = None)"}>
+
+<PdxParameter name={"name"} type={"str | None"} value={"None"}>
+
+</PdxParameter>
+
+<PdxParameter name={"expose"} type={"Sequence[str] | None"} value={"None"}>
+
+</PdxParameter>
+
+</PdxConstructor>
+
+
+
+
+
+## Attributes [#section-attributes]
+
+<PdxAttributes>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> name [#name]
+
+</div>
+
+
+<PdxAttribute name={"name"} value={"name"} />
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> expose [#expose]
+
+</div>
+
+
+<PdxAttribute name={"expose"} value={"tuple(expose) if expose is not None else None"} />
+
+
+</PdxAttributes>
+
+
+
+## Methods [#section-methods]
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> group [#group]
+
+</div>
+
+<PdxFunction name={"group"} definition={"def group() -> CommandGroup[Any]"} links={{"CommandGroup": "/docs/reference/python-api/narthex/CommandGroup"}}>
+
+The built-in ``<app> agents`` commands: the service's own command group.
+
+
+
+
+
+
+<PdxReturns type={"CommandGroup[Any]"} links={{"CommandGroup": "/docs/reference/python-api/narthex/CommandGroup"}}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> problems [#problems]
+
+</div>
+
+<PdxFunction name={"problems"} definition={"def problems(node: Node) -> list[str]"}>
+
+The declaration errors of the agent surface of the command tree ``node``.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"node"} type={"Node"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"list[str]"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> server [#server]
+
+</div>
+
+<PdxFunction name={"server"} definition={"def server(\n    root: App[Any],\n    *,\n    stderr: TextIO,\n    env: Mapping[str, str],\n    cwd: Path,\n) -> McpServer"} links={{"App": "/docs/reference/python-api/narthex/App"}}>
+
+An MCP server for the exposed commands of ``root``; its log goes to ``stderr``.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"root"} type={"App[Any]"} links={{"App": "/docs/reference/python-api/narthex/App"}}>
+
+</PdxParameter>
+
+<PdxParameter name={"stderr"} type={"TextIO"}>
+
+</PdxParameter>
+
+<PdxParameter name={"env"} type={"Mapping[str, str]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"cwd"} type={"Path"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"McpServer"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> skill [#skill]
+
+</div>
+
+<PdxFunction name={"skill"} definition={"def skill(root: App[Any]) -> str"} links={{"App": "/docs/reference/python-api/narthex/App"}}>
+
+The skill document: what an agent reads about the app.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"root"} type={"App[Any]"} links={{"App": "/docs/reference/python-api/narthex/App"}}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"str"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
