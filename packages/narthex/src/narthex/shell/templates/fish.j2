@@ -1,0 +1,19 @@
+{% import "shell/header.j2" as header -%}
+{{ header.generated(app, "fish", "fish", "where fish loads it from") }}
+
+function __{{ fn }}_complete
+    set -l tokens (commandline --tokens-raw --current-process --cut-at-cursor)
+    set -l args $tokens[2..-1]
+    set -a args "$(commandline --current-token --cut-at-cursor)"
+    set -l lines (command {{ app }} __complete $args 2>/dev/null)
+    # the first line is the directive; the rest are the candidates
+    if test (count $lines) -gt 1
+        printf '%s\n' $lines[2..-1]
+    end
+    # `:file` lets fish complete file names, `:none` stops it
+    if test "$lines[1]" = ":file"; and functions -q __fish_complete_path
+        __fish_complete_path
+    end
+end
+
+complete -c {{ app }} -f -a '(__{{ fn }}_complete)'

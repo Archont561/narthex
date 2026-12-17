@@ -1,0 +1,32 @@
+{% import "shell/header.j2" as header -%}
+#compdef {{ app }}
+{{ header.generated(app, "zsh", "zsh", "as `~/.zfunc/_" ~ app ~ "`") }}
+
+_{{ fn }}() {
+    local -a args lines values displays
+    if (( CURRENT > 1 )); then
+        args=("${(@)words[2,CURRENT]}")
+    else
+        args=("")
+    fi
+    lines=("${(@f)$(command {{ app }} __complete "${args[@]}" 2>/dev/null)}")
+    lines=("${(@)lines:#}")
+{% raw %}    (( ${#lines} )) || return 0{% endraw +%}
+    # the first line is the directive: `:file` lets zsh complete file names, `:none` stops it
+    if [[ ${lines[1]} == ":file" ]]; then
+        _files
+    fi
+    local line value description
+    local -i width=0
+    for line in "${(@)lines[2,-1]}"; do
+        value="${line%%$'\t'*}"
+        description=""
+        [[ $line == *$'\t'* ]] && description="${line#*$'\t'}"
+{% raw %}        (( ${#value} > width )) && width=${#value}{% endraw +%}
+        values+=("$value")
+        displays+=("${(r:$width:)value}  ${description}")
+    done
+{% raw %}    (( ${#values} )) && compadd -d displays -l -a values{% endraw +%}
+    return 0
+}
+compdef _{{ fn }} {{ app }}
