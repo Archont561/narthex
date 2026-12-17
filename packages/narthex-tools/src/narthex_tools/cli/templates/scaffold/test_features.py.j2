@@ -1,0 +1,43 @@
+"""The scenarios in ``features/``, as pytest tests, and the sentences they are written with.
+
+One scenario per test, named after the scenario and its row, so a failure names
+the line it came from. Each one runs a command line in-process and looks at the
+exit code and the output, which is what a person or a script would see.
+
+Add a step here when a scenario needs to say something these cannot.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from pytest_bdd import parsers, scenarios, then, when
+
+from narthex.testing import run
+
+from {{ package }}.cli import app
+
+# Named in full rather than found: this module is in tests/, the scenario is not,
+# and the base directory is resolved again when each test is defined.
+FEATURES = Path(__file__).parent.parent / "features"
+
+scenarios("hello.feature", features_base_dir=str(FEATURES))
+
+
+@when(parsers.parse('I run "{line}"'), target_fixture="result")
+def run_a_line(line: str) -> Any:
+    """Run one command line of the tool, as a person types it after its name."""
+    return run(app, *line.split())
+
+
+@then(parsers.parse("the exit code is {code:d}"))
+def the_exit_code_is(result: Any, code: int) -> None:
+    """The command line succeeded, or failed the way the scenario says."""
+    assert result.code == code, result.err
+
+
+@then(parsers.parse('the output is "{text}"'))
+def the_output_is(result: Any, text: str) -> None:
+    """The command wrote exactly this, and no more."""
+    assert result.out.strip() == text

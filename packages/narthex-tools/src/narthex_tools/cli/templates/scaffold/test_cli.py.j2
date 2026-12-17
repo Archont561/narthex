@@ -1,0 +1,22 @@
+"""The commands of {{ name }}.
+
+    python -m unittest discover -s tests
+"""
+
+import unittest
+
+from {{ package }}.cli import app
+
+
+class Commands(unittest.TestCase):
+    def test_hello_greets_the_world(self) -> None:
+        code, records = app.invoke(["hello"])
+        self.assertEqual((code, records), (0, ["Hello, world!"]))
+
+    def test_hello_takes_a_name(self) -> None:
+        code, records = app.invoke(["hello", "--name", "Ada"])
+        self.assertEqual((code, records), (0, ["Hello, Ada!"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

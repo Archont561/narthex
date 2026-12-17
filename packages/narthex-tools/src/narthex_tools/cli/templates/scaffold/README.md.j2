@@ -1,0 +1,39 @@
+# {{ name }}
+
+Say what this tool does in one line.
+
+## Run it
+
+    python -m venv .venv && . .venv/bin/activate
+    pip install -e .            # narthex must be installed too
+    {{ name }} hello --name Ada
+    {{ name }} --help
+    {{ name }} shell              # an interactive session, with completion
+
+Without installing anything: `PYTHONPATH=src python -m {{ package }} hello`.
+
+## Develop it
+
+    pip install -e ".[test]"
+    pytest                        # the unit tests and the scenarios
+    pytest tests/test_cli.py      # the unit tests alone
+    pytest tests/test_features.py # the scenarios alone
+    narthex check                 # the declarations, the agent surface, the documentation
+    narthex commands              # every command path
+
+## The layout
+
+    src/{{ package }}/cli.py       every command, declared with @app.cmd
+    tests/test_cli.py         the unit tests, one per command
+    tests/test_features.py    binds the scenarios, and the sentences they use
+    features/hello.feature    the same behaviour, in words
+
+`features/` holds the scenarios, which a reader can follow without knowing
+Python. `tests/test_features.py` is what makes them tests: it reads every file
+in `features/`, gives each scenario a test named after it, and defines the
+sentences those scenarios are written with. A scenario that needs a new
+sentence gets it there.
+
+Nothing in `src/` is reached by reaching around the app: a test runs a command
+line through `narthex.testing.run` and looks at the exit code, the output and
+the records, which is what a person or a script would see.

@@ -1,0 +1,13 @@
+Feature: the hello command
+  The tool has one command, which greets whoever it is given. The scenarios are
+  the shape a real one takes: a line to run, then what came back.
+
+  Scenario: it greets the world when it is given nothing
+    When I run "hello"
+    Then the exit code is 0
+    And the output is "Hello, world!"
+
+  Scenario: it greets the name it is given
+    When I run "hello --name Ada"
+    Then the exit code is 0
+    And the output is "Hello, Ada!"
