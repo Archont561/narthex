@@ -1,0 +1,212 @@
+name: publish
+
+on:
+  push:
+    tags: ["v*"]
+
+# All jobs start read-only. OIDC and release-write access are granted only to
+# the jobs whose single purpose requires them.
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check-tag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: the tagged commit must be reachable from the default branch
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git fetch --no-tags origin "+refs/heads/$DEFAULT_BRANCH:refs/remotes/origin/$DEFAULT_BRANCH"
+          git merge-base --is-ancestor "$RELEASE_SHA" "origin/$DEFAULT_BRANCH" || {
+            echo "Release commit $RELEASE_SHA is not reachable from $DEFAULT_BRANCH" >&2
+            exit 1
+          }
+      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
+        with:
+          environments: py
+      - name: all release versions and dependency bounds must agree with the tag
+        env:
+          NARTHEX_RELEASE_TAG: ${{ github.ref_name }}
+        run: pixi run --locked -e py crossgrain run narthex:check-tag
+
+  gate:
+    needs: check-tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
+        with:
+          environments: lint
+      - name: the repository's own gate
+        run: pixi run --locked -e lint crossgrain run check
+      - name: validate the Isolock configuration
+        run: pixi run --locked -e lint crossgrain run isolock-config-check
+      - name: tests, with coverage
+        run: pixi run --locked -e py crossgrain run python-coverage
+
+  docs:
+    needs: check-tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
+        with:
+          environments: docs
+      - name: typecheck and build the static Fumadocs site
+        run: pixi run --locked -e docs crossgrain run docs:build
+
+  goldens:
+    needs: check-tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
+        with:
+          environments: py
+      - name: the runtime golden contract
+        run: pixi run --locked -e py crossgrain run narthex:goldens
+      - name: the tools golden contract
+        run: pixi run --locked -e py crossgrain run narthex-tools:goldens
+
+  python-compatibility:
+    needs: check-tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python-version: "3.11"
+            pixi-environment: py311
+          - python-version: "3.13"
+            pixi-environment: py313
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
+        with:
+          environments: ${{ matrix.pixi-environment }}
+      - name: confirm the matrix interpreter
+        env:
+          EXPECTED_PYTHON: ${{ matrix.python-version }}
+        run: >-
+          pixi run --locked -e ${{ matrix.pixi-environment }} python -c
+          'import os,sys; expected=tuple(map(int,os.environ["EXPECTED_PYTHON"].split("."))); actual=sys.version_info[:2]; print(sys.version); assert actual==expected,(actual,expected)'
+      - name: runtime package tests
+        run: pixi run --locked -e ${{ matrix.pixi-environment }} python -m pytest
+        working-directory: packages/narthex
+      - name: tools package tests
+        run: pixi run --locked -e ${{ matrix.pixi-environment }} python -m pytest
+        working-directory: packages/narthex-tools
+      - name: invoice example tests
+        run: pixi run --locked -e ${{ matrix.pixi-environment }} python -m pytest invoices
+        working-directory: examples
+      - name: wrapper example tests
+        run: pixi run --locked -e ${{ matrix.pixi-environment }} python -m pytest wrapper
+        working-directory: examples
+      - name: repository script tests
+        run: >-
+          pixi run --locked -e ${{ matrix.pixi-environment }} python -m pytest
+          scripts/tests --ignore=scripts/tests/test_isolock_storage.py
+      - name: local Isolock storage tests
+        run: >-
+          pixi run --locked -e ${{ matrix.pixi-environment }} python -m pytest
+          scripts/tests/test_isolock_storage.py
+
+  release-notes:
+    needs: [gate, docs, goldens, python-compatibility]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
+        with:
+          environments: lint
+      - name: generate notes from the tag's Conventional Commits
+        run: pixi run --locked -e lint crossgrain run release-changelog
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-notes
+          path: RELEASE_NOTES.md
+          if-no-files-found: error
+          retention-days: 30
+
+  build:
+    needs: [gate, docs, goldens, python-compatibility, release-notes]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
+        with:
+          environments: py
+      - name: remove any stale build output
+        run: rm -rf packages/narthex/dist packages/narthex-tools/dist dist
+      - name: build the runtime wheel and sdist
+        run: pixi run --locked -e py crossgrain run narthex:build
+      - name: build the tools wheel and sdist
+        run: pixi run --locked -e py crossgrain run narthex-tools:build
+      - name: stage and smoke-test all four release distributions
+        run: |
+          mkdir -p dist
+          cp packages/narthex/dist/* packages/narthex-tools/dist/* dist/
+          pixi run --locked -e py crossgrain run release-artifacts-check
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dist
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: pypi
+    # The OIDC token is needed only while PyPI verifies this job's identity.
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
+
+  github-release:
+    needs: [publish, release-notes]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-notes
+          path: release-notes/
+      - name: create or refresh the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" --title "$RELEASE_TAG" --notes-file release-notes/RELEASE_NOTES.md
+          else
+            gh release create "$RELEASE_TAG" --title "$RELEASE_TAG" --notes-file release-notes/RELEASE_NOTES.md --verify-tag
+          fi
