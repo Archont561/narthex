@@ -18,4 +18,16 @@ exclude = ['^https://github\.com/Archont561/narthex/blob/main/backlog/']
 
 # The static export writes host-root URLs that cannot be resolved from a local file,
 # and installed package READMEs are not repository docs. Keep the check on source.
-exclude_path = ["docs/node_modules/", "docs/\\.next/", "docs/out/", "docs/\\.source/"]
+# Recorded test output is data, not prose: a URL inside a golden arrives
+# quote-escaped, with backslashes sitting between it and the closing quote, so
+# the extractor reads them as part of the path and the check 404s on a slash
+# that exists only in the record -- the schema URL itself answers. Skip the
+# golden trees; the URLs this repository vouches for live in source and docs.
+exclude_path = [
+  "docs/node_modules/",
+  "docs/\\.next/",
+  "docs/out/",
+  "docs/\\.source/",
+  "packages/narthex/tests/golden/",
+  "packages/narthex-tools/tests/golden/",
+]
