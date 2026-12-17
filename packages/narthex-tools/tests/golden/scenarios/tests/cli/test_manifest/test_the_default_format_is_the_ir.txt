@@ -1,0 +1,583 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+0
+
+## stdout
+{
+  "ir": 1,
+  "kind": "app",
+  "name": "store",
+  "help": "A store.",
+  "mcp": null,
+  "hooks": [],
+  "renderers": [],
+  "command": null,
+  "commands": [
+    {
+      "kind": "command",
+      "name": "show",
+      "command": {
+        "kind": "command",
+        "name": "show",
+        "summary": "Show one.",
+        "description": "",
+        "returns": {
+          "kind": "return",
+          "type": "Invoice",
+          "qualnames": [
+            "store.cli.Invoice"
+          ]
+        },
+        "mcp": null,
+        "builtin": false,
+        "context": false,
+        "params": [],
+        "depends": [],
+        "module": "store.cli",
+        "qualname": "show",
+        "file": "src/store/cli.py",
+        "line": 21,
+        "problems": []
+      }
+    },
+    {
+      "kind": "command",
+      "name": "sell",
+      "command": {
+        "kind": "command",
+        "name": "sell",
+        "summary": "Sell one SKU.",
+        "description": "",
+        "returns": {
+          "kind": "return",
+          "type": "str",
+          "qualnames": []
+        },
+        "mcp": null,
+        "builtin": false,
+        "context": false,
+        "params": [
+          {
+            "kind": "input",
+            "name": "sku",
+            "type": "str",
+            "positional": true,
+            "flag": null,
+            "required": true,
+            "default": null,
+            "choices": null,
+            "help": null,
+            "prompt": null,
+            "secret": false,
+            "env": null,
+            "declared": "plain",
+            "variadic": false
+          },
+          {
+            "kind": "input",
+            "name": "times",
+            "type": "int",
+            "positional": false,
+            "flag": "--times",
+            "required": false,
+            "default": 2,
+            "choices": null,
+            "help": null,
+            "prompt": null,
+            "secret": false,
+            "env": null,
+            "declared": "plain",
+            "variadic": false
+          },
+          {
+            "kind": "input",
+            "name": "mode",
+            "type": "Literal['retail', 'wholesale']",
+            "positional": false,
+            "flag": "--mode",
+            "required": false,
+            "default": "retail",
+            "choices": [
+              "retail",
+              "wholesale"
+            ],
+            "help": null,
+            "prompt": null,
+            "secret": false,
+            "env": null,
+            "declared": "plain",
+            "variadic": false
+          }
+        ],
+        "depends": [],
+        "module": "store.cli",
+        "qualname": "sell",
+        "file": "src/store/cli.py",
+        "line": 27,
+        "problems": []
+      }
+    }
+  ],
+  "apps": [
+    {
+      "kind": "group",
+      "name": "billing",
+      "help": "Money back.",
+      "mcp": null,
+      "hooks": [],
+      "renderers": [],
+      "command": null,
+      "commands": [
+        {
+          "kind": "command",
+          "name": "refund",
+          "command": {
+            "kind": "command",
+            "name": "refund",
+            "summary": "Refund one invoice.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "str",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": false,
+            "context": false,
+            "params": [
+              {
+                "kind": "input",
+                "name": "invoice",
+                "type": "int",
+                "positional": true,
+                "flag": null,
+                "required": true,
+                "default": null,
+                "choices": null,
+                "help": null,
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "plain",
+                "variadic": false
+              },
+              {
+                "kind": "input",
+                "name": "reason",
+                "type": "str",
+                "positional": false,
+                "flag": "--reason",
+                "required": false,
+                "default": "unknown",
+                "choices": null,
+                "help": null,
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "plain",
+                "variadic": false
+              }
+            ],
+            "depends": [],
+            "module": "store.cli",
+            "qualname": "refund",
+            "file": "src/store/cli.py",
+            "line": 36,
+            "problems": []
+          }
+        }
+      ],
+      "apps": [],
+      "problems": []
+    },
+    {
+      "kind": "group",
+      "name": "shell",
+      "help": "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.",
+      "mcp": false,
+      "hooks": [],
+      "renderers": [],
+      "command": {
+        "kind": "command",
+        "name": "shell",
+        "summary": "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.",
+        "description": "With no sub-command this starts a session: one command line per line,\nwith the same parsing, prompts, hooks and output as on the command\nline. TAB completes from the command tree; ``exit``, ``quit`` or\nCtrl-D leaves it; Ctrl-C drops the line being typed, or stops the\ncommand that is running. Piped lines run as a script, without a\nprompt.",
+        "returns": {
+          "kind": "return",
+          "type": null,
+          "qualnames": []
+        },
+        "mcp": null,
+        "builtin": true,
+        "context": true,
+        "params": [],
+        "depends": [
+          {
+            "kind": "dependency",
+            "name": "get_shell",
+            "module": "narthex.shell.service",
+            "qualname": "get_shell",
+            "file": "<repo>/packages/narthex-tools/../narthex/src/narthex/shell/service.py",
+            "line": 84,
+            "returns": {
+              "kind": "return",
+              "type": "ShellPort",
+              "qualnames": [
+                "narthex.shell.ports.ShellPort"
+              ]
+            },
+            "use_cache": true
+          },
+          {
+            "kind": "dependency",
+            "name": "get_host",
+            "module": "narthex.runtime.context",
+            "qualname": "get_host",
+            "file": "<repo>/packages/narthex-tools/../narthex/src/narthex/runtime/context.py",
+            "line": 54,
+            "returns": {
+              "kind": "return",
+              "type": "Host",
+              "qualnames": [
+                "narthex.runtime.ports.Host"
+              ]
+            },
+            "use_cache": true
+          }
+        ],
+        "module": "narthex.shell.commands",
+        "qualname": "shell_group.<locals>.repl",
+        "file": "<repo>/packages/narthex-tools/../narthex/src/narthex/shell/commands.py",
+        "line": 73,
+        "problems": []
+      },
+      "commands": [
+        {
+          "kind": "command",
+          "name": "completion",
+          "command": {
+            "kind": "command",
+            "name": "completion",
+            "summary": "Print the completion script for a shell: bash, zsh, fish or powershell.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "str",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "shell",
+                "type": "ShellKind",
+                "positional": true,
+                "flag": null,
+                "required": true,
+                "default": null,
+                "choices": [
+                  "bash",
+                  "zsh",
+                  "fish",
+                  "powershell"
+                ],
+                "help": null,
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Argument",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_shell",
+                "module": "narthex.shell.service",
+                "qualname": "get_shell",
+                "file": "<repo>/packages/narthex-tools/../narthex/src/narthex/shell/service.py",
+                "line": 84,
+                "returns": {
+                  "kind": "return",
+                  "type": "ShellPort",
+                  "qualnames": [
+                    "narthex.shell.ports.ShellPort"
+                  ]
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.shell.commands",
+            "qualname": "_completion_commands.<locals>.completion",
+            "file": "<repo>/packages/narthex-tools/../narthex/src/narthex/shell/commands.py",
+            "line": 31,
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "completions",
+          "command": {
+            "kind": "command",
+            "name": "completions",
+            "summary": "Write every shell's completion script and a README to a directory.",
+            "description": "The README says where each shell loads its script from. ``shell\ninstall <shell>`` writes one script there; this is for shipping them.",
+            "returns": {
+              "kind": "return",
+              "type": "dict[str, Any]",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "directory",
+                "type": "str",
+                "positional": true,
+                "flag": null,
+                "required": true,
+                "default": null,
+                "choices": null,
+                "help": null,
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Argument",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_shell",
+                "module": "narthex.shell.service",
+                "qualname": "get_shell",
+                "file": "<repo>/packages/narthex-tools/../narthex/src/narthex/shell/service.py",
+                "line": 84,
+                "returns": {
+                  "kind": "return",
+                  "type": "ShellPort",
+                  "qualnames": [
+                    "narthex.shell.ports.ShellPort"
+                  ]
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.shell.commands",
+            "qualname": "_completion_commands.<locals>.completions",
+            "file": "<repo>/packages/narthex-tools/../narthex/src/narthex/shell/commands.py",
+            "line": 40,
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "install",
+          "command": {
+            "kind": "command",
+            "name": "install",
+            "summary": "Write the completion script where the shell will find it.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "dict[str, Any]",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "shell",
+                "type": "ShellKind",
+                "positional": false,
+                "flag": "--shell",
+                "required": false,
+                "default": null,
+                "choices": [
+                  "bash",
+                  "zsh",
+                  "fish",
+                  "powershell"
+                ],
+                "help": "bash, zsh, fish or powershell; $SHELL by default",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Option",
+                "variadic": false
+              },
+              {
+                "kind": "input",
+                "name": "path",
+                "type": "str | None",
+                "positional": false,
+                "flag": "--path",
+                "required": false,
+                "default": null,
+                "choices": null,
+                "help": "Where to write the script; the shell's own place by default",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Option",
+                "variadic": false
+              },
+              {
+                "kind": "input",
+                "name": "force",
+                "type": "bool",
+                "positional": false,
+                "flag": "--force",
+                "required": false,
+                "default": false,
+                "choices": null,
+                "help": "Overwrite an existing file",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Option",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_shell",
+                "module": "narthex.shell.service",
+                "qualname": "get_shell",
+                "file": "<repo>/packages/narthex-tools/../narthex/src/narthex/shell/service.py",
+                "line": 84,
+                "returns": {
+                  "kind": "return",
+                  "type": "ShellPort",
+                  "qualnames": [
+                    "narthex.shell.ports.ShellPort"
+                  ]
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.shell.commands",
+            "qualname": "shell_group.<locals>.install",
+            "file": "<repo>/packages/narthex-tools/../narthex/src/narthex/shell/commands.py",
+            "line": 100,
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "uninstall",
+          "command": {
+            "kind": "command",
+            "name": "uninstall",
+            "summary": "Remove the completion script.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "dict[str, Any]",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "shell",
+                "type": "ShellKind",
+                "positional": false,
+                "flag": "--shell",
+                "required": false,
+                "default": null,
+                "choices": [
+                  "bash",
+                  "zsh",
+                  "fish",
+                  "powershell"
+                ],
+                "help": "bash, zsh, fish or powershell; $SHELL by default",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Option",
+                "variadic": false
+              },
+              {
+                "kind": "input",
+                "name": "path",
+                "type": "str | None",
+                "positional": false,
+                "flag": "--path",
+                "required": false,
+                "default": null,
+                "choices": null,
+                "help": "Where the script is; the shell's own place by default",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Option",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_shell",
+                "module": "narthex.shell.service",
+                "qualname": "get_shell",
+                "file": "<repo>/packages/narthex-tools/../narthex/src/narthex/shell/service.py",
+                "line": 84,
+                "returns": {
+                  "kind": "return",
+                  "type": "ShellPort",
+                  "qualnames": [
+                    "narthex.shell.ports.ShellPort"
+                  ]
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.shell.commands",
+            "qualname": "shell_group.<locals>.uninstall",
+            "file": "<repo>/packages/narthex-tools/../narthex/src/narthex/shell/commands.py",
+            "line": 130,
+            "problems": []
+          }
+        }
+      ],
+      "apps": [],
+      "problems": []
+    }
+  ],
+  "problems": [],
+  "settings": null,
+  "$defs": {
+    "store.cli.Invoice": {
+      "type": "object",
+      "properties": {
+        "number": {
+          "type": "integer"
+        },
+        "customer": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "number",
+        "customer"
+      ],
+      "x-narthex-model": "dataclass"
+    }
+  }
+}
+
+## records
+"{\n  \"ir\": 1,\n  \"kind\": \"app\",\n  \"name\": \"store\",\n  \"help\": \"A store.\",\n  \"mcp\": null,\n  \"hooks\": [],\n  \"renderers\": [],\n  \"command\": null,\n  \"commands\": [\n    {\n      \"kind\": \"command\",\n      \"name\": \"show\",\n      \"command\": {\n        \"kind\": \"command\",\n        \"name\": \"show\",\n        \"summary\": \"Show one.\",\n        \"description\": \"\",\n        \"returns\": {\n          \"kind\": \"return\",\n          \"type\": \"Invoice\",\n          \"qualnames\": [\n            \"store.cli.Invoice\"\n          ]\n        },\n        \"mcp\": null,\n        \"builtin\": false,\n        \"context\": false,\n        \"params\": [],\n        \"depends\": [],\n        \"module\": \"store.cli\",\n        \"qualname\": \"show\",\n        \"file\": \"src/store/cli.py\",\n        \"line\": 21,\n        \"problems\": []\n      }\n    },\n    {\n      \"kind\": \"command\",\n      \"name\": \"sell\",\n      \"command\": {\n        \"kind\": \"command\",\n        \"name\": \"sell\",\n        \"summary\": \"Sell one SKU.\",\n        \"description\": \"\",\n        \"returns\": {\n          \"kind\": \"return\",\n          \"type\": \"str\",\n          \"qualnames\": []\n        },\n        \"mcp\": null,\n        \"builtin\": false,\n        \"context\": false,\n        \"params\": [\n          {\n            \"kind\": \"input\",\n            \"name\": \"sku\",\n            \"type\": \"str\",\n            \"positional\": true,\n            \"flag\": null,\n            \"required\": true,\n            \"default\": null,\n            \"choices\": null,\n            \"help\": null,\n            \"prompt\": null,\n            \"secret\": false,\n            \"env\": null,\n            \"declared\": \"plain\",\n            \"variadic\": false\n          },\n          {\n            \"kind\": \"input\",\n            \"name\": \"times\",\n            \"type\": \"int\",\n            \"positional\": false,\n            \"flag\": \"--times\",\n            \"required\": false,\n            \"default\": 2,\n            \"choices\": null,\n            \"help\": null,\n            \"prompt\": null,\n            \"secret\": false,\n            \"env\": null,\n            \"declared\": \"plain\",\n            \"variadic\": false\n          },\n          {\n            \"kind\": \"input\",\n            \"name\": \"mode\",\n            \"type\": \"Literal['retail', 'wholesale']\",\n            \"positional\": false,\n            \"flag\": \"--mode\",\n            \"required\": false,\n            \"default\": \"retail\",\n            \"choices\": [\n              \"retail\",\n              \"wholesale\"\n            ],\n            \"help\": null,\n            \"prompt\": null,\n            \"secret\": false,\n            \"env\": null,\n            \"declared\": \"plain\",\n            \"variadic\": false\n          }\n        ],\n        \"depends\": [],\n        \"module\": \"store.cli\",\n        \"qualname\": \"sell\",\n        \"file\": \"src/store/cli.py\",\n        \"line\": 27,\n        \"problems\": []\n      }\n    }\n  ],\n  \"apps\": [\n    {\n      \"kind\": \"group\",\n      \"name\": \"billing\",\n      \"help\": \"Money back.\",\n      \"mcp\": null,\n      \"hooks\": [],\n      \"renderers\": [],\n      \"command\": null,\n      \"commands\": [\n        {\n          \"kind\": \"command\",\n          \"name\": \"refund\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"refund\",\n            \"summary\": \"Refund one invoice.\",\n            \"description\": \"\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"str\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": false,\n            \"context\": false,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"invoice\",\n                \"type\": \"int\",\n                \"positional\": true,\n                \"flag\": null,\n                \"required\": true,\n                \"default\": null,\n                \"choices\": null,\n                \"help\": null,\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"plain\",\n                \"variadic\": false\n              },\n              {\n                \"kind\": \"input\",\n                \"name\": \"reason\",\n                \"type\": \"str\",\n                \"positional\": false,\n                \"flag\": \"--reason\",\n                \"required\": false,\n                \"default\": \"unknown\",\n                \"choices\": null,\n                \"help\": null,\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"plain\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [],\n            \"module\": \"store.cli\",\n            \"qualname\": \"refund\",\n            \"file\": \"src/store/cli.py\",\n            \"line\": 36,\n            \"problems\": []\n          }\n        }\n      ],\n      \"apps\": [],\n      \"problems\": []\n    },\n    {\n      \"kind\": \"group\",\n      \"name\": \"shell\",\n      \"help\": \"An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\",\n      \"mcp\": false,\n      \"hooks\": [],\n      \"renderers\": [],\n      \"command\": {\n        \"kind\": \"command\",\n        \"name\": \"shell\",\n        \"summary\": \"An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\",\n        \"description\": \"With no sub-command this starts a session: one command line per line,\\nwith the same parsing, prompts, hooks and output as on the command\\nline. TAB completes from the command tree; ``exit``, ``quit`` or\\nCtrl-D leaves it; Ctrl-C drops the line being typed, or stops the\\ncommand that is running. Piped lines run as a script, without a\\nprompt.\",\n        \"returns\": {\n          \"kind\": \"return\",\n          \"type\": null,\n          \"qualnames\": []\n        },\n        \"mcp\": null,\n        \"builtin\": true,\n        \"context\": true,\n        \"params\": [],\n        \"depends\": [\n          {\n            \"kind\": \"dependency\",\n            \"name\": \"get_shell\",\n            \"module\": \"narthex.shell.service\",\n            \"qualname\": \"get_shell\",\n            \"file\": \"<repo>/packages/narthex-tools/../narthex/src/narthex/shell/service.py\",\n            \"line\": 84,\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"ShellPort\",\n              \"qualnames\": [\n                \"narthex.shell.ports.ShellPort\"\n              ]\n            },\n            \"use_cache\": true\n          },\n          {\n            \"kind\": \"dependency\",\n            \"name\": \"get_host\",\n            \"module\": \"narthex.runtime.context\",\n            \"qualname\": \"get_host\",\n            \"file\": \"<repo>/packages/narthex-tools/../narthex/src/narthex/runtime/context.py\",\n            \"line\": 54,\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"Host\",\n              \"qualnames\": [\n                \"narthex.runtime.ports.Host\"\n              ]\n            },\n            \"use_cache\": true\n          }\n        ],\n        \"module\": \"narthex.shell.commands\",\n        \"qualname\": \"shell_group.<locals>.repl\",\n        \"file\": \"<repo>/packages/narthex-tools/../narthex/src/narthex/shell/commands.py\",\n        \"line\": 73,\n        \"problems\": []\n      },\n      \"commands\": [\n        {\n          \"kind\": \"command\",\n          \"name\": \"completion\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"completion\",\n            \"summary\": \"Print the completion script for a shell: bash, zsh, fish or powershell.\",\n            \"description\": \"\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"str\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"shell\",\n                \"type\": \"ShellKind\",\n                \"positional\": true,\n                \"flag\": null,\n                \"required\": true,\n                \"default\": null,\n                \"choices\": [\n                  \"bash\",\n                  \"zsh\",\n                  \"fish\",\n                  \"powershell\"\n                ],\n                \"help\": null,\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Argument\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"<repo>/packages/narthex-tools/../narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"_completion_commands.<locals>.completion\",\n            \"file\": \"<repo>/packages/narthex-tools/../narthex/src/narthex/shell/commands.py\",\n            \"line\": 31,\n            \"problems\": []\n          }\n        },\n        {\n          \"kind\": \"command\",\n          \"name\": \"completions\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"completions\",\n            \"summary\": \"Write every shell's completion script and a README to a directory.\",\n            \"description\": \"The README says where each shell loads its script from. ``shell\\ninstall <shell>`` writes one script there; this is for shipping them.\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"dict[str, Any]\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"directory\",\n                \"type\": \"str\",\n                \"positional\": true,\n                \"flag\": null,\n                \"required\": true,\n                \"default\": null,\n                \"choices\": null,\n                \"help\": null,\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Argument\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"<repo>/packages/narthex-tools/../narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"_completion_commands.<locals>.completions\",\n            \"file\": \"<repo>/packages/narthex-tools/../narthex/src/narthex/shell/commands.py\",\n            \"line\": 40,\n            \"problems\": []\n          }\n        },\n        {\n          \"kind\": \"command\",\n          \"name\": \"install\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"install\",\n            \"summary\": \"Write the completion script where the shell will find it.\",\n            \"description\": \"\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"dict[str, Any]\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"shell\",\n                \"type\": \"ShellKind\",\n                \"positional\": false,\n                \"flag\": \"--shell\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": [\n                  \"bash\",\n                  \"zsh\",\n                  \"fish\",\n                  \"powershell\"\n                ],\n                \"help\": \"bash, zsh, fish or powershell; $SHELL by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              },\n              {\n                \"kind\": \"input\",\n                \"name\": \"path\",\n                \"type\": \"str | None\",\n                \"positional\": false,\n                \"flag\": \"--path\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": null,\n                \"help\": \"Where to write the script; the shell's own place by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              },\n              {\n                \"kind\": \"input\",\n                \"name\": \"force\",\n                \"type\": \"bool\",\n                \"positional\": false,\n                \"flag\": \"--force\",\n                \"required\": false,\n                \"default\": false,\n                \"choices\": null,\n                \"help\": \"Overwrite an existing file\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"<repo>/packages/narthex-tools/../narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"shell_group.<locals>.install\",\n            \"file\": \"<repo>/packages/narthex-tools/../narthex/src/narthex/shell/commands.py\",\n            \"line\": 100,\n            \"problems\": []\n          }\n        },\n        {\n          \"kind\": \"command\",\n          \"name\": \"uninstall\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"uninstall\",\n            \"summary\": \"Remove the completion script.\",\n            \"description\": \"\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"dict[str, Any]\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"shell\",\n                \"type\": \"ShellKind\",\n                \"positional\": false,\n                \"flag\": \"--shell\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": [\n                  \"bash\",\n                  \"zsh\",\n                  \"fish\",\n                  \"powershell\"\n                ],\n                \"help\": \"bash, zsh, fish or powershell; $SHELL by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              },\n              {\n                \"kind\": \"input\",\n                \"name\": \"path\",\n                \"type\": \"str | None\",\n                \"positional\": false,\n                \"flag\": \"--path\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": null,\n                \"help\": \"Where the script is; the shell's own place by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"<repo>/packages/narthex-tools/../narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"shell_group.<locals>.uninstall\",\n            \"file\": \"<repo>/packages/narthex-tools/../narthex/src/narthex/shell/commands.py\",\n            \"line\": 130,\n            \"problems\": []\n          }\n        }\n      ],\n      \"apps\": [],\n      \"problems\": []\n    }\n  ],\n  \"problems\": [],\n  \"settings\": null,\n  \"$defs\": {\n    \"store.cli.Invoice\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"number\": {\n          \"type\": \"integer\"\n        },\n        \"customer\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"number\",\n        \"customer\"\n      ],\n      \"x-narthex-model\": \"dataclass\"\n    }\n  }\n}\n"
+

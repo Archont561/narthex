@@ -10,3 +10,10 @@ Weeks 5–10. DI, middleware, async, signals, prompts, env binding, secrets, tes
 # Reconciliation
 
 Reconciled 2026-12-03. DI, hooks, async, prompts, global flags, `Secret` and `narthex.testing` are done. Left: **env binding on an input and provenance** (task-22), the **two examples** (25, 26), **docs** (27), **packaging** (28 -- whose first criterion contradicts the package's Python floor and dependency set), and a **real golden set plus a frozen API** (29).
+
+*Reconciled 2026-12-17: complete.* Every task of the milestone is Done. TASK-49,
+the OpenCLI export, was the last -- landed 2026-12-17 with its golden, its
+feature and its schema pin. The items the section above lists as left (env
+binding, the examples, docs, packaging, the golden set) all closed in the weeks
+after it was written; this line exists so the section above is read as the
+history it is.

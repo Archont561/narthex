@@ -1,7 +1,7 @@
 ---
 id: TASK-63
 title: Add a golden and a feature per new surface
-status: In Progress
+status: Done
 created_date: '2026-12-10'
 updated_date: '2026-12-17'
 labels:
@@ -30,7 +30,7 @@ Each one needs, before it is trusted:
 # Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 `$defs` has a golden covering all five model families
-- [ ] #2 The OCS export has a golden covering a nested group
+- [x] #2 The OCS export has a golden covering a nested group
 - [x] #3 Each client target has a golden and a scenario that runs it
 - [x] #4 `python.goldens` is green and the census constant matches
 <!-- AC:END -->
@@ -53,6 +53,12 @@ Each one needs, before it is trusted:
 - **#2** — the OCS export is not in this repository; it is task 49, whose description
   already holds the spike's two findings. Its golden lands with it. Ticking this box
   before the export exists would record a surface no one can read.
+
+*Closed 2026-12-17: task 49 landed, so #2 is true now.* The export's golden is
+`tests/golden/opencli/store.json`, and it covers the nested group the box asks
+for; the fourth box stayed ticked, and the census it names moved with the
+scenarios 49 brought (44 tools goldens, 38 claims) rather than staying still.
+
 - The two boundaries the description names now exist as `import_gate` rules:
   `boundary-schemas-do-no-io` (schemas.py never reaches for the outside world) and
   `boundary-clientgen-imports-no-app` (the document is the only input).

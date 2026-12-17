@@ -1,10 +1,10 @@
 ---
 id: TASK-49
 title: Export the manifest as an OpenCLI Specification document
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-10T00:00:00Z'
-updated_date: '2026-12-10T00:00:00Z'
+updated_date: '2026-12-17T00:00:00Z'
 labels:
   - feature
 milestone: m-2
@@ -42,8 +42,32 @@ Two findings from the spike worth keeping:
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 `narthex manifest --format opencli` emits a document that validates against the upstream schema
-- [ ] #2 The default format is unchanged; `--check` stays narthex-only
-- [ ] #3 A golden pins the output for the reference app, including a nested group
-- [ ] #4 The OCS version and schema URL are pinned, because upstream self-describes as a proposal
+- [x] #1 `narthex manifest --format opencli` emits a document that validates against the upstream schema
+- [x] #2 The default format is unchanged; `--check` stays narthex-only
+- [x] #3 A golden pins the output for the reference app, including a nested group
+- [x] #4 The OCS version and schema URL are pinned, because upstream self-describes as a proposal
 <!-- AC:END -->
+
+# Reconciliation
+
+*2026-12-17: all four, checked against the published schema.*
+
+- **#1** — `narthex manifest --format opencli` writes the document, and the test
+  validates it against the schema vendored from `spectreconsole/open-cli`, the
+  repository behind opencli.org, so validation never needs the network.
+- **#2** — the default output is the IR, byte for byte as before, and
+  `--check --format opencli` is refused with exit 2: the check compares the
+  narthex manifest only. An unknown format is refused with the ones there are.
+- **#3** — `tests/golden/opencli/store.json` pins the store app: a mounted
+  `billing` group under the root, a positional, a flag with a default, and a
+  flag with choices. The nested group was the spike's finding -- it lives in
+  the IR's `apps`, and reading only `commands` drops it while the document
+  still validates.
+- **#4** — `OPENCLI = "0.1"` and the schema URL are constants in
+  `services/opencli.py`, emitted as the document's `opencli` and `$schema`
+  fields and asserted by the tests, so an upstream change is an edit to two
+  lines rather than a surprise inside a golden diff.
+- Also in this round: `features/cli/manifest.feature` with four scenarios, the
+  `boundary-opencli-imports-no-app` import gate (the strictest of the three:
+  the projection imports nothing of narthex at all), and the census recount the
+  new scenarios brought -- 44 tools goldens, 38 claims.
