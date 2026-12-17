@@ -84,29 +84,7 @@ jobs:
       - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
         with:
           environments: ${{ matrix.pixi-environment }}
-      - name: confirm the matrix interpreter
+      - name: confirm the matrix interpreter and run compatibility suites
         env:
           EXPECTED_PYTHON: ${{ matrix.python-version }}
-        run: >-
-          pixi run --locked -e ${{ matrix.pixi-environment }} python -c
-          'import os,sys; expected=tuple(map(int,os.environ["EXPECTED_PYTHON"].split("."))); actual=sys.version_info[:2]; print(sys.version); assert actual==expected,(actual,expected)'
-      - name: runtime package tests
-        run: pixi run --locked -e ${{ matrix.pixi-environment }} python -m pytest
-        working-directory: packages/narthex
-      - name: tools package tests
-        run: pixi run --locked -e ${{ matrix.pixi-environment }} python -m pytest
-        working-directory: packages/narthex-tools
-      - name: invoice example tests
-        run: pixi run --locked -e ${{ matrix.pixi-environment }} python -m pytest invoices
-        working-directory: examples
-      - name: wrapper example tests
-        run: pixi run --locked -e ${{ matrix.pixi-environment }} python -m pytest wrapper
-        working-directory: examples
-      - name: repository script tests
-        run: >-
-          pixi run --locked -e ${{ matrix.pixi-environment }} python -m pytest
-          scripts/tests --ignore=scripts/tests/test_isolock_storage.py
-      - name: local Isolock storage tests
-        run: >-
-          pixi run --locked -e ${{ matrix.pixi-environment }} python -m pytest
-          scripts/tests/test_isolock_storage.py
+        run: pixi run --locked -e ${{ matrix.pixi-environment }} crossgrain run workflow-python-compatibility

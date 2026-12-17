@@ -1,0 +1,110 @@
+name: isolock
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Publish reviewed payloads, or publish the locked profile after its payloads exist
+        required: true
+        default: payloads
+        type: choice
+        options:
+          - payloads
+          - profile
+      registry:
+        description: Registry of the reviewed payloads to publish
+        required: true
+        default: generic
+        type: choice
+        options:
+          - conda
+          - pypi
+          - npm
+          - cargo
+          - generic
+      packages:
+        description: Exact reviewed NAME==VERSION selections; the current manifest has the Isolock and Pixi seeds
+        required: false
+        default: isolock==0.2.2 pixi==0.87.0
+        type: string
+      generic_source:
+        description: Download HTTPS originals, or use matching files from the checked-out workspace
+        required: true
+        default: download
+        type: choice
+        options:
+          - download
+          - workspace
+      manifest:
+        description: Tracked, reviewed manifest on the default branch
+        required: true
+        default: isolock.ingest.json
+        type: string
+      profile:
+        description: Locked Isolock profile to publish
+        required: true
+        default: dev
+        type: choice
+        options:
+          - dev
+      platform:
+        description: Platform of the locked profile
+        required: true
+        default: linux-64
+        type: choice
+        options:
+          - linux-64
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isolock-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish reviewed Isolock data
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the default code branch
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Install the locked Pixi environment
+        uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
+        with:
+          pixi-version: v0.87.0
+          environments: lint
+          locked: true
+
+      - name: Validate storage destination and configure publisher identity
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          STORAGE_CONFIG: isolock.toml
+        run: pixi run --locked -e lint crossgrain run workflow-isolock-preflight
+
+      - name: Ingest and publish selected reviewed payloads
+        if: inputs.operation == 'payloads'
+        env:
+          ISOLOCK_CONFIG: isolock.toml
+          ISOLOCK_MANIFEST: ${{ inputs.manifest }}
+          ISOLOCK_REGISTRY: ${{ inputs.registry }}
+          ISOLOCK_PACKAGES: ${{ inputs.packages }}
+          ISOLOCK_GENERIC_SOURCE: ${{ inputs.generic_source }}
+        run: pixi run --locked -e lint crossgrain run workflow-isolock-publish-payloads
+
+      - name: Verify and publish the locked profile
+        if: inputs.operation == 'profile'
+        env:
+          ISOLOCK_CONFIG: isolock.toml
+          ISOLOCK_PROFILE: ${{ inputs.profile }}
+          ISOLOCK_PLATFORM: ${{ inputs.platform }}
+        run: pixi run --locked -e lint crossgrain run workflow-isolock-publish-profile

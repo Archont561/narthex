@@ -1,0 +1,263 @@
+"""Implement repository workflow steps behind stable Crossgrain task names."""
+
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _required_env(name: str) -> str:
+    """Return one required GitHub Actions input or stop with an actionable error."""
+    value = os.environ.get(name, "")
+    if not value:
+        raise SystemExit(f"{name} must be set")
+    return value
+
+
+def _run(command: list[str], *, cwd: Path = ROOT) -> subprocess.CompletedProcess[str]:
+    """Run a program in the checkout, forwarding its output and exit status."""
+    result = subprocess.run(command, cwd=cwd, check=False, text=True)
+    if result.returncode:
+        raise SystemExit(result.returncode)
+    return result
+
+
+def _run_quietly(command: list[str], *, cwd: Path = ROOT) -> subprocess.CompletedProcess[str]:
+    """Run a probe whose failure is handled by its caller."""
+    return subprocess.run(command, cwd=cwd, check=False, capture_output=True, text=True)
+
+
+def ci_python_compatibility() -> None:
+    """Check the selected matrix interpreter, then run every repository test suite."""
+    expected = _required_env("EXPECTED_PYTHON").split(".")
+    if len(expected) != 2 or not all(part.isdecimal() for part in expected):
+        raise SystemExit(f"EXPECTED_PYTHON must be MAJOR.MINOR, found {'.'.join(expected)!r}")
+    expected_version = (int(expected[0]), int(expected[1]))
+    actual_version = sys.version_info[:2]
+    print(sys.version, flush=True)
+    if actual_version != expected_version:
+        raise SystemExit(f"Pixi selected Python {actual_version}, expected {expected_version}")
+
+    suites: list[tuple[str, Path, list[str]]] = [
+        ("runtime package tests", ROOT / "packages" / "narthex", ["-m", "pytest"]),
+        ("tools package tests", ROOT / "packages" / "narthex-tools", ["-m", "pytest"]),
+        ("invoice example tests", ROOT / "examples", ["-m", "pytest", "invoices"]),
+        ("wrapper example tests", ROOT / "examples", ["-m", "pytest", "wrapper"]),
+        (
+            "repository script tests",
+            ROOT,
+            ["-m", "pytest", "scripts/tests", "--ignore=scripts/tests/test_isolock_storage.py"],
+        ),
+        ("local Isolock storage tests", ROOT, ["-m", "pytest", "scripts/tests/test_isolock_storage.py"]),
+    ]
+    for name, working_directory, arguments in suites:
+        print(f"\n=== {name} ===", flush=True)
+        _run([sys.executable, *arguments], cwd=working_directory)
+
+
+def release_check_ancestry() -> None:
+    """Require the tagged commit to be reachable from the configured default branch."""
+    release_sha = _required_env("RELEASE_SHA")
+    default_branch = _required_env("DEFAULT_BRANCH")
+    if default_branch.startswith("-") or ".." in default_branch or "\\" in default_branch:
+        raise SystemExit(f"Refusing invalid default branch name: {default_branch!r}")
+
+    remote_ref = f"refs/remotes/origin/{default_branch}"
+    source_ref = f"+refs/heads/{default_branch}:{remote_ref}"
+    _run(["git", "fetch", "--no-tags", "origin", source_ref])
+    result = _run_quietly(["git", "merge-base", "--is-ancestor", release_sha, remote_ref])
+    if result.returncode:
+        raise SystemExit(f"Release commit {release_sha} is not reachable from {default_branch}")
+
+
+def release_clean_artifacts() -> None:
+    """Remove stale package distributions before a tagged build."""
+    for relative_path in ("packages/narthex/dist", "packages/narthex-tools/dist", "dist"):
+        path = ROOT / relative_path
+        if path.is_symlink() or path.is_file():
+            path.unlink(missing_ok=True)
+        elif path.exists():
+            shutil.rmtree(path)
+
+
+def release_stage_artifacts() -> None:
+    """Copy the four freshly built package distributions into the release staging directory."""
+    package_directories = (ROOT / "packages" / "narthex" / "dist", ROOT / "packages" / "narthex-tools" / "dist")
+    distributions: list[Path] = []
+    for package_directory in package_directories:
+        files = sorted(path for path in package_directory.iterdir() if path.is_file()) if package_directory.is_dir() else []
+        if not files:
+            raise SystemExit(f"No built distributions found in {package_directory.relative_to(ROOT)}")
+        distributions.extend(files)
+
+    destination = ROOT / "dist"
+    destination.mkdir(parents=True, exist_ok=True)
+    for distribution in distributions:
+        shutil.copy2(distribution, destination / distribution.name)
+    print(f"Staged {len(distributions)} package distributions in dist/")
+
+
+def release_create_github_release() -> None:
+    """Create or refresh the tagged GitHub Release from the downloaded release notes."""
+    tag = _required_env("RELEASE_TAG")
+    notes = ROOT / "release-notes" / "RELEASE_NOTES.md"
+    if not notes.is_file():
+        raise SystemExit(f"Release notes are missing: {notes}")
+
+    view = _run_quietly(["gh", "release", "view", tag])
+    if view.returncode == 0:
+        command = ["gh", "release", "edit", tag, "--title", tag, "--notes-file", str(notes)]
+    else:
+        command = ["gh", "release", "create", tag, "--title", tag, "--notes-file", str(notes), "--verify-tag"]
+    _run(command)
+
+
+def isolock_preflight() -> None:
+    """Validate the Isolock destination before allowing the workflow to publish."""
+    default_branch = _required_env("DEFAULT_BRANCH")
+    if os.environ.get("GITHUB_REF_NAME") != default_branch:
+        raise SystemExit("Isolock publication is allowed only from the repository default branch.")
+
+    config_path = _required_env("STORAGE_CONFIG")
+    try:
+        with (ROOT / config_path).open("rb") as stream:
+            configuration = tomllib.load(stream)
+    except (OSError, tomllib.TOMLDecodeError) as exc:
+        raise SystemExit(f"Cannot read Isolock configuration {config_path}: {exc}") from exc
+
+    storage = configuration.get("storage")
+    if not isinstance(storage, dict):
+        raise SystemExit(f"{config_path} must declare a [storage] table")
+    storage_source = storage.get("source")
+    storage_ref = storage.get("reference")
+    expected_source = f"https://github.com/{_required_env('GITHUB_REPOSITORY')}.git"
+    if storage_source != expected_source:
+        raise SystemExit(f"Refusing unexpected storage source: {storage_source!r}")
+    if storage_ref != "isolock/v1":
+        raise SystemExit(f"Refusing unexpected storage reference: {storage_ref!r}")
+
+    _run(["git", "remote", "set-url", "origin", expected_source])
+    _run(["git", "config", "user.name", "github-actions[bot]"])
+    _run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"])
+    print(f"Publishing to {expected_source} at refs/heads/{storage_ref}")
+    _run(["isolock", "config", "check", "--config", config_path])
+
+
+def isolock_publish_payloads() -> None:
+    """Acquire and publish only the exact reviewed selections in the tracked manifest."""
+    config_path = _required_env("ISOLOCK_CONFIG")
+    manifest = _required_env("ISOLOCK_MANIFEST")
+    registry = _required_env("ISOLOCK_REGISTRY")
+    generic_source = _required_env("ISOLOCK_GENERIC_SOURCE")
+    packages = _required_env("ISOLOCK_PACKAGES").split()
+
+    if not (ROOT / manifest).is_file():
+        raise SystemExit("Reviewed manifest does not exist.")
+    _run(["git", "ls-files", "--error-unmatch", "--", manifest])
+    if not packages:
+        raise SystemExit("Provide at least one exact NAME==VERSION selection.")
+    for package in packages:
+        if package.count("==") != 1 or package.startswith("-"):
+            raise SystemExit(f"Invalid package selection: {package!r}")
+
+    ingest_args = ["isolock", "ingest", "--config", config_path, "--manifest", manifest, "--registry", registry]
+    if generic_source == "workspace":
+        if registry != "generic":
+            raise SystemExit("Workspace originals are supported only for the generic registry.")
+        ingest_args.extend(["--artifacts", "."])
+    elif generic_source == "download":
+        ingest_args.append("--download")
+    else:
+        raise SystemExit(f"Unsupported generic source: {generic_source!r}")
+
+    _run([*ingest_args, "--", *packages])
+    _run(
+        [
+            "isolock",
+            "push",
+            "--config",
+            config_path,
+            "--manifest",
+            manifest,
+            "--registry",
+            registry,
+            "--remote",
+            "origin",
+            "--",
+            *packages,
+        ]
+    )
+
+
+def isolock_publish_profile() -> None:
+    """Verify the committed plan and publish its locked profile to the storage ref."""
+    config_path = _required_env("ISOLOCK_CONFIG")
+    profile = _required_env("ISOLOCK_PROFILE")
+    platform = _required_env("ISOLOCK_PLATFORM")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", profile) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", platform):
+        raise SystemExit("Isolock profile and platform must be lowercase identifiers.")
+
+    plan_file = f".isolock/plans/{profile}-{platform}.lock"
+    if not (ROOT / plan_file).is_file() or _run_quietly(["git", "ls-files", "--error-unmatch", "--", plan_file]).returncode:
+        raise SystemExit(
+            f"No tracked reviewed Isolock plan exists at {plan_file}. Publish its reviewed payloads, "
+            "generate the plan, and commit it before profile publication."
+        )
+    if _run_quietly(["git", "ls-remote", "--exit-code", "origin", "refs/heads/isolock/v1"]).returncode:
+        raise SystemExit("No isolock/v1 storage ref exists yet; publish reviewed payloads first.")
+
+    manifest_file = ROOT / ".isolock" / "seeds" / f"{profile}-{platform}.manifest"
+    if not manifest_file.is_file():
+        _run(["isolock", "seed-manifest", "--config", config_path, "--profile", profile, "--platform", platform])
+    if not manifest_file.is_file():
+        raise SystemExit(f"Isolock did not write the seed manifest: {manifest_file.relative_to(ROOT)}")
+
+    manifest_digest = ""
+    for line in manifest_file.read_text(encoding="utf-8").splitlines():
+        fields = line.split()
+        if len(fields) >= 3 and fields[0] == "manifest":
+            manifest_digest = fields[2]
+            break
+    if not manifest_digest:
+        raise SystemExit(f"No manifest digest found in {manifest_file.relative_to(ROOT)}")
+
+    fetch = ["isolock", "fetch", "--config", config_path, "--profile", profile, "--platform", platform]
+    selected_fetch = _run_quietly([*fetch, "--manifest", manifest_digest])
+    if selected_fetch.returncode:
+        _run(fetch)
+    else:
+        print(selected_fetch.stdout, end="")
+        print(selected_fetch.stderr, end="", file=sys.stderr)
+
+    _run(["isolock", "plan", "--config", config_path, "--profile", profile, "--platform", platform, "--ci"])
+    _run(["isolock", "push", "--config", config_path, "--profile", profile, "--platform", platform, "--remote", "origin"])
+
+
+def main() -> int:
+    """Dispatch named workflow operations for Crossgrain tasks."""
+    operations = {
+        "ci-python-compatibility": ci_python_compatibility,
+        "release-check-ancestry": release_check_ancestry,
+        "release-clean-artifacts": release_clean_artifacts,
+        "release-stage-artifacts": release_stage_artifacts,
+        "release-create-github-release": release_create_github_release,
+        "isolock-preflight": isolock_preflight,
+        "isolock-publish-payloads": isolock_publish_payloads,
+        "isolock-publish-profile": isolock_publish_profile,
+    }
+    if len(sys.argv) != 2 or sys.argv[1] not in operations:
+        valid = ", ".join(sorted(operations))
+        raise SystemExit(f"usage: python -m scripts.workflow_tasks <operation>; expected one of: {valid}")
+    operations[sys.argv[1]]()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

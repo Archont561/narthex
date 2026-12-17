@@ -43,6 +43,8 @@ hypothesis = ">=6.170,<7"
 # implementation instead. It reaches this environment through `mcp` today, and is
 # named here so the gate does not depend on that staying true.
 jsonschema = ">=4.20,<5"
+# The workflow policy linter parses Actions YAML and is tested with the script suite.
+pyyaml = ">=6,<7"
 # Generated-client conformance compiles and runs each non-Python target with its
 # real tools. These conda-forge packages provision TypeScript, Node, and Rust in the
 # `py` environment; tests skip only outside Pixi and fail if a Pixi tool is missing.

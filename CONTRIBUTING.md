@@ -108,6 +108,34 @@ with the tag. When moving to a new breaking runtime line (for example, from
 package manifests in a source checkout and installed distribution metadata in a
 wheel.
 
+## Isolock dependency storage
+
+`.github/workflows/isolock.yml` is manually dispatched from the default branch. Its
+`payloads` operation acquires only exact pins from the tracked `isolock.ingest.json`,
+verifies their SHA-256 values, and publishes them to the separate `isolock/v1` storage
+ref. It never resolves versions or force-pushes. The current manifest contains the Isolock
+and Pixi bootstrap seeds; it does not yet enumerate the full `py` environment closure.
+
+To publish those seeds with GitHub CLI:
+
+```console
+$ gh workflow run isolock.yml --ref main -f operation=payloads -f registry=generic \
+    -f packages='isolock==0.2.2 pixi==0.87.0'
+```
+
+Add and review dependency pins in `isolock.ingest.json` before selecting them in a dispatch.
+The `profile` operation is a second phase: it requires a tracked
+`.isolock/plans/dev-linux-64.lock` and the dependency payloads already published to
+`isolock/v1`; it verifies the locked plan before publishing the profile.
+
+## Workflow commands
+
+Every GitHub Actions `run:` step must be a single inline command of the form
+`pixi run --locked -e <environment> crossgrain run <task>`. Put shell, Git, and
+Python logic in a repository helper and expose it as a Crossgrain task instead of
+embedding scripts in workflow YAML. `workflow-run-lint` enforces the rule in the
+repository check and the pre-commit hook.
+
 ## Publishing
 
 A `vMAJOR.MINOR.PATCH` tag starts `.github/workflows/publish.yml`. Create it
