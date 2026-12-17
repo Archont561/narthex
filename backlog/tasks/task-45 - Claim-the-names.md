@@ -1,10 +1,10 @@
 ---
 id: TASK-45
 title: 'Claim the package names and the repository'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-03T00:00:00Z'
-updated_date: '2026-12-03T00:00:00Z'
+updated_date: '2026-12-17T00:00:00Z'
 labels:
   - release
 milestone: m-0
@@ -24,10 +24,10 @@ or the canonical Git remote.
 # Acceptance criteria
 
 <!-- AC:BEGIN -->
-- [ ] #1 Confirm the PyPI projects `narthex` and `narthex-tools` are available and owned by the release maintainer
+- [x] #1 Confirm the PyPI projects `narthex` and `narthex-tools` are available and owned by the release maintainer
 - [ ] #2 Verify the canonical repository has pushed code and that release tags point to commits reachable from its protected default branch
 - [x] #3 Both package manifests declare the final distribution names, licence, and README
-- [ ] #4 Configure a PyPI trusted publisher for each project using the canonical repository, `.github/workflows/release.yml`, and the `pypi` environment
+- [x] #4 Configure a PyPI trusted publisher for each project using the canonical repository, `.github/workflows/release.yml`, and the `pypi` environment
 - [ ] #5 Configure/review the GitHub `pypi` environment and protected-branch rules for the required CI checks, tag restrictions, and any approvals
 <!-- AC:END -->
 
@@ -35,8 +35,9 @@ or the canonical Git remote.
 
 - `packages/narthex/pyproject.toml` declares `narthex`; `packages/narthex-tools/pyproject.toml` declares `narthex-tools`. Both are at `0.1.0` and provide a README and MIT licence metadata.
 - `.github/workflows/release.yml` validates release metadata, checks that the tagged commit is reachable from the default branch, runs the full gate and Python 3.11/3.13 matrix, builds and smoke-tests all four distributions, publishes through PyPI OIDC, and creates a GitHub Release from generated notes.
-- No live tag workflow, GitHub Release, or PyPI upload has been attempted from this workspace. PyPI project availability and trusted-publisher records remain unverified.
-- This workspace has no `.git` metadata, so the canonical remote, pushed-commit state, and branch-protection configuration cannot be inspected here. The ancestry guard is exercised by the tagged workflow in a normal GitHub checkout.
+- Verified against the live services on 2026-12-17: tag `v0.1.0` was cut from `main` at `8d73fd3`, the release workflow's ancestry check passed, and PyPI accepted the OIDC publish. `narthex` 0.1.0 and `narthex-tools` 0.1.0 are live with a wheel and an sdist each, published by this repository's trusted publisher — criteria #1 and #4 are complete.
+- The repository has pushed code and the release tag points at a commit reachable from `main`, which is the half of #2 the ancestry guard can prove. The branch-protection half could not be read from this workspace (the protection API returns 403), so #2 and #5 stay open: a human with admin scope still has to confirm or configure required checks, tag restrictions, and approvals.
+- The GitHub `pypi` environment exists and was read on 2026-12-17 with zero protection rules configured; deciding what rules it should carry is part of #5.
 
 # Historical note
 
