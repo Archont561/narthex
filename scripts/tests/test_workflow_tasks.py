@@ -1,0 +1,221 @@
+"""Repository workflow operations stay testable outside GitHub Actions."""
+
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from scripts import workflow_tasks
+
+
+def completed(command: list[str], *, returncode: int = 0, stdout: str = "", stderr: str = "") -> subprocess.CompletedProcess[str]:
+    """Build one result in the shape returned by the workflow helper's subprocess calls."""
+    return subprocess.CompletedProcess(command, returncode, stdout, stderr)
+
+
+def git(repository: Path, *arguments: str) -> str:
+    """Run Git in a fixture repository and return stdout."""
+    result = subprocess.run(["git", *arguments], cwd=repository, check=True, capture_output=True, text=True)
+    return result.stdout.strip()
+
+
+def test_release_check_ancestry_accepts_default_branch_commit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A release commit passes only after the default branch ref is fetched."""
+    remote = tmp_path / "remote.git"
+    checkout = tmp_path / "checkout"
+    checkout.mkdir()
+    subprocess.run(["git", "init", "--bare", "--initial-branch=main", str(remote)], cwd=tmp_path, check=True, capture_output=True)
+    git(checkout, "init", "--initial-branch=main")
+    git(checkout, "config", "user.name", "workflow test")
+    git(checkout, "config", "user.email", "workflow-test@example.invalid")
+    (checkout / "README.md").write_text("release fixture\n", encoding="utf-8")
+    git(checkout, "add", "README.md")
+    git(checkout, "commit", "-m", "test: create release fixture")
+    release_sha = git(checkout, "rev-parse", "HEAD")
+    git(checkout, "remote", "add", "origin", str(remote))
+    git(checkout, "push", "origin", "main")
+    monkeypatch.setattr(workflow_tasks, "ROOT", checkout)
+    monkeypatch.setenv("RELEASE_SHA", release_sha)
+    monkeypatch.setenv("DEFAULT_BRANCH", "main")
+
+    def run(command: list[str], *, cwd: Path = checkout) -> subprocess.CompletedProcess[str]:
+        result = subprocess.run(command, cwd=cwd, check=False, capture_output=True, text=True)
+        if result.returncode:
+            raise SystemExit(result.returncode)
+        return result
+
+    def run_quietly(command: list[str], *, cwd: Path = checkout) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(command, cwd=cwd, check=False, capture_output=True, text=True)
+
+    monkeypatch.setattr(workflow_tasks, "_run", run)
+    monkeypatch.setattr(workflow_tasks, "_run_quietly", run_quietly)
+
+    workflow_tasks.release_check_ancestry()
+
+    assert git(checkout, "rev-parse", "refs/remotes/origin/main") == release_sha
+
+
+def test_release_clean_and_stage_use_only_distribution_directories(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The release tasks delete stale output, then stage all built distributions."""
+    monkeypatch.setattr(workflow_tasks, "ROOT", tmp_path)
+    runtime_dist = tmp_path / "packages/narthex/dist"
+    tools_dist = tmp_path / "packages/narthex-tools/dist"
+    runtime_dist.mkdir(parents=True)
+    tools_dist.mkdir(parents=True)
+    (runtime_dist / "narthex.whl").write_bytes(b"stale runtime")
+    (tools_dist / "narthex_tools.whl").write_bytes(b"stale tools")
+    (tmp_path / "dist").mkdir()
+    (tmp_path / "dist/stale.txt").write_text("stale", encoding="utf-8")
+
+    workflow_tasks.release_clean_artifacts()
+
+    assert not runtime_dist.exists()
+    assert not tools_dist.exists()
+    assert not (tmp_path / "dist").exists()
+
+    runtime_dist.mkdir(parents=True)
+    tools_dist.mkdir(parents=True)
+    (runtime_dist / "narthex.whl").write_bytes(b"runtime")
+    (runtime_dist / "narthex.tar.gz").write_bytes(b"runtime sdist")
+    (tools_dist / "narthex_tools.whl").write_bytes(b"tools")
+    (tools_dist / "narthex_tools.tar.gz").write_bytes(b"tools sdist")
+    workflow_tasks.release_stage_artifacts()
+
+    staged = sorted(path.name for path in (tmp_path / "dist").iterdir())
+    assert staged == ["narthex.tar.gz", "narthex.whl", "narthex_tools.tar.gz", "narthex_tools.whl"]
+    assert (tmp_path / "dist/narthex.whl").read_bytes() == b"runtime"
+
+
+def test_github_release_task_edits_an_existing_release(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Existing releases are refreshed using the downloaded release notes."""
+    notes = tmp_path / "release-notes/RELEASE_NOTES.md"
+    notes.parent.mkdir()
+    notes.write_text("release notes\n", encoding="utf-8")
+    monkeypatch.setattr(workflow_tasks, "ROOT", tmp_path)
+    monkeypatch.setenv("RELEASE_TAG", "v1.2.3")
+    commands: list[list[str]] = []
+
+    def fake_run(command: list[str], *, cwd: Path = tmp_path) -> subprocess.CompletedProcess[str]:
+        commands.append(command)
+        return completed(command)
+
+    monkeypatch.setattr(workflow_tasks, "_run", fake_run)
+    monkeypatch.setattr(workflow_tasks, "_run_quietly", fake_run)
+
+    workflow_tasks.release_create_github_release()
+
+    assert commands == [
+        ["gh", "release", "view", "v1.2.3"],
+        ["gh", "release", "edit", "v1.2.3", "--title", "v1.2.3", "--notes-file", str(notes)],
+    ]
+
+
+def test_isolock_preflight_checks_destination_before_writing_git_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The preflight accepts only this repository's storage URL and fixed ref."""
+    (tmp_path / "isolock.toml").write_text(
+        '[storage]\nsource = "https://github.com/Archont561/narthex.git"\nreference = "isolock/v1"\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(workflow_tasks, "ROOT", tmp_path)
+    monkeypatch.setenv("DEFAULT_BRANCH", "main")
+    monkeypatch.setenv("GITHUB_REF_NAME", "main")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "Archont561/narthex")
+    monkeypatch.setenv("STORAGE_CONFIG", "isolock.toml")
+    commands: list[list[str]] = []
+
+    def fake_run(command: list[str], *, cwd: Path = tmp_path) -> subprocess.CompletedProcess[str]:
+        commands.append(command)
+        return completed(command)
+
+    monkeypatch.setattr(workflow_tasks, "_run", fake_run)
+
+    workflow_tasks.isolock_preflight()
+
+    assert commands == [
+        ["git", "remote", "set-url", "origin", "https://github.com/Archont561/narthex.git"],
+        ["git", "config", "user.name", "github-actions[bot]"],
+        ["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"],
+        ["isolock", "config", "check", "--config", "isolock.toml"],
+    ]
+
+
+def test_isolock_payload_dispatch_uses_literal_pins_and_downloads_reviewed_sources(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Package selections stay separate argv entries and use only the chosen manifest."""
+    (tmp_path / "isolock.ingest.json").write_text('{"schema-version": 1, "artifacts": []}\n', encoding="utf-8")
+    monkeypatch.setattr(workflow_tasks, "ROOT", tmp_path)
+    monkeypatch.setenv("ISOLOCK_CONFIG", "isolock.toml")
+    monkeypatch.setenv("ISOLOCK_MANIFEST", "isolock.ingest.json")
+    monkeypatch.setenv("ISOLOCK_REGISTRY", "generic")
+    monkeypatch.setenv("ISOLOCK_GENERIC_SOURCE", "download")
+    monkeypatch.setenv("ISOLOCK_PACKAGES", "isolock==0.2.2 pixi==0.87.0")
+    commands: list[list[str]] = []
+
+    def fake_run(command: list[str], *, cwd: Path = tmp_path) -> subprocess.CompletedProcess[str]:
+        commands.append(command)
+        return completed(command)
+
+    monkeypatch.setattr(workflow_tasks, "_run", fake_run)
+
+    workflow_tasks.isolock_publish_payloads()
+
+    assert commands == [
+        ["git", "ls-files", "--error-unmatch", "--", "isolock.ingest.json"],
+        [
+            "isolock",
+            "ingest",
+            "--config",
+            "isolock.toml",
+            "--manifest",
+            "isolock.ingest.json",
+            "--registry",
+            "generic",
+            "--download",
+            "--",
+            "isolock==0.2.2",
+            "pixi==0.87.0",
+        ],
+        [
+            "isolock",
+            "push",
+            "--config",
+            "isolock.toml",
+            "--manifest",
+            "isolock.ingest.json",
+            "--registry",
+            "generic",
+            "--remote",
+            "origin",
+            "--",
+            "isolock==0.2.2",
+            "pixi==0.87.0",
+        ],
+    ]
+
+
+def test_isolock_profile_requires_a_tracked_plan(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Profile publication refuses a generated but untracked plan."""
+    plan = tmp_path / ".isolock/plans/dev-linux-64.lock"
+    plan.parent.mkdir(parents=True)
+    plan.write_text("manifest sha256 1234\n", encoding="utf-8")
+    monkeypatch.setattr(workflow_tasks, "ROOT", tmp_path)
+    monkeypatch.setenv("ISOLOCK_CONFIG", "isolock.toml")
+    monkeypatch.setenv("ISOLOCK_PROFILE", "dev")
+    monkeypatch.setenv("ISOLOCK_PLATFORM", "linux-64")
+    calls: list[list[str]] = []
+
+    def fake_quietly(command: list[str], *, cwd: Path = tmp_path) -> subprocess.CompletedProcess[str]:
+        calls.append(command)
+        return completed(command, returncode=1)
+
+    def forbidden_run(command: list[str], *, cwd: Path = tmp_path) -> subprocess.CompletedProcess[str]:
+        raise AssertionError(f"unexpected command: {command}")
+
+    monkeypatch.setattr(workflow_tasks, "_run_quietly", fake_quietly)
+    monkeypatch.setattr(workflow_tasks, "_run", forbidden_run)
+
+    with pytest.raises(SystemExit, match="No tracked reviewed Isolock plan"):
+        workflow_tasks.isolock_publish_profile()
+
+    assert calls == [["git", "ls-files", "--error-unmatch", "--", ".isolock/plans/dev-linux-64.lock"]]

@@ -32,6 +32,7 @@ depends = [
   "gherkin-feature-lint",
   "gherkin-workflow-lint",
   "repo-actions",
+  "workflow-run-lint",
   "repo-links",
   "repo-vale",
   "docs-check",
@@ -132,9 +133,19 @@ environment = "gherkin"
 locked = true
 
 [tasks.repo-actions]
-command = "actionlint .github/workflows/ci.yml .github/workflows/publish.yml"
+command = "actionlint .github/workflows/ci.yml .github/workflows/publish.yml .github/workflows/pages.yml .github/workflows/isolock.yml"
 cache = false
 tags = ["check", "lint", "actions"]
+
+[tasks.workflow-run-lint]
+command = "python -m scripts.workflow_run_lint"
+inputs = [".github/workflows/*.yml", "scripts/workflow_run_lint.py"]
+cache = false
+tags = ["check", "lint", "actions", "workflow"]
+
+[tasks.workflow-run-lint.pixi]
+environment = "lint"
+locked = true
 
 [tasks.repo-links]
 command = "lychee README.md AGENTS.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md .github docs templates examples packages/narthex packages/narthex-tools"
@@ -319,6 +330,66 @@ format = "markdown"
 [tasks.release-changelog.pixi]
 environment = "lint"
 locked = true
+
+# GitHub Actions steps call these repository tasks through Pixi and Crossgrain.
+# The operation script carries the shell/Git/API details behind a testable boundary.
+[tasks.workflow-python-compatibility]
+command = "python -m scripts.workflow_tasks ci-python-compatibility"
+inputs = [
+  "scripts/workflow_tasks.py",
+  "packages/**/*.py",
+  "examples/**/*.py",
+  "scripts/tests/**/*.py",
+]
+cache = false
+tags = ["ci", "test", "python"]
+
+[tasks.workflow-release-check-ancestry]
+command = "python -m scripts.workflow_tasks release-check-ancestry"
+inputs = ["scripts/workflow_tasks.py"]
+cache = false
+tags = ["ci", "release", "git"]
+
+[tasks.workflow-release-clean-artifacts]
+command = "python -m scripts.workflow_tasks release-clean-artifacts"
+inputs = ["scripts/workflow_tasks.py"]
+cache = false
+tags = ["ci", "release", "artifacts"]
+
+[tasks.workflow-release-stage-artifacts]
+command = "python -m scripts.workflow_tasks release-stage-artifacts"
+inputs = ["scripts/workflow_tasks.py"]
+cache = false
+tags = ["ci", "release", "artifacts"]
+
+[tasks.workflow-release-create-github-release]
+command = "python -m scripts.workflow_tasks release-create-github-release"
+inputs = ["scripts/workflow_tasks.py"]
+cache = false
+tags = ["ci", "release", "github"]
+
+[tasks.workflow-isolock-preflight]
+command = "python -m scripts.workflow_tasks isolock-preflight"
+inputs = ["scripts/workflow_tasks.py", "isolock.toml"]
+cache = false
+tags = ["ci", "isolock", "publish"]
+
+[tasks.workflow-isolock-publish-payloads]
+command = "python -m scripts.workflow_tasks isolock-publish-payloads"
+inputs = ["scripts/workflow_tasks.py", "isolock.toml", "isolock.ingest.json"]
+cache = false
+tags = ["ci", "isolock", "publish"]
+
+[tasks.workflow-isolock-publish-profile]
+command = "python -m scripts.workflow_tasks isolock-publish-profile"
+inputs = [
+  "scripts/workflow_tasks.py",
+  "isolock.toml",
+  "isolock.ingest.json",
+  ".isolock/plans/**/*.lock",
+]
+cache = false
+tags = ["ci", "isolock", "publish"]
 
 [tasks.isolock-config-check]
 command = "isolock config check --config isolock.toml"

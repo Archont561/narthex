@@ -45,6 +45,10 @@ pre-commit:
       glob: ".github/workflows/*.yml"
       run: pixi run --locked -e lint crossgrain run repo-actions
 
+    - name: lint-workflow-runs
+      glob: ".github/workflows/*.yml"
+      run: pixi run --locked -e lint crossgrain run workflow-run-lint
+
     - name: lint-links
       glob: "{**/*.md,lychee.toml}"
       run: pixi run --locked -e lint crossgrain run repo-links

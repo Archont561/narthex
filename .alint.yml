@@ -494,6 +494,8 @@ rules:
     paths:
       - .github/workflows/ci.yml
       - .github/workflows/publish.yml
+      - .github/workflows/pages.yml
+      - .github/workflows/isolock.yml
     format: yaml
     schema_path: .alint/schemas/workflow-hardening.schema.json
     level: error

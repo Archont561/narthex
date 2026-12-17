@@ -38,3 +38,18 @@ $ pixi run --locked -e docs crossgrain run docs:build
 ```
 
 The static export is written to `docs/out/`. Set `NEXT_BASE_PATH=/narthex` when building for a project-site URL.
+
+## Site deployment
+
+`../.github/workflows/pages.yml` builds the static site and deploys it from `main`
+with GitHub's Pages artifact actions. The workflow reads the Pages base path at
+build time, so the same export supports a project site (for example, `/narthex`)
+and a user or custom-domain site. The search endpoint and generated API links use
+the same base path. `public/.nojekyll` keeps the exported Next.js asset directory
+intact when GitHub Pages serves it.
+
+Before the first deployment, open the repository's **Settings → Pages** and
+select **GitHub Actions** as the build and deployment source. After a successful
+push to `main` (or a manual run on `main`), GitHub publishes the site at the
+address shown in the workflow's `github-pages` environment. Pull requests still
+build the docs in CI but do not deploy them.
