@@ -1,0 +1,270 @@
+"""Validate, install, and smoke-test the four distributions built for a release."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+import tomllib
+import zipfile
+from email.parser import Parser
+from pathlib import Path, PurePosixPath
+from typing import TYPE_CHECKING
+
+from packaging.utils import canonicalize_name, parse_sdist_filename, parse_wheel_filename
+from packaging.version import Version
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts._lib import release as release_metadata  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class DistributionArtifactError(ValueError):
+    """A release artifact is missing, malformed, or cannot be installed safely."""
+
+
+def _read_metadata(raw: bytes, artifact: Path) -> tuple[str, Version]:
+    """Parse a Core Metadata document and return its normalized identity."""
+    try:
+        metadata = Parser().parsestr(raw.decode("utf-8"))
+        name = metadata.get("Name")
+        version_text = metadata.get("Version")
+        if not name or not version_text:
+            raise DistributionArtifactError(f"{artifact.name} has incomplete package metadata")
+        return str(canonicalize_name(name)), Version(version_text)
+    except (UnicodeDecodeError, ValueError) as exc:
+        if isinstance(exc, DistributionArtifactError):
+            raise
+        raise DistributionArtifactError(f"{artifact.name} has invalid package metadata: {exc}") from exc
+
+
+def _wheel_metadata(path: Path) -> tuple[str, Version]:
+    """Read the one METADATA record in a wheel without extracting its contents."""
+    try:
+        with zipfile.ZipFile(path) as wheel:
+            metadata_files = [name for name in wheel.namelist() if name.endswith(".dist-info/METADATA") and len(PurePosixPath(name).parts) == 2]
+            if len(metadata_files) != 1:
+                raise DistributionArtifactError(f"{path.name} must contain exactly one top-level .dist-info/METADATA file")
+            return _read_metadata(wheel.read(metadata_files[0]), path)
+    except (OSError, zipfile.BadZipFile) as exc:
+        raise DistributionArtifactError(f"cannot read wheel {path.name}: {exc}") from exc
+
+
+def _sdist_metadata(path: Path) -> tuple[str, Version]:
+    """Read and cross-check the PKG-INFO and PEP 621 manifest in an sdist."""
+    try:
+        with tarfile.open(path, mode="r:gz") as source:
+            members = [member for member in source.getmembers() if member.isfile()]
+            roots = {PurePosixPath(member.name).parts[0] for member in members if PurePosixPath(member.name).parts}
+            if len(roots) != 1:
+                raise DistributionArtifactError(f"{path.name} must contain exactly one top-level source directory")
+            root = next(iter(roots))
+            pkg_info_members = [member for member in members if PurePosixPath(member.name).parts == (root, "PKG-INFO")]
+            project_members = [member for member in members if PurePosixPath(member.name).parts == (root, "pyproject.toml")]
+            if len(pkg_info_members) != 1 or len(project_members) != 1:
+                raise DistributionArtifactError(f"{path.name} must contain one top-level PKG-INFO and pyproject.toml")
+
+            pkg_info_stream = source.extractfile(pkg_info_members[0])
+            project_stream = source.extractfile(project_members[0])
+            if pkg_info_stream is None or project_stream is None:
+                raise DistributionArtifactError(f"{path.name} contains unreadable package metadata")
+            metadata_identity = _read_metadata(pkg_info_stream.read(), path)
+            try:
+                project_document = tomllib.loads(project_stream.read().decode("utf-8"))
+            except (UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
+                raise DistributionArtifactError(f"{path.name} contains an invalid pyproject.toml: {exc}") from exc
+    except (OSError, tarfile.TarError) as exc:
+        raise DistributionArtifactError(f"cannot read sdist {path.name}: {exc}") from exc
+
+    project = project_document.get("project")
+    if not isinstance(project, dict):
+        raise DistributionArtifactError(f"{path.name} has no PEP 621 [project] table")
+    project_name = project.get("name")
+    project_version = project.get("version")
+    if not isinstance(project_name, str) or not isinstance(project_version, str):
+        raise DistributionArtifactError(f"{path.name} must declare a static project.name and project.version")
+    try:
+        project_identity = str(canonicalize_name(project_name)), Version(project_version)
+    except ValueError as exc:
+        raise DistributionArtifactError(f"{path.name} has invalid PEP 621 project metadata: {exc}") from exc
+    if project_identity != metadata_identity:
+        raise DistributionArtifactError(f"{path.name} PEP 621 metadata {project_identity!r} disagrees with PKG-INFO {metadata_identity!r}")
+    return metadata_identity
+
+
+def inspect_artifacts(dist_dir: Path, root: Path = ROOT) -> dict[str, dict[str, Path]]:
+    """Require one correctly-versioned wheel and sdist for each release unit."""
+    versions = release_metadata.read_release_versions(root)
+    if not dist_dir.is_dir():
+        raise DistributionArtifactError(f"distribution directory does not exist: {dist_dir}")
+
+    entries = sorted(dist_dir.iterdir(), key=lambda path: path.name)
+    if len(entries) != 4 or any(not entry.is_file() for entry in entries):
+        names = ", ".join(entry.name for entry in entries) or "(empty)"
+        raise DistributionArtifactError(f"expected exactly four distribution files in {dist_dir}; found: {names}")
+
+    artifacts: dict[str, dict[str, Path]] = {distribution: {} for distribution in release_metadata.DISTRIBUTIONS}
+    expected_versions = {distribution: Version(version) for distribution, version in versions.items()}
+    for path in entries:
+        name: str
+        try:
+            if path.name.endswith(".whl"):
+                wheel_name, version, _, _ = parse_wheel_filename(path.name)
+                name = str(wheel_name)
+                kind = "wheel"
+                metadata_identity = _wheel_metadata(path)
+            elif path.name.endswith(".tar.gz"):
+                sdist_name, version = parse_sdist_filename(path.name)
+                name = str(sdist_name)
+                kind = "sdist"
+                metadata_identity = _sdist_metadata(path)
+            else:
+                raise DistributionArtifactError(f"unexpected release artifact {path.name!r}")
+        except (ValueError, OSError) as exc:
+            if isinstance(exc, DistributionArtifactError):
+                raise
+            raise DistributionArtifactError(f"invalid artifact filename {path.name!r}: {exc}") from exc
+
+        distribution = str(canonicalize_name(name))
+        if distribution not in artifacts:
+            raise DistributionArtifactError(f"unexpected distribution {distribution!r} in {path.name}")
+        if version != expected_versions[distribution]:
+            raise DistributionArtifactError(f"{path.name} is version {version}, expected {expected_versions[distribution]}")
+        if metadata_identity != (distribution, expected_versions[distribution]):
+            raise DistributionArtifactError(
+                f"{path.name} filename identity {(distribution, version)!r} disagrees with embedded metadata {metadata_identity!r}"
+            )
+        if kind in artifacts[distribution]:
+            raise DistributionArtifactError(f"duplicate {kind} for {distribution}: {path.name}")
+        artifacts[distribution][kind] = path
+
+    for distribution, formats in artifacts.items():
+        if set(formats) != {"wheel", "sdist"}:
+            missing = ", ".join(sorted({"wheel", "sdist"} - set(formats))) or "none"
+            raise DistributionArtifactError(f"{distribution} is missing required artifact format(s): {missing}")
+
+    return artifacts
+
+
+def _clean_environment() -> dict[str, str]:
+    """Keep the smoke test from importing the checkout through Pixi's PYTHONPATH."""
+    environment = os.environ.copy()
+    for variable in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV"):
+        environment.pop(variable, None)
+    environment["PIP_DISABLE_PIP_VERSION_CHECK"] = "1"
+    return environment
+
+
+def _run(command: list[str], environment: Mapping[str, str], label: str) -> None:
+    """Run a smoke-test command and report captured output only when it fails."""
+    try:
+        result = subprocess.run(command, check=False, capture_output=True, text=True, env=dict(environment))
+    except OSError as exc:
+        raise DistributionArtifactError(f"{label} could not start: {exc}") from exc
+    if result.returncode:
+        output = "\n".join(part for part in (result.stdout.strip(), result.stderr.strip()) if part)
+        raise DistributionArtifactError(f"{label} failed with exit code {result.returncode}:\n{output}")
+
+
+def _smoke_test_pair(
+    runtime: Path,
+    tools: Path,
+    runtime_version: str,
+    tools_version: str,
+    kind: str,
+) -> None:
+    """Install a wheel pair or sdist pair into a fresh venv and exercise the CLI."""
+    with tempfile.TemporaryDirectory(prefix=f"narthex-{kind}-smoke-") as temporary:
+        venv_path = Path(temporary) / "venv"
+        environment = _clean_environment()
+        _run(
+            [sys.executable, "-m", "venv", "--system-site-packages", str(venv_path)],
+            environment,
+            f"creating the {kind} smoke-test environment",
+        )
+        if os.name == "nt":
+            python = venv_path / "Scripts" / "python.exe"
+            cli = venv_path / "Scripts" / "narthex.exe"
+        else:
+            python = venv_path / "bin" / "python"
+            cli = venv_path / "bin" / "narthex"
+
+        _run(
+            [
+                str(python),
+                "-m",
+                "pip",
+                "install",
+                "--quiet",
+                "--disable-pip-version-check",
+                "--no-deps",
+                "--no-build-isolation",
+                str(runtime),
+                str(tools),
+            ],
+            environment,
+            f"installing the {kind} artifacts",
+        )
+
+        environment["EXPECTED_NARTHEX_VERSION"] = runtime_version
+        environment["EXPECTED_NARTHEX_TOOLS_VERSION"] = tools_version
+        verify_install = """
+import importlib.metadata
+import os
+import sys
+from pathlib import Path
+import narthex
+import narthex_tools
+
+prefix = Path(sys.prefix).resolve()
+for module in (narthex, narthex_tools):
+    if not Path(module.__file__).resolve().is_relative_to(prefix):
+        raise SystemExit(f"{module.__name__} was not imported from the smoke-test venv: {module.__file__}")
+assert importlib.metadata.version("narthex") == os.environ["EXPECTED_NARTHEX_VERSION"]
+assert importlib.metadata.version("narthex-tools") == os.environ["EXPECTED_NARTHEX_TOOLS_VERSION"]
+"""
+        _run([str(python), "-c", verify_install], environment, f"importing the {kind} artifacts")
+        _run([str(cli), "--help"], environment, f"running the {kind} narthex console script")
+
+
+def smoke_test_artifacts(artifacts: dict[str, dict[str, Path]], versions: Mapping[str, str]) -> None:
+    """Exercise both wheel distributions and both source distributions."""
+    for kind in ("wheel", "sdist"):
+        _smoke_test_pair(
+            artifacts["narthex"][kind],
+            artifacts["narthex-tools"][kind],
+            versions["narthex"],
+            versions["narthex-tools"],
+            kind,
+        )
+
+
+def main() -> None:
+    """Fail unless all four artifacts are consistent, installable, and runnable."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("dist_dir", nargs="?", type=Path, default=ROOT / "dist")
+    args = parser.parse_args()
+
+    try:
+        versions = release_metadata.read_release_versions(ROOT)
+        artifacts = inspect_artifacts(args.dist_dir, ROOT)
+        smoke_test_artifacts(artifacts, versions)
+    except (DistributionArtifactError, release_metadata.ReleaseMetadataError) as exc:
+        raise SystemExit(str(exc)) from exc
+
+    print("Validated and smoke-tested both wheels and both source distributions:")
+    for distribution in release_metadata.DISTRIBUTIONS:
+        for kind in ("wheel", "sdist"):
+            print(f"  {distribution} {versions[distribution]} {kind}: {artifacts[distribution][kind].name}")
+
+
+if __name__ == "__main__":
+    main()

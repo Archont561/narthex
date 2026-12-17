@@ -1,0 +1,76 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "narthex-tools"
+version = "0.1.0"
+description = "The developer command line and code-generation tools for Narthex"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "the narthex contributors" }]
+keywords = ["cli", "command-line", "developer-tools", "narthex"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Build Tools",
+]
+dependencies = ["narthex[templates,rich,agents]>=0.1.0,<0.2.0"]
+
+[project.urls]
+Homepage = "https://github.com/Archont561/narthex"
+Documentation = "https://github.com/Archont561/narthex#readme"
+Issues = "https://github.com/Archont561/narthex/issues"
+
+[project.scripts]
+narthex = "narthex_tools.cli:main"
+
+[tool.setuptools]
+# Direct package mapping leaves egg-info at the project root.
+package-dir = { "narthex_tools" = "src/narthex_tools" }
+# Template directories are resource-only namespace packages, listed so setuptools
+# can see their package-data files without an implicit-namespace warning.
+packages = [
+  "narthex_tools",
+  "narthex_tools.cli",
+  "narthex_tools.cli.contracts",
+  "narthex_tools.cli.services",
+  "narthex_tools.cli.templates",
+  "narthex_tools.cli.templates.clientgen",
+  "narthex_tools.cli.templates.scaffold",
+  "narthex_tools.cli.templates.scaffold.features",
+  "narthex_tools.cli.clientgen",
+  "narthex_tools.cli.command_groups",
+]
+include-package-data = true
+
+[tool.setuptools.package-data]
+"narthex_tools.cli" = [
+  "templates/scaffold/*.j2",
+  "templates/scaffold/features/*.j2",
+  "templates/clientgen/*.j2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src", "../narthex/src"]
+bdd_features_base_dir = "features"
+markers = ["environment: the scenario's answer holds facts of the machine, so it records no golden"]
+
+[tool.importlinter]
+root_packages = ["narthex_tools", "narthex"]
+exclude_type_checking_imports = true
+
+[[tool.importlinter.contracts]]
+name = "tools may depend on runtime, never the reverse"
+type = "layers"
+layers = ["narthex_tools", "narthex"]
