@@ -1,0 +1,31 @@
+{{ head }}
+
+// Models from the manifest's $defs.
+{% for model in models %}
+{% if model.kind == "enum" %}
+export type {{ model.name }} = {{ model.type }};
+{% else %}
+export interface {{ model.name }} {
+{% for field in model.fields %}
+  {{ field.property }}{{ "?" if field.optional else "" }}: {{ field.type }};
+{% endfor %}}
+{% endif %}
+
+{% endfor %}{{ runtime }}
+
+export class {{ client_class }} {
+  constructor(private readonly clientOptions: RunOptions = {}) {}
+
+{% for method in methods %}
+  /** {{ method.doc }} */
+{% if method.params %}
+  {{ method.name }}(
+    { {{ method.bindings }} }: { {{ method.arguments }} }{{ method.default_arguments }},
+  ): Promise<{{ method.result }}> {
+{% else %}
+  {{ method.name }}(): Promise<{{ method.result }}> {
+{% endif %}
+    return run([{{ method.words }}], {{ method.positional }}, {{ method["values"] }}, this.clientOptions{{ method.flags_arg }}{{ method.empty_arg }}) as Promise<{{ method.result }}>;
+  }
+
+{% endfor %}}

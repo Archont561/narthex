@@ -1,0 +1,27 @@
+{{ head }}
+
+{% for model in models %}
+{% if model.kind == "enum" %}
+{{ model.name }} = {{ model.alias }}
+{% else %}
+@dataclass
+class {{ model.name }}:
+{% if model.fields %}
+{% for field in model.fields %}
+    {{ field.name }}: {{ field.type }}{{ " | None = None" if not field.required else "" }}
+{% endfor %}
+{% else %}
+    pass
+{% endif %}
+{% endif %}{{ "\n\n" }}{% endfor %}{% if decoder %}
+{{ decoder }}{{ "\n\n\n" }}{% endif %}{{ runtime }}
+
+{% for method in methods %}
+    def {{ method.name }}({{ method.signature }}) -> {{ method.result }}:
+        """{{ method.doc }}"""
+        return self.call({{ method.argv }}, {{ method.decoder }}{{ method.empty }})
+
+    async def a{{ method.name }}({{ method.signature }}) -> {{ method.result }}:
+        """{{ method.doc }} (async)."""
+        return await self.acall({{ method.argv }}, {{ method.decoder }}{{ method.empty }})
+{{ "\n" }}{% endfor %}
