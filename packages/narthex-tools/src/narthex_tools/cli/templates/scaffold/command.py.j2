@@ -1,0 +1,10 @@
+"""The ``{{ path }}`` command."""
+
+from __future__ import annotations
+
+from narthex import Option
+
+
+def {{ function }}(*, name: str = Option("world", help="Who to greet")) -> str:
+    """{{ summary }}"""
+    return f"Hello, {name}!"

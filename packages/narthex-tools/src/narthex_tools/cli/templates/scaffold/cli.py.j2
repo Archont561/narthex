@@ -1,0 +1,22 @@
+"""{{ name }}: say what this tool does in one line."""
+
+from __future__ import annotations
+
+from narthex import App, AppContext, Option
+
+app = App("{{ name }}", help="Say what this tool does in one line.")
+
+
+@app.cmd
+def hello(ctx: AppContext, *, name: str = Option("world", help="Who to greet")) -> str:
+    """Say hello."""
+    return f"Hello, {name}!"
+
+
+def main() -> None:
+    """Run the command line."""
+    app.run()
+
+
+if __name__ == "__main__":
+    main()
