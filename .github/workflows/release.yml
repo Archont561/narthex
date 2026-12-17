@@ -3,6 +3,14 @@ name: publish
 on:
   push:
     tags: ["v*"]
+  # Rehearsal mode: a manual run executes every release job except the PyPI
+  # publish and the GitHub Release, which only run for a real tag push.
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Tag that the version checks validate against"
+        type: string
+        default: "v0.1.0"
 
 # All jobs start read-only. OIDC and release-write access are granted only to
 # the jobs whose single purpose requires them.
@@ -31,7 +39,7 @@ jobs:
         run: pixi run --locked -e py crossgrain run workflow-release-check-ancestry
       - name: all release versions and dependency bounds must agree with the tag
         env:
-          NARTHEX_RELEASE_TAG: ${{ github.ref_name }}
+          NARTHEX_RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: pixi run --locked -e py crossgrain run narthex:check-tag
 
   gate:
@@ -146,6 +154,7 @@ jobs:
 
   publish:
     needs: build
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: pypi
@@ -163,6 +172,7 @@ jobs:
 
   github-release:
     needs: [publish, release-notes]
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
