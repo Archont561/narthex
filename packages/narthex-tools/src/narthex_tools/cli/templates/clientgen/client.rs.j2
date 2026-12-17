@@ -1,0 +1,127 @@
+{{ header }}
+
+{{ json_runtime }}
+{{ client_runtime }}
+
+{% for method in methods %}
+    /// {{ method.doc }}
+{% if method.has_args %}
+    pub fn {{ method.name }}(&self, args: &{{ method.args_struct }}) -> Result<{{ method.result }}, ClientError> {
+        let mut argv: Vec<String> = Vec::new();
+{% for action in method.actions %}
+{% if action.kind == "positional_required" %}
+        argv.push(args.{{ action.name }}.to_string());
+{% elif action.kind == "positional_optional" %}
+        if let Some(value) = &args.{{ action.name }} {
+            argv.push(value.to_string());
+        }
+{% elif action.kind == "flag" %}
+        if let Some(value) = args.{{ action.name }} {
+            argv.push((if value { {{ action.flag }} } else { {{ action.negative_flag }} }).to_string());
+        }
+{% elif action.kind == "repeat_optional" %}
+        if let Some(values) = &args.{{ action.name }} {
+            for item in values {
+                argv.push({{ action.flag }}.to_string());
+                argv.push(item.to_string());
+            }
+        }
+{% elif action.kind == "repeat_required" %}
+        for item in &args.{{ action.name }} {
+            argv.push({{ action.flag }}.to_string());
+            argv.push(item.to_string());
+        }
+{% elif action.kind == "optional" %}
+        if let Some(value) = &args.{{ action.name }} {
+            argv.push({{ action.flag }}.to_string());
+            argv.push(value.to_string());
+        }
+{% elif action.kind == "required" %}
+        argv.push({{ action.flag }}.to_string());
+        argv.push(args.{{ action.name }}.to_string());
+{% endif %}
+{% endfor %}
+        argv.push("--json".to_string());
+{% if method.result_kind == "unit" %}
+        self.run(&[{{ method.words }}], &argv).map(|_| ())
+{% elif method.result_kind == "optional" %}
+        self.run_json_optional(&[{{ method.words }}], &argv, {{ method.decoder }})
+{% else %}
+        self.run_json(&[{{ method.words }}], &argv, {{ method.decoder }})
+{% endif %}
+{% else %}
+    pub fn {{ method.name }}(&self) -> Result<{{ method.result }}, ClientError> {
+{% if method.result_kind == "unit" %}
+        self.run(&[{{ method.words }}], {{ method.call_args }}).map(|_| ())
+{% elif method.result_kind == "optional" %}
+        self.run_json_optional(&[{{ method.words }}], {{ method.call_args }}, {{ method.decoder }})
+{% else %}
+        self.run_json(&[{{ method.words }}], {{ method.call_args }}, {{ method.decoder }})
+{% endif %}
+{% endif %}
+    }{{ "\n" }}
+{% endfor %}}
+
+{% for model in models %}
+{% if model.kind == "enum" %}
+#[derive(Debug, Clone, PartialEq)]
+pub enum {{ model.name }} {
+{% for variant in model.variants %}
+    {{ variant.name }},
+{% endfor %}
+    Unknown(Json),
+}
+
+impl Default for {{ model.name }} {
+    fn default() -> Self {
+        {{ model.default }}
+    }
+}
+{% else %}
+#[derive(Debug, Clone, Default)]
+pub struct {{ model.name }} {
+{% for field in model.fields %}
+    pub {{ field.name }}: {{ field.type }},
+{% endfor %}}
+{% endif %}{{ "\n" }}{% endfor %}{{ scalar_decoders }}{{ "\n" }}
+{% for model in models %}
+fn decode_{{ model.name }}(value: &Json) -> {{ model.name }} { {{ model.name }}::from_json(value) }
+{% endfor %}
+
+impl Json {
+    pub fn as_string_vec(&self) -> Vec<String> {
+        self.as_array().iter().map(|item| item.as_str()).collect()
+    }
+}
+
+{% for model in models %}
+impl {{ model.name }} {
+    pub fn from_json(value: &Json) -> Self {
+{% if model.kind == "enum" %}
+        match value {
+{% for variant in model.variants %}
+            {{ variant.pattern }} => Self::{{ variant.name }},
+{% endfor %}
+            other => Self::Unknown(other.clone()),
+        }
+{% else %}
+        let mut out = Self::default();
+{% for field in model.decoder_fields %}
+        if let Some(v) = value.get({{ field.key }}) {
+            out.{{ field.name }} = {{ field.value }};
+        }
+{% endfor %}
+        out
+{% endif %}
+    }
+}{{ "\n\n" }}{% endfor %}
+{% for method in methods if method.has_args %}
+#[derive(Debug, Default, Clone)]
+pub struct {{ method.args_struct }} {
+{% for field in method.argument_fields %}
+{% if field.note %}
+    /// {{ field.note }}
+{% endif %}
+    pub {{ field.name }}: {{ field.type }},
+{% endfor %}}{{ "\n" }}
+{% endfor %}
