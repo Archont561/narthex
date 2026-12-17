@@ -1,0 +1,54 @@
+{% block frontmatter -%}
+---
+name: {{ name }}
+description: {{ description }}
+---
+
+{% endblock %}
+{% block heading %}
+# {{ name }}
+
+{% if help %}
+{{ help }}
+
+{% endif %}
+{% endblock %}
+{% block commands %}
+## Commands
+
+{% for command in commands %}
+### {{ command.path | backtick }}
+
+{% if command.summary %}
+{{ command.summary }}
+
+{% endif %}
+{% if command.description %}
+{{ command.description }}
+
+{% endif %}
+{% for input in command.inputs %}
+- {{ input.name | backtick }}, {{ input.type }}, {{ "required" if input.required else "optional" }}{{ ", default " ~ (input.default | backtick) if input.default is not none else "" }}{{ ", choices: " ~ (input.choices | map("backtick") | join(", ")) if input.choices else "" }}{{ ", secret" if input.secret else "" }}{{ ": " ~ input.help if input.help else "" }}
+{% endfor %}
+{% if command.inputs %}
+
+{% endif %}
+{% endfor %}
+{% endblock %}
+{% block flags %}
+## Global flags
+
+{% for flag, text in flags %}
+- {{ flag | backtick }}: {{ text }}
+{% endfor %}
+{% endblock %}
+{% block settings %}
+{% if settings %}
+
+## Settings
+
+{% for setting in settings %}
+- {{ setting.name | backtick }}, {{ setting.type }}{{ ", secret" if setting.secret else "" }}{{ ": " ~ setting.help if setting.help else "" }}
+{% endfor %}
+{% endif %}
+{% endblock %}
