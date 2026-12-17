@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "No Pixi tasks: Crossgrain is the task runner",
+  "type": "object",
+  "properties": {
+    "tasks": false,
+    "target": { "$ref": "#/$defs/targets" },
+    "feature": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": { "tasks": false, "target": { "$ref": "#/$defs/targets" } }
+      }
+    }
+  },
+  "$defs": {
+    "targets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": { "tasks": false }
+      }
+    }
+  }
+}

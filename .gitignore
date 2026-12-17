@@ -1,0 +1,44 @@
+# Environments & caches
+.pixi/
+node_modules/
+.ruff_cache/
+.rumdl_cache/
+.mypy_cache/
+.pytest_cache/
+.hypothesis/
+.import_linter_cache/
+.grimp_cache/
+.tox/
+__pycache__/
+*.py[cod]
+.crossgrain/
+
+# Coverage & build outputs
+coverage/
+coverage.xml
+.coverage
+.coverage.*
+dist/
+build/
+*.egg-info/
+release-bundle/
+RELEASE_NOTES.md
+
+# Generated Playwright visual-audit artifacts (keep the audit runner)
+visual-audit/*.png
+visual-audit/results.json
+
+# Isolock materializes verified blobs and environments from isolock/v1.
+.isolock/cas/
+.isolock/profiles/
+.isolock/transport/
+.isolock/receipts/
+.isolock/derived/
+.isolock/bin/
+.isolock/activate/
+.isolock/originals/
+.isolock/state/
+
+# OS, secrets & logs
+.env
+.DS_Store

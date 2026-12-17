@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Archont561/narthex/.alint/schemas/workflow-hardening.schema.json",
+  "title": "GitHub Actions workflow hardening",
+  "description": "The properties every hand-maintained workflow in this repository must declare. A job without timeout-minutes inherits GitHub's six-hour default; a workflow without permissions inherits a read/write token.",
+  "type": "object",
+  "required": [
+    "name",
+    "concurrency",
+    "permissions",
+    "jobs"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "concurrency": {
+      "type": [
+        "string",
+        "object"
+      ],
+      "description": "A concurrency group, so a second push to the same ref cancels the first run instead of queueing behind it."
+    },
+    "permissions": {
+      "type": "object",
+      "description": "Default permissions must be read-only. The one exception is `id-token: write`, which is the whole point of trusted publishing: PyPI verifies the workflow's identity through OIDC instead of a stored password. Anything else that writes has to be granted per job.",
+      "additionalProperties": {
+        "enum": [
+          "read",
+          "none"
+        ]
+      },
+      "properties": {
+        "id-token": {
+          "enum": [
+            "read",
+            "write",
+            "none"
+          ]
+        }
+      }
+    },
+    "jobs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "runs-on",
+          "steps",
+          "timeout-minutes"
+        ],
+        "properties": {
+          "runs-on": {
+            "type": [
+              "string",
+              "array"
+            ]
+          },
+          "timeout-minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      }
+    }
+  }
+}
