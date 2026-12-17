@@ -51,6 +51,7 @@ described as planned.
 | `.agents/skills/`, `skills-lock.json` | pinned BDD, TDD, and clean-code guidance for agents |
 | `isolock.toml` | the Linux x86-64 developer profile and orphan Git storage ref |
 | `isolock.ingest.json` | reviewed Isolock and Pixi bootstrap seed pins |
+| `.github/workflows/isolock.yml` | manual publication of reviewed dependency payloads and a locked Isolock profile |
 | `SECURITY.md`, `CODE_OF_CONDUCT.md` | vulnerability reporting and community expectations |
 | `templates/` | generated repository docs and policies; edit the templates, then run `docs-generate` |
 | `scripts/` | Python helpers for dynamic checks and artifact-producing tasks |
