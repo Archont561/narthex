@@ -140,16 +140,13 @@ def _argument(param: Mapping[str, Any]) -> dict[str, Any]:
     if param.get("required"):
         argument["required"] = True
     kind = param.get("type") or ""
+    minimum = 1 if param.get("required") else 0
     # A variadic argument spells its minimum and leaves the maximum out: the
     # published schema rejects `maximum: null` though the prose means unlimited.
-    argument["arity"] = (
-        {"minimum": 1 if param.get("required") else 0}
-        if _variadic(kind)
-        else {
-            "minimum": 1 if param.get("required") else 0,
-            "maximum": 1,
-        }
-    )
+    if _variadic(kind):
+        argument["arity"] = {"minimum": minimum}
+    else:
+        argument["arity"] = {"minimum": minimum, "maximum": 1}
     if choices := param.get("choices"):
         argument["acceptedValues"] = [str(choice) for choice in choices]
     kind_metadata = [{"name": "x-narthex-type", "value": kind}] if kind else []
@@ -162,4 +159,4 @@ def _argument(param: Mapping[str, Any]) -> dict[str, Any]:
 
 def _variadic(kind: str | None) -> bool:
     """Whether the annotation takes more than one value: a sequence, spelled the way the IR spells it."""
-    return bool(kind) and kind.startswith(("list[", "Sequence[", "tuple[", "set["))
+    return kind is not None and kind.startswith(("list[", "Sequence[", "tuple[", "set["))
