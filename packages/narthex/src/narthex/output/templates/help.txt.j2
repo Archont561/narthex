@@ -1,0 +1,105 @@
+{# The help of one node of the command tree, as text.
+
+   Rendered with what ``narthex.output.help.help_context`` gives it: ``usage``,
+   ``summary``, ``description``, ``app_help``, the rows of ``commands`` and
+   ``apps`` (``name``, ``summary``), the inputs of ``arguments`` and ``options``
+   (``name``, ``flag``, ``metavar``, ``positional``, ``repeatable``,
+   ``negatable``, ``help``, ``choices``, ``secret``, ``required``, ``default``)
+   and the ``globals`` (``flags``, ``help``).
+
+   A file of this name in a directory of ``App(..., templates=...)`` is rendered
+   instead of this one, and ``App(..., help_template=...)`` names another
+   template. ``narthex/output/help.txt.j2`` always reaches this one, which is
+   what ``{% extends %}`` and ``{% block %}`` build on: every section of the
+   help is a block of its own.
+#}
+{% macro row(left, right) -%}
+{% if not right %}
+  {{ left }}
+{%- elif left | length < 22 %}
+  {{ left | pad(22) }}{{ right }}
+{%- else %}
+  {{ left }}
+  {{ "" | pad(22) }}{{ right }}
+{%- endif %}
+{%- endmacro %}
+{% macro spell(item) -%}
+{% if item.positional %}
+{{ item.metavar }}{{ " ..." if item.variadic }}
+{%- elif item.negatable %}
+{{ (item.flag ~ ", --no-" ~ item.flag[2:]) if item.flag }}
+{%- else %}
+{{ item.flag }} {{ item.metavar }}{{ " ..." if item.repeatable }}
+{%- endif %}
+{%- endmacro %}
+{% macro notes(item) -%}
+{% set parts = [item.help] if item.help else [] %}
+{% if item.choices %}{% set parts = parts + ["(" ~ (item.choices | join("|")) ~ ")"] %}{% endif %}
+{% if item.secret %}{% set parts = parts + ["(secret)"] %}{% endif %}
+{% if item.required %}{% set parts = parts + ["[required]"] %}{% elif item.default is not none %}{% set parts = parts + ["(default: " ~ item.default ~ ")"] %}{% endif %}
+{{ parts | join(" ") }}
+{%- endmacro %}
+{% block usage %}
+usage: {{ usage }}
+{% endblock %}
+{% block summary %}
+{% if summary %}
+
+{{ summary }}
+{% endif %}
+{% endblock %}
+{% block description %}
+{% if description %}
+
+{{ description }}
+{% endif %}
+{% endblock %}
+{% block app_help %}
+{% if app_help %}
+
+{{ app_help }}
+{% endif %}
+{% endblock %}
+{% block commands %}
+{% if commands %}
+
+commands:
+{% for item in commands %}
+{{ row(item.name, item.summary) }}
+{% endfor %}
+{% endif %}
+{% endblock %}
+{% block apps %}
+{% if apps %}
+
+sub-apps:
+{% for item in apps %}
+{{ row(item.name, item.summary) }}
+{% endfor %}
+{% endif %}
+{% endblock %}
+{% block arguments %}
+{% if arguments %}
+
+arguments:
+{% for item in arguments %}
+{{ row(spell(item), notes(item)) }}
+{% endfor %}
+{% endif %}
+{% endblock %}
+{% block options %}
+{% if options %}
+
+options:
+{% for item in options %}
+{{ row(spell(item), notes(item)) }}
+{% endfor %}
+{% endif %}
+{% endblock %}
+{% block globals %}
+
+global options:
+{% for item in globals %}
+{{ row(item.flags, item.help) }}
+{% endfor %}
+{% endblock %}
