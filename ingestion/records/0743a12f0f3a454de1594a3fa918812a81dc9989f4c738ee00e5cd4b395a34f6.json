@@ -1,0 +1,14 @@
+{
+  "registry": "pypi",
+  "name": "cryptography",
+  "version": "51.0.1",
+  "sha256": "da039a0be9bf0d9f45d9993dc73335791f254049fb0acedf83b8af86d6dd99d4",
+  "filename": "cryptography-51.0.1-cp311-abi3-manylinux_2_28_x86_64.whl",
+  "source": "https://files.pythonhosted.org/packages/80/8f/a699c0a3342b6768ea37952b741634fc60bf541ded9da81ab92daba1f41a/cryptography-51.0.1-cp311-abi3-manylinux_2_28_x86_64.whl",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

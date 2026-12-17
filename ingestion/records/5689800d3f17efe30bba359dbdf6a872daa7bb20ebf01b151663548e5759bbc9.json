@@ -1,0 +1,14 @@
+{
+  "registry": "pypi",
+  "name": "mcp-types",
+  "version": "2.3.0",
+  "sha256": "968efdbdaedfab06adae40d378a34395f1090c5921d4be3c9cde283aaf76d91d",
+  "filename": "mcp_types-2.3.0-py3-none-any.whl",
+  "source": "https://files.pythonhosted.org/packages/ce/48/32583066b155bb5d4507e7887dc88ee23118cc4de8e2a12870c49719e2a8/mcp_types-2.3.0-py3-none-any.whl",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

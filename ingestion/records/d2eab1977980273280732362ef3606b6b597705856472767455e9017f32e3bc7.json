@@ -1,0 +1,14 @@
+{
+  "registry": "pypi",
+  "name": "rude-clean-code",
+  "version": "0.4.0",
+  "sha256": "56e67ec87366d070e881328d4f1468cfb0f10662ba4ec6bbe9e0549bcfd8791f",
+  "filename": "rude_clean_code-0.4.0-py3-none-any.whl",
+  "source": "https://files.pythonhosted.org/packages/10/ab/702aabfdaecf1fd1c6aaabd33b18cb87c7dc1612d169e10666b24ed36901/rude_clean_code-0.4.0-py3-none-any.whl",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

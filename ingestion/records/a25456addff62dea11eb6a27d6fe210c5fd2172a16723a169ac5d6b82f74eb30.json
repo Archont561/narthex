@@ -1,0 +1,14 @@
+{
+  "registry": "pypi",
+  "name": "tomlkit",
+  "version": "0.15.3",
+  "sha256": "a83ce6de3b648e68dd9b50aabadad749ba823eb58b1d026f3c0a283c4767a9c1",
+  "filename": "tomlkit-0.15.3-py3-none-any.whl",
+  "source": "https://files.pythonhosted.org/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

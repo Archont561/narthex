@@ -1,0 +1,14 @@
+{
+  "registry": "pypi",
+  "name": "sse-starlette",
+  "version": "4.0.1",
+  "sha256": "6541e721b83e15231fff916d9880249e60a857076ef4366e0006b379584074c5",
+  "filename": "sse_starlette-4.0.1-py3-none-any.whl",
+  "source": "https://files.pythonhosted.org/packages/35/a0/be6debe162562af0b4cfbe5eaf75b153bd506d10bb7027ee5f559718b5aa/sse_starlette-4.0.1-py3-none-any.whl",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

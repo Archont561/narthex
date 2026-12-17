@@ -1,0 +1,14 @@
+{
+  "registry": "pypi",
+  "name": "rude",
+  "version": "0.1a4",
+  "sha256": "e076477f9e206338521d50493cf9044a2353b37b778d0cb974ac0f4bc85828a0",
+  "filename": "rude-0.1a4-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "source": "https://files.pythonhosted.org/packages/86/5d/e720b313a6c4af07f1908b7893f2a79bf006ea2abc88428225ebc20d41ec/rude-0.1a4-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

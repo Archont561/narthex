@@ -1,0 +1,14 @@
+{
+  "registry": "pypi",
+  "name": "crossgrain",
+  "version": "0.2.0",
+  "sha256": "f19964b3f2f109042664a27093bfeae956ad8204425fa821fea9aa57fc078f04",
+  "filename": "crossgrain-0.2.0-py3-none-any.whl",
+  "source": "https://files.pythonhosted.org/packages/b1/91/fa7d9c90c8ab9f5019748ef11abed5a7aa4383ae021b0cd1f349c084c104/crossgrain-0.2.0-py3-none-any.whl",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}
