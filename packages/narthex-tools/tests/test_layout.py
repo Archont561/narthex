@@ -144,6 +144,7 @@ class TestCliSupportLayout:
             "linter",
             "load",
             "manifest",
+            "opencli",
             "reference",
             "scaffold",
             "toolchain",

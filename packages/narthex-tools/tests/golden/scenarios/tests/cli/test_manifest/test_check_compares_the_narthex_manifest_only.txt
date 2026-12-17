@@ -1,0 +1,9 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+2
+
+## stderr
+narthex:
++-- error: --check compares the narthex manifest only
+`-- hint: drop --format to check the manifest, or drop --check to write an OpenCLI document
+

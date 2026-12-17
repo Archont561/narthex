@@ -1,0 +1,9 @@
+# a run: exit code, then the text this run wrote out, to the error stream, and as records
+## exit
+2
+
+## stderr
+narthex:
++-- error: unknown format 'yaml'
+`-- hint: the formats are narthex, opencli
+

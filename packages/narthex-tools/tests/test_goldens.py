@@ -65,9 +65,9 @@ def _flat(text: str) -> str:
 
 
 def test_tools_golden_inventory_matches_the_split() -> None:
-    """The forty run goldens belong to tools features; runtime assets live elsewhere."""
+    """The forty-four run goldens belong to tools features; runtime assets live elsewhere."""
     goldens = list(GOLDEN_ROOT.rglob("*.txt"))
-    assert len(goldens) == 40, "recount the tools golden inventory when a scenario changes"
+    assert len(goldens) == 44, "recount the tools golden inventory when a scenario changes"
 
     missing: list[str] = []
     run_scenarios = 0
@@ -81,7 +81,7 @@ def test_tools_golden_inventory_matches_the_split() -> None:
             if not golden.is_file():
                 missing.append(f"{feature.relative_to(FEATURES)}: {title}")
 
-    assert run_scenarios == 40
+    assert run_scenarios == 44
     assert not missing, "tool scenarios with command results lack goldens:\n" + "\n".join(missing)
 
 
@@ -89,7 +89,7 @@ def test_tool_feature_claims_are_present_in_their_golden_set() -> None:
     """A feature cannot claim a short answer that none of the package's golden runs contain."""
     goldens = [path.read_text(encoding="utf-8") for path in GOLDEN_ROOT.rglob("*.txt")]
     claims = [claim for feature in FEATURES.rglob("*.feature") for claim in _claims(feature)]
-    assert len(claims) == 36, "the tools features make 36 short, quoted result claims"
+    assert len(claims) == 38, "the tools features make 38 short, quoted result claims"
     missing = [claim for claim in claims if not any(_flat(claim) in _flat(golden) for golden in goldens)]
     assert not missing, missing
 

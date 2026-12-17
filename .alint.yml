@@ -463,6 +463,23 @@ rules:
       can run anywhere a manifest exists -- including a repository whose app
       was written years ago by a language this machine does not have.
 
+  # The OpenCLI projection reads a mapping and nothing else -- not even the
+  # package the framework ships in: the version is a parameter, so the document
+  # is built from the IR the caller hands over, in a process that may never have
+  # imported the app. The strictest of the three no-app gates, and the easiest
+  # to keep: the module needs nothing from narthex at all.
+  - id: boundary-opencli-imports-no-app
+    kind: import_gate
+    language: python
+    paths: "packages/narthex-tools/src/narthex_tools/cli/services/opencli.py"
+    forbid: "^narthex"
+    level: error
+    message: >-
+      The OCS projection imports no app and no part of the framework: the
+      document is a function of the IR mapping and the version the caller
+      states, so a manifest checked into a repository years ago still
+      describes itself.
+
   # ------------------------------------------------------------------------
   # Vocabulary: the scope decision, enforced in prose
   # ------------------------------------------------------------------------

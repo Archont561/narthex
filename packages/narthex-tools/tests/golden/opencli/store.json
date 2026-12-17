@@ -1,0 +1,316 @@
+{
+  "$schema": "https://raw.githubusercontent.com/spectreconsole/open-cli/main/schema.json",
+  "opencli": "0.1",
+  "command": {
+    "name": "store",
+    "description": "A store.",
+    "commands": [
+      {
+        "name": "show",
+        "description": "Show one."
+      },
+      {
+        "name": "sell",
+        "description": "Sell one SKU.",
+        "options": [
+          {
+            "name": "--times",
+            "metadata": [
+              {
+                "name": "x-narthex-type",
+                "value": "int"
+              },
+              {
+                "name": "x-narthex-default",
+                "value": 2
+              }
+            ],
+            "arguments": [
+              {
+                "name": "times",
+                "required": true,
+                "arity": {
+                  "minimum": 1,
+                  "maximum": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "--mode",
+            "metadata": [
+              {
+                "name": "x-narthex-type",
+                "value": "Literal['retail', 'wholesale']"
+              },
+              {
+                "name": "x-narthex-default",
+                "value": "retail"
+              }
+            ],
+            "arguments": [
+              {
+                "name": "mode",
+                "required": true,
+                "arity": {
+                  "minimum": 1,
+                  "maximum": 1
+                },
+                "acceptedValues": [
+                  "retail",
+                  "wholesale"
+                ]
+              }
+            ]
+          }
+        ],
+        "arguments": [
+          {
+            "name": "sku",
+            "required": true,
+            "arity": {
+              "minimum": 1,
+              "maximum": 1
+            },
+            "metadata": [
+              {
+                "name": "x-narthex-type",
+                "value": "str"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "billing",
+        "description": "Money back.",
+        "commands": [
+          {
+            "name": "refund",
+            "description": "Refund one invoice.",
+            "options": [
+              {
+                "name": "--reason",
+                "metadata": [
+                  {
+                    "name": "x-narthex-type",
+                    "value": "str"
+                  },
+                  {
+                    "name": "x-narthex-default",
+                    "value": "unknown"
+                  }
+                ],
+                "arguments": [
+                  {
+                    "name": "reason",
+                    "required": true,
+                    "arity": {
+                      "minimum": 1,
+                      "maximum": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "arguments": [
+              {
+                "name": "invoice",
+                "required": true,
+                "arity": {
+                  "minimum": 1,
+                  "maximum": 1
+                },
+                "metadata": [
+                  {
+                    "name": "x-narthex-type",
+                    "value": "int"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "shell",
+        "description": "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.",
+        "commands": [
+          {
+            "name": "completion",
+            "description": "Print the completion script for a shell: bash, zsh, fish or powershell.",
+            "hidden": true,
+            "arguments": [
+              {
+                "name": "shell",
+                "required": true,
+                "arity": {
+                  "minimum": 1,
+                  "maximum": 1
+                },
+                "acceptedValues": [
+                  "bash",
+                  "zsh",
+                  "fish",
+                  "powershell"
+                ],
+                "metadata": [
+                  {
+                    "name": "x-narthex-type",
+                    "value": "ShellKind"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "completions",
+            "description": "Write every shell's completion script and a README to a directory.\n\nThe README says where each shell loads its script from. ``shell\ninstall <shell>`` writes one script there; this is for shipping them.",
+            "hidden": true,
+            "arguments": [
+              {
+                "name": "directory",
+                "required": true,
+                "arity": {
+                  "minimum": 1,
+                  "maximum": 1
+                },
+                "metadata": [
+                  {
+                    "name": "x-narthex-type",
+                    "value": "str"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "install",
+            "description": "Write the completion script where the shell will find it.",
+            "hidden": true,
+            "options": [
+              {
+                "name": "--shell",
+                "description": "bash, zsh, fish or powershell; $SHELL by default",
+                "metadata": [
+                  {
+                    "name": "x-narthex-type",
+                    "value": "ShellKind"
+                  }
+                ],
+                "arguments": [
+                  {
+                    "name": "shell",
+                    "required": true,
+                    "arity": {
+                      "minimum": 1,
+                      "maximum": 1
+                    },
+                    "acceptedValues": [
+                      "bash",
+                      "zsh",
+                      "fish",
+                      "powershell"
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "--path",
+                "description": "Where to write the script; the shell's own place by default",
+                "metadata": [
+                  {
+                    "name": "x-narthex-type",
+                    "value": "str | None"
+                  }
+                ],
+                "arguments": [
+                  {
+                    "name": "path",
+                    "required": true,
+                    "arity": {
+                      "minimum": 1,
+                      "maximum": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "--force",
+                "description": "Overwrite an existing file",
+                "metadata": [
+                  {
+                    "name": "x-narthex-type",
+                    "value": "bool"
+                  },
+                  {
+                    "name": "x-narthex-default",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "uninstall",
+            "description": "Remove the completion script.",
+            "hidden": true,
+            "options": [
+              {
+                "name": "--shell",
+                "description": "bash, zsh, fish or powershell; $SHELL by default",
+                "metadata": [
+                  {
+                    "name": "x-narthex-type",
+                    "value": "ShellKind"
+                  }
+                ],
+                "arguments": [
+                  {
+                    "name": "shell",
+                    "required": true,
+                    "arity": {
+                      "minimum": 1,
+                      "maximum": 1
+                    },
+                    "acceptedValues": [
+                      "bash",
+                      "zsh",
+                      "fish",
+                      "powershell"
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "--path",
+                "description": "Where the script is; the shell's own place by default",
+                "metadata": [
+                  {
+                    "name": "x-narthex-type",
+                    "value": "str | None"
+                  }
+                ],
+                "arguments": [
+                  {
+                    "name": "path",
+                    "required": true,
+                    "arity": {
+                      "minimum": 1,
+                      "maximum": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "info": {
+    "title": "store",
+    "version": "0.1.0",
+    "summary": "A store."
+  }
+}

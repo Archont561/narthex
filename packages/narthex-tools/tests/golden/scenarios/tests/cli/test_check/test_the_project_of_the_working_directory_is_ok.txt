@@ -3,8 +3,8 @@
 0
 
 ## stdout
-narthex: ok, 22 command(s), 45 input(s)
+narthex: ok, 22 command(s), 46 input(s)
 
 ## records
-"<Report: Report(app='narthex', commands=22, params=45, findings=[])>"
+"<Report: Report(app='narthex', commands=22, params=46, findings=[])>"
 

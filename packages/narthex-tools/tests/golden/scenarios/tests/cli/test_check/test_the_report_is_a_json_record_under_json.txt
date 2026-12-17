@@ -3,8 +3,8 @@
 0
 
 ## stdout
-{"app":"narthex","ok":true,"commands":22,"params":45,"findings":[]}
+{"app":"narthex","ok":true,"commands":22,"params":46,"findings":[]}
 
 ## records
-{"app": "narthex", "ok": true, "commands": 22, "params": 45, "findings": []}
+{"app": "narthex", "ok": true, "commands": 22, "params": 46, "findings": []}
 
