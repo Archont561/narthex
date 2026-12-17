@@ -1,0 +1,27 @@
+# The package directory is runnable on its own -- `cd narthex && pytest`.
+#
+# This package config keeps the sdist self-contained: examples live at the repository
+# root and are run through the `examples` Crossgrain project instead.
+[pytest]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+bdd_features_base_dir = "features"
+markers = [
+  "environment: the scenario's answer holds facts of the machine, so it records no golden",
+]
+
+# The same rule set as the root `pyproject.toml`, file by file rather than by
+# `[tool.ruff]`, because a table cannot live in two files. pytest reads this only when
+# it starts in this directory; the root reads both together.
+[tool.ruff]
+target-version = "py311"
+line-length = 150
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "S", "PT", "TC"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["narthex"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"]

@@ -1,0 +1,67 @@
+# Lefthook v2 hooks. Task definitions live in crossgrain.toml; Pixi supplies
+# the environments requested by those tasks.
+# Install locally with: `pixi run --locked -e lint crossgrain run install-hooks`
+
+commit-msg:
+  jobs:
+    - name: convco
+      run: pixi run --locked -e lint crossgrain run lint-commit-message < {1}
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: alint
+      run: pixi run --locked -e lint crossgrain run repo-alint
+
+    - name: format-check
+      glob: "{packages/narthex/**/*.py,packages/narthex-tools/**/*.py,scripts/**/*.py,*.md,docs/**/*.md}"
+      run: pixi run --locked -e lint crossgrain run repo-format-check
+
+    - name: crossgrain-validate
+      glob: "{crossgrain.toml,pixi.toml,scripts/**}"
+      run: pixi run --locked -e lint crossgrain validate
+
+    - name: docs-sync
+      glob: "{templates/**,README.md,AGENTS.md,CONTRIBUTING.md,SECURITY.md,CODE_OF_CONDUCT.md,packages/narthex/pyproject.toml,packages/narthex-tools/pyproject.toml}"
+      run: pixi run --locked -e lint crossgrain run docs-check
+
+    - name: lint-py
+      glob: "{packages/narthex/**/*.py,packages/narthex-tools/**/*.py,scripts/**/*.py,pyproject.toml}"
+      run: pixi run --locked -e lint crossgrain run python-lint
+
+    - name: lint-backlog-docs
+      glob: "backlog/docs/*.md"
+      run: pixi run --locked -e lint crossgrain run backlog-docs-check
+
+    - name: lint-md
+      glob: "**/*.md"
+      run: pixi run --locked -e lint crossgrain run docs-markdown
+
+    - name: lint-gherkin
+      glob: "**/*.feature"
+      run: pixi run --locked -e lint crossgrain run gherkin-feature-lint
+
+    - name: lint-actions
+      glob: ".github/workflows/*.yml"
+      run: pixi run --locked -e lint crossgrain run repo-actions
+
+    - name: lint-links
+      glob: "{**/*.md,lychee.toml}"
+      run: pixi run --locked -e lint crossgrain run repo-links
+
+    - name: lint-prose
+      glob: "{README.md,AGENTS.md,CONTRIBUTING.md,SECURITY.md,CODE_OF_CONDUCT.md,docs/**/*.md,.vale/**,.vale.ini}"
+      run: pixi run --locked -e lint crossgrain run repo-vale
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: python-tests
+      glob: "{packages/narthex/**,packages/narthex-tools/**,scripts/**,pyproject.toml}"
+      group:
+        piped: true
+        jobs:
+          - name: test
+            run: pixi run --locked -e lint crossgrain run python-test
+          - name: goldens
+            run: pixi run --locked -e py crossgrain run narthex:goldens && pixi run --locked -e py crossgrain run narthex-tools:goldens

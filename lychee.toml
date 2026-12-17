@@ -1,0 +1,15 @@
+# Lychee's defaults, set here rather than on the command line so the hook, the
+# `repo.links_` task and a person typing `lychee` all agree on what "a link" is.
+no_progress = true
+
+# A heading is a link target: `docs/x.md#the-flag` breaks the day the heading is
+# reworded, and that is exactly the breakage a link check is for.
+include_fragments = "anchor-only"
+
+# A relative link that omits the extension is still a link --
+# `docs/tutorials/ten-minute-cli` is how the static site writes it.
+fallback_extensions = ["md"]
+
+# The static export writes host-root URLs that cannot be resolved from a local file,
+# and installed package READMEs are not repository docs. Keep the check on source.
+exclude_path = ["docs/node_modules/", "docs/\\.next/", "docs/out/", "docs/\\.source/"]

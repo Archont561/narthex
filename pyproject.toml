@@ -1,0 +1,218 @@
+# The repository's tool configuration. The package manifests live beside the two release units under `packages/`;
+# this root project configures repository-wide Python and test tooling only.
+[tool.ruff]
+target-version = "py311"
+line-length = 150
+# A golden is what a command wrote, kept byte for byte. Formatting it would make the
+# golden agree with ruff instead of with the generator, and the comparison would then
+# pass for output nobody generates.
+extend-exclude = [".pixi", "packages/narthex/tests/golden", "packages/narthex-tools/tests/golden"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "S", "PT", "TC"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["narthex", "narthex_tools", "scripts"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = [
+  "narthex.Argument",
+  "narthex.Depends",
+  "narthex.Field",
+  "narthex.Option",
+  "narthex.Secret",
+  "narthex.core.declarations.depends.Depends",
+  "narthex.core.declarations.field.Argument",
+  "narthex.core.declarations.field.Field",
+  "narthex.core.declarations.field.Option",
+  "narthex.core.secret.Secret",
+]
+
+[tool.ruff.lint.flake8-type-checking]
+# Narthex reflects these signatures at declaration time; their annotation names
+# must stay imported at runtime so get_type_hints can resolve them.
+runtime-evaluated-decorators = [
+  "narthex.App.after",
+  "narthex.App.before",
+  "narthex.App.cmd",
+  "narthex.App.renderer",
+  "narthex.CommandGroup.after",
+  "narthex.CommandGroup.before",
+  "narthex.CommandGroup.cmd",
+  "narthex.CommandGroup.renderer",
+  "narthex.app.App.after",
+  "narthex.app.App.before",
+  "narthex.app.App.cmd",
+  "narthex.app.App.renderer",
+  "narthex.core.declarations.group.CommandGroup.after",
+  "narthex.core.declarations.group.CommandGroup.before",
+  "narthex.core.declarations.group.CommandGroup.cmd",
+  "narthex.core.declarations.group.CommandGroup.renderer",
+  # This imported app instance is the renderer registry; it evaluates render_report's annotations.
+  "narthex_tools.cli.app.app.renderer",
+]
+
+[tool.ruff.lint.flake8-pytest-style]
+parametrize-names-type = "csv"
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/**/*.py" = ["S603", "S607", "T201"]
+"packages/narthex/tests/**/*.py" = ["S101"]
+"packages/narthex-tools/tests/**/*.py" = ["S101"]
+"examples/**/tests/**/*.py" = ["S101"]
+"scripts/tests/**/*.py" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+explicit_package_bases = true
+mypy_path = [
+  "packages/narthex/src",
+  "packages/narthex-tools/src",
+  "examples/invoices",
+  "examples/wrapper",
+]
+files = ["packages/narthex/src", "packages/narthex-tools/src", "examples", "scripts"]
+# The examples have separate pytest roots with a same-named `conftest.py`;
+# their executable code and tests are checked, while those two fixture loaders
+# stay under pytest's own validation rather than creating duplicate mypy modules.
+exclude = '(^|/)conftest\.py$'
+
+# `warn_unreachable` reads `Declaration.signature` as "always a Signature", but it is
+# `Signature | None` and really is None when `inspect.signature` refuses a callable
+# (a C function, a callable object with a broken `__signature__`). The two checks it
+# calls dead are live, and pinned by a test that makes `inspect.signature` raise --
+# deleting them to satisfy the checker would delete a refusal a user can reach.
+[[tool.mypy.overrides]]
+module = ["narthex.core.declarations.command", "narthex.core.declarations.command_hook"]
+warn_unreachable = false
+
+[tool.pytest.ini_options]
+# The examples are documentation that also runs: `examples/invoices` is the walk-through
+# of the tutorial and `examples/wrapper` wraps a CLI that is not this one. They live at
+# the repository root as their own Crossgrain project; `examples:test` keeps both test
+# roots in the workspace gate. The package sdist remains scoped to Narthex itself.
+testpaths = ["examples", "scripts/tests"]
+# The package and script tests import from the repository root, so it must be
+# importable. Pixi supplies Crossgrain for task execution; it is not a script-test
+# dependency. The package tests remain runnable from a bare checkout without
+# installing Narthex.
+pythonpath = [".", "packages/narthex/src", "packages/narthex-tools/src"]
+# A Gherkin tag pytest has not been told about is a warning on every run, and a tag that
+# *means* something -- `@environment` keeps a scenario out of the golden contract --
+# must not look like a typo.
+markers = ["environment: the scenario's answer holds facts of the machine, so it records no golden"]
+
+[tool.rude]
+# The Crossgrain `python-rude` task checks authored Python sources, examples,
+# tests and repository scripts while excluding generated golden fixtures.
+ignore = [
+  # `ruff format` spaces a slice with a complex operand (`items[start : start + n]`);
+  # pycodestyle's E203 has meant "ignore this beside a formatter" for a decade, and
+  # rude inherits the check without the exception.
+  "E203",
+  # `ruff format` strips the spaces around an exponent that follows a unary minus
+  # (`-(2**63)`), and rude wants `-(2 ** 63)`. The formatter is the gate that runs on
+  # every save and in CI, so it wins; a rule that disagrees with the formatter on
+  # code nobody hand-writes is a rule that teaches people to ignore it.
+  "E225",
+  "E226",
+  "E117",
+  "E704",
+  "E261",
+  "E262",
+  "F401",
+  "F823",
+  "F841",
+  "CC002",
+  "CC105",
+  "CC106",
+  "CC108",
+  "CC401",
+  "CC402",
+  "CC403",
+  "CC605",
+  "CC606",
+  "CC309",
+]
+
+[tool.rude.rules.E501]
+# A one-line docstring is a whole sentence; the longest line is 150 columns.
+max_line_length = 150
+
+[tool.rude.rules.C901]
+# ``Command._reflect`` is the most complex function: 25.
+max_complexity = 25
+
+[tool.rude.rules.CC001]
+# ``runtime/context.py`` is the largest module: its invocation context and its helpers stay together.
+max_lines = 477
+
+[tool.rude.rules.CC003]
+# ``Any``, ``Callable`` and ``UsageError`` are what the façade's own signatures use, not exports.
+require_reexports_in_all = false
+
+[tool.rude.rules.CC004]
+# ``narthex/cli/commands/*`` and ``narthex/cli/handlers/*`` reach the core with three parent hops.
+max_relative_depth = 3
+
+[tool.rude.rules.CC101]
+# ``shell_group`` is the longest function: 120 lines.
+max_lines = 120
+
+[tool.rude.rules.CC102]
+# ``App.__init__`` takes twelve keyword arguments: eleven, plus ``version`` for ``--version``.
+max_parameters = 12
+
+[tool.rude.rules.CC103]
+# ``selection.cursor`` has eleven return statements.
+max_returns = 11
+
+[tool.rude.rules.CC104]
+# ``Command._reflect`` has twenty local variables.
+max_locals = 20
+
+[tool.rude.rules.CC107]
+ignore_decorators = ["pytest.fixture"]
+
+[tool.rude.rules.CC201]
+# ``RichOutput`` is the largest class: 259 lines, one more than before because the
+# console it builds now names the narthex[rich] extra when Rich is absent.
+max_lines = 259
+
+[tool.rude.rules.CC202]
+# ``AppContext`` exposes the most methods: 30, including the renderer template helper.
+max_methods = 30
+
+[tool.rude.rules.CC204]
+# ``App.__init__`` is given eleven annotated collaborators: ten, plus ``version``.
+max_dependencies = 11
+
+[tool.rude.rules.CC206]
+# ``AppContext`` exposes 28 public methods: the one object a handler talks to, including
+# the renderer template helper alongside output, interaction, settings, and the plan.
+max_public_methods = 28
+
+[tool.rude.rules.CC301]
+# ``argv._rewrite`` nests six levels deep.
+max_depth = 6
+
+[tool.rude.rules.CC302]
+max_operands = 5
+
+[tool.rude.rules.CC303]
+# ``Command._reflect`` has 34 branches.
+max_branches = 34
+
+[tool.rude.rules.CC304]
+# The widest expression is a call of ``Command._reflect``: 21 operators and calls.
+max_operators = 21
+
+[tool.rude.rules.CC305]
+# A Protocol of ``declarations/base.py`` has its one implementation in that file; the others are elsewhere.
+min_consumers = 1
+
+[tool.rude.rules.CC601]
+# ``Converter.default_json`` makes seven isinstance checks.
+min_isinstance = 8
