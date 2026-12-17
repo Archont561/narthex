@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "pydantic-extra-types",
+  "version": "2.11.1",
+  "sha256": "385a900cf5d1d39dafab6088537c58a32d572fd237d7c4598def92c4c1120cb8",
+  "filename": "pydantic-extra-types-2.11.1-pyhcf101f3_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/pydantic-extra-types-2.11.1-pyhcf101f3_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

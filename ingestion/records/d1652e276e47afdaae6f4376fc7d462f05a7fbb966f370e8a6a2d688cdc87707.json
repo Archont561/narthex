@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "libgomp",
+  "version": "16.2.0",
+  "sha256": "66aa3729152f1bad108959d3000dd2bdb21115cf0a126a74c8b063acc8af5edd",
+  "filename": "libgomp-16.2.0-he0feb66_8.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

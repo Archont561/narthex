@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "ca-certificates",
+  "version": "2026.11.20",
+  "sha256": "8c104262bf331b14478e36c6cedd63b558d4b7ff96f218742a91878353edeed1",
+  "filename": "ca-certificates-2026.11.20-hbd8a1cb_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

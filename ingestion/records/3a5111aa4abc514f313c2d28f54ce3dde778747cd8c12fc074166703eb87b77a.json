@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "_python_abi3_support",
+  "version": "1.0",
+  "sha256": "2a7204314663eeda5dec482a956f0e2eaf289bd5b9953eaaaad0e81aa64638f2",
+  "filename": "_python_abi3_support-1.0-hd8ed1ab_3.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

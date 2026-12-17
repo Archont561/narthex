@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "hpack",
+  "version": "4.2.0",
+  "sha256": "fdcea5d7cb314485d3907192ef024c704311548c5b0cbeb390cd1951051e29d2",
+  "filename": "hpack-4.2.0-pyhd8ed1ab_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/hpack-4.2.0-pyhd8ed1ab_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

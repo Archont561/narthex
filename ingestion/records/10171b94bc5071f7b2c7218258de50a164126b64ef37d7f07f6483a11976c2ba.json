@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "attrs",
+  "version": "26.1.0",
+  "sha256": "1b6124230bb4e571b1b9401537ecff575b7b109cc3a21ee019f65e083b8399ab",
+  "filename": "attrs-26.1.0-pyhcf101f3_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/attrs-26.1.0-pyhcf101f3_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "httpcore",
+  "version": "1.0.9",
+  "sha256": "04d49cb3c42714ce533a8553986e1642d0549a05dc5cc48e0d43ff5be6679a5b",
+  "filename": "httpcore-1.0.9-pyh29332c3_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/httpcore-1.0.9-pyh29332c3_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

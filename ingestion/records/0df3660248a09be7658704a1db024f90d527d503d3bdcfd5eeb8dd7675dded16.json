@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "httpx2",
+  "version": "2.18.1",
+  "sha256": "a494a52a8e11c858eac8d927553ea4336221abf6ac79857b21169dc2313b637e",
+  "filename": "httpx2-2.18.1-pyhdcde35f_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/httpx2-2.18.1-pyhdcde35f_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

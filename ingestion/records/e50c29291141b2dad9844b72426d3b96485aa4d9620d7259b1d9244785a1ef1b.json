@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "shellingham",
+  "version": "1.5.4",
+  "sha256": "1d6534df8e7924d9087bd388fbac5bd868c5bf8971c36885f9f016da0657d22b",
+  "filename": "shellingham-1.5.4-pyhd8ed1ab_2.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/shellingham-1.5.4-pyhd8ed1ab_2.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

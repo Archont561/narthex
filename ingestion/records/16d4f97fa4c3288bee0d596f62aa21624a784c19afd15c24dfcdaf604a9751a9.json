@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "webencodings",
+  "version": "0.6.1",
+  "sha256": "d8e064037320c57907bf53b485e54c4446184fdc7862cccd0ebe4f19f63e8e7b",
+  "filename": "webencodings-0.6.1-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/webencodings-0.6.1-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

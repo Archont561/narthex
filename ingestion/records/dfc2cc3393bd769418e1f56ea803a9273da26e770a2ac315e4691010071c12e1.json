@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "wrapt",
+  "version": "2.5.2",
+  "sha256": "f145b43081a258a132bef14c4faeccbb1a0333c7a6771315da80c9628c8c4c76",
+  "filename": "wrapt-2.5.2-py312h1b36aeb_0.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/wrapt-2.5.2-py312h1b36aeb_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

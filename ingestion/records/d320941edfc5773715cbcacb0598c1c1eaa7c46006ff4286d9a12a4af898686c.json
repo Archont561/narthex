@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "httpcore2",
+  "version": "2.18.1",
+  "sha256": "3772c7ff2625f276656d314cf05a57cbd9c2e4e05c6943ade886b0ac1c09fe18",
+  "filename": "httpcore2-2.18.1-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/httpcore2-2.18.1-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

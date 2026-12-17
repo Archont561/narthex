@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "defusedxml",
+  "version": "0.7.1",
+  "sha256": "9717a059677553562a8f38ff07f3b9f61727bd614f505658b0a5ecbcf8df89be",
+  "filename": "defusedxml-0.7.1-pyhd8ed1ab_0.tar.bz2",
+  "source": "https://prefix.dev/conda-forge/noarch/defusedxml-0.7.1-pyhd8ed1ab_0.tar.bz2",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

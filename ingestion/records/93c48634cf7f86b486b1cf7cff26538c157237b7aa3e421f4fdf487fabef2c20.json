@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "msgpack-python",
+  "version": "1.2.4",
+  "sha256": "536e91204d399aa07ff40a52c9190ebc044a75185a5886a64ddc2a280f608f68",
+  "filename": "msgpack-python-1.2.4-py312h9be0db6_1.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/msgpack-python-1.2.4-py312h9be0db6_1.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

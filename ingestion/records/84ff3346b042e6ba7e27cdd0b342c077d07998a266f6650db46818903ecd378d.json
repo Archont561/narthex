@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "markdown-it-py",
+  "version": "4.3.0",
+  "sha256": "4ccea503ad204bba76b8911fce9245488456bf31249fc6e3d95c072602dc1143",
+  "filename": "markdown-it-py-4.3.0-pyhd8ed1ab_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/markdown-it-py-4.3.0-pyhd8ed1ab_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

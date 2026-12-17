@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "libstdcxx",
+  "version": "16.2.0",
+  "sha256": "c5b1574a8f1a09ef5bd949726861969e096cd6196e28bb423776156c4dc2a399",
+  "filename": "libstdcxx-16.2.0-h934c35e_8.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_8.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

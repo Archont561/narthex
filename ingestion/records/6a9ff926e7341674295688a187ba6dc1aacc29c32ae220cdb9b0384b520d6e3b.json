@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "pip",
+  "version": "26.3.1",
+  "sha256": "9503096f2f7929539faf0239649aab63942c7b3cc778a54aee47ae4ac5dc4773",
+  "filename": "pip-26.3.1-pyh8b19718_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/pip-26.3.1-pyh8b19718_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

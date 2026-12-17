@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "opentelemetry-sdk",
+  "version": "1.46.1",
+  "sha256": "4b10a90a97c2b0146c642ff024fef7a6ff1d142a76d86ad5eca931e5b09d7453",
+  "filename": "opentelemetry-sdk-1.46.1-pyhd8ed1ab_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/opentelemetry-sdk-1.46.1-pyhd8ed1ab_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

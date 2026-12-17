@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "cyclonedx-python-lib",
+  "version": "11.14.0",
+  "sha256": "c37714eb4185115e0023940efd1ea58089ea4af4a6f6542ee91cc3b282f3d674",
+  "filename": "cyclonedx-python-lib-11.14.0-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/cyclonedx-python-lib-11.14.0-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

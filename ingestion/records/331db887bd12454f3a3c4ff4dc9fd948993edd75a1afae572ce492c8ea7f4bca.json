@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "colorama",
+  "version": "0.4.6",
+  "sha256": "ab29d57dc70786c1269633ba3dff20288b81664d3ff8d21af995742e2bb03287",
+  "filename": "colorama-0.4.6-pyhd8ed1ab_1.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/colorama-0.4.6-pyhd8ed1ab_1.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

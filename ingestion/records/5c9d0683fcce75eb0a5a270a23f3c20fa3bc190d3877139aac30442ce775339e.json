@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "h2",
+  "version": "4.4.1",
+  "sha256": "307dd6ec90140c3cf4171071b0e5e870abec314f4565c1edd5bc433e942cdcc0",
+  "filename": "h2-4.4.1-pyhcf101f3_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/h2-4.4.1-pyhcf101f3_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

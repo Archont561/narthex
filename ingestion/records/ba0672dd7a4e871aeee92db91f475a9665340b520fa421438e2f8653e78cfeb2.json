@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "annotated-types",
+  "version": "0.8.0",
+  "sha256": "b8fcb994134d3918d1c64a9d62f4168ff85d5bfb89e698102fe4ed679fe0df24",
+  "filename": "annotated-types-0.8.0-pyhd8ed1ab_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

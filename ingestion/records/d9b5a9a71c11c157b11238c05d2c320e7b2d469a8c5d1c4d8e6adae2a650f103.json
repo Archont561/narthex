@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "libsanitizer",
+  "version": "16.2.0",
+  "sha256": "cbc6f774985afe581ab5d0571f29068a020e1c62c657bc045b9a8e8cd641dfac",
+  "filename": "libsanitizer-16.2.0-h3048135_8.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/libsanitizer-16.2.0-h3048135_8.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

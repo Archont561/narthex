@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "libgcc",
+  "version": "16.2.0",
+  "sha256": "95d27d2942f5fc6e381bfd5e3113476aa67e92a79f74c482685fb423cc114618",
+  "filename": "libgcc-16.2.0-ha9f2e26_8.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

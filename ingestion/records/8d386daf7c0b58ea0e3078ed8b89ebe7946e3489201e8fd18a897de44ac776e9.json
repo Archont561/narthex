@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "urllib3",
+  "version": "2.8.1",
+  "sha256": "1bafaa90ef96a9864efec4c4b6ff88c03f2215c62788f58e8aa7cf3ea8732d54",
+  "filename": "urllib3-2.8.1-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/urllib3-2.8.1-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

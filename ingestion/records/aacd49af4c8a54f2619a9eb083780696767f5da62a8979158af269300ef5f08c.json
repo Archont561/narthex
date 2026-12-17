@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "grimp",
+  "version": "3.20",
+  "sha256": "88414d7e0c94d20ac12abed3a8a530112b80fc7c484ecf9921dcd096b1f5618a",
+  "filename": "grimp-3.20-py312hc767a74_1.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/grimp-3.20-py312hc767a74_1.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

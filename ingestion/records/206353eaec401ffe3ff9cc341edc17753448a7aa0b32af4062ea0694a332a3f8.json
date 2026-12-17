@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "mdurl",
+  "version": "0.1.2",
+  "sha256": "78c1bbe1723449c52b7a9df1af2ee5f005209f67e40b6e1d3c7619127c43b1c7",
+  "filename": "mdurl-0.1.2-pyhd8ed1ab_1.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/mdurl-0.1.2-pyhd8ed1ab_1.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

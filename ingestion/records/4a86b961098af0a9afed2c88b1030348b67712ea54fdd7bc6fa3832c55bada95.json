@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "boolean.py",
+  "version": "5.0",
+  "sha256": "6195e09f7d8a3a5e2fc0dddd6d1e87198e9c3d2a1982ff04624957a6c6466e54",
+  "filename": "boolean.py-5.0-pyhd8ed1ab_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/boolean.py-5.0-pyhd8ed1ab_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

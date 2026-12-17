@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "toml",
+  "version": "0.10.2",
+  "sha256": "fd30e43699cb22ab32ff3134d3acf12d6010b5bbaa63293c37076b50009b91f8",
+  "filename": "toml-0.10.2-pyhcf101f3_3.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/toml-0.10.2-pyhcf101f3_3.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

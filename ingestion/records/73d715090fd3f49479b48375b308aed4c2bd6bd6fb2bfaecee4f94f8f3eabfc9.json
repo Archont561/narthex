@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "annotated-doc",
+  "version": "0.0.7",
+  "sha256": "65a864053fd0af87af651bef89d9be310642917d348a51cedb059021e7e60cbd",
+  "filename": "annotated-doc-0.0.7-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/annotated-doc-0.0.7-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

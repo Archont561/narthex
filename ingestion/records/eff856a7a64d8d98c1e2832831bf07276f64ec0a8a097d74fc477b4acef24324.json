@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "libstdcxx-devel_linux-64",
+  "version": "16.2.0",
+  "sha256": "bc78a44eca969548faaf9b3390e0efc55e55324508f5b5ac7ffa88ede020d58e",
+  "filename": "libstdcxx-devel_linux-64-16.2.0-h86e191b_108.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/libstdcxx-devel_linux-64-16.2.0-h86e191b_108.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

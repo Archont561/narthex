@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "zlib",
+  "version": "1.3.2",
+  "sha256": "82cc3327a428ecee3b615b9df2e9ec3574738f2972e7ce27e1852a948bd7adae",
+  "filename": "zlib-1.3.2-hc0fcb76_4.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/zlib-1.3.2-hc0fcb76_4.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

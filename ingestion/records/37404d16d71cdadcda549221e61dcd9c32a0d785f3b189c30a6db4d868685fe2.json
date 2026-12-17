@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "libuv",
+  "version": "1.52.1",
+  "sha256": "67761d0206f84140047a367eaf9befe03a7e157a29ee25aee0047b40801cc6b6",
+  "filename": "libuv-1.52.1-h280c20c_1.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/libuv-1.52.1-h280c20c_1.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

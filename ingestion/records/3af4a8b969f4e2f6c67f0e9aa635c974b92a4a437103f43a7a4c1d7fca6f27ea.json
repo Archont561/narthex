@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "pip-api",
+  "version": "0.0.34",
+  "sha256": "2d0a1dc9695eb260400496c038e8a467d37d2fd04ecf9ec2e205a921d5adfa45",
+  "filename": "pip-api-0.0.34-pyhd8ed1ab_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/pip-api-0.0.34-pyhd8ed1ab_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

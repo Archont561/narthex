@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "typescript",
+  "version": "5.9.3",
+  "sha256": "c475bd26480eaf4551a219f66f60eba515ecc54d119439bedd49ae0288dc8fcd",
+  "filename": "typescript-5.9.3-h4fc9b5d_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/typescript-5.9.3-h4fc9b5d_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "lazy-importer",
+  "version": "0.1.0",
+  "sha256": "cb9ec600b91232c3025d1660454cd923596f04a656fd8717cc9da1e0caf4053e",
+  "filename": "lazy-importer-0.1.0-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/lazy-importer-0.1.0-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

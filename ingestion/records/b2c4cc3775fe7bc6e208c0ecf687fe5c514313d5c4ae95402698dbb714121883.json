@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "googleapis-common-protos",
+  "version": "1.76.0",
+  "sha256": "3bdb01f8f077d761096289e62b16c0df86eca33ac23811e97c24fb64097f2ee0",
+  "filename": "googleapis-common-protos-1.76.0-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/googleapis-common-protos-1.76.0-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "distlib",
+  "version": "0.4.5",
+  "sha256": "08da8ee6f9d56c63257407ec9bf5f1c185ceea9b57c7fe859e52cb2d08355635",
+  "filename": "distlib-0.4.5-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/distlib-0.4.5-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "nodejs",
+  "version": "20.20.2",
+  "sha256": "203a8afabcaeb8aa52624643352d9eefb98e41dae5cfa7ac1d0be931de20d09e",
+  "filename": "nodejs-20.20.2-h447ebc0_5.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/nodejs-20.20.2-h447ebc0_5.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

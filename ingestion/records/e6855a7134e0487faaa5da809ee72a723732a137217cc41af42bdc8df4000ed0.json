@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "packaging",
+  "version": "26.4",
+  "sha256": "168392f26ecbcf0156efa425ac730d19466ccffad55b15cb90b7f19683b18a31",
+  "filename": "packaging-26.4-pyhc364b38_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/packaging-26.4-pyhc364b38_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

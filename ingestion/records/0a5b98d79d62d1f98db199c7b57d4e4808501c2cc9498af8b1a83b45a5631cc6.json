@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "markupsafe",
+  "version": "3.0.4",
+  "sha256": "6650189cba459ffcedb93c9789667edf91db682d44173ee9f513cd5e5b9815e9",
+  "filename": "markupsafe-3.0.4-py312h8b7ec3f_5.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/markupsafe-3.0.4-py312h8b7ec3f_5.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

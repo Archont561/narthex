@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "opentelemetry-proto",
+  "version": "1.46.1",
+  "sha256": "531b9cd09b48bf26e47d0b91808d93220f3a642d1e6678c5fdaa6c221d38524e",
+  "filename": "opentelemetry-proto-1.46.1-pyhd8ed1ab_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/opentelemetry-proto-1.46.1-pyhd8ed1ab_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

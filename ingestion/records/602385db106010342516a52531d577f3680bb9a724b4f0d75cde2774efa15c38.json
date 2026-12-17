@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "fastapi-cli",
+  "version": "0.0.34",
+  "sha256": "c7c7b290f7eed33a207400623d95e8bfeaf569f980e8d89865bff1318bb92c58",
+  "filename": "fastapi-cli-0.0.34-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/fastapi-cli-0.0.34-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

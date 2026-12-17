@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "mypy_extensions",
+  "version": "1.2.0",
+  "sha256": "12904bf3374e6ef26c5177b6404509bb060f21363b82899d94ae06aab2fd9c91",
+  "filename": "mypy_extensions-1.2.0-pyh5ded981_1.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/mypy_extensions-1.2.0-pyh5ded981_1.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

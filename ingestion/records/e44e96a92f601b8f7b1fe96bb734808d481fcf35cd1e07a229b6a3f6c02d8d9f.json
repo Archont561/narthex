@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "pytest",
+  "version": "9.2.0",
+  "sha256": "a9cf3571e80a4e86992502068eb1d29a109e88345c39babf03b10450895056af",
+  "filename": "pytest-9.2.0-pyhc364b38_1.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/pytest-9.2.0-pyhc364b38_1.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

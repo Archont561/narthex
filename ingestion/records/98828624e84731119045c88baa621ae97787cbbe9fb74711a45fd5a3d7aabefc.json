@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "idna",
+  "version": "3.22",
+  "sha256": "5c3461e06b967cc5c10d44fd8808923e5e69bf8ba4e4c81d8a89035a60a0db05",
+  "filename": "idna-3.22-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/idna-3.22-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

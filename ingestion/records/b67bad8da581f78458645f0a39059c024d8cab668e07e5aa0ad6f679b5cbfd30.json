@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "watchfiles",
+  "version": "1.3.0",
+  "sha256": "477bd4b4ab1fbdf3cd81cfc2c29925d98b288ae797287606be3f7a8ffcd90584",
+  "filename": "watchfiles-1.3.0-ha65546b_2.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/watchfiles-1.3.0-ha65546b_2.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "click",
+  "version": "8.5.1",
+  "sha256": "f26981878e8ccdc82fc9025d25997aff119080486e5d089948cb718d428d8cb0",
+  "filename": "click-8.5.1-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/click-8.5.1-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

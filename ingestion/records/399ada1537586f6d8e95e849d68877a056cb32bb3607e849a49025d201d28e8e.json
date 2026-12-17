@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "libpython",
+  "version": "3.12.16",
+  "sha256": "71126cad347dfd1be645b1207baa3729e64f055edb5f785dadeb84872480a015",
+  "filename": "libpython-3.12.16-ha57cdbe_0_cpython.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/libpython-3.12.16-ha57cdbe_0_cpython.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "charset-normalizer",
+  "version": "3.5.3",
+  "sha256": "c8ecd41f15993ddc8a41612403f7df7506aa23993064beb29bcba9403eb853cf",
+  "filename": "charset-normalizer-3.5.3-h1114479_0.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/charset-normalizer-3.5.3-h1114479_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

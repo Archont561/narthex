@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "joblib",
+  "version": "1.6.0",
+  "sha256": "96b76ace583404ce4fbc234baa6cdb3de485887913104d4ac51994f9b6656696",
+  "filename": "joblib-1.6.0-pyhcf101f3_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/joblib-1.6.0-pyhcf101f3_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

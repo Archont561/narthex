@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "pip-requirements-parser",
+  "version": "32.0.1",
+  "sha256": "9ecaab7699f8f013589964005f3504d051bae8f9946726385c2f238d2aa66954",
+  "filename": "pip-requirements-parser-32.0.1-pyhd8ed1ab_1.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/pip-requirements-parser-32.0.1-pyhd8ed1ab_1.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

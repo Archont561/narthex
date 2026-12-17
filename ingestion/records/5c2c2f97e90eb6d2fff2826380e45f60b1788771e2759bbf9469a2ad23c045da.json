@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "tomli",
+  "version": "2.5.0",
+  "sha256": "93b6f517fb7adff00b62be02b798d384a1b34d0e368fdb576fb248bcb3bb9ec7",
+  "filename": "tomli-2.5.0-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/tomli-2.5.0-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

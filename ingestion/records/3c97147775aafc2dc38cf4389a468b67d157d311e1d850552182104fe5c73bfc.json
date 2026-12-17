@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "wheel",
+  "version": "0.48.0",
+  "sha256": "ba64b29b6d418024cb565081a1799262cb2780d2534ff4c14f76aa858c4286cd",
+  "filename": "wheel-0.48.0-pyhd8ed1ab_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/wheel-0.48.0-pyhd8ed1ab_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

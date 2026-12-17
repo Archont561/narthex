@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "filelock",
+  "version": "4.6.0",
+  "sha256": "d0ef2d2d43cff65eaf7cd4dd9934b8b238cb5c3ea507999a1615fc4587d7c883",
+  "filename": "filelock-4.6.0-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/filelock-4.6.0-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

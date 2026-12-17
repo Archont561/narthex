@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "backoff",
+  "version": "2.2.1",
+  "sha256": "f334115c6b0c6c2cd0d28595365f205ec7eaa60bcc5ff91a75d7245f728be820",
+  "filename": "backoff-2.2.1-pyhd8ed1ab_1.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/backoff-2.2.1-pyhd8ed1ab_1.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

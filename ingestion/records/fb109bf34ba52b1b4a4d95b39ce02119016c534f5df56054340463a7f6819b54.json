@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "six",
+  "version": "1.17.0",
+  "sha256": "458227f759d5e3fcec5d9b7acce54e10c9e1f4f4b7ec978f3bfd54ce4ee9853d",
+  "filename": "six-1.17.0-pyhe01879c_1.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/six-1.17.0-pyhe01879c_1.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

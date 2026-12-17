@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "certifi",
+  "version": "2026.11.20",
+  "sha256": "60d65913b729133a61c3dd0497155703d7549ee0032e845757629f7c364d28fd",
+  "filename": "certifi-2026.11.20-pyhd8ed1ab_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/certifi-2026.11.20-pyhd8ed1ab_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

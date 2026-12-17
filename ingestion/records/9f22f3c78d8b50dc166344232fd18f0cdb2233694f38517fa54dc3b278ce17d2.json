@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "httptools",
+  "version": "0.9.0",
+  "sha256": "f77f548375d8125c7454ff8efeeda8d6b4ea089fb039ed4e9c853e57cc8bad72",
+  "filename": "httptools-0.9.0-py312h5cc1888_2.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/httptools-0.9.0-py312h5cc1888_2.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

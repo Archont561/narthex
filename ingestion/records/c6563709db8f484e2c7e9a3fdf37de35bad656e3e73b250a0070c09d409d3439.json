@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "setuptools",
+  "version": "84.2.1",
+  "sha256": "17add609d1a31c874e39a03935072be59bcafb06d42383eceabea746d12e6025",
+  "filename": "setuptools-84.2.1-pyhe730653_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/setuptools-84.2.1-pyhe730653_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

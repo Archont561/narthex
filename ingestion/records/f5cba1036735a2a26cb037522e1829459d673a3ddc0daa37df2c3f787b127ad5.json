@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "python-librt",
+  "version": "0.17.0",
+  "sha256": "2ed2e7dd020f789008cccb4256541947dd04009091b1942492cce5d6acc82b99",
+  "filename": "python-librt-0.17.0-py312h1b36aeb_0.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/python-librt-0.17.0-py312h1b36aeb_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

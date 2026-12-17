@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "sortedcontainers",
+  "version": "2.4.0",
+  "sha256": "d1e3e06b5cf26093047e63c8cc77b70d970411c5cbc0cb1fad461a8a8df599f7",
+  "filename": "sortedcontainers-2.4.0-pyhd8ed1ab_1.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/sortedcontainers-2.4.0-pyhd8ed1ab_1.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

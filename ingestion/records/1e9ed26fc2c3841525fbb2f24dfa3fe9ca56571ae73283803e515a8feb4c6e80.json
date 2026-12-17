@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "pydantic-settings",
+  "version": "2.16.4",
+  "sha256": "2f09bb93a0395ee4e855f259a81f94af2647bd9fd998d86e18582b36e7568435",
+  "filename": "pydantic-settings-2.16.4-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/pydantic-settings-2.16.4-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

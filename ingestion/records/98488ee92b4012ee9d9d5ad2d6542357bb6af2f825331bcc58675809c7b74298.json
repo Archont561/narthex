@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "pathspec",
+  "version": "1.1.1",
+  "sha256": "6eaee417d33f298db79bc7185ab1208604c0e6cf51dade34cd513c6f9db9c6f3",
+  "filename": "pathspec-1.1.1-pyhd8ed1ab_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/pathspec-1.1.1-pyhd8ed1ab_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "h11",
+  "version": "0.16.0",
+  "sha256": "96cac6573fd35ae151f4d6979bab6fbc90cb6b1fb99054ba19eb075da9822fcb",
+  "filename": "h11-0.16.0-pyhcf101f3_1.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/h11-0.16.0-pyhcf101f3_1.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

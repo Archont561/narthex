@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "coverage",
+  "version": "7.18.0",
+  "sha256": "46df87795830137a8ad887537b3fa7a69ea639960f6be6b9934449f0fe5d8021",
+  "filename": "coverage-7.18.0-py312h8b7ec3f_1.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/coverage-7.18.0-py312h8b7ec3f_1.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "pluggy",
+  "version": "1.7.0",
+  "sha256": "34c40106bc3172b3a47656e84837e13a5d4829d413d65f30fb214e7568a09cea",
+  "filename": "pluggy-1.7.0-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/pluggy-1.7.0-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

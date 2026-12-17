@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "python-abi3",
+  "version": "3.12",
+  "sha256": "c3f2c6c2a4d5c8825b93a091805b550447f8abdccfa4319c5049faea550ba046",
+  "filename": "python-abi3-3.12-he1d15d4_3.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/python-abi3-3.12-he1d15d4_3.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "dnspython",
+  "version": "2.9.2",
+  "sha256": "3553e7ea9b2fdb2910f6ec5a73baec6b3e589d6ade34a9f1e81a17decf27a42b",
+  "filename": "dnspython-2.9.2-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/dnspython-2.9.2-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

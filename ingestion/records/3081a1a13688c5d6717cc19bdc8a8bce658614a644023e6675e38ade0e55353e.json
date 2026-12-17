@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "deprecated",
+  "version": "3.0.1",
+  "sha256": "edf3e0e1e985b463ceaeebc4a762ab3d15609759dbc10bf41cbcc596bd364e2b",
+  "filename": "deprecated-3.0.1-pyhc364b38_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/deprecated-3.0.1-pyhc364b38_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

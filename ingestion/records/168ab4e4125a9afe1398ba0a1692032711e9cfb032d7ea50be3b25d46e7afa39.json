@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "rich-toolkit",
+  "version": "0.20.6",
+  "sha256": "42985c3469ef8db0aafea8828b456aeadbc6beeca040c3f85208c5c674a68bc8",
+  "filename": "rich-toolkit-0.20.6-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/rich-toolkit-0.20.6-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

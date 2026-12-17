@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "libabseil",
+  "version": "20260817.0",
+  "sha256": "478f0a05d1310dbf9e9a1887aeb482ebc0cb8fbe4ca9e206aec11479c0da89f9",
+  "filename": "libabseil-20260817.0-cxx17_hbb87c76_2.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/libabseil-20260817.0-cxx17_hbb87c76_2.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "pytest-bdd",
+  "version": "9.0.1",
+  "sha256": "b11a95af835fa522afde64f029d83755ec903ad995d2a0fb050f3dc6d34e396e",
+  "filename": "pytest-bdd-9.0.1-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/pytest-bdd-9.0.1-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

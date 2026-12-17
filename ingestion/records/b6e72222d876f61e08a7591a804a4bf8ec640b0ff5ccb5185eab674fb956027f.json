@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "mako",
+  "version": "1.4.3",
+  "sha256": "f89fc2b924dd682b071921dbf6475ed2e39ddfda9bae84054b0634fe98b133ef",
+  "filename": "mako-1.4.3-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/mako-1.4.3-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

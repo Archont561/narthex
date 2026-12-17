@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "email_validator",
+  "version": "2.4.0",
+  "sha256": "2d6818fb5884ccb1c57eaff9e9499e6ce674fecd3076cecc4b393f8971e18961",
+  "filename": "email_validator-2.4.0-hc364b38_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/email_validator-2.4.0-hc364b38_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

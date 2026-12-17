@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "packageurl-python",
+  "version": "0.17.6",
+  "sha256": "8490e4fdfe719f80bb5bc424b9c6f39d3a91490b64f1cea1046eee33b32b6703",
+  "filename": "packageurl-python-0.17.6-pyhcf101f3_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/packageurl-python-0.17.6-pyhcf101f3_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

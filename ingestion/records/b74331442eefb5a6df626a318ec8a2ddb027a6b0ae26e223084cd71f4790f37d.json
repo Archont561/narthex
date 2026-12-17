@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "typing-extensions",
+  "version": "4.16.0",
+  "sha256": "b141933ece3518f6d7b75dfb59451e2f26b405a44c18e2518a83e9a02e09315c",
+  "filename": "typing-extensions-4.16.0-h69aa097_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/typing-extensions-4.16.0-h69aa097_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

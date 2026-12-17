@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "cpython",
+  "version": "3.12.16",
+  "sha256": "a42d8eb23bf9ac1c70355875b336605bd264d1167cb7174f4510da392b417da7",
+  "filename": "cpython-3.12.16-py312hd8ed1ab_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/cpython-3.12.16-py312hd8ed1ab_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

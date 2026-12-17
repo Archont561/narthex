@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "requests",
+  "version": "2.34.2",
+  "sha256": "1715246b19c9f85ee022933b4845f2fc14ac9184981b7b7d9b728bec8e9588da",
+  "filename": "requests-2.34.2-pyhcf101f3_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/requests-2.34.2-pyhcf101f3_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

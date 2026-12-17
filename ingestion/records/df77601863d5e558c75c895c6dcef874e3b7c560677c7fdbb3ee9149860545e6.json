@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "psutil",
+  "version": "7.2.2",
+  "sha256": "a820ccfb8af5d867a62314dc438e0cd1df291d76ad1401a25eddbb2b5ad13d52",
+  "filename": "psutil-7.2.2-py312h1b36aeb_4.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/psutil-7.2.2-py312h1b36aeb_4.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

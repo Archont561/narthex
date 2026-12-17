@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "yaml",
+  "version": "0.2.7",
+  "sha256": "ddd9a2d5f0f792d3c030125a37ba5ce6e118277136b26f0f3a544956a069637a",
+  "filename": "yaml-0.2.7-hebe6cf0_0.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/yaml-0.2.7-hebe6cf0_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

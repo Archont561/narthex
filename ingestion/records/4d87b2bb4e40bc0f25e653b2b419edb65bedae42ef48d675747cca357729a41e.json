@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "html5lib",
+  "version": "1.1",
+  "sha256": "8027e436ad59e2a7392f6036392ef9d6c223798d8a1f4f12d5926362def02367",
+  "filename": "html5lib-1.1-pyhd8ed1ab_2.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/html5lib-1.1-pyhd8ed1ab_2.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

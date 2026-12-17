@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "py-serializable",
+  "version": "2.2.0",
+  "sha256": "fbfea6ad198f15e542ede0c760eb60fdab9e0f21eaa25ef6d7ed69531fabef2e",
+  "filename": "py-serializable-2.2.0-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/py-serializable-2.2.0-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

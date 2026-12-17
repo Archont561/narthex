@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "jsonschema",
+  "version": "4.26.0",
+  "sha256": "328756a4555941d57af4a5f553e5d8598e9f3b37db028f557e30f9f0b3086db6",
+  "filename": "jsonschema-4.26.0-pyhcf101f3_1.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/jsonschema-4.26.0-pyhcf101f3_1.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

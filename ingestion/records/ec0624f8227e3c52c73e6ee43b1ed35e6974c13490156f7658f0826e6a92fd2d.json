@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "importlib-metadata",
+  "version": "10.2.0",
+  "sha256": "4670f36095cdff467bb855d0f63380aa70ce477dee7e658c325f607f5c361aa2",
+  "filename": "importlib-metadata-10.2.0-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/importlib-metadata-10.2.0-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

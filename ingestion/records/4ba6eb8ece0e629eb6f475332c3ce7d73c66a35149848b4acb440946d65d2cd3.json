@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "pyyaml",
+  "version": "6.0.5",
+  "sha256": "19bb1f0e01978f8905a89a75c59213a5cac1e7487b3c2b7c531878bf1e835ea2",
+  "filename": "pyyaml-6.0.5-py312h8b7ec3f_0.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/pyyaml-6.0.5-py312h8b7ec3f_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

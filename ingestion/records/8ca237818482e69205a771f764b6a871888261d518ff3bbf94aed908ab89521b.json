@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "fastar",
+  "version": "0.12.0",
+  "sha256": "02eaed39487c68194deacd12c40bf1053d861a569d66e9e75fbce483b0505c7d",
+  "filename": "fastar-0.12.0-py312hb5aec0e_3.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/fastar-0.12.0-py312hb5aec0e_3.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

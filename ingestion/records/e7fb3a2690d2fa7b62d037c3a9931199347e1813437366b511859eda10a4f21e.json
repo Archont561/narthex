@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "anyio",
+  "version": "4.16.0",
+  "sha256": "7a5d6533f3b9a59a19a7492865ff4492c1c170396c0c04b2f9c5820f603610d9",
+  "filename": "anyio-4.16.0-pyh5ded981_1.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/anyio-4.16.0-pyh5ded981_1.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

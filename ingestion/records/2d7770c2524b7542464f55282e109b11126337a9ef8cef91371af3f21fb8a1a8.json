@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "pyparsing",
+  "version": "3.3.4",
+  "sha256": "9c40df09ef151f81942a09d81a200c1155f13656bf68de376f90b445c0c1ec35",
+  "filename": "pyparsing-3.3.4-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/pyparsing-3.3.4-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "pydantic-core",
+  "version": "2.50.5",
+  "sha256": "26d105e4d58285423043d4df45dc583e2dd57c956a9f8ad430d50bb3d01e0a5c",
+  "filename": "pydantic-core-2.50.5-py312hc767a74_0.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/pydantic-core-2.50.5-py312hc767a74_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

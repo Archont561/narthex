@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "cloudpickle",
+  "version": "3.1.3",
+  "sha256": "fc24ea87a1b11d52403201eab7b90be48d57196fd373adc9c4bbce6e3fe689b5",
+  "filename": "cloudpickle-3.1.3-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/cloudpickle-3.1.3-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

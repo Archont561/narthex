@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "uvicorn-standard",
+  "version": "0.57.0",
+  "sha256": "de24b1e7c6b758a66e1074aa2541fa22a905211a6c3af18f060119abc2374eb9",
+  "filename": "uvicorn-standard-0.57.0-h5034268_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/uvicorn-standard-0.57.0-h5034268_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "isolock",
+  "version": "0.2.2",
+  "sha256": "b823a6ba074f855ae2f97b4425d9543cb807885a3f16a4222630c07940704fc1",
+  "filename": "isolock-0.2.2-hb0f4dca_0.conda",
+  "source": "https://prefix.dev/archont561/archont561/linux-64/isolock-0.2.2-hb0f4dca_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

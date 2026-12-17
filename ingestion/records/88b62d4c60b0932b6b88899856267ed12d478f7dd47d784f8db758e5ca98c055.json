@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "ast-serialize",
+  "version": "0.13.1",
+  "sha256": "4ad7663308296e177d07ff2c3441e70541c71054fd950677a610cd199d5f7721",
+  "filename": "ast-serialize-0.13.1-py311hf77984d_0.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/ast-serialize-0.13.1-py311hf77984d_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

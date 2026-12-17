@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "python_abi",
+  "version": "3.12",
+  "sha256": "ee9c2922e07afc85fc82d5fa82c9ac2c79da3be3283a5e17bf2f2ae38dbd02fb",
+  "filename": "python_abi-3.12-9_cp312.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/python_abi-3.12-9_cp312.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "starlette",
+  "version": "1.10.0",
+  "sha256": "896d9ec155079615d565d642d1f0a12c74eb573e13257e792f0e0f493eabfd8b",
+  "filename": "starlette-1.10.0-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/starlette-1.10.0-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

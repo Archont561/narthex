@@ -1,4 +1,2094 @@
 {
-  "artifacts": [],
-  "artifact_metadata": []
+  "artifacts": [
+    {
+      "name": "_openmp_mutex",
+      "version": "4.5",
+      "registry": "Conda",
+      "digest": "1dd3fffd892081df9726d7eb7e0dea6198962ba775bd88842135a4ddb4deb3c9"
+    },
+    {
+      "name": "_python_abi3_support",
+      "version": "1.0",
+      "registry": "Conda",
+      "digest": "2a7204314663eeda5dec482a956f0e2eaf289bd5b9953eaaaad0e81aa64638f2"
+    },
+    {
+      "name": "annotated-doc",
+      "version": "0.0.7",
+      "registry": "Conda",
+      "digest": "65a864053fd0af87af651bef89d9be310642917d348a51cedb059021e7e60cbd"
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "registry": "Conda",
+      "digest": "b8fcb994134d3918d1c64a9d62f4168ff85d5bfb89e698102fe4ed679fe0df24"
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0",
+      "registry": "Conda",
+      "digest": "7a5d6533f3b9a59a19a7492865ff4492c1c170396c0c04b2f9c5820f603610d9"
+    },
+    {
+      "name": "ast-serialize",
+      "version": "0.13.1",
+      "registry": "Conda",
+      "digest": "4ad7663308296e177d07ff2c3441e70541c71054fd950677a610cd199d5f7721"
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0",
+      "registry": "Conda",
+      "digest": "1b6124230bb4e571b1b9401537ecff575b7b109cc3a21ee019f65e083b8399ab"
+    },
+    {
+      "name": "backoff",
+      "version": "2.2.1",
+      "registry": "Conda",
+      "digest": "f334115c6b0c6c2cd0d28595365f205ec7eaa60bcc5ff91a75d7245f728be820"
+    },
+    {
+      "name": "binutils_impl_linux-64",
+      "version": "2.46.1",
+      "registry": "Conda",
+      "digest": "98f9ddc6dc5d56a824b7eaea5bab6ad4bb47642288fc70d6b1b4024ac39d5595"
+    },
+    {
+      "name": "boolean.py",
+      "version": "5.0",
+      "registry": "Conda",
+      "digest": "6195e09f7d8a3a5e2fc0dddd6d1e87198e9c3d2a1982ff04624957a6c6466e54"
+    },
+    {
+      "name": "bzip2",
+      "version": "1.0.8",
+      "registry": "Conda",
+      "digest": "1a0d382c515ebf55f8ee1f38c8b81bc95af5c2acc42ad53b66bc5df932032f96"
+    },
+    {
+      "name": "ca-certificates",
+      "version": "2026.11.20",
+      "registry": "Conda",
+      "digest": "8c104262bf331b14478e36c6cedd63b558d4b7ff96f218742a91878353edeed1"
+    },
+    {
+      "name": "cachecontrol",
+      "version": "0.15.0",
+      "registry": "Conda",
+      "digest": "021037b1940e53af71efaefa2d5101498de1825124c72538d7c812a6d790f784"
+    },
+    {
+      "name": "cachetools",
+      "version": "8.0.5",
+      "registry": "Conda",
+      "digest": "61bb7a328770f194dd5a6735861583792ad9e243ebdd5fa86ecd38a9f429a860"
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "registry": "Conda",
+      "digest": "60d65913b729133a61c3dd0497155703d7549ee0032e845757629f7c364d28fd"
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "registry": "Conda",
+      "digest": "c8ecd41f15993ddc8a41612403f7df7506aa23993064beb29bcba9403eb853cf"
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "registry": "Conda",
+      "digest": "f26981878e8ccdc82fc9025d25997aff119080486e5d089948cb718d428d8cb0"
+    },
+    {
+      "name": "cloudpickle",
+      "version": "3.1.3",
+      "registry": "Conda",
+      "digest": "fc24ea87a1b11d52403201eab7b90be48d57196fd373adc9c4bbce6e3fe689b5"
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "registry": "Conda",
+      "digest": "ab29d57dc70786c1269633ba3dff20288b81664d3ff8d21af995742e2bb03287"
+    },
+    {
+      "name": "coverage",
+      "version": "7.18.0",
+      "registry": "Conda",
+      "digest": "46df87795830137a8ad887537b3fa7a69ea639960f6be6b9934449f0fe5d8021"
+    },
+    {
+      "name": "cpython",
+      "version": "3.12.16",
+      "registry": "Conda",
+      "digest": "a42d8eb23bf9ac1c70355875b336605bd264d1167cb7174f4510da392b417da7"
+    },
+    {
+      "name": "cyclonedx-python-lib",
+      "version": "11.14.0",
+      "registry": "Conda",
+      "digest": "c37714eb4185115e0023940efd1ea58089ea4af4a6f6542ee91cc3b282f3d674"
+    },
+    {
+      "name": "defusedxml",
+      "version": "0.7.1",
+      "registry": "Conda",
+      "digest": "9717a059677553562a8f38ff07f3b9f61727bd614f505658b0a5ecbcf8df89be"
+    },
+    {
+      "name": "deprecated",
+      "version": "3.0.1",
+      "registry": "Conda",
+      "digest": "edf3e0e1e985b463ceaeebc4a762ab3d15609759dbc10bf41cbcc596bd364e2b"
+    },
+    {
+      "name": "distlib",
+      "version": "0.4.5",
+      "registry": "Conda",
+      "digest": "08da8ee6f9d56c63257407ec9bf5f1c185ceea9b57c7fe859e52cb2d08355635"
+    },
+    {
+      "name": "dnspython",
+      "version": "2.9.2",
+      "registry": "Conda",
+      "digest": "3553e7ea9b2fdb2910f6ec5a73baec6b3e589d6ade34a9f1e81a17decf27a42b"
+    },
+    {
+      "name": "email-validator",
+      "version": "2.4.0",
+      "registry": "Conda",
+      "digest": "397e9ac7331a1fe18c3cf44309e4bd08896736ad0a60e43850571585cefe291c"
+    },
+    {
+      "name": "email_validator",
+      "version": "2.4.0",
+      "registry": "Conda",
+      "digest": "2d6818fb5884ccb1c57eaff9e9499e6ce674fecd3076cecc4b393f8971e18961"
+    },
+    {
+      "name": "exceptiongroup",
+      "version": "1.3.2",
+      "registry": "Conda",
+      "digest": "91df6efaccbc119fc485d31bf6e32ca02b3f52e6def22b4fece6ddc1a98683a1"
+    },
+    {
+      "name": "fastapi",
+      "version": "0.168.1",
+      "registry": "Conda",
+      "digest": "9c614b7c8351ca42e06811040bb5d540f8b5f3141a249006ae0d1cd31a279d7d"
+    },
+    {
+      "name": "fastapi-cli",
+      "version": "0.0.34",
+      "registry": "Conda",
+      "digest": "c7c7b290f7eed33a207400623d95e8bfeaf569f980e8d89865bff1318bb92c58"
+    },
+    {
+      "name": "fastapi-core",
+      "version": "0.168.1",
+      "registry": "Conda",
+      "digest": "1a1c0bf7bdfc5e33aeb8ce781837bd92e37da336f5c8a5a077ee9a0537a0b8b8"
+    },
+    {
+      "name": "fastar",
+      "version": "0.12.0",
+      "registry": "Conda",
+      "digest": "02eaed39487c68194deacd12c40bf1053d861a569d66e9e75fbce483b0505c7d"
+    },
+    {
+      "name": "filelock",
+      "version": "4.6.0",
+      "registry": "Conda",
+      "digest": "d0ef2d2d43cff65eaf7cd4dd9934b8b238cb5c3ea507999a1615fc4587d7c883"
+    },
+    {
+      "name": "gcc_impl_linux-64",
+      "version": "16.2.0",
+      "registry": "Conda",
+      "digest": "97dd3be3f384285e965cc174c7b420b50f6130ee3596169e1a413838593df766"
+    },
+    {
+      "name": "gherkin-official",
+      "version": "43.1.1",
+      "registry": "Conda",
+      "digest": "6a1b014fb56884b2aa81daf998fc2af7ebf2d584d51698fd1819660c55419136"
+    },
+    {
+      "name": "googleapis-common-protos",
+      "version": "1.76.0",
+      "registry": "Conda",
+      "digest": "3bdb01f8f077d761096289e62b16c0df86eca33ac23811e97c24fb64097f2ee0"
+    },
+    {
+      "name": "grimp",
+      "version": "3.20",
+      "registry": "Conda",
+      "digest": "88414d7e0c94d20ac12abed3a8a530112b80fc7c484ecf9921dcd096b1f5618a"
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "registry": "Conda",
+      "digest": "96cac6573fd35ae151f4d6979bab6fbc90cb6b1fb99054ba19eb075da9822fcb"
+    },
+    {
+      "name": "h2",
+      "version": "4.4.1",
+      "registry": "Conda",
+      "digest": "307dd6ec90140c3cf4171071b0e5e870abec314f4565c1edd5bc433e942cdcc0"
+    },
+    {
+      "name": "hpack",
+      "version": "4.2.0",
+      "registry": "Conda",
+      "digest": "fdcea5d7cb314485d3907192ef024c704311548c5b0cbeb390cd1951051e29d2"
+    },
+    {
+      "name": "html5lib",
+      "version": "1.1",
+      "registry": "Conda",
+      "digest": "8027e436ad59e2a7392f6036392ef9d6c223798d8a1f4f12d5926362def02367"
+    },
+    {
+      "name": "httpcore",
+      "version": "1.0.9",
+      "registry": "Conda",
+      "digest": "04d49cb3c42714ce533a8553986e1642d0549a05dc5cc48e0d43ff5be6679a5b"
+    },
+    {
+      "name": "httpcore2",
+      "version": "2.18.1",
+      "registry": "Conda",
+      "digest": "3772c7ff2625f276656d314cf05a57cbd9c2e4e05c6943ade886b0ac1c09fe18"
+    },
+    {
+      "name": "httptools",
+      "version": "0.9.0",
+      "registry": "Conda",
+      "digest": "f77f548375d8125c7454ff8efeeda8d6b4ea089fb039ed4e9c853e57cc8bad72"
+    },
+    {
+      "name": "httpx",
+      "version": "0.29.0",
+      "registry": "Conda",
+      "digest": "4f4e315edbf5ffbe775e434afd6001f42aa7d4ba44c281f2365054826bdab8cf"
+    },
+    {
+      "name": "httpx2",
+      "version": "2.18.1",
+      "registry": "Conda",
+      "digest": "a494a52a8e11c858eac8d927553ea4336221abf6ac79857b21169dc2313b637e"
+    },
+    {
+      "name": "hyperframe",
+      "version": "6.1.0",
+      "registry": "Conda",
+      "digest": "77af6f5fe8b62ca07d09ac60127a30d9069fdc3c68d6b256754d0ffb1f7779f8"
+    },
+    {
+      "name": "hypothesis",
+      "version": "6.176.1",
+      "registry": "Conda",
+      "digest": "75f3afd694f0a677284eeee9283c53238da08b816b051450fa958cdcff73bca5"
+    },
+    {
+      "name": "icu",
+      "version": "79.1",
+      "registry": "Conda",
+      "digest": "9a339bedff62e63bb949383edc656956abef1f23663c879f7fcb66a004a18ef9"
+    },
+    {
+      "name": "idna",
+      "version": "3.22",
+      "registry": "Conda",
+      "digest": "5c3461e06b967cc5c10d44fd8808923e5e69bf8ba4e4c81d8a89035a60a0db05"
+    },
+    {
+      "name": "import-linter",
+      "version": "2.17",
+      "registry": "Conda",
+      "digest": "1c2b4d3701317abe58064b552931987e7066ea6ee9b37008c55ecabae2e3e479"
+    },
+    {
+      "name": "importlib-metadata",
+      "version": "10.2.0",
+      "registry": "Conda",
+      "digest": "4670f36095cdff467bb855d0f63380aa70ce477dee7e658c325f607f5c361aa2"
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "registry": "Conda",
+      "digest": "8f53876d0fb3525235e39635dd55633abe0a4307b1b3ab1415c80a9e0bbdf663"
+    },
+    {
+      "name": "isolock",
+      "version": "0.2.2",
+      "registry": "Conda",
+      "digest": "b823a6ba074f855ae2f97b4425d9543cb807885a3f16a4222630c07940704fc1"
+    },
+    {
+      "name": "jinja2",
+      "version": "3.1.6",
+      "registry": "Conda",
+      "digest": "fc9ca7348a4f25fed2079f2153ecdcf5f9cf2a0bc36c4172420ca09e1849df7b"
+    },
+    {
+      "name": "joblib",
+      "version": "1.6.0",
+      "registry": "Conda",
+      "digest": "96b76ace583404ce4fbc234baa6cdb3de485887913104d4ac51994f9b6656696"
+    },
+    {
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "registry": "Conda",
+      "digest": "328756a4555941d57af4a5f553e5d8598e9f3b37db028f557e30f9f0b3086db6"
+    },
+    {
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "registry": "Conda",
+      "digest": "0a4f3b132f0faca10c89fdf3b60e15abb62ded6fa80aebfc007d05965192aa04"
+    },
+    {
+      "name": "kernel-headers_linux-64",
+      "version": "4.18.0",
+      "registry": "Conda",
+      "digest": "41557eeadf641de6aeae49486cef30d02a6912d8da98585d687894afd65b356a"
+    },
+    {
+      "name": "lazy-importer",
+      "version": "0.1.0",
+      "registry": "Conda",
+      "digest": "cb9ec600b91232c3025d1660454cd923596f04a656fd8717cc9da1e0caf4053e"
+    },
+    {
+      "name": "ld_impl_linux-64",
+      "version": "2.46.1",
+      "registry": "Conda",
+      "digest": "901649b1edbe841fd4ee7e2d491a05184ed540eb01cdae506872f344babc1d28"
+    },
+    {
+      "name": "libabseil",
+      "version": "20260817.0",
+      "registry": "Conda",
+      "digest": "478f0a05d1310dbf9e9a1887aeb482ebc0cb8fbe4ca9e206aec11479c0da89f9"
+    },
+    {
+      "name": "libexpat",
+      "version": "2.11.0",
+      "registry": "Conda",
+      "digest": "f81a13d80aa62aa6cba1ab54cce5262eea4f2a05979a0c35d0fe979f0ea94600"
+    },
+    {
+      "name": "libffi",
+      "version": "3.7.0",
+      "registry": "Conda",
+      "digest": "c8c7583ef063bc3c430f1d48298e5ad24f796a35c22ed5b14183325825a61106"
+    },
+    {
+      "name": "libgcc",
+      "version": "16.2.0",
+      "registry": "Conda",
+      "digest": "95d27d2942f5fc6e381bfd5e3113476aa67e92a79f74c482685fb423cc114618"
+    },
+    {
+      "name": "libgcc-devel_linux-64",
+      "version": "16.2.0",
+      "registry": "Conda",
+      "digest": "05da5d4cb10fda2b6e4d3d41f21f6fa582cdeed28da12e336af42cbd4c74ace6"
+    },
+    {
+      "name": "libgomp",
+      "version": "16.2.0",
+      "registry": "Conda",
+      "digest": "66aa3729152f1bad108959d3000dd2bdb21115cf0a126a74c8b063acc8af5edd"
+    },
+    {
+      "name": "liblzma",
+      "version": "5.8.5",
+      "registry": "Conda",
+      "digest": "1c8eed71afb44eb91bb021853327bf9ae32d42087cb099a2af129000b1cebabb"
+    },
+    {
+      "name": "libnsl",
+      "version": "2.0.1",
+      "registry": "Conda",
+      "digest": "927fe72b054277cde6cb82597d0fcf6baf127dcbce2e0a9d8925a68f1265eef5"
+    },
+    {
+      "name": "libpython",
+      "version": "3.12.16",
+      "registry": "Conda",
+      "digest": "71126cad347dfd1be645b1207baa3729e64f055edb5f785dadeb84872480a015"
+    },
+    {
+      "name": "libsanitizer",
+      "version": "16.2.0",
+      "registry": "Conda",
+      "digest": "cbc6f774985afe581ab5d0571f29068a020e1c62c657bc045b9a8e8cd641dfac"
+    },
+    {
+      "name": "libsqlite",
+      "version": "3.55.0",
+      "registry": "Conda",
+      "digest": "0288c16463b93dc58b5de2dce2695cde549bc588e8c1e2a28bc155697413f7de"
+    },
+    {
+      "name": "libstdcxx",
+      "version": "16.2.0",
+      "registry": "Conda",
+      "digest": "c5b1574a8f1a09ef5bd949726861969e096cd6196e28bb423776156c4dc2a399"
+    },
+    {
+      "name": "libstdcxx-devel_linux-64",
+      "version": "16.2.0",
+      "registry": "Conda",
+      "digest": "bc78a44eca969548faaf9b3390e0efc55e55324508f5b5ac7ffa88ede020d58e"
+    },
+    {
+      "name": "libuuid",
+      "version": "2.42.4",
+      "registry": "Conda",
+      "digest": "0e2e8f2daa9306e67f046e31092d637431d8cf0a26c407ab22401d108c2d4631"
+    },
+    {
+      "name": "libuv",
+      "version": "1.52.1",
+      "registry": "Conda",
+      "digest": "67761d0206f84140047a367eaf9befe03a7e157a29ee25aee0047b40801cc6b6"
+    },
+    {
+      "name": "libxcrypt",
+      "version": "4.4.38",
+      "registry": "Conda",
+      "digest": "f7e9292dd219a6435bbb1223da9586c3e70d66d169c5a92f08db3f2127df04e9"
+    },
+    {
+      "name": "libzlib",
+      "version": "1.3.2",
+      "registry": "Conda",
+      "digest": "0b0ff174da9faea7d76cbb844cc6bc566a1bb2ab7a03d1d4d2959ea984d247c3"
+    },
+    {
+      "name": "license-expression",
+      "version": "30.4.4",
+      "registry": "Conda",
+      "digest": "c0fc62fa5c7552b5ec42324fdc6c9fef05eaa239a434c721df074b42e7a52611"
+    },
+    {
+      "name": "mako",
+      "version": "1.4.3",
+      "registry": "Conda",
+      "digest": "f89fc2b924dd682b071921dbf6475ed2e39ddfda9bae84054b0634fe98b133ef"
+    },
+    {
+      "name": "markdown-it-py",
+      "version": "4.3.0",
+      "registry": "Conda",
+      "digest": "4ccea503ad204bba76b8911fce9245488456bf31249fc6e3d95c072602dc1143"
+    },
+    {
+      "name": "markupsafe",
+      "version": "3.0.4",
+      "registry": "Conda",
+      "digest": "6650189cba459ffcedb93c9789667edf91db682d44173ee9f513cd5e5b9815e9"
+    },
+    {
+      "name": "mdurl",
+      "version": "0.1.2",
+      "registry": "Conda",
+      "digest": "78c1bbe1723449c52b7a9df1af2ee5f005209f67e40b6e1d3c7619127c43b1c7"
+    },
+    {
+      "name": "msgpack-python",
+      "version": "1.2.4",
+      "registry": "Conda",
+      "digest": "536e91204d399aa07ff40a52c9190ebc044a75185a5886a64ddc2a280f608f68"
+    },
+    {
+      "name": "mypy",
+      "version": "2.4.1",
+      "registry": "Conda",
+      "digest": "75f1b7a1ada98907998834b5dc0ba9697715c938a2a7b832041fa33c1f64d8d7"
+    },
+    {
+      "name": "mypy_extensions",
+      "version": "1.2.0",
+      "registry": "Conda",
+      "digest": "12904bf3374e6ef26c5177b6404509bb060f21363b82899d94ae06aab2fd9c91"
+    },
+    {
+      "name": "ncurses",
+      "version": "6.6",
+      "registry": "Conda",
+      "digest": "5d46557214ed184381dafe835b7c94a474a1c3b307a08a250b1ea4779b44ffb3"
+    },
+    {
+      "name": "nodejs",
+      "version": "20.20.2",
+      "registry": "Conda",
+      "digest": "203a8afabcaeb8aa52624643352d9eefb98e41dae5cfa7ac1d0be931de20d09e"
+    },
+    {
+      "name": "openssl",
+      "version": "3.6.5",
+      "registry": "Conda",
+      "digest": "9c1533f1cf784f0e250919c0c9762d0b0e6bc727a79290ffb7cea1ceca1d038c"
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.46.1",
+      "registry": "Conda",
+      "digest": "ebff1d1b8c4e20e75801bf5c7f69e1ec8465e55741ee0801a8bbff91ae7d113a"
+    },
+    {
+      "name": "opentelemetry-exporter-http-transport",
+      "version": "0.67b1",
+      "registry": "Conda",
+      "digest": "1bd616d83c60d02072b2ff3eb315c6bc13cafc407fc70d7e45d5c94aa80829fa"
+    },
+    {
+      "name": "opentelemetry-exporter-otlp-common",
+      "version": "0.67b1",
+      "registry": "Conda",
+      "digest": "90571eee28a63e3c211edc488e43f968cd2f1baf599929080e8e456281c6c274"
+    },
+    {
+      "name": "opentelemetry-exporter-otlp-proto-common",
+      "version": "1.46.1",
+      "registry": "Conda",
+      "digest": "156ded943a064d76d0f9ed13235d30a9890417369c8cd19479cbc10e8b9d10b8"
+    },
+    {
+      "name": "opentelemetry-exporter-otlp-proto-http",
+      "version": "1.46.1",
+      "registry": "Conda",
+      "digest": "2117f95802581ee657eea2c2ecb3dceafa5c066e0ff7ba9dcac4eb17ada3a68f"
+    },
+    {
+      "name": "opentelemetry-proto",
+      "version": "1.46.1",
+      "registry": "Conda",
+      "digest": "531b9cd09b48bf26e47d0b91808d93220f3a642d1e6678c5fdaa6c221d38524e"
+    },
+    {
+      "name": "opentelemetry-sdk",
+      "version": "1.46.1",
+      "registry": "Conda",
+      "digest": "4b10a90a97c2b0146c642ff024fef7a6ff1d142a76d86ad5eca931e5b09d7453"
+    },
+    {
+      "name": "opentelemetry-semantic-conventions",
+      "version": "0.67b1",
+      "registry": "Conda",
+      "digest": "f9f2ec99e25dac9402c7486638802c3e7812a1e1a04d3c56a8ce091275c60ce0"
+    },
+    {
+      "name": "packageurl-python",
+      "version": "0.17.6",
+      "registry": "Conda",
+      "digest": "8490e4fdfe719f80bb5bc424b9c6f39d3a91490b64f1cea1046eee33b32b6703"
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "registry": "Conda",
+      "digest": "168392f26ecbcf0156efa425ac730d19466ccffad55b15cb90b7f19683b18a31"
+    },
+    {
+      "name": "parse",
+      "version": "1.22.4",
+      "registry": "Conda",
+      "digest": "72e6bec24ff3519d3e7c6792cb5d7cbac840f63e342f67171a9e3f5a73fdd6bd"
+    },
+    {
+      "name": "parse_type",
+      "version": "0.6.6",
+      "registry": "Conda",
+      "digest": "8ceb45f512deea870dcd58bcb8256a0017bf54f3b079a0845fd40a6d0cb6ce44"
+    },
+    {
+      "name": "pathspec",
+      "version": "1.1.1",
+      "registry": "Conda",
+      "digest": "6eaee417d33f298db79bc7185ab1208604c0e6cf51dade34cd513c6f9db9c6f3"
+    },
+    {
+      "name": "pip",
+      "version": "26.3.1",
+      "registry": "Conda",
+      "digest": "9503096f2f7929539faf0239649aab63942c7b3cc778a54aee47ae4ac5dc4773"
+    },
+    {
+      "name": "pip-api",
+      "version": "0.0.34",
+      "registry": "Conda",
+      "digest": "2d0a1dc9695eb260400496c038e8a467d37d2fd04ecf9ec2e205a921d5adfa45"
+    },
+    {
+      "name": "pip-audit",
+      "version": "2.10.1",
+      "registry": "Conda",
+      "digest": "52fb6da66443d0a411df89899e1960a461d003f9f1280313e96c489018f0ceb6"
+    },
+    {
+      "name": "pip-requirements-parser",
+      "version": "32.0.1",
+      "registry": "Conda",
+      "digest": "9ecaab7699f8f013589964005f3504d051bae8f9946726385c2f238d2aa66954"
+    },
+    {
+      "name": "platformdirs",
+      "version": "4.15.1",
+      "registry": "Conda",
+      "digest": "e586aad7f738ee3af0873e75fed4cb45a17081adbfcfea5b72bc7c2e8e7df480"
+    },
+    {
+      "name": "pluggy",
+      "version": "1.7.0",
+      "registry": "Conda",
+      "digest": "34c40106bc3172b3a47656e84837e13a5d4829d413d65f30fb214e7568a09cea"
+    },
+    {
+      "name": "protobuf",
+      "version": "7.36.2",
+      "registry": "Conda",
+      "digest": "8ed714e5d86bcb36ee164e83bc2cfa52738662d639962f473f1abc39afd30d45"
+    },
+    {
+      "name": "psutil",
+      "version": "7.2.2",
+      "registry": "Conda",
+      "digest": "a820ccfb8af5d867a62314dc438e0cd1df291d76ad1401a25eddbb2b5ad13d52"
+    },
+    {
+      "name": "py-serializable",
+      "version": "2.2.0",
+      "registry": "Conda",
+      "digest": "fbfea6ad198f15e542ede0c760eb60fdab9e0f21eaa25ef6d7ed69531fabef2e"
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "registry": "Conda",
+      "digest": "d010123c72bc95bd3e101b9f1a0ba345e82237f743fa8cb010931781867c4b44"
+    },
+    {
+      "name": "pydantic-core",
+      "version": "2.50.5",
+      "registry": "Conda",
+      "digest": "26d105e4d58285423043d4df45dc583e2dd57c956a9f8ad430d50bb3d01e0a5c"
+    },
+    {
+      "name": "pydantic-extra-types",
+      "version": "2.11.1",
+      "registry": "Conda",
+      "digest": "385a900cf5d1d39dafab6088537c58a32d572fd237d7c4598def92c4c1120cb8"
+    },
+    {
+      "name": "pydantic-settings",
+      "version": "2.16.4",
+      "registry": "Conda",
+      "digest": "2f09bb93a0395ee4e855f259a81f94af2647bd9fd998d86e18582b36e7568435"
+    },
+    {
+      "name": "pyflakes",
+      "version": "3.4.0",
+      "registry": "Conda",
+      "digest": "4b6fb3f7697b4e591c06149671699777c71ca215e9ec16d5bd0767425e630d65"
+    },
+    {
+      "name": "pygments",
+      "version": "2.21.0",
+      "registry": "Conda",
+      "digest": "f5f015ff1bc3e1b7fc08eee096b1865234189ae0b82bebdb86a5369116e42fa0"
+    },
+    {
+      "name": "pyparsing",
+      "version": "3.3.4",
+      "registry": "Conda",
+      "digest": "9c40df09ef151f81942a09d81a200c1155f13656bf68de376f90b445c0c1ec35"
+    },
+    {
+      "name": "pyproject-api",
+      "version": "1.14.1",
+      "registry": "Conda",
+      "digest": "a03dd115c93ad1ef561d95b955bd14e8b683de4f2a5600321e144b0b276020e8"
+    },
+    {
+      "name": "pytest",
+      "version": "9.2.0",
+      "registry": "Conda",
+      "digest": "a9cf3571e80a4e86992502068eb1d29a109e88345c39babf03b10450895056af"
+    },
+    {
+      "name": "pytest-bdd",
+      "version": "9.0.1",
+      "registry": "Conda",
+      "digest": "b11a95af835fa522afde64f029d83755ec903ad995d2a0fb050f3dc6d34e396e"
+    },
+    {
+      "name": "pytest-cov",
+      "version": "7.1.0",
+      "registry": "Conda",
+      "digest": "44e42919397bd00bfaa47358a6ca93d4c21493a8c18600176212ec21a8d25ca5"
+    },
+    {
+      "name": "python",
+      "version": "3.12.16",
+      "registry": "Conda",
+      "digest": "a40188b47c3995bc42a33820be4d780af5c11cc295409413fb925549f0abfe92"
+    },
+    {
+      "name": "python-abi3",
+      "version": "3.12",
+      "registry": "Conda",
+      "digest": "c3f2c6c2a4d5c8825b93a091805b550447f8abdccfa4319c5049faea550ba046"
+    },
+    {
+      "name": "python-discovery",
+      "version": "1.9.14",
+      "registry": "Conda",
+      "digest": "fb8930832e9f235671cc1cc084a347a9a9df9a74bf5cfe2d4abb56f4ac0c08f6"
+    },
+    {
+      "name": "python-dotenv",
+      "version": "1.2.4",
+      "registry": "Conda",
+      "digest": "ee736376b63cd25e99cc0433d24372eb8b6726293bf5ec2fb49078c839db68d0"
+    },
+    {
+      "name": "python-gil",
+      "version": "3.12.16",
+      "registry": "Conda",
+      "digest": "aac9a1b426b63a59caf3225b9bd57dce6555650f20a3c2af7b555e574280e0c8"
+    },
+    {
+      "name": "python-librt",
+      "version": "0.17.0",
+      "registry": "Conda",
+      "digest": "2ed2e7dd020f789008cccb4256541947dd04009091b1942492cce5d6acc82b99"
+    },
+    {
+      "name": "python-multipart",
+      "version": "0.0.34",
+      "registry": "Conda",
+      "digest": "28721637834e2fe0bc6982edfc354c36571b0d1c9f68861cb609067ba1e41298"
+    },
+    {
+      "name": "python_abi",
+      "version": "3.12",
+      "registry": "Conda",
+      "digest": "ee9c2922e07afc85fc82d5fa82c9ac2c79da3be3283a5e17bf2f2ae38dbd02fb"
+    },
+    {
+      "name": "pyyaml",
+      "version": "6.0.5",
+      "registry": "Conda",
+      "digest": "19bb1f0e01978f8905a89a75c59213a5cac1e7487b3c2b7c531878bf1e835ea2"
+    },
+    {
+      "name": "readline",
+      "version": "8.3",
+      "registry": "Conda",
+      "digest": "ccbf9d768e84148486f7145aafb4c2ded28c8ce507530b48df17a52a9167a9fb"
+    },
+    {
+      "name": "referencing",
+      "version": "0.37.0",
+      "registry": "Conda",
+      "digest": "0577eedfb347ff94d0f2fa6c052c502989b028216996b45c7f21236f25864414"
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "registry": "Conda",
+      "digest": "1715246b19c9f85ee022933b4845f2fc14ac9184981b7b7d9b728bec8e9588da"
+    },
+    {
+      "name": "rich",
+      "version": "15.0.0",
+      "registry": "Conda",
+      "digest": "3d6ba2c0fcdac3196ba2f0615b4104e532525ffa1335b50a2878be5ff488814a"
+    },
+    {
+      "name": "rich-toolkit",
+      "version": "0.20.6",
+      "registry": "Conda",
+      "digest": "42985c3469ef8db0aafea8828b456aeadbc6beeca040c3f85208c5c674a68bc8"
+    },
+    {
+      "name": "rpds-py",
+      "version": "2026.9.1",
+      "registry": "Conda",
+      "digest": "9f1e73fb4e3405e83de8efda8f3e557dcd55a7e9276648a68945d13f3cb5ad2a"
+    },
+    {
+      "name": "ruff",
+      "version": "0.17.7",
+      "registry": "Conda",
+      "digest": "718024645f93d94cd9ba1b4b32d6f72db94da1df48ca4028047c6e683796c411"
+    },
+    {
+      "name": "rust",
+      "version": "1.100.1",
+      "registry": "Conda",
+      "digest": "ae04fd1812ee0bfcfe70837dc31f15f658ccfdc8a134340c89873392b31c9379"
+    },
+    {
+      "name": "rust-std-x86_64-unknown-linux-gnu",
+      "version": "1.100.1",
+      "registry": "Conda",
+      "digest": "f45db161af8ce8e7867e6a76a05f3da9dcde7e20a30825f7a2ea2b3c5a12e9f0"
+    },
+    {
+      "name": "setuptools",
+      "version": "84.2.1",
+      "registry": "Conda",
+      "digest": "17add609d1a31c874e39a03935072be59bcafb06d42383eceabea746d12e6025"
+    },
+    {
+      "name": "shellingham",
+      "version": "1.5.4",
+      "registry": "Conda",
+      "digest": "1d6534df8e7924d9087bd388fbac5bd868c5bf8971c36885f9f016da0657d22b"
+    },
+    {
+      "name": "six",
+      "version": "1.17.0",
+      "registry": "Conda",
+      "digest": "458227f759d5e3fcec5d9b7acce54e10c9e1f4f4b7ec978f3bfd54ce4ee9853d"
+    },
+    {
+      "name": "sniffio",
+      "version": "1.3.1",
+      "registry": "Conda",
+      "digest": "dce518f45e24cd03f401cb0616917773159a210c19d601c5f2d4e0e5879d30ad"
+    },
+    {
+      "name": "sortedcontainers",
+      "version": "2.4.0",
+      "registry": "Conda",
+      "digest": "d1e3e06b5cf26093047e63c8cc77b70d970411c5cbc0cb1fad461a8a8df599f7"
+    },
+    {
+      "name": "starlette",
+      "version": "1.10.0",
+      "registry": "Conda",
+      "digest": "896d9ec155079615d565d642d1f0a12c74eb573e13257e792f0e0f493eabfd8b"
+    },
+    {
+      "name": "sysroot_linux-64",
+      "version": "2.28",
+      "registry": "Conda",
+      "digest": "c47299fe37aebb0fcf674b3be588e67e4afb86225be4b0d452c7eb75c086b851"
+    },
+    {
+      "name": "tk",
+      "version": "8.6.13",
+      "registry": "Conda",
+      "digest": "a1a241d172c1ccab067ba245206dd048bc3c2d1b84504b53c9468e99adfc16a1"
+    },
+    {
+      "name": "toml",
+      "version": "0.10.2",
+      "registry": "Conda",
+      "digest": "fd30e43699cb22ab32ff3134d3acf12d6010b5bbaa63293c37076b50009b91f8"
+    },
+    {
+      "name": "tomli",
+      "version": "2.5.0",
+      "registry": "Conda",
+      "digest": "93b6f517fb7adff00b62be02b798d384a1b34d0e368fdb576fb248bcb3bb9ec7"
+    },
+    {
+      "name": "tomli-w",
+      "version": "1.2.0",
+      "registry": "Conda",
+      "digest": "304834f2438017921d69f05b3f5a6394b42dc89a90a6128a46acbf8160d377f6"
+    },
+    {
+      "name": "tox",
+      "version": "4.69.1",
+      "registry": "Conda",
+      "digest": "bcf7abd68b26ea68b3450827188a419b0f9aa64e8029c070c650e617a0047f0c"
+    },
+    {
+      "name": "truststore",
+      "version": "0.10.5",
+      "registry": "Conda",
+      "digest": "4c7ef6ecf5304b1b2f6ead87b6b4baf4b47df3183915c60fe4d186fbe76388bc"
+    },
+    {
+      "name": "typer",
+      "version": "0.29.3",
+      "registry": "Conda",
+      "digest": "7ed3b32709ed52cbd9baad11698136e5a70edac9d4bdddd840d0948e4cfd4536"
+    },
+    {
+      "name": "typescript",
+      "version": "5.9.3",
+      "registry": "Conda",
+      "digest": "c475bd26480eaf4551a219f66f60eba515ecc54d119439bedd49ae0288dc8fcd"
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "registry": "Conda",
+      "digest": "b141933ece3518f6d7b75dfb59451e2f26b405a44c18e2518a83e9a02e09315c"
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "registry": "Conda",
+      "digest": "88c08476c98f264047d6c6bfeb1e8545684dfbcf2c61da338f71033ec17e1f33"
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "registry": "Conda",
+      "digest": "2d888f90af0686044882c74193ec80a90ec1943145d94a7b1b048958acda1848"
+    },
+    {
+      "name": "tzdata",
+      "version": "2026e",
+      "registry": "Conda",
+      "digest": "2b7ca858879f183ce2dcc65b300f48a0133d5430550f35b23d80d405a0788dbf"
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.1",
+      "registry": "Conda",
+      "digest": "1bafaa90ef96a9864efec4c4b6ff88c03f2215c62788f58e8aa7cf3ea8732d54"
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.57.0",
+      "registry": "Conda",
+      "digest": "0ce5e9662088455a8a180a63d8d8bb7ff40e087fe6449695bf9d9605013a68f2"
+    },
+    {
+      "name": "uvicorn-standard",
+      "version": "0.57.0",
+      "registry": "Conda",
+      "digest": "de24b1e7c6b758a66e1074aa2541fa22a905211a6c3af18f060119abc2374eb9"
+    },
+    {
+      "name": "uvloop",
+      "version": "0.24.0",
+      "registry": "Conda",
+      "digest": "ee893632ccd76d2a81d5dc955fd9dad7dbc900112579f97f3435e0b2519cbbcd"
+    },
+    {
+      "name": "virtualenv",
+      "version": "21.18.1",
+      "registry": "Conda",
+      "digest": "ec5b30c9009152fae659ed5cd35143f6646b685498c566410a470a327a0a7482"
+    },
+    {
+      "name": "watchfiles",
+      "version": "1.3.0",
+      "registry": "Conda",
+      "digest": "477bd4b4ab1fbdf3cd81cfc2c29925d98b288ae797287606be3f7a8ffcd90584"
+    },
+    {
+      "name": "webencodings",
+      "version": "0.6.1",
+      "registry": "Conda",
+      "digest": "d8e064037320c57907bf53b485e54c4446184fdc7862cccd0ebe4f19f63e8e7b"
+    },
+    {
+      "name": "websockets",
+      "version": "17.4",
+      "registry": "Conda",
+      "digest": "b0125c621fa3e182588a3cfd729905e20e5b701c698159a729c61b2bb357dfe0"
+    },
+    {
+      "name": "wheel",
+      "version": "0.48.0",
+      "registry": "Conda",
+      "digest": "ba64b29b6d418024cb565081a1799262cb2780d2534ff4c14f76aa858c4286cd"
+    },
+    {
+      "name": "wrapt",
+      "version": "2.5.2",
+      "registry": "Conda",
+      "digest": "f145b43081a258a132bef14c4faeccbb1a0333c7a6771315da80c9628c8c4c76"
+    },
+    {
+      "name": "yaml",
+      "version": "0.2.7",
+      "registry": "Conda",
+      "digest": "ddd9a2d5f0f792d3c030125a37ba5ce6e118277136b26f0f3a544956a069637a"
+    },
+    {
+      "name": "zipp",
+      "version": "4.1.2",
+      "registry": "Conda",
+      "digest": "4e5c50cf5ecc00d83a20b987c52d49b78fa96026437ab09b11f4b7c46b7fc061"
+    },
+    {
+      "name": "zlib",
+      "version": "1.3.2",
+      "registry": "Conda",
+      "digest": "82cc3327a428ecee3b615b9df2e9ec3574738f2972e7ce27e1852a948bd7adae"
+    },
+    {
+      "name": "zstd",
+      "version": "1.5.7",
+      "registry": "Conda",
+      "digest": "47d682b9f6d6ec9eb1a6e6c3e75ea6273e899e78fb7fc59f81d39745009fbc60"
+    }
+  ],
+  "artifact_metadata": [
+    {
+      "filename": "_openmp_mutex-4.5-20_gnu.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "_python_abi3_support-1.0-hd8ed1ab_3.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "annotated-doc-0.0.7-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "annotated-types-0.8.0-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "anyio-4.16.0-pyh5ded981_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "ast-serialize-0.13.1-py311hf77984d_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "attrs-26.1.0-pyhcf101f3_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "backoff-2.2.1-pyhd8ed1ab_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "binutils_impl_linux-64-2.46.1-default_hfdba357_103.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "boolean.py-5.0-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "bzip2-1.0.8-hda65f42_10.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "ca-certificates-2026.11.20-hbd8a1cb_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "cachecontrol-0.15.0-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "cachetools-8.0.5-pyh5ded981_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "certifi-2026.11.20-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "charset-normalizer-3.5.3-h1114479_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "click-8.5.1-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "cloudpickle-3.1.3-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "colorama-0.4.6-pyhd8ed1ab_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "coverage-7.18.0-py312h8b7ec3f_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "cpython-3.12.16-py312hd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "cyclonedx-python-lib-11.14.0-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "defusedxml-0.7.1-pyhd8ed1ab_0.tar.bz2",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "deprecated-3.0.1-pyhc364b38_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "distlib-0.4.5-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "dnspython-2.9.2-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "email-validator-2.4.0-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "email_validator-2.4.0-hc364b38_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "exceptiongroup-1.3.2-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "fastapi-0.168.1-h541d78e_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "fastapi-cli-0.0.34-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "fastapi-core-0.168.1-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "fastar-0.12.0-py312hb5aec0e_3.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "filelock-4.6.0-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "gcc_impl_linux-64-16.2.0-hf10c6be_8.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "gherkin-official-43.1.1-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "googleapis-common-protos-1.76.0-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "grimp-3.20-py312hc767a74_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "h11-0.16.0-pyhcf101f3_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "h2-4.4.1-pyhcf101f3_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "hpack-4.2.0-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "html5lib-1.1-pyhd8ed1ab_2.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "httpcore-1.0.9-pyh29332c3_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "httpcore2-2.18.1-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "httptools-0.9.0-py312h5cc1888_2.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "httpx-0.29.0-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "httpx2-2.18.1-pyhdcde35f_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "hyperframe-6.1.0-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "hypothesis-6.176.1-py311hf77984d_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "icu-79.1-py314hb486520_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "idna-3.22-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "import-linter-2.17-pyh5ded981_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "importlib-metadata-10.2.0-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "iniconfig-2.3.1-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "isolock-0.2.2-hb0f4dca_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "jinja2-3.1.6-pyhcf101f3_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "joblib-1.6.0-pyhcf101f3_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "jsonschema-4.26.0-pyhcf101f3_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "jsonschema-specifications-2025.9.1-pyhcf101f3_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "kernel-headers_linux-64-4.18.0-he073ed8_9.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "lazy-importer-0.1.0-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libabseil-20260817.0-cxx17_hbb87c76_2.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libexpat-2.11.0-hd2095e1_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libffi-3.7.0-h81df57d_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libgcc-16.2.0-ha9f2e26_8.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libgcc-devel_linux-64-16.2.0-he3ce08f_108.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libgomp-16.2.0-he0feb66_8.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "liblzma-5.8.5-h7cc23a3_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libnsl-2.0.1-hb9d3cd8_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libpython-3.12.16-ha57cdbe_0_cpython.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libsanitizer-16.2.0-h3048135_8.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libsqlite-3.55.0-hf739112_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libstdcxx-16.2.0-h934c35e_8.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libstdcxx-devel_linux-64-16.2.0-h86e191b_108.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libuuid-2.42.4-hcfc3c73_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libuv-1.52.1-h280c20c_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libxcrypt-4.4.38-h280c20c_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libzlib-1.3.2-hc0fcb76_4.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "license-expression-30.4.4-pyhe01879c_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "mako-1.4.3-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "markdown-it-py-4.3.0-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "markupsafe-3.0.4-py312h8b7ec3f_5.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "mdurl-0.1.2-pyhd8ed1ab_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "msgpack-python-1.2.4-py312h9be0db6_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "mypy-2.4.1-py312h1b36aeb_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "mypy_extensions-1.2.0-pyh5ded981_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "ncurses-6.6-hdb14827_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "nodejs-20.20.2-h447ebc0_5.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "openssl-3.6.5-h781a0a9_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "opentelemetry-api-1.46.1-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "opentelemetry-exporter-http-transport-0.67b1-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "opentelemetry-exporter-otlp-common-0.67b1-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "opentelemetry-exporter-otlp-proto-common-1.46.1-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "opentelemetry-exporter-otlp-proto-http-1.46.1-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "opentelemetry-proto-1.46.1-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "opentelemetry-sdk-1.46.1-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "opentelemetry-semantic-conventions-0.67b1-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "packageurl-python-0.17.6-pyhcf101f3_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "packaging-26.4-pyhc364b38_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "parse-1.22.4-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "parse_type-0.6.6-pyhe01879c_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pathspec-1.1.1-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pip-26.3.1-pyh8b19718_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pip-api-0.0.34-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pip-audit-2.10.1-pyh5ded981_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pip-requirements-parser-32.0.1-pyhd8ed1ab_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "platformdirs-4.15.1-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pluggy-1.7.0-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "protobuf-7.36.2-py312h4557541_2.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "psutil-7.2.2-py312h1b36aeb_4.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "py-serializable-2.2.0-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pydantic-2.14.4-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pydantic-core-2.50.5-py312hc767a74_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pydantic-extra-types-2.11.1-pyhcf101f3_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pydantic-settings-2.16.4-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pyflakes-3.4.0-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pygments-2.21.0-pyhcf101f3_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pyparsing-3.3.4-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pyproject-api-1.14.1-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pytest-9.2.0-pyhc364b38_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pytest-bdd-9.0.1-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pytest-cov-7.1.0-pyhcf101f3_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "python-3.12.16-h5f976f7_0_cpython.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "python-abi3-3.12-he1d15d4_3.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "python-discovery-1.9.14-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "python-dotenv-1.2.4-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "python-gil-3.12.16-hd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "python-librt-0.17.0-py312h1b36aeb_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "python-multipart-0.0.34-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "python_abi-3.12-9_cp312.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pyyaml-6.0.5-py312h8b7ec3f_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "readline-8.3-h45f7bd0_2.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "referencing-0.37.0-pyhcf101f3_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "requests-2.34.2-pyhcf101f3_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "rich-15.0.0-pyhcf101f3_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "rich-toolkit-0.20.6-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "rpds-py-2026.9.1-py312hc767a74_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "ruff-0.17.7-hf19af3b_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "rust-1.100.1-h7b7a376_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "rust-std-x86_64-unknown-linux-gnu-1.100.1-h480d76f_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "setuptools-84.2.1-pyhe730653_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "shellingham-1.5.4-pyhd8ed1ab_2.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "six-1.17.0-pyhe01879c_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "sniffio-1.3.1-pyhd8ed1ab_2.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "sortedcontainers-2.4.0-pyhd8ed1ab_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "starlette-1.10.0-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "sysroot_linux-64-2.28-h4ee821c_9.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "tk-8.6.13-noxft_h1df4ec4_4.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "toml-0.10.2-pyhcf101f3_3.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "tomli-2.5.0-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "tomli-w-1.2.0-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "tox-4.69.1-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "truststore-0.10.5-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "typer-0.29.3-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "typescript-5.9.3-h4fc9b5d_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "typing-extensions-4.16.0-h69aa097_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "typing-inspection-0.4.5-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "typing_extensions-4.16.0-pyhcf101f3_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "tzdata-2026e-h5d301ff_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "urllib3-2.8.1-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "uvicorn-0.57.0-pyh53cf698_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "uvicorn-standard-0.57.0-h5034268_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "uvloop-0.24.0-py312h1b36aeb_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "virtualenv-21.18.1-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "watchfiles-1.3.0-ha65546b_2.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "webencodings-0.6.1-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "websockets-17.4-py312h1b36aeb_2.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "wheel-0.48.0-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "wrapt-2.5.2-py312h1b36aeb_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "yaml-0.2.7-hebe6cf0_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "zipp-4.1.2-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "zlib-1.3.2-hc0fcb76_4.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "zstd-1.5.7-hb78ec9c_7.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    }
+  ]
 }

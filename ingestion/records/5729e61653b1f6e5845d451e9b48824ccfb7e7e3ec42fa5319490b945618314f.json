@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "license-expression",
+  "version": "30.4.4",
+  "sha256": "c0fc62fa5c7552b5ec42324fdc6c9fef05eaa239a434c721df074b42e7a52611",
+  "filename": "license-expression-30.4.4-pyhe01879c_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/license-expression-30.4.4-pyhe01879c_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "platformdirs",
+  "version": "4.15.1",
+  "sha256": "e586aad7f738ee3af0873e75fed4cb45a17081adbfcfea5b72bc7c2e8e7df480",
+  "filename": "platformdirs-4.15.1-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/platformdirs-4.15.1-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

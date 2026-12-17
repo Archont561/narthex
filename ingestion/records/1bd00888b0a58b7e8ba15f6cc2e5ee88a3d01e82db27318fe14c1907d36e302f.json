@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "cachecontrol",
+  "version": "0.15.0",
+  "sha256": "021037b1940e53af71efaefa2d5101498de1825124c72538d7c812a6d790f784",
+  "filename": "cachecontrol-0.15.0-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/cachecontrol-0.15.0-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

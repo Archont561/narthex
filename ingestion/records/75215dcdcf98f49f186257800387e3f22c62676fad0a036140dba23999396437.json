@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "parse_type",
+  "version": "0.6.6",
+  "sha256": "8ceb45f512deea870dcd58bcb8256a0017bf54f3b079a0845fd40a6d0cb6ce44",
+  "filename": "parse_type-0.6.6-pyhe01879c_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/parse_type-0.6.6-pyhe01879c_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

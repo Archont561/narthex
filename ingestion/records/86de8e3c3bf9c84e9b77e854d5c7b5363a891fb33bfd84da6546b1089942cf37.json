@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "tomli-w",
+  "version": "1.2.0",
+  "sha256": "304834f2438017921d69f05b3f5a6394b42dc89a90a6128a46acbf8160d377f6",
+  "filename": "tomli-w-1.2.0-pyhd8ed1ab_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/tomli-w-1.2.0-pyhd8ed1ab_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

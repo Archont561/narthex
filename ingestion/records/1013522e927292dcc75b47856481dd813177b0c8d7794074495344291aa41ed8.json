@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "jinja2",
+  "version": "3.1.6",
+  "sha256": "fc9ca7348a4f25fed2079f2153ecdcf5f9cf2a0bc36c4172420ca09e1849df7b",
+  "filename": "jinja2-3.1.6-pyhcf101f3_1.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/jinja2-3.1.6-pyhcf101f3_1.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

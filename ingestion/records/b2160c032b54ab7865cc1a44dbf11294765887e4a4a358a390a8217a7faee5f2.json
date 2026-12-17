@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "parse",
+  "version": "1.22.4",
+  "sha256": "72e6bec24ff3519d3e7c6792cb5d7cbac840f63e342f67171a9e3f5a73fdd6bd",
+  "filename": "parse-1.22.4-pyhd8ed1ab_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/parse-1.22.4-pyhd8ed1ab_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

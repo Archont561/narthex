@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "typing-inspection",
+  "version": "0.4.5",
+  "sha256": "88c08476c98f264047d6c6bfeb1e8545684dfbcf2c61da338f71033ec17e1f33",
+  "filename": "typing-inspection-0.4.5-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/typing-inspection-0.4.5-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

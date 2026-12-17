@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "rich",
+  "version": "15.0.0",
+  "sha256": "3d6ba2c0fcdac3196ba2f0615b4104e532525ffa1335b50a2878be5ff488814a",
+  "filename": "rich-15.0.0-pyhcf101f3_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/rich-15.0.0-pyhcf101f3_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

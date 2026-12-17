@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "icu",
+  "version": "79.1",
+  "sha256": "9a339bedff62e63bb949383edc656956abef1f23663c879f7fcb66a004a18ef9",
+  "filename": "icu-79.1-py314hb486520_0.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/icu-79.1-py314hb486520_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "pip-audit",
+  "version": "2.10.1",
+  "sha256": "52fb6da66443d0a411df89899e1960a461d003f9f1280313e96c489018f0ceb6",
+  "filename": "pip-audit-2.10.1-pyh5ded981_1.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/pip-audit-2.10.1-pyh5ded981_1.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

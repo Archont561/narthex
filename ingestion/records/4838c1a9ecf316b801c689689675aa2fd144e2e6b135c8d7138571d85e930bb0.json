@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "truststore",
+  "version": "0.10.5",
+  "sha256": "4c7ef6ecf5304b1b2f6ead87b6b4baf4b47df3183915c60fe4d186fbe76388bc",
+  "filename": "truststore-0.10.5-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/truststore-0.10.5-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

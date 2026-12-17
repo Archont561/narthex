@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "websockets",
+  "version": "17.4",
+  "sha256": "b0125c621fa3e182588a3cfd729905e20e5b701c698159a729c61b2bb357dfe0",
+  "filename": "websockets-17.4-py312h1b36aeb_2.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/websockets-17.4-py312h1b36aeb_2.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}
