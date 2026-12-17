@@ -133,7 +133,7 @@ environment = "gherkin"
 locked = true
 
 [tasks.repo-actions]
-command = "actionlint .github/workflows/ci.yml .github/workflows/publish.yml .github/workflows/pages.yml .github/workflows/isolock.yml"
+command = "actionlint .github/workflows/ci.yml .github/workflows/release.yml .github/workflows/pages.yml .github/workflows/isolock.yml"
 cache = false
 tags = ["check", "lint", "actions"]
 

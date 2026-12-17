@@ -138,7 +138,7 @@ repository check and the pre-commit hook.
 
 ## Publishing
 
-A `vMAJOR.MINOR.PATCH` tag starts `.github/workflows/publish.yml`. Create it
+A `vMAJOR.MINOR.PATCH` tag starts `.github/workflows/release.yml`. Create it
 only for a commit already reachable from the default branch; the release job
 checks that ancestry. The tagged workflow does not rely on a separate
 branch-triggered CI run: it repeats the

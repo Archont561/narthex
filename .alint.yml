@@ -493,7 +493,7 @@ rules:
     kind: json_schema_passes
     paths:
       - .github/workflows/ci.yml
-      - .github/workflows/publish.yml
+      - .github/workflows/release.yml
       - .github/workflows/pages.yml
       - .github/workflows/isolock.yml
     format: yaml
@@ -506,7 +506,7 @@ rules:
 
   - id: publish-uses-trusted-publishing
     kind: file_content_forbidden
-    paths: .github/workflows/publish.yml
+    paths: .github/workflows/release.yml
     pattern: "(PYPI_API_TOKEN|password:)"
     level: error
     message: >-
@@ -515,7 +515,7 @@ rules:
 
   - id: no-dispatchable-publish-without-tag
     kind: file_content_matches
-    paths: .github/workflows/publish.yml
+    paths: .github/workflows/release.yml
     pattern: "tags: \\[.v\\*."
     level: error
     message: >-

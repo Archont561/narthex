@@ -27,14 +27,14 @@ or the canonical Git remote.
 - [ ] #1 Confirm the PyPI projects `narthex` and `narthex-tools` are available and owned by the release maintainer
 - [ ] #2 Verify the canonical repository has pushed code and that release tags point to commits reachable from its protected default branch
 - [x] #3 Both package manifests declare the final distribution names, licence, and README
-- [ ] #4 Configure a PyPI trusted publisher for each project using the canonical repository, `.github/workflows/publish.yml`, and the `pypi` environment
+- [ ] #4 Configure a PyPI trusted publisher for each project using the canonical repository, `.github/workflows/release.yml`, and the `pypi` environment
 - [ ] #5 Configure/review the GitHub `pypi` environment and protected-branch rules for the required CI checks, tag restrictions, and any approvals
 <!-- AC:END -->
 
 # Current workspace evidence
 
 - `packages/narthex/pyproject.toml` declares `narthex`; `packages/narthex-tools/pyproject.toml` declares `narthex-tools`. Both are at `0.1.0` and provide a README and MIT licence metadata.
-- `.github/workflows/publish.yml` validates release metadata, checks that the tagged commit is reachable from the default branch, runs the full gate and Python 3.11/3.13 matrix, builds and smoke-tests all four distributions, publishes through PyPI OIDC, and creates a GitHub Release from generated notes.
+- `.github/workflows/release.yml` validates release metadata, checks that the tagged commit is reachable from the default branch, runs the full gate and Python 3.11/3.13 matrix, builds and smoke-tests all four distributions, publishes through PyPI OIDC, and creates a GitHub Release from generated notes.
 - No live tag workflow, GitHub Release, or PyPI upload has been attempted from this workspace. PyPI project availability and trusted-publisher records remain unverified.
 - This workspace has no `.git` metadata, so the canonical remote, pushed-commit state, and branch-protection configuration cannot be inspected here. The ancestry guard is exercised by the tagged workflow in a normal GitHub checkout.
 
