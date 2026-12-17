@@ -24,7 +24,7 @@ narthex is now the base name for the repository and every package, so the names 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 GitHub repository Archont561/narthex exists as a monorepo with spec/, conformance/, python/, rust/, examples/ and adr/ directories
-- [ ] #2 PyPI project narthex is reserved
+- [x] #2 PyPI project narthex is reserved
 - [ ] #3 crates.io crates narthex, narthex-core and narthex-macros are reserved
 - [ ] #4 A trademark search for the name Narthex in software classes 9 and 42 is done
 - [ ] #5 A domain is registered, or the decision to skip one is recorded
@@ -50,3 +50,21 @@ the real one. Task 1 now depends on task 45: 45 does the claiming, 1 is the mile
 that closes when it does. Two tasks for one action is the defect; this is the smallest
 honest repair short of merging them, which would lose the split's reason (the milestone
 view wants a name of its own).
+
+*Reconciled 2026-12-17: the repository and the PyPI project are now real.*
+
+Checked against the network and the release that shipped today:
+
+- **#1** — `github.com/Archont561/narthex` exists and is public, but its layout is
+  `packages/`, `backlog/`, `examples/`, `docs/`, `templates/`, not the 2026-12-03
+  `spec/`-`conformance/`-`rust/` sketch. Decision 27 made narthex Python-only, so
+  the `rust/` directory this criterion asks for will never exist.
+- **#2** — PyPI `narthex` is claimed and live at 0.1.0 (2026-12-17), published from
+  this repository by its trusted publisher. Box ticked.
+- **#3** — not applicable as written: the crates.io crates it reserves belong to the
+  Rust core that decision 27 dropped along with milestones m-3 and m-4.
+- **#4** and **#5** — the trademark search and the domain (or a recorded decision to
+  skip one) remain human decisions; neither can be closed by writing code.
+
+Task 1 stays dependent on task 45 and still closes when 45 closes; 45 carries the
+acceptance criteria that match the world as it now is.
