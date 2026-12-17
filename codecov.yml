@@ -1,0 +1,54 @@
+# Coverage is measured because a number that is never looked at is a number that
+# drifts. The threshold is a floor, not a target: it is what the suite reaches
+# today, so a change that drops it has to argue for itself in review.
+#
+# The report is uploaded by `.github/workflows/ci.yml`; nothing here runs locally.
+codecov:
+  require_ci_to_pass: true
+
+coverage:
+  precision: 2
+  round: down
+  # The suite covers 93% of `packages/narthex/src/` today; the range colours a report
+  # relative to that, and `patch.target` is the floor a new change is held to.
+  range: "85...95"
+  status:
+    project:
+      default: false
+      python:
+        flags: [python]
+        target: auto
+        # Five points of slack: a single refactor can move a percentage without
+        # meaning the tests got worse.
+        threshold: 5%
+    patch:
+      default: false
+      python:
+        flags: [python]
+        target: 90%
+        threshold: 0%
+
+flags:
+  python:
+    paths:
+      - packages/narthex/src/
+      - packages/narthex-tools/src/
+    carryforward: false
+
+comment:
+  layout: "reach,diff,flags,files"
+  behavior: default
+  require_changes: false
+
+ignore:
+  - "**/tests/**"
+  - "**/*.feature"
+  - "**/generated/**"
+  - "**/dist/**"
+  - "**/build/**"
+  - "docs/**"
+  - "backlog/**"
+  - "templates/**"
+  - ".alint/**"
+  - "scripts/**"
+  - "examples/**"
