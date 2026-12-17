@@ -21,20 +21,8 @@ install provides both the framework and the developer CLI. It owns the `narthex`
 console entry point. The runtime can also be installed by itself when an app does
 not need the developer commands. Both distributions share a release version.
 
-## Project
+## Status
 
-- Workspace path: `packages/narthex-tools`
-- Kind: `application`
-- Languages: `python`
-
-## Tasks
-
-- `build`
-- `coverage`
-- `docs-check`
-- `docs-generate`
-- `goldens`
-- `imports`
-- `test`
-
-Run a task with `crossgrain run 'narthex-tools:TASK'`, replacing `TASK` with one of the names above. See `crossgrain.toml` for commands and prerequisites.
+A prototype, and the version number says so. This package is Python only: there is
+no Rust core and no second frontend. What exists has tests and no known broken
+behaviour; what does not exist is not pretended.
