@@ -1,0 +1,110 @@
+{
+  "tests.core.test_schemas.Address": {
+    "properties": {
+      "street": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "street"
+    ],
+    "type": "object",
+    "x-narthex-model": "typeddict"
+  },
+  "tests.core.test_schemas.Colour": {
+    "enum": [
+      "red",
+      "blue"
+    ],
+    "x-narthex-model": "enum"
+  },
+  "tests.core.test_schemas.Customer": {
+    "properties": {
+      "name": {
+        "type": "string"
+      }
+    },
+    "type": "object",
+    "x-narthex-model": "typeddict"
+  },
+  "tests.core.test_schemas.Item": {
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "tags": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "type": "object",
+    "x-narthex-model": "pydantic"
+  },
+  "tests.core.test_schemas.Receipt": {
+    "properties": {
+      "colour": {
+        "$ref": "#/$defs/tests.core.test_schemas.Colour"
+      },
+      "customer": {
+        "$ref": "#/$defs/tests.core.test_schemas.Customer"
+      },
+      "item": {
+        "$ref": "#/$defs/tests.core.test_schemas.Item"
+      },
+      "number": {
+        "type": "integer"
+      },
+      "shipping": {
+        "$ref": "#/$defs/tests.core.test_schemas.Shipping"
+      },
+      "sku": {
+        "$ref": "#/$defs/tests.core.test_schemas.Sku"
+      }
+    },
+    "required": [
+      "number",
+      "sku",
+      "colour",
+      "shipping",
+      "customer",
+      "item"
+    ],
+    "type": "object",
+    "x-narthex-model": "dataclass"
+  },
+  "tests.core.test_schemas.Shipping": {
+    "properties": {
+      "address": {
+        "$ref": "#/$defs/tests.core.test_schemas.Address"
+      },
+      "days": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "type": "object",
+    "x-narthex-model": "dataclass"
+  },
+  "tests.core.test_schemas.Sku": {
+    "properties": {
+      "code": {
+        "type": "string"
+      },
+      "quantity": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "code"
+    ],
+    "type": "object",
+    "x-narthex-model": "namedtuple"
+  }
+}
