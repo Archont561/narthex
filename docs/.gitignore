@@ -1,0 +1,8 @@
+node_modules/
+# Next.js may generate local agent guidance during dev/build.
+AGENTS.md
+.next/
+out/
+.source/
+*.tsbuildinfo
+src/app/uno.generated.css

@@ -1,0 +1,363 @@
+/* Fumadocs UI tokens and component styles, expressed as ordinary CSS so the
+   docs site can use UnoCSS without Tailwind CSS or a PostCSS transform. */
+:root {
+  --fd-sidebar-drawer-offset: 100%;
+  --spacing: 0.25rem;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+
+  --color-fd-background: hsl(0 0% 96%);
+  --color-fd-foreground: hsl(0 0% 3.9%);
+  --color-fd-muted: hsl(0 0% 96.1%);
+  --color-fd-muted-foreground: hsl(0 0% 39%);
+  --color-fd-popover: hsl(0 0% 98%);
+  --color-fd-popover-foreground: hsl(0 0% 15.1%);
+  --color-fd-card: hsl(0 0% 94.7%);
+  --color-fd-card-foreground: hsl(0 0% 3.9%);
+  --color-fd-border: hsla(0 0% 80% / 50%);
+  --color-fd-primary: #276b5c;
+  --color-fd-primary-foreground: hsl(0 0% 98%);
+  --color-fd-secondary: hsl(0 0% 93.1%);
+  --color-fd-secondary-foreground: hsl(0 0% 9%);
+  --color-fd-accent: hsla(0 0% 82% / 50%);
+  --color-fd-accent-foreground: hsl(0 0% 9%);
+  --color-fd-ring: #438b78;
+  --color-fd-overlay: hsla(0 0% 0% / 20%);
+
+  --color-fd-info: oklch(62.3% 0.214 259.815);
+  --color-fd-warning: oklch(76.9% 0.188 70.08);
+  --color-fd-error: oklch(63.7% 0.237 25.331);
+  --color-fd-success: oklch(72.3% 0.219 149.579);
+  --color-fd-idea: oklch(70.5% 0.209 60.849);
+  --color-fd-diff-remove: rgba(200, 10, 100, 0.12);
+  --color-fd-diff-remove-symbol: rgb(230, 10, 100);
+  --color-fd-diff-add: rgba(14, 180, 100, 0.1);
+  --color-fd-diff-add-symbol: rgb(10, 200, 100);
+
+  --fd-layout-width: 1400px;
+}
+
+.dark {
+  --color-fd-background: hsl(0 0% 7.04%);
+  --color-fd-foreground: hsl(0 0% 92%);
+  --color-fd-muted: hsl(0 0% 12.9%);
+  --color-fd-muted-foreground: hsla(0 0% 72% / 80%);
+  --color-fd-popover: hsl(0 0% 11.6%);
+  --color-fd-popover-foreground: hsl(0 0% 86.9%);
+  --color-fd-card: hsl(0 0% 9.8%);
+  --color-fd-card-foreground: hsl(0 0% 98%);
+  --color-fd-border: hsla(0 0% 40% / 20%);
+  --color-fd-primary: #a7d1c2;
+  --color-fd-primary-foreground: hsl(0 0% 9%);
+  --color-fd-secondary: hsl(0 0% 12.9%);
+  --color-fd-secondary-foreground: hsl(0 0% 92%);
+  --color-fd-accent: hsla(0 0% 40.9% / 30%);
+  --color-fd-accent-foreground: hsl(0 0% 90%);
+  --color-fd-ring: #79b7a3;
+  --color-fd-overlay: hsla(0 0% 0% / 20%);
+}
+
+.dark #nd-sidebar {
+  --color-fd-muted: hsl(0 0% 16%);
+  --color-fd-secondary: hsl(0 0% 18%);
+  --color-fd-muted-foreground: hsl(0 0% 72%);
+}
+
+[dir="rtl"] {
+  --fd-sidebar-drawer-offset: -100%;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--color-fd-background);
+  color: var(--color-fd-foreground);
+  font-family: var(--font-sans);
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-mono);
+}
+
+*,
+::before,
+::after,
+::backdrop,
+::file-selector-button {
+  border-color: var(--color-fd-border, currentColor);
+}
+
+@keyframes fd-sidebar-in {
+  from { transform: translateX(var(--fd-sidebar-drawer-offset)); }
+}
+
+@keyframes fd-sidebar-out {
+  to { transform: translateX(var(--fd-sidebar-drawer-offset)); }
+}
+
+@keyframes fd-dialog-in {
+  from { transform: scale(1.06); opacity: 0; }
+  to { transform: scale(1); }
+}
+
+@keyframes fd-dialog-out {
+  from { transform: scale(1); }
+  to { transform: scale(1.04); opacity: 0; }
+}
+
+@keyframes fd-popover-in {
+  from { opacity: 0; transform: scale(0.9); }
+}
+
+@keyframes fd-popover-out {
+  to { opacity: 0; transform: scale(0.9); }
+}
+
+@keyframes fd-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fd-roll-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--fd-roll, 1) * 0.6em);
+    filter: blur(2px);
+  }
+}
+
+@keyframes fd-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Fumadocs' Tailwind animation utilities are not emitted by this UnoCSS setup.
+   Keep the mobile drawer and its backdrop stateful while they animate, then let
+   the drawer primitive unmount them on animationend. */
+#nd-sidebar-mobile[data-state='open'] {
+  animation: fd-sidebar-in 250ms ease both;
+}
+
+#nd-sidebar-mobile[data-state='closed'] {
+  animation: fd-sidebar-out 250ms ease forwards;
+}
+
+.backdrop-blur-xs[data-state='open'] {
+  animation: fd-fade-in 300ms ease both;
+}
+
+.backdrop-blur-xs[data-state='closed'] {
+  animation: fd-fade-out 300ms ease forwards;
+}
+
+.fd-scroll-container {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-fd-border) transparent;
+}
+
+.fd-scroll-container::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.fd-scroll-container::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  background: var(--color-fd-border);
+}
+
+.fd-scroll-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.fd-scroll-container::-webkit-scrollbar-corner {
+  display: none;
+}
+
+.fd-steps {
+  position: relative;
+  margin-inline-start: 0.5rem;
+  padding-inline-start: 1.5rem;
+  border-inline-start: 1px solid var(--color-fd-border);
+  counter-reset: step;
+}
+
+.fd-step {
+  position: relative;
+}
+
+.fd-step::before {
+  position: absolute;
+  inset-inline-start: -1rem;
+  display: flex;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: var(--color-fd-secondary);
+  color: var(--color-fd-secondary-foreground);
+  content: counter(step);
+  counter-increment: step;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.prose-no-margin > :first-child {
+  margin-top: 0;
+}
+
+.prose-no-margin > :last-child {
+  margin-bottom: 0;
+}
+
+/* The prose preset adds visible backtick delimiters around inline code. The code
+   styling is sufficient on its own, so suppress those markers site-wide. */
+body .prose :where(code):not(:where(pre *))::before,
+body .prose :where(code):not(:where(pre *))::after {
+  content: none;
+}
+
+.fd-page-tree-item-name {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.shiki:not(.not-fumadocs-codeblock *) {
+  --padding-left: calc(var(--spacing) * 4);
+  --padding-right: calc(var(--spacing) * 4);
+}
+
+.shiki:not(.not-fumadocs-codeblock *) code span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+}
+
+.shiki:not(.not-fumadocs-codeblock *) .line {
+  position: relative;
+  padding-inline: var(--padding-left) var(--padding-right);
+}
+
+.shiki:not(.not-fumadocs-codeblock *) .line:empty {
+  height: 1lh;
+}
+
+.shiki:not(.not-fumadocs-codeblock *).has-focused .line:not(.focused) {
+  filter: blur(2px);
+  transition: filter 200ms;
+}
+
+.shiki:not(.not-fumadocs-codeblock *).has-focused:hover .line:not(.focused) {
+  filter: blur(0);
+}
+
+.shiki:not(.not-fumadocs-codeblock *) .diff::before {
+  position: absolute;
+  inset-inline-start: calc(var(--spacing) * 1.5);
+}
+
+.shiki:not(.not-fumadocs-codeblock *) .diff.remove {
+  opacity: 0.7;
+  --fd-counter-color: var(--color-fd-diff-remove-symbol);
+  background-color: var(--color-fd-diff-remove);
+}
+
+.shiki:not(.not-fumadocs-codeblock *) .diff.remove::before {
+  color: var(--color-fd-diff-remove-symbol);
+  content: "-";
+}
+
+.shiki:not(.not-fumadocs-codeblock *) .diff.add {
+  --fd-counter-color: var(--color-fd-diff-add-symbol);
+  background-color: var(--color-fd-diff-add);
+}
+
+.shiki:not(.not-fumadocs-codeblock *) .diff.add::before {
+  color: var(--color-fd-diff-add-symbol);
+  content: "+";
+}
+
+.shiki:not(.not-fumadocs-codeblock *) .highlighted {
+  --fd-counter-color: var(--color-fd-primary);
+  background-color: color-mix(in oklab, var(--color-fd-primary) 10%, transparent);
+}
+
+.shiki:not(.not-fumadocs-codeblock *) .highlighted::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-inline-start: 2px solid color-mix(in oklab, var(--color-fd-primary) 50%, transparent);
+  content: "";
+}
+
+.shiki:not(.not-fumadocs-codeblock *) .highlighted-word {
+  margin-block: -1px;
+  padding: 1px;
+  border: 1px solid color-mix(in oklab, var(--color-fd-primary) 30%, transparent);
+  border-radius: 0.375rem;
+  background-color: color-mix(in oklab, var(--color-fd-primary) 10%, transparent);
+  font-weight: 500;
+}
+
+.shiki:not(.not-fumadocs-codeblock *)[data-line-numbers] .twoslash-meta-line,
+.shiki:not(.not-fumadocs-codeblock *)[data-line-numbers] .line {
+  padding-inline-start: calc(var(--padding-left) + 7 * var(--spacing));
+}
+
+.shiki:not(.not-fumadocs-codeblock *)[data-line-numbers] .line {
+  counter-increment: line;
+}
+
+.shiki:not(.not-fumadocs-codeblock *)[data-line-numbers] .line::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: calc(var(--spacing) * 7);
+  color: color-mix(
+    in oklab,
+    var(--fd-counter-color, var(--color-fd-muted-foreground)) 60%,
+    transparent
+  );
+  content: counter(line);
+  text-align: right;
+}
+
+.dark .shiki:not(.not-fumadocs-codeblock *) code span,
+.dark code.shiki:not(.not-fumadocs-code *) span {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
+}
+
+code.shiki:not(.not-fumadocs-code *) span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+}
+
+@media (min-width: 40rem) {
+  .fd-steps {
+    margin-inline-start: 1rem;
+    padding-inline-start: 1.75rem;
+  }
+}
+
+@property --fd-sidebar-col {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --fd-ai-chat-col {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}

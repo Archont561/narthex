@@ -1,0 +1,37 @@
+{
+  "name": "narthex-docs",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.20 <23"
+  },
+  "scripts": {
+    "dev": "npm run styles:build && concurrently --kill-others-on-fail --names styles,next \"npm:styles:watch\" \"npm:dev:next\"",
+    "dev:next": "next dev --hostname 0.0.0.0",
+    "build": "npm run styles:build && next build",
+    "styles:build": "unocss --config uno.config.ts",
+    "styles:watch": "unocss --config uno.config.ts --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "fumadocs-core": "17.0.1",
+    "fumadocs-mdx": "16.1.4",
+    "fumadocs-ui": "17.0.1",
+    "lucide-react": "1.93.0",
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/mdx": "2.0.14",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "concurrently": "9.2.5",
+    "@unocss/reset": "66.13.0",
+    "typescript": "5.9.3",
+    "unocss": "66.13.0"
+  }
+}
