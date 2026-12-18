@@ -109,10 +109,21 @@ command = "cargo fmt --all -- --check"
 cache = false
 tags = ["check", "lint", "rust"]
 
+# The gate consumes the same `py` environment the isolock `dev` profile
+# carries, so the compiler it lints and tests with is the airlocked one
+# (conda-forge rust, resolved by the lock) rather than the runner's rustup.
+[tasks.rust-fmt.pixi]
+environment = "py"
+locked = true
+
 [tasks.rust-clippy]
 command = "cargo clippy --workspace --all-targets -- -D warnings"
 cache = false
 tags = ["check", "lint", "rust"]
+
+[tasks.rust-clippy.pixi]
+environment = "py"
+locked = true
 
 [tasks.rust-lint]
 command = "python -c \"print('Rust lint checks complete')\""
@@ -124,6 +135,10 @@ tags = ["check", "lint", "rust"]
 command = "cargo test --workspace"
 cache = false
 tags = ["check", "test", "rust"]
+
+[tasks.rust-test.pixi]
+environment = "py"
+locked = true
 
 [tasks.gherkin-feature-lint]
 command = "python -c \"print('Package Gherkin checks complete')\""
