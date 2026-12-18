@@ -1,0 +1,5 @@
+# The Ubuntu 24.04 base image supplies the package repository snapshot; pinning
+# individual apt packages would make rebuilds brittle without improving that base.
+ignored:
+  - DL3008
+failure-threshold: warning
