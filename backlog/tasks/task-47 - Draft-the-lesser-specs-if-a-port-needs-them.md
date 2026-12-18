@@ -1,7 +1,7 @@
 ---
 id: TASK-47
 title: Draft the lesser specs, if a port needs them
-status: Dropped
+status: To Do
 assignee: []
 created_date: '2026-12-03T00:00:00Z'
 updated_date: '2026-12-18T00:00:00Z'
@@ -54,8 +54,8 @@ So the group split in two: the two that *are* contracts were written (tasks 2, 3
 this one holds the five that are not, unstarted, with the reason recorded. If the port
 happens, this task is where the need shows up rather than where it is guessed at.
 
-# Dropped
+# Reopened
 
-Dropped: its trigger is a port author asking for one of the five, and decision-27
-removed the port. The subjects keep their machine-checkable authorities above; if a
-prose contract is ever needed it is written from the code then, under a new task.
+Reopened 2026-12-18 under decision-28: the port exists again, so the trigger -- a
+port author saying which of the five they need -- can fire. Unstarted by design,
+as above; the subjects keep their machine-checkable authorities.

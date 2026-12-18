@@ -61,3 +61,7 @@ Both places those two criteria pointed have since closed: the parity line (task 
 dropped with the Rust port, and decision-27 means no port author will ever ask for a
 stage runner. The task therefore closes **Done** -- #3 and #4 as built, #1 and #2 as
 reconciled-not-built in the table above.
+
+*(2026-12-18: decision-28 reopened the port, and with it task 37 and the stage fixtures
+task-30 and task-31 name. The table above is the record of the decision-27 interval;
+the follow-up to #2 lives in m-3. This task stays Done.)*
