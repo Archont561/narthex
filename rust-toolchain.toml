@@ -1,0 +1,6 @@
+# The toolchain narthex builds with (decision-28). rustup reads this file and
+# installs exactly this version -- plus the components the gate uses -- on
+# first use, so CI runners and developer machines share one compiler.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]

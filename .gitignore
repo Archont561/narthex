@@ -42,3 +42,7 @@ visual-audit/results.json
 # OS, secrets & logs
 .env
 .DS_Store
+
+# Rust (decision-28): the workspace build directory. Cargo.lock is not
+# ignored -- the first build generates it and it gets committed.
+/target/

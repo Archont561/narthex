@@ -39,6 +39,8 @@ depends = [
   "backlog-lint",
   "release-check",
   "security-audit",
+  "rust-lint",
+  "rust-test",
 ]
 cache = false
 tags = ["check", "ci"]
@@ -98,6 +100,30 @@ command = "python -c \"print('Runtime and tools import contracts passed')\""
 depends = ["narthex:imports", "narthex-tools:imports"]
 cache = false
 tags = ["check", "architecture", "python"]
+
+# The Rust line (decision-28). These run wherever the gate runs: rustup reads
+# rust-toolchain.toml and installs the pinned toolchain on first use, so CI
+# runners and developer machines build with the same compiler.
+[tasks.rust-fmt]
+command = "cargo fmt --all -- --check"
+cache = false
+tags = ["check", "lint", "rust"]
+
+[tasks.rust-clippy]
+command = "cargo clippy --workspace --all-targets -- -D warnings"
+cache = false
+tags = ["check", "lint", "rust"]
+
+[tasks.rust-lint]
+command = "python -c \"print('Rust lint checks complete')\""
+depends = ["rust-fmt", "rust-clippy"]
+cache = false
+tags = ["check", "lint", "rust"]
+
+[tasks.rust-test]
+command = "cargo test --workspace"
+cache = false
+tags = ["check", "test", "rust"]
 
 [tasks.gherkin-feature-lint]
 command = "python -c \"print('Package Gherkin checks complete')\""

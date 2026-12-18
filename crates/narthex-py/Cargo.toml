@@ -1,0 +1,23 @@
+# The PyO3 binding crate: narthex's native extension module. Its Python-facing
+# shape -- the `narthex._native` home, `run(ir, argv, host)` -- lands with
+# task-39; this crate exists so the toolchain, the workspace and the
+# dependency set are real and CI-built from this commit on.
+[package]
+name = "narthex-py"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "narthex_native"
+crate-type = ["cdylib"]
+
+[features]
+# maturin enables this for wheels; `cargo test` builds without it so the
+# harness links against libpython (pyo3's documented split).
+extension-module = ["pyo3/extension-module"]
+
+[dependencies]
+pyo3 = { workspace = true, features = ["abi3-py311"] }
