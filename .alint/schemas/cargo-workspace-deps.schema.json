@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Archont561/narthex/.alint/schemas/cargo-workspace-deps.schema.json",
+  "title": "Cargo workspace crate dependencies",
+  "description": "The root manifest declares the workspace's own crates in [workspace.dependencies] by path, so members depend on them with { workspace = true } instead of a relative path.",
+  "type": "object",
+  "required": ["workspace"],
+  "properties": {
+    "workspace": {
+      "type": "object",
+      "required": ["dependencies"],
+      "properties": {
+        "dependencies": {
+          "type": "object",
+          "required": ["narthex-core", "narthex-py"],
+          "properties": {
+            "narthex-core": {
+              "type": "object",
+              "required": ["path"],
+              "properties": {
+                "path": { "const": "crates/narthex-core" }
+              }
+            },
+            "narthex-py": {
+              "type": "object",
+              "required": ["path"],
+              "properties": {
+                "path": { "const": "crates/narthex-py" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
