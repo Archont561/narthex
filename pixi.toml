@@ -91,6 +91,7 @@ shellcheck = ">=0.11,<1"
 
 [feature.lint.pypi-dependencies]
 alint = "==0.22.1"
+hadolint-py = "==2.16.1.0"
 rumdl = "==0.3.4"
 
 # Fumadocs MDX and the Skills CLI need Node 22.20+. Keep their Node toolchain

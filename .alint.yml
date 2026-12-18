@@ -592,8 +592,8 @@ rules:
   # The files must exist, and the JSON must hold against the Dev Containers
   # specification. `expect_matches` keeps the check from passing vacuously on
   # a document the schema never engages. The Dockerfile itself is linted by
-  # hadolint (.hadolint.yaml states its exceptions) the day the lock carries
-  # hadolint; these rules keep the setup present until then.
+  # `devcontainer-lint` (hadolint, exceptions in .hadolint.yaml), which `check`
+  # runs alongside the rest of the gate.
   - id: require-devcontainer-config
     kind: file_exists
     paths: .devcontainer/devcontainer.json
