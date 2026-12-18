@@ -1,8 +1,10 @@
 """Dependency resolution: who provides the values a handler and its dependencies ask for.
 
 Dependencies are resolved depth-first and cached once per invocation;
-``use_cache=False`` asks for a fresh instance. A dependency takes the context or
-other dependencies. A generator dependency is unwound when the command ends.
+``use_cache=False`` asks for a fresh instance. A dependency is a function or a
+class: a class is constructed from its ``__init__``, which takes the context
+and other dependencies the same way. A generator dependency is unwound when
+the command ends.
 """
 
 from __future__ import annotations
@@ -65,7 +67,8 @@ class Resolver:
             parameters = list(inspect.signature(target).parameters.values())
         except (TypeError, ValueError):
             return kwargs
-        hints = hints_of(target) or {}
+        # A class declares its inputs on __init__; its body holds attributes, not parameters.
+        hints = hints_of(target.__init__ if inspect.isclass(target) else target) or {}
         for param in parameters:
             if isinstance(param.default, Depends):
                 kwargs[param.name] = await self.resolve(param.default.dependency, use_cache=param.default.use_cache)

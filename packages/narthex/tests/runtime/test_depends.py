@@ -155,6 +155,82 @@ class TestNested:
         assert run(app, "go")[1] == ["fake+outer"]
 
 
+class NeedsContext:
+    """A service whose ``__init__`` takes the context."""
+
+    def __init__(self, ctx: Ctx) -> None:
+        self.ctx = ctx
+
+
+def get_dep() -> str:
+    """What ``NeedsDependency`` is given by default."""
+    return "inner"
+
+
+class NeedsDependency:
+    """A service whose ``__init__`` takes another dependency."""
+
+    def __init__(self, dep: str = Depends(get_dep)) -> None:
+        self.dep = dep
+
+
+class Service:
+    """A service with no inputs: one instance per invocation, faked by class."""
+
+    ...
+
+
+class TestClasses:
+    """A class as a dependency: constructed once per invocation from its ``__init__``."""
+
+    def test_it_is_constructed_with_the_context(self, run: Run) -> None:
+        app = App("probe", ctx=Ctx)
+
+        @app.cmd
+        def go(service: NeedsContext = Depends(NeedsContext)) -> str:
+            return "from the context" if isinstance(service.ctx, Ctx) else "not the context"
+
+        assert run(app, "go") == (0, ["from the context"], "from the context\n", "")
+
+    def test_it_takes_other_dependencies(self, run: Run) -> None:
+        app = App("probe", ctx=Ctx)
+
+        @app.cmd
+        def go(service: NeedsDependency = Depends(NeedsDependency)) -> str:
+            return service.dep
+
+        assert run(app, "go")[1] == ["inner"]
+
+    def test_one_class_is_one_instance_per_invocation(self, run: Run) -> None:
+        app = App("probe", ctx=Ctx)
+
+        @app.cmd
+        def go(first: Service = Depends(Service), second: Service = Depends(Service)) -> str:
+            return "one" if first is second else "two"
+
+        assert run(app, "go")[1] == ["one"]
+
+    def test_use_cache_false_asks_for_a_fresh_one(self, run: Run) -> None:
+        app = App("probe", ctx=Ctx)
+
+        @app.cmd
+        def go(first: Service = Depends(Service), fresh: Service = Depends(Service, use_cache=False)) -> str:
+            return "one" if first is fresh else "two"
+
+        assert run(app, "go")[1] == ["two"]
+
+    def test_it_can_be_replaced_for_a_test(self, run: Run) -> None:
+        fake = Service()
+        app = App("probe", ctx=Ctx)
+
+        @app.cmd
+        def go(service: Service = Depends(Service)) -> str:
+            return "fake" if service is fake else "real"
+
+        app.dependency_overrides[Service] = lambda: fake
+        assert run(app, "go")[1] == ["fake"]
+
+
 class TestDefaults:
     """The initial value of an input that was not given: its factory is resolved as a dependency is."""
 

@@ -164,7 +164,9 @@ a `--no-` spelling whether or not you ask for it, so `--no-quiet` works for a
 ## Depends
 
 `Depends(fn, *, use_cache=True)` calls `fn` (once per invocation, by default) and passes
-the result. The replacement point for a test is `app.dependency_overrides`.
+the result. `fn` may be a class as well: it is constructed from its `__init__`, which
+takes the context and other dependencies the same way. The replacement point for a test
+is `app.dependency_overrides`.
 
 ```python
 from narthex import App, Depends
@@ -183,6 +185,22 @@ def which(tool: str = Depends(get_tool)) -> dict[str, str]:
 
 ```python
 app.dependency_overrides[get_tool] = lambda: "podman"
+```
+
+A dependency may also be a class — a service whose `__init__` takes the context and
+other dependencies, constructed once per invocation:
+
+```python
+class Picker:
+    """The tool picker: one per invocation."""
+
+    def __init__(self, tool: str = Depends(get_tool)) -> None:
+        self.tool = tool
+
+@app.cmd
+def pick(picker: Picker = Depends(Picker)) -> dict[str, str]:
+    """Which tool, as a service."""
+    return {"tool": picker.tool}
 ```
 
 The framework provides four, each of which is just a function:

@@ -1,10 +1,12 @@
 """``Depends``: a dependency declared at the use site, FastAPI style.
 
 A parameter default of ``Depends(callable)`` says who provides the value. The
-callable may be a plain function, an ``async def``, or a generator (or async
+dependency may be a plain function, an ``async def``, a generator (or async
 generator) whose ``yield`` produces the value and whose code after the yield
-runs when the command finishes. Dependencies are resolved depth-first and
-cached once per invocation; ``use_cache=False`` asks for a fresh instance.
+runs when the command finishes, or a class, which is constructed once per
+invocation from its ``__init__`` and whose instance is the value. Dependencies
+are resolved depth-first and cached once per invocation; ``use_cache=False``
+asks for a fresh instance.
 
 A ``Field(default_factory=callable)`` is resolved the same way, so the initial
 value of an input that was not given may be one that needs the context.
@@ -19,7 +21,11 @@ if TYPE_CHECKING:
 
 
 class Depends:
-    """``store: Store = Depends(get_store)``."""
+    """``store: Store = Depends(get_store)``.
+
+    The dependency is a function or a class: a class is constructed from its
+    ``__init__``, which takes the context and other dependencies the same way.
+    """
 
     __slots__ = ("dependency", "use_cache")
 
