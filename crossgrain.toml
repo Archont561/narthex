@@ -29,6 +29,7 @@ depends = [
   "repo-alint",
   "repo-format-check",
   "python-lint",
+  "devcontainer-lint",
   "gherkin-feature-lint",
   "gherkin-workflow-lint",
   "repo-actions",
@@ -100,6 +101,12 @@ command = "python -c \"print('Runtime and tools import contracts passed')\""
 depends = ["narthex:imports", "narthex-tools:imports"]
 cache = false
 tags = ["check", "architecture", "python"]
+
+[tasks.devcontainer-lint]
+command = "hadolint .devcontainer/Dockerfile"
+inputs = [".devcontainer/Dockerfile", ".hadolint.yaml", "pixi.lock"]
+cache = false
+tags = ["check", "lint", "docker"]
 
 # The Rust line (decision-28). These run wherever the gate runs: rustup reads
 # rust-toolchain.toml and installs the pinned toolchain on first use, so CI
