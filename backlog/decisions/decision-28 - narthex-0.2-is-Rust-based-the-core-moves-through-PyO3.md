@@ -60,7 +60,7 @@ beside the extension). The version line moves to 0.2; v0.1.1 was never cut, and
 - doc-16's header ("a plan that will not run") is superseded: phase 2 is live
   again, scoped to the portable slice behind the IR and the Host SPI.
 - TASK-47's trigger -- a port author asking which prose spec they need -- can
-  fire again; it returns to To Do, still unstarted by design.
+  fire again; it is To Do again, still unstarted by design.
 - TASK-9's stage-runner criterion (#2) gains its consumer: task-30 and task-31
   name stage fixtures. TASK-9 itself stays Done; the work is tracked in m-3.
 - The reflection boundary is a rule, not a preference: a feature that needs
