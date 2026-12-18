@@ -1,10 +1,10 @@
 ---
 id: TASK-9
 title: Build the scenario and stage runners
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-03T22:58:47Z'
-updated_date: '2026-12-03T00:00:00Z'
+updated_date: '2026-12-18T00:00:00Z'
 labels:
   - conformance
   - python
@@ -38,8 +38,8 @@ The runners make the formats executable, so that every later task can be checked
 
 | AC | State | Evidence |
 |---|---|---|
-| #1 reports exit code, stdout, stderr **and manifest** | **partly** | the three channels are recorded for 104 goldens; **the manifest is not** in a scenario's report |
-| #2 stage fixtures without a full app | **no** | nothing exists; `doc-*` fixture format is task 8, collapsed into 47 |
+| #1 reports exit code, stdout, stderr **and manifest** | **not built, by decision** | the three channels are recorded for 104 goldens; the manifest is not. Its destination was the parity line (task 37), dropped with the Rust port (decision-27), and the app already prints the document (`narthex manifest`) -- adding the field would re-bake every golden for it |
+| #2 stage fixtures without a full app | **not built, by decision** | nothing exists; the fixture format was task 8, collapsed into 47, and 47 stays unstarted by design -- its trigger is a port author asking, and decision-27 removed the port |
 | #3 update mode writes goldens and prints a diff | **yes** | `pytest --update-goldens` writes; a moved golden fails with pytest's expected/actual diff, and `git diff` shows the file |
 | #4 a failing scenario shows expected and actual | **yes** | verified with a scenario that asserts the wrong text: the assertion prints both |
 
@@ -57,5 +57,7 @@ The runner is pytest-bdd over `features/` (23 files, 158 scenario titles), drive
   author asks for it, and a stage runner with no stage fixtures to run is machinery
   ahead of its use.
 
-So this task stays **In Progress** with two criteria open, rather than being closed on
-the two that pass.
+Both places those two criteria pointed have since closed: the parity line (task 37) was
+dropped with the Rust port, and decision-27 means no port author will ever ask for a
+stage runner. The task therefore closes **Done** -- #3 and #4 as built, #1 and #2 as
+reconciled-not-built in the table above.

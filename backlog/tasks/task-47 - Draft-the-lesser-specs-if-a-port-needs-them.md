@@ -1,10 +1,10 @@
 ---
 id: TASK-47
 title: Draft the lesser specs, if a port needs them
-status: To Do
+status: Dropped
 assignee: []
 created_date: '2026-12-03T00:00:00Z'
-updated_date: '2026-12-03T00:00:00Z'
+updated_date: '2026-12-18T00:00:00Z'
 labels:
   - spec
 milestone: m-0
@@ -53,3 +53,9 @@ Not a rewrite of tasks 4-8 so much as their residue. Two things were true of all
 So the group split in two: the two that *are* contracts were written (tasks 2, 3), and
 this one holds the five that are not, unstarted, with the reason recorded. If the port
 happens, this task is where the need shows up rather than where it is guessed at.
+
+# Dropped
+
+Dropped: its trigger is a port author asking for one of the five, and decision-27
+removed the port. The subjects keep their machine-checkable authorities above; if a
+prose contract is ever needed it is written from the code then, under a new task.
