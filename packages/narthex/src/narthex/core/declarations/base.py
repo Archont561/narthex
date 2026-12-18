@@ -138,7 +138,10 @@ class Declaration(Shape):
         self.fn = fn
         self.name = name if name is not None else str(getattr(fn, "__name__", repr(fn)))
         self.facts = Facts(fn)
-        self.hints: dict[str, Any] | None = hints_of(fn)
+        # A dependency may be a class: it declares its inputs on ``__init__`` (its body
+        # holds attributes, not parameters) and provides an instance of itself.
+        source = fn.__init__ if inspect.isclass(fn) else fn
+        self.hints: dict[str, Any] | None = hints_of(source)
         # Declared before the attempt: an annotation inside the `try` is read by a
         # checker as the type of the first assignment, and `Signature | None` then
         # collapses to `Signature`, which makes the failure branch dead code to it.
@@ -148,7 +151,7 @@ class Declaration(Shape):
             self.signature = inspect.signature(fn)
         except (TypeError, ValueError) as exc:
             self.signature_error = str(exc)
-        self.returns = Return.of(self.hints)
+        self.returns = Return(fn) if inspect.isclass(fn) else Return.of(self.hints)
 
     def to_ir(self, *, base: Path | None = None, source: bool = False) -> dict[str, Any]:
         """This shape as IR JSON: what it is, where it is declared, and the fields of its kind."""

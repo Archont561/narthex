@@ -9,6 +9,9 @@ _fumero: { kind: class }
 
 ``store: Store = Depends(get_store)``.
 
+The dependency is a function or a class: a class is constructed from its
+``__init__``, which takes the context and other dependencies the same way.
+
 
 
 ## Constructor [#section-constructor-parameters]

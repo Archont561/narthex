@@ -109,8 +109,9 @@ class Dependency(Declaration):
     """One ``Depends(callable)``: who provides a value to a handler.
 
     A dependency takes the context or other dependencies, not inputs; anything
-    else is in ``problems()``. It may be a plain function, an ``async def`` or
-    a generator whose ``yield`` produces the value.
+    else is in ``problems()``. It may be a plain function, an ``async def``, a
+    generator whose ``yield`` produces the value, or a class, which is
+    constructed from its ``__init__``.
     """
 
     kind = "dependency"
