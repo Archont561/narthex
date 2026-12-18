@@ -625,3 +625,32 @@ rules:
     expect_matches: true
     level: error
     message: "Keep the devcontainer configuration aligned with the Dev Containers specification."
+
+  # ------------------------------------------------------------------
+  # The Rust workspace: members depend through the manifest, not paths
+  # ------------------------------------------------------------------
+  # `{ workspace = true }` is the only way a crate reaches its siblings: a
+  # relative path works until somebody moves a directory, and the version
+  # pins in [workspace] are what keep the crates agreeing on one number.
+  # Both rules are schemas rather than regexes because the shape being
+  # enforced is nested: which crates exist, where their paths point, and
+  # that narthex-py declares narthex-core with `workspace = true`.
+  - id: cargo-workspace-declares-its-crates
+    kind: json_schema_passes
+    paths: Cargo.toml
+    schema_path: .alint/schemas/cargo-workspace-deps.schema.json
+    expect_matches: true
+    level: error
+    message: >-
+      [workspace.dependencies] declares narthex-core and narthex-py by path so
+      members can depend on them with `{ workspace = true }`.
+
+  - id: cargo-members-depend-through-workspace
+    kind: json_schema_passes
+    paths: "crates/*/Cargo.toml"
+    schema_path: .alint/schemas/cargo-member-deps.schema.json
+    expect_matches: true
+    level: error
+    message: >-
+      Crates depend on each other through the workspace, never a relative path;
+      narthex-py declares narthex-core = { workspace = true }.

@@ -1,0 +1,21 @@
+//! The portable engine for narthex (decision-28).
+//!
+//! The IR (doc-19), the manifest check and the Host SPI crossings land in
+//! this crate as their tasks land; `narthex-py` binds it. Until then the
+//! crate is the seam itself — a workspace member the gate builds and tests,
+//! reached through `{ workspace = true }` and never a relative path.
+
+/// The workspace version this crate is built from.
+pub fn core_version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn core_carries_the_workspace_version() {
+        assert_eq!(core_version(), "0.2.0");
+    }
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Archont561/narthex/.alint/schemas/cargo-member-deps.schema.json",
+  "title": "Cargo workspace member dependencies",
+  "description": "A member never reaches a sibling with a relative path: dependencies carry workspace = true, and narthex-py declares narthex-core.",
+  "type": "object",
+  "required": ["package"],
+  "properties": {
+    "package": {
+      "type": "object"
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": {
+        "not": { "required": ["path"] }
+      }
+    },
+    "dev-dependencies": {
+      "type": "object",
+      "additionalProperties": {
+        "not": { "required": ["path"] }
+      }
+    },
+    "build-dependencies": {
+      "type": "object",
+      "additionalProperties": {
+        "not": { "required": ["path"] }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "package": {
+            "type": "object",
+            "required": ["name"],
+            "properties": { "name": { "const": "narthex-py" } }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "dependencies": {
+            "type": "object",
+            "required": ["narthex-core"],
+            "properties": {
+              "narthex-core": {
+                "type": "object",
+                "required": ["workspace"],
+                "properties": { "workspace": { "const": true } },
+                "not": { "required": ["path"] }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

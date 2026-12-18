@@ -22,3 +22,7 @@ serde_json = { version = "1", features = ["preserve_order"] }
 indexmap = { version = "2", features = ["serde"] }
 # Failures carry their kind and message across the Host SPI (task-34).
 thiserror = "2"
+# The workspace's own crates: members depend on each other with
+# `{ workspace = true }` and never a relative path.
+narthex-core = { path = "crates/narthex-core" }
+narthex-py = { path = "crates/narthex-py" }

@@ -20,4 +20,5 @@ crate-type = ["cdylib"]
 extension-module = ["pyo3/extension-module"]
 
 [dependencies]
+narthex-core = { workspace = true }
 pyo3 = { workspace = true, features = ["abi3-py311"] }

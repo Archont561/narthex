@@ -1,0 +1,13 @@
+# The portable engine (decision-28): the IR (doc-19), the manifest check and
+# the Host SPI crossings land here as their tasks land. `narthex-py` binds
+# this crate; until those tasks arrive it is the seam itself — a workspace
+# member the gate builds and tests, reached through `{ workspace = true }`.
+[package]
+name = "narthex-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]

@@ -9,10 +9,10 @@
 mod narthex_native {
     use pyo3::prelude::*;
 
-    /// The extension's own version, from the workspace manifest.
+    /// The extension's own version, read through the engine crate.
     #[pyfunction]
     fn version() -> String {
-        env!("CARGO_PKG_VERSION").to_string()
+        narthex_core::core_version().to_string()
     }
 }
 
@@ -21,5 +21,10 @@ mod tests {
     #[test]
     fn the_manifest_version_is_the_workspace_version() {
         assert_eq!(env!("CARGO_PKG_VERSION"), "0.2.0");
+    }
+
+    #[test]
+    fn the_binding_reads_the_version_through_the_core() {
+        assert_eq!(narthex_core::core_version(), env!("CARGO_PKG_VERSION"));
     }
 }
