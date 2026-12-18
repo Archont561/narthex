@@ -1,0 +1,11 @@
+# maturin builds this crate into a wheel. The mixed layout that drops the
+# extension into the existing `narthex` package -- with the pure-Python
+# fallback and the console script -- is task-41; until then this project
+# builds the standalone module.
+[build-system]
+requires = ["maturin>=1.16,<2.0"]
+build-backend = "maturin"
+
+[tool.maturin]
+module-name = "narthex_native"
+features = ["extension-module"]
