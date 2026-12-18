@@ -1,10 +1,10 @@
 ---
 id: TASK-42
 title: Launcher fast path
-status: Dropped
+status: To Do
 assignee: []
 created_date: '2026-12-03T22:58:51Z'
-updated_date: '2026-12-03T00:00:00Z'
+updated_date: '2026-12-18T00:00:00Z'
 labels:
   - rust
   - packaging
@@ -21,7 +21,7 @@ ordinal: 42000
 # Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-The manifest makes help, version, completions and usage errors answerable without starting Python, which is the startup budget.
+The manifest makes help, version, completions and usage errors answerable without starting Python, which is the startup budget. In 0.2 the launcher is a native binary target that ships beside the extension module; anything with a handler still starts the Python runtime.
 <!-- SECTION:DESCRIPTION:END -->
 
 # Acceptance Criteria
@@ -34,8 +34,10 @@ The manifest makes help, version, completions and usage errors answerable withou
 
 # Reconciliation
 
-No Rust code exists.
+Reopened 2026-12-18 under decision-28: narthex 0.2 is Rust-based through PyO3.
+No Rust code exists yet. The description and criteria above are rewritten for
+the PyO3 shape.
 
 # Dropped
 
-Dropped: narthex is Python only; see decision-27.
+Dropped: narthex is Python only; see decision-27. Superseded by decision-28 (2026-12-18).

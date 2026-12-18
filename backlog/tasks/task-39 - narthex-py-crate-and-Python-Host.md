@@ -1,10 +1,10 @@
 ---
 id: TASK-39
 title: narthex-py crate and Python Host
-status: Dropped
+status: To Do
 assignee: []
 created_date: '2026-12-03T22:58:51Z'
-updated_date: '2026-12-03T00:00:00Z'
+updated_date: '2026-12-18T00:00:00Z'
 labels:
   - rust
   - python
@@ -34,8 +34,9 @@ The Python engine is replaced by the Rust core through PyO3. The Python API stay
 
 # Reconciliation
 
-No Rust code exists.
+Reopened 2026-12-18 under decision-28: narthex 0.2 is Rust-based through PyO3.
+No Rust code exists yet.
 
 # Dropped
 
-Dropped: narthex is Python only; see decision-27.
+Dropped: narthex is Python only; see decision-27. Superseded by decision-28 (2026-12-18).

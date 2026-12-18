@@ -1,10 +1,10 @@
 ---
 id: TASK-30
 title: 'narthex-core: IR types, type system, validation'
-status: Dropped
+status: To Do
 assignee: []
 created_date: '2026-12-03T22:58:50Z'
-updated_date: '2026-12-03T00:00:00Z'
+updated_date: '2026-12-18T00:00:00Z'
 labels:
   - rust
   - core
@@ -34,8 +34,9 @@ The Rust core starts with the parts that depend only on the IR: the types, the t
 
 # Reconciliation
 
-No Rust code exists (`find . -name '*.rs'` is empty).
+Reopened 2026-12-18 under decision-28: narthex 0.2 is Rust-based through PyO3.
+No Rust code exists yet.
 
 # Dropped
 
-Dropped: narthex is Python only; see decision-27.
+Dropped: narthex is Python only; see decision-27. Superseded by decision-28 (2026-12-18).

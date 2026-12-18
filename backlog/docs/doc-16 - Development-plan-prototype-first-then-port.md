@@ -17,6 +17,11 @@ updated_date: '2026-12-03T23:19:17Z'
 > the shape a *second* implementation would take if anyone writes one against the IR.
 > TASK-30 to TASK-42 and milestones m-3 and m-4 are Dropped for the same reason.
 >
+> **Update 2026-12-18: superseded by decision-28.** narthex 0.2 is Rust-based through
+> PyO3; TASK-30 to TASK-42 and m-3/m-4 are reopened (ten as written, three rewritten).
+> The paragraph above records the interval when the port was dropped; phase 2 below is
+> live again, scoped to the portable slice behind the IR and the Host SPI.
+>
 > Moved from the workspace root on 2026-12-03; see the design notes index (doc-1) for the other notes.
 
 How to go from a pure-Python prototype to Python + Rust core, then Rust macros, then the TypeScript face — without losing what the prototype taught you.

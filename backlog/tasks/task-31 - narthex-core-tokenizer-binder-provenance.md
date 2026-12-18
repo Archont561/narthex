@@ -1,10 +1,10 @@
 ---
 id: TASK-31
 title: 'narthex-core: tokenizer, binder, provenance'
-status: Dropped
+status: To Do
 assignee: []
 created_date: '2026-12-03T22:58:50Z'
-updated_date: '2026-12-03T00:00:00Z'
+updated_date: '2026-12-18T00:00:00Z'
 labels:
   - rust
   - parser
@@ -32,8 +32,9 @@ The parser is the most visible part of the CLI and the place where two implement
 
 # Reconciliation
 
-No Rust code exists.
+Reopened 2026-12-18 under decision-28: narthex 0.2 is Rust-based through PyO3.
+No Rust code exists yet.
 
 # Dropped
 
-Dropped: narthex is Python only; see decision-27.
+Dropped: narthex is Python only; see decision-27. Superseded by decision-28 (2026-12-18).
