@@ -255,10 +255,36 @@ def isolock_publish_profile() -> None:
     _run(["isolock", "push", "--config", config_path, "--profile", profile, "--platform", platform, "--remote", "origin"])
 
 
+def cargo_lock_commit() -> None:
+    """Commit and push Cargo.lock when resolution changed it: the lock workflow's write-back.
+
+    The artifact channel is not fetchable from every consumer of this repository, so
+    the workflow commits the resolved lock to the branch it ran on instead, where the
+    pull request reviews it exactly where it lands.
+    """
+    lock = ROOT / "Cargo.lock"
+    if not lock.is_file():
+        raise SystemExit("Cargo.lock is missing after resolution")
+    status = _run_quietly(["git", "status", "--porcelain", "--", "Cargo.lock"])
+    if not status.stdout.strip():
+        print("Cargo.lock already matches the branch")
+        return
+    branch = os.environ.get("GITHUB_HEAD_REF") or os.environ.get("GITHUB_REF_NAME")
+    if not branch:
+        raise SystemExit("No branch to write Cargo.lock back to (GITHUB_HEAD_REF/GITHUB_REF_NAME unset)")
+    _run(["git", "config", "user.name", "github-actions[bot]"])
+    _run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"])
+    _run(["git", "add", "--", "Cargo.lock"])
+    _run(["git", "commit", "-m", "build(rust): resolve and commit Cargo.lock"])
+    _run(["git", "push", "origin", f"HEAD:{branch}"])
+    print(f"Cargo.lock written back to {branch}")
+
+
 def main() -> int:
     """Dispatch named workflow operations for Crossgrain tasks."""
     operations = {
         "ci-python-compatibility": ci_python_compatibility,
+        "cargo-lock-commit": cargo_lock_commit,
         "release-check-ancestry": release_check_ancestry,
         "release-clean-artifacts": release_clean_artifacts,
         "release-stage-artifacts": release_stage_artifacts,
