@@ -46,3 +46,10 @@ visual-audit/results.json
 # Rust (decision-28): the workspace build directory. Cargo.lock is not
 # ignored -- the first build generates it and it gets committed.
 /target/
+
+# Isolock also materializes the Pixi package cache and local channel mirror.
+.isolock/cache/
+.isolock/channels/
+.isolock/published/
+.isolock/vendor/
+.isolock/workspaces/
