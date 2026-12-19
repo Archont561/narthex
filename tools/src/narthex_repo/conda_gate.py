@@ -24,6 +24,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import traceback
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -78,37 +79,38 @@ def _annotate(lines: list[str]) -> None:
             print(f"::error title=conda-audit::{line}")
 
 
-def main(argv: list[str]) -> int:
-    if argv != ["audit"]:
-        print("usage: conda_gate.py audit", file=sys.stderr)
-        return 2
+def _fail(message: str, code: int) -> int:
+    """Report a handled failure through both channels: stderr and CI."""
+    print(message, file=sys.stderr)
+    _annotate([message])
+    return code
+
+
+def _sweep() -> int:
     manifests = _manifests()
     if not manifests:
-        print(f"no ingest manifest under {MANIFEST_DIR}", file=sys.stderr)
-        return 127
+        return _fail(f"no ingest manifest under {MANIFEST_DIR}", 127)
     records: list[dict[str, Any]] = []
     for manifest_path in manifests:
         records.extend(_conda_records(json.loads(manifest_path.read_text())))
     if not records:
-        print("no conda records to sweep", file=sys.stderr)
-        return 127
+        return _fail("no conda records to sweep", 127)
 
     queries = _queries(records)
     results: list[list[dict[str, Any]]] = []
     try:
         for batch in _batches(queries, BATCH):
             response = _post({"queries": batch})
-            results.extend(response.get("results", []))
+            # OSV may omit or null out empty result lists; normalise both.
+            results.extend([vulns or [] for vulns in (response.get("results") or [])])
     except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError) as error:
-        print(f"OSV query failed: {error}", file=sys.stderr)
-        return 2
+        return _fail(f"OSV query failed: {error}", 2)
 
     if len(results) != len(records):
-        print(
+        return _fail(
             f"OSV returned {len(results)} results for {len(records)} queries",
-            file=sys.stderr,
+            2,
         )
-        return 2
 
     findings: list[str] = []
     for record, vulns in zip(records, results, strict=True):
@@ -121,6 +123,22 @@ def main(argv: list[str]) -> int:
         return 1
     print(f"{len(records)} conda packages: no known vulnerabilities")
     return 0
+
+
+def main(argv: list[str]) -> int:
+    if argv != ["audit"]:
+        print("usage: conda_gate.py audit", file=sys.stderr)
+        return 2
+    try:
+        return _sweep()
+    except Exception:
+        # CI job logs are unreachable from every consumer of this
+        # repository; an unannotated traceback would be invisible, so the
+        # crash itself becomes the annotation (see rust_gate).
+        lines = traceback.format_exc().splitlines()
+        _annotate([f"conda-audit crashed: {line}" for line in lines[-10:]])
+        print("\n".join(lines), file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
