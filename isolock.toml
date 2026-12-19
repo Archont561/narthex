@@ -26,6 +26,15 @@ omitted-workspace-packages = ["narthex", "narthex-core", "narthex-macros", "nart
 [profiles.dev.cargo]
 cargo-version = "1.100.1"
 target = "x86_64-unknown-linux-gnu"
+# The toolchain itself rides the ordinary closure: pixi.lock pins rust and
+# rust-std, Isolock verifies them like every other artifact, and the
+# materialized profile carries cargo and rustc in its own bin. It is not a
+# seed -- seeds are standalone bootstrap binaries (isolock, pixi), and a
+# compiler is not standalone: it arrives with its standard library and the
+# rest of the closure. The activation additionally exports RUSTC at the
+# Pixi environment (the same conda bytes, verified by pixi); the
+# `isolock-offline` crossgrain task builds against the profile copy
+# instead, proving the toolchain needs no Pixi at all.
 
 [profiles.dev.platform-tools.linux-64.seeds.isolock]
 version = "0.2.2"

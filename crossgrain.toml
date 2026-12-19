@@ -431,6 +431,21 @@ tags = ["check", "security", "dependencies"]
 environment = "py"
 locked = true
 
+# The conda sweep: the non-Python libraries in the Isolock closure have no
+# pip-audit surface (they are not Python distributions) and no Cargo.lock
+# entry. This queries OSV's conda ecosystem over the tracked ingest
+# manifest. The weekly security workflow runs it; the gate does not, for
+# the same reason as the other two sweeps -- advisories land later than
+# the pull requests that pulled the packages in.
+[tasks.conda-audit]
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.conda_gate import main; raise SystemExit(main(['audit']))\""
+cache = false
+tags = ["check", "security", "dependencies"]
+
+[tasks.conda-audit.pixi]
+environment = "py"
+locked = true
+
 [tasks.release-artifacts-check]
 command = "python -m narthex_repo.check_distributions dist"
 env = { PYTHONPATH = "tools/src" }
@@ -550,5 +565,19 @@ cache = false
 tags = ["test", "isolock", "repository"]
 
 [tasks.isolock-local-test.pixi]
+environment = "py"
+locked = true
+
+# The offline proof: cargo builds the workspace from the materialized
+# profile alone -- profile toolchain, vendored closure, no Pixi on PATH.
+# Needs `isolock fetch && isolock sync` state a fresh checkout does not
+# have, so it is not part of the gate; the toolchain it exercises rides
+# the ordinary closure (see isolock.toml), which is the point.
+[tasks.isolock-offline]
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.offline_gate import main; raise SystemExit(main(['offline']))\""
+cache = false
+tags = ["check", "isolock", "rust"]
+
+[tasks.isolock-offline.pixi]
 environment = "py"
 locked = true
