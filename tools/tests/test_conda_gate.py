@@ -59,7 +59,11 @@ def test_batches_stay_within_the_request_ceiling() -> None:
 def test_clean_sweep_exits_zero(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _write_manifest(tmp_path)
     monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
-    monkeypatch.setattr(conda_gate, "_post", lambda payload: {"results": [[] for _ in payload["queries"]]})
+    monkeypatch.setattr(
+        conda_gate,
+        "_post",
+        lambda payload: {"results": [{"vulns": []} for _ in payload["queries"]]},
+    )
     assert conda_gate.main(["audit"]) == 0
 
 
@@ -75,9 +79,9 @@ def test_a_hit_exits_one_and_names_the_package(
         results = []
         for query in payload["queries"]:
             if query["package"]["name"] == "openssl":
-                results.append([{"id": "OSV-2026-1", "summary": "example advisory"}])
+                results.append({"vulns": [{"id": "OSV-2026-1"}]})
             else:
-                results.append([])
+                results.append({"vulns": []})
         return {"results": results}
 
     monkeypatch.setattr(conda_gate, "_post", fake_post)
@@ -88,6 +92,7 @@ def test_a_hit_exits_one_and_names_the_package(
 def test_api_failure_exits_two(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _write_manifest(tmp_path)
     monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
+    monkeypatch.setattr("narthex_repo.conda_gate.time.sleep", lambda seconds: None)
 
     def boom(payload: dict[str, Any]) -> dict[str, Any]:
         raise TimeoutError("osv unreachable")
@@ -115,6 +120,29 @@ def test_an_unexpected_crash_is_annotated_not_silent(tmp_path: Path, monkeypatch
     out = capsys.readouterr().out
     assert "::error title=conda-audit::conda-audit crashed:" in out
     assert "ValueError: unexpected shape" in out
+
+
+def test_bare_array_results_are_still_read(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The older answer shape -- a bare list per query -- must not crash."""
+    _write_manifest(tmp_path)
+    monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
+    monkeypatch.setattr(
+        conda_gate,
+        "_post",
+        lambda payload: {"results": [[] for _ in payload["queries"]]},
+    )
+    assert conda_gate.main(["audit"]) == 0
+
+
+def test_null_entries_and_missing_vulns_keys_are_clean(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _write_manifest(tmp_path)
+    monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
+    monkeypatch.setattr(
+        conda_gate,
+        "_post",
+        lambda payload: {"results": [None, {"vulns": None}, {}][: len(payload["queries"])] + [{"vulns": []} for _ in payload["queries"][3:]]},
+    )
+    assert conda_gate.main(["audit"]) == 0
 
 
 def test_unknown_argument_exits_two() -> None:
