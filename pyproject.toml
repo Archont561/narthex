@@ -12,7 +12,7 @@ extend-exclude = [".pixi", "packages/narthex/tests/golden", "packages/narthex-to
 select = ["E", "F", "I", "UP", "B", "SIM", "S", "PT", "TC"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["narthex", "narthex_tools", "scripts"]
+known-first-party = ["narthex", "narthex_tools", "narthex_repo"]
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = [
@@ -56,11 +56,11 @@ runtime-evaluated-decorators = [
 parametrize-names-type = "csv"
 
 [tool.ruff.lint.per-file-ignores]
-"scripts/**/*.py" = ["S603", "S607", "T201"]
+"tools/**/*.py" = ["S603", "S607", "T201"]
 "packages/narthex/tests/**/*.py" = ["S101"]
 "packages/narthex-tools/tests/**/*.py" = ["S101"]
 "examples/**/tests/**/*.py" = ["S101"]
-"scripts/tests/**/*.py" = ["S101"]
+"tools/tests/**/*.py" = ["S101"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -72,8 +72,9 @@ mypy_path = [
   "packages/narthex-tools/src",
   "examples/invoices",
   "examples/wrapper",
+  "tools/src",
 ]
-files = ["packages/narthex/src", "packages/narthex-tools/src", "examples", "scripts"]
+files = ["packages/narthex/src", "packages/narthex-tools/src", "examples", "tools"]
 # The examples have separate pytest roots with a same-named `conftest.py`;
 # their executable code and tests are checked, while those two fixture loaders
 # stay under pytest's own validation rather than creating duplicate mypy modules.
@@ -93,12 +94,12 @@ warn_unreachable = false
 # of the tutorial and `examples/wrapper` wraps a CLI that is not this one. They live at
 # the repository root as their own Crossgrain project; `examples:test` keeps both test
 # roots in the workspace gate. The package sdist remains scoped to Narthex itself.
-testpaths = ["examples", "scripts/tests"]
-# The package and script tests import from the repository root, so it must be
+testpaths = ["examples", "tools/tests"]
+# The package and repository-automation tests import from the repository root, so it must be
 # importable. Pixi supplies Crossgrain for task execution; it is not a script-test
 # dependency. The package tests remain runnable from a bare checkout without
 # installing Narthex.
-pythonpath = [".", "packages/narthex/src", "packages/narthex-tools/src"]
+pythonpath = [".", "packages/narthex/src", "packages/narthex-tools/src", "tools/src"]
 # A Gherkin tag pytest has not been told about is a warning on every run, and a tag that
 # *means* something -- `@environment` keeps a scenario out of the golden contract --
 # must not look like a typo.
@@ -106,7 +107,7 @@ markers = ["environment: the scenario's answer holds facts of the machine, so it
 
 [tool.rude]
 # The Crossgrain `python-rude` task checks authored Python sources, examples,
-# tests and repository scripts while excluding generated golden fixtures.
+# tests and repository automation while excluding generated golden fixtures.
 ignore = [
   # `ruff format` spaces a slice with a complex operand (`items[start : start + n]`);
   # pycodestyle's E203 has meant "ignore this beside a formatter" for a decade, and

@@ -55,13 +55,14 @@ environment = "py"
 locked = true
 
 [tasks.build]
-command = "python ../../scripts/build_distribution.py narthex-tools --outdir dist"
+command = "python -m narthex_repo.build_distribution narthex-tools --outdir dist"
+env = { PYTHONPATH = "../../tools/src" }
 inputs = [
   "src/**/*",
   "pyproject.toml",
   "README.md",
   "LICENSE",
-  "../../scripts/build_distribution.py",
+  "../../tools/src/narthex_repo/build_distribution.py",
 ]
 cache = false
 tags = ["build", "release", "python", "package", "tools"]
@@ -85,7 +86,8 @@ environment = "lint"
 locked = true
 
 [tasks.docs-check]
-command = "python ../../scripts/_lib/check_crossgrain_docs.py narthex-tools"
+command = "python -m narthex_repo.check_crossgrain_docs narthex-tools"
+env = { PYTHONPATH = "../../tools/src:../../packages/narthex/src:../../packages/narthex-tools/src" }
 cache = false
 tags = ["check", "docs", "tools"]
 

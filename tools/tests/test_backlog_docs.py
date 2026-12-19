@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from scripts.backlog_docs import validate_document
+from narthex_repo.backlog_docs import validate_document
 
 
 def test_complete_document_uses_one_title_everywhere() -> None:

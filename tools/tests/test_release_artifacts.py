@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from scripts.check_distributions import DistributionArtifactError, inspect_artifacts
+from narthex_repo.check_distributions import DistributionArtifactError, inspect_artifacts
 
 if TYPE_CHECKING:
     from pathlib import Path

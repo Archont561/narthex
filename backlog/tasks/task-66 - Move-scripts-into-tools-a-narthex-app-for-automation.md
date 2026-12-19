@@ -1,7 +1,7 @@
 ---
 id: TASK-66
 title: Move scripts into tools, a narthex app for repository automation
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-18T00:00:00Z'
 updated_date: '2026-12-18T00:00:00Z'
@@ -74,16 +74,36 @@ TASK-65 (either may land first).
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 `tools/` holds a `pyproject.toml`, `src/narthex_repo/` and `tests/`; `scripts/` is gone and `git ls-files` shows no tracked file under it
-- [ ] #2 Every root crossgrain task that ran a scripts module now runs `narthex_repo` with the package importable, and no workflow YAML changed
-- [ ] #3 `pixi.toml` and `pixi.lock` are untouched (no lock regeneration, no handoff)
-- [ ] #4 The app's commands take external adapters as `Depends` ports — `CrossgrainPort` wired through `get_crossgrain` — and a test fakes the port through `run(..., replace=...)`
-- [ ] #5 `[tool.importlinter]` carries the direction contract and the commands/adapters sibling contract, runs from a crossgrain `imports` task wired into root `python-imports`, and fails if narthex imports the tools package
-- [ ] #6 `known-first-party`, `_paths.ROOTS`/`python_files`, ruff format paths, the `AGENTS.md` table and the two `check_crossgrain_docs` invocations are updated; rumdl, vale and alint are clean
-- [ ] #7 `repo-script-test` runs `tools/tests` (keeping the isolock-storage ignore) and passes; the full gate is green
+- [x] #1 `tools/` holds a `pyproject.toml`, `src/narthex_repo/` and `tests/`; `scripts/` is gone and `git ls-files` shows no tracked file under it
+- [x] #2 Every root crossgrain task that ran a scripts module now runs `narthex_repo` with the package importable, and no workflow YAML changed
+- [x] #3 `pixi.toml` and `pixi.lock` are untouched (no lock regeneration, no handoff)
+- [x] #4 The app's commands take external adapters as `Depends` ports — `CrossgrainPort` wired through `get_crossgrain` — and a test fakes the port through `run(..., replace=...)`
+- [x] #5 `[tool.importlinter]` carries the direction contract and the commands/adapters sibling contract, runs from a crossgrain `imports` task wired into root `python-imports`, and fails if narthex imports the tools package
+- [x] #6 `known-first-party`, `_paths.ROOTS`/`python_files`, ruff format paths, the `AGENTS.md` table and the two `check_crossgrain_docs` invocations are updated; rumdl, vale and alint are clean
+- [x] #7 `repo-script-test` runs `tools/tests` (keeping the isolock-storage ignore) and passes; the full gate is green
 <!-- AC:END -->
 
 # Reconciliation
 
 Independent of TASK-65. Designed in review on 2026-12-18 (Depends ergonomics thread);
-not started.
+implemented the same day; its pull request carries the full gate.
+
+Implementation notes beyond the description:
+
+- The `commands | adapters` sibling contract is in `tools/pyproject.toml` as
+  written, but import-linter reads layers transitively, so the sanctioned chain
+  `commands -> providers -> adapters` would always break it. The provider
+  therefore never imports an adapter: `get_crossgrain` reads a wiring slot that
+  the composition root (`narthex_repo.app`, imported by every entry point) fills
+  with `SubprocessCrossgrain`. A second sibling contract,
+  `providers | adapters`, keeps the wiring where it is. All four contracts were
+  proven: green as committed, and every one breaks when `narthex` imports
+  `narthex_repo`.
+- Crossgrain task `env` overlays `PYTHONPATH = "tools/src"` (the engine copies
+  the environment and updates, without `$VAR` expansion), so it is relative to
+  the task's cwd; pytest paths come from the root `pythonpath`. The package
+  `docs-check` tasks need narthex as well, so their env lists the package roots
+  beside `tools/src`.
+- New root task `repo-imports` runs `lint-imports --no-cache
+  tools/pyproject.toml` with both roots joined by `os.pathsep`, and joins
+  `python-imports`.

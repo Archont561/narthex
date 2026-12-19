@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import subprocess
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
-from scripts import workflow_tasks
+from narthex_repo import workflow_tasks
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def completed(command: list[str], *, returncode: int = 0, stdout: str = "", stderr: str = "") -> subprocess.CompletedProcess[str]:

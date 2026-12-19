@@ -82,5 +82,5 @@ names, no Polish text, no mixed-language identifiers.
 | `docs/` | Fumadocs site; canonical tutorial and API reference live under `docs/src/content/docs/` and are the only site pages in the Python sdist |
 | `conformance/` | the cross-cutting golden contract |
 | `templates/` | templates for generated repository docs and policies; ship nowhere |
-| `scripts/` | Python helpers for dynamic checks and nontrivial repository logic; simple commands live in the Crossgrain manifests |
+| `tools/` | the `narthex_repo` package: Python helpers for dynamic checks and nontrivial repository logic, plus the app its automation commands run on; simple commands live in the Crossgrain manifests |
 | `backlog/` | tasks, decisions, design notes |

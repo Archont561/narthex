@@ -8,7 +8,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 DOCS = ROOT / "backlog" / "docs"
 FILENAME = re.compile(r"^doc-(?P<number>[1-9]\d*) - (?P<slug>[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)\.md$")
 FIELD = re.compile(r"^(?P<key>[a-z_]+):\s*(?P<value>.*?)\s*$")

@@ -18,13 +18,13 @@ from packaging.utils import canonicalize_name, parse_sdist_filename, parse_wheel
 from packaging.version import Version
 
 if not __package__:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts._lib import release as release_metadata  # noqa: E402
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from narthex_repo._lib import release as release_metadata  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class DistributionArtifactError(ValueError):

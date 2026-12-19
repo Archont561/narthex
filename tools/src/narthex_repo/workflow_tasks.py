@@ -10,7 +10,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def _required_env(name: str) -> str:
@@ -51,11 +51,11 @@ def ci_python_compatibility() -> None:
         ("invoice example tests", ROOT / "examples", ["-m", "pytest", "invoices"]),
         ("wrapper example tests", ROOT / "examples", ["-m", "pytest", "wrapper"]),
         (
-            "repository script tests",
+            "repository automation tests",
             ROOT,
-            ["-m", "pytest", "scripts/tests", "--ignore=scripts/tests/test_isolock_storage.py"],
+            ["-m", "pytest", "tools/tests", "--ignore=tools/tests/test_isolock_storage.py"],
         ),
-        ("local Isolock storage tests", ROOT, ["-m", "pytest", "scripts/tests/test_isolock_storage.py"]),
+        ("local Isolock storage tests", ROOT, ["-m", "pytest", "tools/tests/test_isolock_storage.py"]),
     ]
     for name, working_directory, arguments in suites:
         print(f"\n=== {name} ===", flush=True)
@@ -254,7 +254,7 @@ def main() -> int:
     }
     if len(sys.argv) != 2 or sys.argv[1] not in operations:
         valid = ", ".join(sorted(operations))
-        raise SystemExit(f"usage: python -m scripts.workflow_tasks <operation>; expected one of: {valid}")
+        raise SystemExit(f"usage: python -m narthex_repo.workflow_tasks <operation>; expected one of: {valid}")
     operations[sys.argv[1]]()
     return 0
 

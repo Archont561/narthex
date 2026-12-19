@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from scripts.workflow_run_lint import validate_workflow_text
+from narthex_repo.workflow_run_lint import validate_workflow_text
 
 
 def workflow_with_run(run_step: str) -> str:
