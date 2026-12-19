@@ -101,5 +101,21 @@ def test_missing_manifest_exits_127(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     assert conda_gate.main(["audit"]) == 127
 
 
+def test_an_unexpected_crash_is_annotated_not_silent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    """A traceback must survive CI's unreachable job logs as an annotation."""
+    _write_manifest(tmp_path)
+    monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+
+    def boom(payload: dict[str, Any]) -> dict[str, Any]:
+        raise ValueError("unexpected shape")
+
+    monkeypatch.setattr(conda_gate, "_post", boom)
+    assert conda_gate.main(["audit"]) == 1
+    out = capsys.readouterr().out
+    assert "::error title=conda-audit::conda-audit crashed:" in out
+    assert "ValueError: unexpected shape" in out
+
+
 def test_unknown_argument_exits_two() -> None:
     assert conda_gate.main(["sweep"]) == 2
