@@ -13,7 +13,11 @@ MANIFEST = ROOT / "crossgrain.toml"
 def test_the_checks_come_from_the_toml() -> None:
     checks = check_gate.checks_from(MANIFEST)
     assert checks[0] == "repo-alint"
-    assert {"rust-lock", "rust-lint", "rust-strata", "rust-test", "security-audit"} <= set(checks)
+    found = set(checks)
+    assert {"rust-lock", "rust-lint", "rust-strata", "rust-test"} <= found
+    # The audits have one home: security.yml. The gate carries neither.
+    assert "security-audit" not in found
+    assert "rust-audit" not in found
 
 
 def test_check_is_not_one_of_its_own_checks() -> None:
