@@ -79,6 +79,14 @@ def _fail(message: str, code: int) -> int:
     return code
 
 
+def _summary(line: str) -> None:
+    """Also write the outcome to the run page, where anyone can see it."""
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(f"{line}\n")
+
+
 def _download(url: str) -> bytes:
     # The URL is this module's own https release constant; ruff cannot
     # see through the Request object to check the scheme itself.
@@ -164,6 +172,27 @@ def _findings(report: dict[str, Any]) -> list[str]:
     return lines
 
 
+#: A control old enough to carry published CVEs: conda packages at this
+#: version are the documented example of grype's CPE mapping working. If
+#: the matcher cannot find these, a clean sweep means nothing.
+CONTROL = [{"name": "openssl", "version": "3.0.7", "sha256": "0" * 64}]
+
+
+def _selftest() -> None:
+    """Fail loudly when the matcher stops matching -- a green sweep that
+    ingested zero components is the exact false negative this sweep
+    exists to prevent."""
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".cdx.json", delete=False) as handle:
+        json.dump(_sbom(CONTROL), handle)
+        sbom = Path(handle.name)
+    try:
+        report = _run_grype(sbom)
+    finally:
+        sbom.unlink(missing_ok=True)
+    if not _findings(report):
+        raise RuntimeError("matcher self-test found nothing in openssl 3.0.7 -- conda CPE matching is broken, a clean sweep would be a lie")
+
+
 def _sweep() -> int:
     manifests = _manifests()
     if not manifests:
@@ -178,6 +207,7 @@ def _sweep() -> int:
         json.dump(_sbom(records), handle)
         sbom = Path(handle.name)
     try:
+        _selftest()
         report = _run_grype(sbom)
     except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
         return _fail(f"grype failed: {error}", 2)
@@ -189,8 +219,10 @@ def _sweep() -> int:
         _annotate(findings)
         print("\n".join(findings))
         print(f"{len(findings)} conda finding(s) in {len(records)} packages", file=sys.stderr)
+        _summary(f"**conda-audit**: {len(records)} packages, **{len(findings)} findings**")
         return 1
     print(f"{len(records)} conda packages: no known vulnerabilities")
+    _summary(f"**conda-audit**: {len(records)} packages, 0 findings (matcher self-test passed)")
     return 0
 
 

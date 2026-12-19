@@ -68,6 +68,7 @@ def test_findings_carry_the_match_type() -> None:
 def test_clean_sweep_exits_zero(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _write_manifest(tmp_path)
     monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
+    monkeypatch.setattr(conda_gate, "_selftest", lambda: None)
     monkeypatch.setattr(conda_gate, "_run_grype", lambda sbom: {"matches": []})
     assert conda_gate.main(["audit"]) == 0
 
@@ -75,6 +76,7 @@ def test_clean_sweep_exits_zero(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
 def test_a_hit_exits_one_and_names_the_package(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     _write_manifest(tmp_path)
     monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
+    monkeypatch.setattr(conda_gate, "_selftest", lambda: None)
     monkeypatch.setattr(conda_gate, "_run_grype", lambda sbom: GRYPE_REPORT)
     assert conda_gate.main(["audit"]) == 1
     assert "openssl==3.1.4: CVE-2026-1" in capsys.readouterr().out
@@ -83,6 +85,7 @@ def test_a_hit_exits_one_and_names_the_package(tmp_path: Path, monkeypatch: pyte
 def test_a_tool_failure_exits_two(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _write_manifest(tmp_path)
     monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
+    monkeypatch.setattr(conda_gate, "_selftest", lambda: None)
 
     def boom(sbom: Path) -> dict[str, Any]:
         raise RuntimeError("grype produced no JSON (exit 1)")
@@ -100,6 +103,7 @@ def test_an_unexpected_crash_is_annotated_not_silent(tmp_path: Path, monkeypatch
     """A traceback must survive CI's unreachable job logs as an annotation."""
     _write_manifest(tmp_path)
     monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
+    monkeypatch.setattr(conda_gate, "_selftest", lambda: None)
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
 
     def boom(sbom: Path) -> dict[str, Any]:
@@ -110,6 +114,22 @@ def test_an_unexpected_crash_is_annotated_not_silent(tmp_path: Path, monkeypatch
     out = capsys.readouterr().out
     assert "::error title=conda-audit::conda-audit crashed:" in out
     assert "TypeError: unexpected shape" in out
+
+
+def test_a_dead_matcher_fails_the_sweep(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Self-test first: a matcher that finds nothing in the control must
+    not be allowed to certify a clean closure."""
+    _write_manifest(tmp_path)
+    monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
+    monkeypatch.setattr(conda_gate, "_run_grype", lambda sbom: {"matches": []})
+    assert conda_gate.main(["audit"]) == 2
+
+
+def test_the_selftest_accepts_a_matching_control(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(conda_gate, "_run_grype", lambda sbom: GRYPE_REPORT)
+    conda_gate._selftest()  # must not raise
 
 
 def test_unknown_argument_exits_two() -> None:
