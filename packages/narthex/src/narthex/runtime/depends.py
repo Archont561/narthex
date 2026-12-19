@@ -13,7 +13,7 @@ import inspect
 from typing import TYPE_CHECKING, Any
 
 from ..core.declarations.depends import Depends
-from ..core.reflect import hints_of, is_context
+from ..core.reflect import hints_of, is_context, is_plan
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -26,8 +26,9 @@ def _name(fn: Callable[..., Any]) -> str:
 class Resolver:
     """Resolves the dependencies of one invocation and unwinds the generators when it ends."""
 
-    def __init__(self, *, ctx: Any, overrides: Mapping[Any, Callable[..., Any]]) -> None:
+    def __init__(self, *, ctx: Any, plan: Any, overrides: Mapping[Any, Callable[..., Any]]) -> None:
         self._ctx = ctx
+        self._plan = plan
         self._overrides = overrides
         self._cache: dict[Any, Any] = {}
         self._exits: list[tuple[str, Any, str]] = []
@@ -74,6 +75,8 @@ class Resolver:
                 kwargs[param.name] = await self.resolve(param.default.dependency, use_cache=param.default.use_cache)
             elif is_context(hints.get(param.name)):
                 kwargs[param.name] = self._ctx
+            elif is_plan(hints.get(param.name)):
+                kwargs[param.name] = self._plan
         return kwargs
 
     async def aclose(self, error: BaseException | None) -> BaseException | None:

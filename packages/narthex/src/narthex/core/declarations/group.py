@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, Generic, ParamSpec, TypeVar, ov
 
 from ..ports import Context
 from ..problems import Problem
-from ..reflect import is_context
+from ..reflect import is_context, is_plan
 from ..vocabulary import kebab
 from .base import Registrable, Shape
 from .command import Command
@@ -93,6 +93,7 @@ class CommandGroup(Shape, Generic[CtxT]):
         self._tree_cache: Node | None = None
 
     is_ctx = staticmethod(is_context)
+    is_plan = staticmethod(is_plan)
 
     def declare(self, thing: Registrable) -> None:
         """Declare one shape under this group: a command, a hook, a renderer."""
@@ -130,6 +131,7 @@ class CommandGroup(Shape, Generic[CtxT]):
                 mcp=mcp,
                 builtin=self.builtin,
                 is_ctx=self.is_ctx,
+                is_plan=self.is_plan,
                 own=own,
             )
         )
@@ -164,7 +166,7 @@ class CommandGroup(Shape, Generic[CtxT]):
         input is asked for, so raising in it refuses the command before a
         prompt. A hook of the root group runs before one of a sub-group.
         """
-        self.declare(CommandHook(fn, when="before", is_ctx=self.is_ctx))
+        self.declare(CommandHook(fn, when="before", is_ctx=self.is_ctx, is_plan=self.is_plan))
         return fn
 
     def after(self, fn: Callable[..., Any]) -> Callable[..., Any]:
@@ -175,7 +177,7 @@ class CommandGroup(Shape, Generic[CtxT]):
         or was refused by a before hook, and sees the records, the exit code and
         the error. After hooks run from the innermost group outwards.
         """
-        self.declare(CommandHook(fn, when="after", is_ctx=self.is_ctx))
+        self.declare(CommandHook(fn, when="after", is_ctx=self.is_ctx, is_plan=self.is_plan))
         return fn
 
     def include(self, group: CommandGroup[Any], *, name: str | None = None, flatten: bool = False) -> None:

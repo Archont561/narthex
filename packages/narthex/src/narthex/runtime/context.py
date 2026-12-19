@@ -9,10 +9,6 @@ same handler runs in a terminal and under MCP.
 from __future__ import annotations
 
 import enum
-import functools
-import inspect
-import re
-import string
 import sys
 from collections import abc
 from typing import (
@@ -26,7 +22,7 @@ from typing import (
 )
 
 from ..core.declarations.field import UNSET
-from ..core.errors import NarthexError, StartupError, UsageError
+from ..core.errors import UsageError
 from ..core.reflect import instance_of
 from .models import ProgressEvent, PromptSpec
 from .ports import Host  # noqa: TC001  # get_host is a reflected dependency
@@ -136,113 +132,54 @@ class Progress:
         self._inv.host.progress(ProgressEvent("label", text=text))
 
 
-def _placeholders(text: str) -> list[str]:
-    names: list[str] = []
-    try:
-        parsed = list(string.Formatter().parse(text))
-    except ValueError as exc:
-        raise StartupError([f"plan step {text!r}: {exc}"]) from None
-    for _, field_name, _, _ in parsed:
-        if field_name is None:
-            continue
-        if not field_name or field_name[0].isdigit():
-            raise StartupError([f"plan step {text!r}: use named placeholders such as {{month}}"])
-        root = re.split(r"[.\[]", field_name, maxsplit=1)[0]
-        if root not in names:
-            names.append(root)
-    return names
-
-
-def _fill(text: str, signature: inspect.Signature, args: tuple[Any, ...], kwargs: dict[str, Any]) -> str:
-    try:
-        bound = signature.bind(*args, **kwargs)
-        bound.apply_defaults()
-        return text.format_map(dict(bound.arguments))
-    except (TypeError, ValueError, KeyError, IndexError) as exc:
-        raise NarthexError(f"plan step {text!r}: {exc}") from None
-
-
 class Plan:
-    """The steps a command declared under ``ctx.dry_run()``.
+    """The invocation's plan: the steps a command declares, and the block that emits them.
 
-    ``@plan.step("close {month}")`` returns the function unchanged in a real
-    run. In a dry run the body is not called: the step is recorded, its text
-    filled from the call arguments, and the call returns ``None``. Use
-    ``plan.astep`` for an ``async def`` step.
+    The plan arrives by annotation -- ``plan: Plan`` on a handler, a
+    dependency or a hook -- the same way the context does, and ``with plan:``
+    opens the region the steps belong to. ``plan.step(text, fn, *args)`` runs
+    ``fn`` and returns its result in a real run; in a dry run it records
+    ``text`` and returns ``None`` without calling ``fn``, so the declaration
+    is the execution moment. Use ``plan.astep`` for an ``async def`` body.
+    The text is formatted where it is written -- an f-string that names only
+    what the caller passed in, because a dry run has no result to name.
+
+    When the outermost block exits in a dry run, the steps go through the
+    output channel: ``would ...`` lines in text mode, one
+    ``{"dry_run": true, "steps": [...]}`` record under ``--json``.
     """
+
+    #: The mark ``is_plan`` reads, so that core never imports this class.
+    __narthex_plan__: ClassVar[bool] = True
 
     def __init__(self, ctx: AppContext[Any]) -> None:
         self._ctx = ctx
         self.steps: list[str] = []
 
-    def step(self, text: str) -> Callable[[Callable[P, R]], Callable[P, R | None]]:
-        """Declare a synchronous step. ``{name}`` placeholders are filled from the call arguments."""
-        return self._wrap(text, is_async=False)
+    def step(self, text: str, fn: Callable[P, R], *args: P.args, **kwargs: P.kwargs) -> R | None:
+        """Run the step's body and return its result; in a dry run record ``text`` and return ``None``."""
+        if self._ctx.dry:
+            self.steps.append(text)
+            return None
+        return fn(*args, **kwargs)
 
-    def astep(self, text: str) -> Callable[[Callable[P, Coroutine[Any, Any, R]]], Callable[P, Coroutine[Any, Any, R | None]]]:
-        """Declare an ``async def`` step."""
-        return self._wrap(text, is_async=True)
-
-    def _wrap(self, text: str, *, is_async: bool) -> Callable[[Callable[P, Any]], Callable[P, Any]]:
-        def decorate(fn: Callable[P, Any]) -> Callable[P, Any]:
-            try:
-                signature = inspect.signature(fn)
-            except (TypeError, ValueError) as exc:
-                raise StartupError([f"plan step {text!r}: cannot read the signature of {fn!r} ({exc})"]) from None
-            unknown = [name for name in _placeholders(text) if name not in signature.parameters]
-            if unknown:
-                raise StartupError([f"plan step {text!r}: no parameter named {', '.join(unknown)}"])
-            if is_async:
-                if not inspect.iscoroutinefunction(fn):
-                    raise StartupError([f"plan step {text!r}: plan.astep needs an async def step"])
-
-                @functools.wraps(fn)
-                async def run_async(*args: Any, **kwargs: Any) -> Any:
-                    if self._ctx.dry:
-                        self.steps.append(_fill(text, signature, args, kwargs))
-                        return None
-                    return await fn(*args, **kwargs)
-
-                return run_async
-            if inspect.iscoroutinefunction(fn):
-                raise StartupError([f"plan step {text!r}: plan.step needs a sync def step; use plan.astep"])
-
-            @functools.wraps(fn)
-            def run(*args: Any, **kwargs: Any) -> Any:
-                if self._ctx.dry:
-                    self.steps.append(_fill(text, signature, args, kwargs))
-                    return None
-                return fn(*args, **kwargs)
-
-            return run
-
-        return decorate
-
-
-class DryRun:
-    """What ``ctx.dry_run()`` returns: a context manager that yields the ``Plan``.
-
-    When the outermost block exits in a dry run, the plan goes through the
-    output channel: ``would ...`` lines in text mode, one
-    ``{"dry_run": true, "steps": [...]}`` record under ``--json``.
-    """
-
-    def __init__(self, ctx: AppContext[Any]) -> None:
-        self._ctx = ctx
+    async def astep(self, text: str, fn: Callable[P, Coroutine[Any, Any, R]], *args: P.args, **kwargs: P.kwargs) -> R | None:
+        """Await an ``async def`` step's body; in a dry run record ``text`` and return ``None``."""
+        if self._ctx.dry:
+            self.steps.append(text)
+            return None
+        return await fn(*args, **kwargs)
 
     def __enter__(self) -> Plan:
-        inv = self._invocation()
+        inv = self._ctx._i  # pyright: ignore[reportPrivateUsage]
         inv.dry_depth += 1
-        return inv.plan
+        return self
 
     def __exit__(self, *exc: object) -> None:
-        inv = self._invocation()
+        inv = self._ctx._i  # pyright: ignore[reportPrivateUsage]
         inv.dry_depth -= 1
         if inv.dry_depth == 0 and inv.dry:
             inv.emit_plan()
-
-    def _invocation(self) -> Invocation:
-        return self._ctx._i  # pyright: ignore[reportPrivateUsage]
 
     async def __aenter__(self) -> Plan:
         return self.__enter__()
@@ -344,7 +281,7 @@ class AppContext(Generic[SettingsT]):
 
     @property
     def plan(self) -> Plan:
-        """The plan of this invocation."""
+        """The invocation's plan: what ``plan: Plan`` is given, and what ``with plan:`` opens."""
         return self._i.plan
 
     @property
@@ -465,9 +402,9 @@ class AppContext(Generic[SettingsT]):
             return True
         return inv.host.confirm(message, default=default)
 
-    def dry_run(self) -> DryRun:
-        """Open a plan block; see ``Plan`` and ``DryRun``."""
-        return DryRun(self)
+    def dry_run(self) -> Plan:
+        """Open a plan block: the alias of ``with plan:``, kept for the ``ports.Context`` protocol. See ``Plan``."""
+        return self._i.plan
 
     def progress(self, label: str, *, total: int | None = None) -> Progress:
         """A progress line on stderr; see ``Progress``."""

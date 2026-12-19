@@ -242,7 +242,7 @@ what `examples/wrapper/` does.
 | `ctx.console.print(...)` | a line for a human — **on stderr**, so a pipe does not see it |
 | `ctx.progress(label, total=)` | a progress line on stderr; a context manager |
 | `ctx.ask(msg, default=, secret=)` / `ctx.pick(...)` / `ctx.confirm(msg)` | ask, choose, confirm |
-| `ctx.dry_run()` | a `with` block whose `@plan.step("...")` bodies do not run under `--dry-run` |
+| `ctx.dry_run()` | the alias of `with plan:`: a `with` block whose `plan.step(...)` bodies do not run under `--dry-run` |
 | `ctx.app`, `.command`, `.argv`, `.env`, `.cwd` | where this invocation is |
 | `ctx.settings` | the settings model |
 | `ctx.dry`, `.json`, `.width`, `.color`, `.clock`, `.cancelled` | what this run is |
@@ -258,16 +258,30 @@ def report(ctx: AppContext) -> None:
         ctx.console.print(f"({ctx.width} columns)")
 ```
 
-A dry run:
+## Plan
+
+`Plan` — annotate a handler's `plan` with it (`plan: Plan`), the same way as
+`ctx`. The invocation's plan arrives by annotation; `with plan:` opens the
+region the steps belong to, and the outermost exit in a dry run emits the
+steps. `ctx.dry_run()` opens the same block and is kept as an alias.
+
+`plan.step(text, fn, *args)` runs `fn` and returns its result; in a dry run it
+records `text` and returns `None` without calling `fn`, so the declaration is
+the execution moment. `plan.astep(...)` awaits an `async def` body the same
+way. The text is formatted where it is written — an f-string that names only
+what the caller passed in, because a dry run has no result to name.
 
 ```python
-with ctx.dry_run() as plan:
+@app.cmd
+def add(title: str = Argument(), *, plan: Plan) -> None:
+    """Append one item and write the file back."""
+    items.append(title)
+    with plan:
 
-    @plan.step("write {n} item(s) to {path}")
-    def save(n: int, path: Path) -> None:
-        write(path, items)
+        def save(path: Path, items: list[str]) -> None:
+            write(path, items)
 
-    save(len(items), path)
+        plan.step(f"write {len(items)} item(s) to {path}", save, path, items)
 ```
 
 ```console

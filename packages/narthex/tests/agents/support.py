@@ -10,7 +10,7 @@ import asyncio
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal
 
-from narthex import Agent, App, AppContext, CommandGroup, Field, NarthexError
+from narthex import Agent, App, AppContext, CommandGroup, Field, NarthexError, Plan
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -71,15 +71,14 @@ def quiet() -> None:
     """Write nothing."""
 
 
-def plan(ctx: Ctx) -> str:
+def plan(ctx: Ctx, steps: Plan) -> str:
     """Do it in steps."""
-    with ctx.dry_run() as steps:
+    with steps:
 
-        @steps.step("do it")
         def do() -> None:
             """The step."""
 
-        do()
+        steps.step("do it", do)
     return "done"
 
 

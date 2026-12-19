@@ -32,7 +32,7 @@ from . import schemas
 from .declarations.base import IR_VERSION
 from .declarations.command import Command
 from .errors import NarthexError, StartupError
-from .reflect import is_context
+from .reflect import is_context, is_plan
 from .tree import build
 
 if TYPE_CHECKING:
@@ -98,6 +98,7 @@ def command(
     mcp: bool | None = None,
     builtin: bool = False,
     is_ctx: Callable[[Any], bool] = is_context,
+    is_plan: Callable[[Any], bool] = is_plan,
     base: Path | None = None,
     source: bool = True,
 ) -> dict[str, Any]:
@@ -106,7 +107,7 @@ def command(
     The function is reflected the way ``@app.cmd`` reflects it. One that cannot
     be declared has no inputs: its ``problems`` say why.
     """
-    return Command(fn, name=name, mcp=mcp, builtin=builtin, is_ctx=is_ctx).to_ir(base=base, source=source)
+    return Command(fn, name=name, mcp=mcp, builtin=builtin, is_ctx=is_ctx, is_plan=is_plan).to_ir(base=base, source=source)
 
 
 def walk(document: Mapping[str, Any], path: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], Mapping[str, Any]]]:

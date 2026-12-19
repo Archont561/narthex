@@ -15,7 +15,7 @@ from ..core.declarations.depends import Depends
 from ..core.declarations.field import Argument, Option
 from ..core.declarations.group import CommandGroup
 from ..core.errors import Conflict, NarthexError, NotFound
-from ..runtime.context import AppContext, get_host
+from ..runtime.context import AppContext, Plan, get_host
 from ..runtime.ports import Host
 from .complete import readme
 from .kinds import ShellKind
@@ -41,6 +41,7 @@ def _completion_commands(group: CommandGroup[Any]) -> None:
     def completions(
         ctx: AppContext[Any],
         directory: Annotated[str, Argument()],
+        plan: Plan,
         service: ShellPort = Depends(get_shell),
     ) -> dict[str, Any]:
         """Write every shell's completion script and a README to a directory.
@@ -54,15 +55,14 @@ def _completion_commands(group: CommandGroup[Any]) -> None:
         overrides = ctx.app.templates
         files = [(target / kind.filename(name), service.script(kind, name, overrides=overrides)) for kind in ShellKind]
         files.append((target / "README.md", readme(name, env=ctx.env, home=home, overrides=overrides)))
-        with ctx.dry_run() as plan:
+        with plan:
 
-            @plan.step("write {path}")
             def write(path: Path, text: str) -> None:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
 
             for path, text in files:
-                write(path, text)
+                plan.step(f"write {path}", write, path, text)
         return {"directory": str(target), "files": [str(path) for path, _ in files]}
 
 
@@ -100,6 +100,7 @@ def shell_group() -> CommandGroup[Any]:
     @group.cmd
     def install(
         ctx: AppContext[Any],
+        plan: Plan,
         service: ShellPort = Depends(get_shell),
         *,
         shell: ShellKind = Option(
@@ -114,14 +115,13 @@ def shell_group() -> CommandGroup[Any]:
         target = service.target(shell, ctx.app.name, path, cwd=ctx.cwd, env=ctx.env)
         if target.exists() and not force:
             raise Conflict(f"{target} already exists", hint="pass --force to overwrite it")
-        with ctx.dry_run() as plan:
+        with plan:
 
-            @plan.step("write {path}")
-            def write(path: str) -> None:
+            def write() -> None:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(service.script(shell, ctx.app.name, overrides=ctx.app.templates), encoding="utf-8")
 
-            write(str(target))
+            plan.step(f"write {target}", write)
         if not ctx.dry:
             for line in shell.next_steps(target):
                 ctx.console.print(line)
@@ -130,6 +130,7 @@ def shell_group() -> CommandGroup[Any]:
     @group.cmd
     def uninstall(
         ctx: AppContext[Any],
+        plan: Plan,
         service: ShellPort = Depends(get_shell),
         *,
         shell: ShellKind = Option(
@@ -143,13 +144,12 @@ def shell_group() -> CommandGroup[Any]:
         target = service.target(shell, ctx.app.name, path, cwd=ctx.cwd, env=ctx.env)
         if not target.exists():
             raise NotFound(f"{target} does not exist")
-        with ctx.dry_run() as plan:
+        with plan:
 
-            @plan.step("remove {path}")
-            def remove(path: str) -> None:
+            def remove() -> None:
                 target.unlink()
 
-            remove(str(target))
+            plan.step(f"remove {target}", remove)
         return {"shell": shell.value, "path": str(target)}
 
     return group

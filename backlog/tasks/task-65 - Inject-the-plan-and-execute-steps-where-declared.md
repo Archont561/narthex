@@ -70,16 +70,63 @@ docstrings in `runtime/context.py` and `core/ports.py`.
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A `plan: Plan` parameter receives the invocation's plan (the same object `ctx.plan` exposes), and `Plan` is exported from `narthex.__all__`
-- [ ] #2 `with plan:` opens the plan region; the `DryRun` class is gone; `with ctx.dry_run() as plan:` still works as an alias and the `ports.Context` protocol is intact
-- [ ] #3 `plan.step(text, fn, *args, **kwargs)` runs `fn` and returns its result in a real run, and records `text` without calling `fn` and returns `None` in a dry run; `plan.astep` does the same awaited
-- [ ] #4 The `@plan.step` decorator and `{placeholder}` text are gone from the tree (grep-clean); every step text is formatted at its call site
-- [ ] #5 All 16 call sites are migrated, and the dry-run outputs (`would ...` lines and the JSON record) still match the recorded goldens
-- [ ] #6 The docs teach only the new form: api-reference dry-run section, example READMEs, and the `Plan`/`Depends`-adjacent docstrings
-- [ ] #7 The full gate is green: tests, ruff/pyflakes/mypy/rude, import contracts, docs render, vale, rumdl, alint
+- [x] #1 A `plan: Plan` parameter receives the invocation's plan (the same object `ctx.plan` exposes), and `Plan` is exported from `narthex.__all__`
+- [x] #2 `with plan:` opens the plan region; the `DryRun` class is gone; `with ctx.dry_run() as plan:` still works as an alias and the `ports.Context` protocol is intact
+- [x] #3 `plan.step(text, fn, *args, **kwargs)` runs `fn` and returns its result in a real run, and records `text` without calling `fn` and returns `None` in a dry run; `plan.astep` does the same awaited
+- [x] #4 The `@plan.step` decorator and `{placeholder}` text are gone from the tree (grep-clean); every step text is formatted at its call site
+- [x] #5 All 16 call sites are migrated, and the dry-run outputs (`would ...` lines and the JSON record) still match the recorded goldens
+- [x] #6 The docs teach only the new form: api-reference dry-run section, example READMEs, and the `Plan`/`Depends`-adjacent docstrings
+- [x] #7 The full gate is green: tests, ruff/pyflakes/mypy/rude, import contracts, docs render, vale, rumdl, alint
 <!-- AC:END -->
 
 # Reconciliation
 
-Independent of TASK-66; either may land first. Both were designed in review on
-2026-12-18 (Depends ergonomics thread) and neither has started.
+Shipped as designed; the three changes landed together in one commit.
+
+**Injection.** `core/reflect.py` gained `is_plan`, the mirror of `is_context`
+reading `__narthex_plan__` (the mark sits on both `core/ports.Plan` and the
+runtime class, so core never imports either). `SlotKind` gained `"plan"`;
+`Command`, `Dependency` and `CommandHook` take an `is_plan` beside their
+`is_ctx`, and `CommandGroup` passes both. The engine's slot loop delivers
+`inv.plan`, the `Resolver` injects it into dependencies and default factories,
+hooks receive it in `call`, `serialize.command` passes it through, and the
+completion fake-call builds a `Plan` for a `complete=` callable annotated with
+it. `Plan` is in `narthex.__all__`.
+
+**Plan as the context manager.** `DryRun` is gone: `Plan` carries
+`__enter__`/`__exit__` (and the async pair) with the dry-depth bookkeeping and
+the outermost-exit emit that `DryRun` had. `ctx.dry_run()` returns the
+invocation's plan itself, so the alias is the same object — `ctx.plan` already
+existed and is now what the docstring points at.
+
+**Declaration is execution.** `plan.step(text, fn, *args)` runs `fn` and
+returns its result; in a dry run it appends `text` and returns `None` without
+calling `fn`. `plan.astep` awaits. `_fill`, `_placeholders` and the decorator
+validation left with `DryRun`; every step text is an f-string at its call site.
+
+**Sites.** All 16 migrated: 12 code sites (`narthex-tools` `add`/`new`,
+`settings` 2, `shell` 3, `invoices` 3, `dockerish`, `tests/agents/support.py`)
+plus the api-reference section, the tutorial and both example READMEs. In
+`add` the scaffold's `plan_command` result became `module` — the name `plan`
+now belongs to the injected plan. The tutorial keeps one literal
+`ctx.dry_run()` mention because `test_docs` requires the word in the tutorial.
+
+**Docs.** `doc-20` gained the `Plan` row (the frozen-list test reads it);
+api-reference gained a `## Plan` section with a runnable example; the
+`Plan`/`DryRun` docstrings teach only the new form.
+
+**Tests.** `tests/runtime/test_plan.py` (6): the annotation is `ctx.plan`,
+step runs/returns, dry records without calling, `astep` awaited/not awaited,
+and the alias opens the same block. Suite counts: narthex **1339 + 2 skip**
+(+6 new, and the `__all__` parametrize grew with `Plan`), narthex-tools
+179 + 13, examples 47, tools 36.
+
+**Gate (local, all green).** ruff format 252 files; pyflakes; rude 0 errors
+(2 pre-existing warnings in untouched task-66 files); mypy 163 files; import
+contracts 4/2/1 KEPT; alint 85/85; rumdl; vale 0 errors; `taplo`; `docs_render
+--check`; `check_crossgrain_docs` both packages; `narthex check`
+`narthex-repo: ok, 6 command(s), 8 input(s)`; `crossgrain validate`
+4 projects / 78 tasks; backlog docs 29; workflow run lint 5. Two rude limits
+were touched and fixed on the way: the engine's try lost two lines to a
+combined `ctx`/`plan` slot branch, and the duplicate `plan` property (mine,
+beside the original) came out — AppContext is back at 30 methods.

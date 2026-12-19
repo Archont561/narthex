@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from narthex import App, AppContext, Argument, Depends, Option, Outcome, Secret
+from narthex import App, AppContext, Argument, Depends, Option, Outcome, Plan, Secret
 
 from .store import STATES, Invoice, Store
 
@@ -88,27 +88,27 @@ def new(
     amount: float = Argument(),
     *,
     as_draft: bool = Option(False, help="Leave it in draft instead of opening it."),
-    ctx: AppContext[Any],
+    plan: Plan,
     store: Store = Depends(get_store),
 ) -> Invoice | None:
     """Add an invoice, `open` unless `--as-draft`.
 
-    The context comes first because this command *writes*: under ``--dry-run``
-    the steps are recorded and their bodies never run, which is why the plan
-    steps are the writes and not the returning. A command that only reads needs
-    no plan block at all.
+    This command *writes*, so it takes the plan: under ``--dry-run`` the steps
+    are recorded and their bodies never run, which is why the plan steps are
+    the writes and not the returning. A command that only reads needs no plan
+    block at all.
     """
-    with ctx.dry_run() as plan:
-        # The step texts name only what the caller passed in: a dry run has no
+    with plan:
+        # The step text names only what the caller passed in: a dry run has no
         # invoice to take an id from, because the step that would have made one
         # did not run. So the whole action is one step, which is also the truth:
         # an invoice is written once, in the state it was asked for.
-        @plan.step("add an invoice for {customer} ({amount:.2f}), {state}")
         def added(customer: str, amount: float, state: str) -> Invoice:
             invoice = store.add(customer, amount)
             return invoice if state == "draft" else store.move(invoice.id, "open")
 
-        invoice = added(customer, amount, "draft" if as_draft else "open")
+        state = "draft" if as_draft else "open"
+        invoice = plan.step(f"add an invoice for {customer} ({amount:.2f}), {state}", added, customer, amount, state)
     return invoice
 
 
@@ -129,27 +129,25 @@ def show(number: int = Argument(), *, store: Store = Depends(get_store)) -> Invo
 
 
 @app.cmd
-def send(number: int = Argument(), *, ctx: AppContext[Any], store: Store = Depends(get_store)) -> Invoice | None:
+def send(number: int = Argument(), *, plan: Plan, store: Store = Depends(get_store)) -> Invoice | None:
     """Send an invoice: draft to open."""
-    with ctx.dry_run() as plan:
+    with plan:
 
-        @plan.step("send invoice {number}")
         def sent(number: int) -> Invoice:
             return store.move(number, "open")
 
-        return sent(number)
+        return plan.step(f"send invoice {number}", sent, number)
 
 
 @app.cmd
-def pay(number: int = Argument(), *, ctx: AppContext[Any], store: Store = Depends(get_store)) -> Invoice | None:
+def pay(number: int = Argument(), *, plan: Plan, store: Store = Depends(get_store)) -> Invoice | None:
     """Record that an invoice was paid: open to paid."""
-    with ctx.dry_run() as plan:
+    with plan:
 
-        @plan.step("mark invoice {number} paid")
         def settled(number: int) -> Invoice:
             return store.move(number, "paid")
 
-        return settled(number)
+        return plan.step(f"mark invoice {number} paid", settled, number)
 
 
 @app.cmd

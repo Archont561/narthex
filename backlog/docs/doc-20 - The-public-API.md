@@ -25,6 +25,7 @@ Twenty-seven names. Import them from `narthex`, never from where they live.
 | `App` | the root of the tree; `App(name, help=..., ctx=..., settings=..., output=..., templates=...)` |
 | `CommandGroup` | a sub-app: `app.include(CommandGroup("admin", ...))` |
 | `AppContext` | the type a handler annotates `ctx` with; `AppContext[Settings]` carries the settings model |
+| `Plan` | the type a handler annotates `plan` with; `plan.step(text, fn, *args)` runs `fn` and returns its result, and records `text` instead in a dry run |
 | `Field` | an input in a settings model |
 | `Argument` | a value typed by position |
 | `Option` | a value typed after a flag, with `env=`, `prompt=`, `help=` |
