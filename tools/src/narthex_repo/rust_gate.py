@@ -117,7 +117,19 @@ def _strata() -> int:
 def _audit() -> int:
     """Install the pinned cargo-audit when absent, then sweep the committed lock."""
     if shutil.which("cargo-audit") is None:
-        install = ["cargo", "install", "cargo-audit", "--version", CARGO_AUDIT_VERSION, "--locked"]
+        # cargo-audit's tree builds aws-lc-sys, whose C objects call glibc 2.38+
+        # symbols the conda toolchain's default rust-lld link path does not
+        # resolve; the system cc links against the runner's own libc and does.
+        install = [
+            "cargo",
+            "--config",
+            'target.x86_64-unknown-linux-gnu.linker="cc"',
+            "install",
+            "cargo-audit",
+            "--version",
+            CARGO_AUDIT_VERSION,
+            "--locked",
+        ]
         code = _run("audit", install)
         if code != 0:
             return code
