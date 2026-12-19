@@ -53,3 +53,15 @@ visual-audit/results.json
 .isolock/published/
 .isolock/vendor/
 .isolock/workspaces/
+
+# Regenerated on demand by `isolock seed-manifest` (bootstrap.sh is its
+# companion); never tracked.
+.isolock/seeds/
+.isolock/bootstrap.sh
+
+# Kept untracked deliberately, preserved on disk -- do not commit and do not
+# delete: publish.yml is a release-workflow draft that must not activate, and
+# the plan object is the superseded pre-cargo-closure generation kept for
+# reference next to the live one-object set.
+.github/workflows/publish.yml
+.isolock/plans/objects/07cbea79a75309d5273c4c6e971d33ff96934b53f87d42efeb7f7846175676bf.json
