@@ -14,11 +14,11 @@ pre-commit:
       run: pixi run --locked -e lint crossgrain run repo-alint
 
     - name: format-check
-      glob: "{packages/narthex/**/*.py,packages/narthex-tools/**/*.py,scripts/**/*.py,*.md,docs/**/*.md}"
+      glob: "{packages/narthex/**/*.py,packages/narthex-tools/**/*.py,tools/**/*.py,*.md,docs/**/*.md}"
       run: pixi run --locked -e lint crossgrain run repo-format-check
 
     - name: crossgrain-validate
-      glob: "{crossgrain.toml,pixi.toml,scripts/**}"
+      glob: "{crossgrain.toml,pixi.toml,tools/**}"
       run: pixi run --locked -e lint crossgrain validate
 
     - name: docs-sync
@@ -26,7 +26,7 @@ pre-commit:
       run: pixi run --locked -e lint crossgrain run docs-check
 
     - name: lint-py
-      glob: "{packages/narthex/**/*.py,packages/narthex-tools/**/*.py,scripts/**/*.py,pyproject.toml}"
+      glob: "{packages/narthex/**/*.py,packages/narthex-tools/**/*.py,tools/**/*.py,pyproject.toml}"
       run: pixi run --locked -e lint crossgrain run python-lint
 
     - name: lint-backlog-docs
@@ -61,7 +61,7 @@ pre-push:
   parallel: true
   jobs:
     - name: python-tests
-      glob: "{packages/narthex/**,packages/narthex-tools/**,scripts/**,pyproject.toml}"
+      glob: "{packages/narthex/**,packages/narthex-tools/**,tools/**,pyproject.toml}"
       group:
         piped: true
         jobs:

@@ -8,10 +8,10 @@ import sys
 from pathlib import Path
 
 if not __package__:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts._lib import release as release_metadata  # noqa: E402
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from narthex_repo._lib import release as release_metadata  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 _STABLE_TAG = re.compile(r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\Z")
 
 

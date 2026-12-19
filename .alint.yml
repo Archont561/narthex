@@ -279,52 +279,53 @@ rules:
       `dir_contains conformance: *.feature`.
 
   # ------------------------------------------------------------------------
-  # Python helpers for tasks that need logic, dynamic inputs, or artifacts
+  # The repository's automation: tools/, as the narthex_repo package
   # ------------------------------------------------------------------------
 
-  - id: require-scripts-root
+  - id: require-tools-root
     kind: dir_exists
-    paths: scripts
+    paths: tools
     level: error
-    message: "Python helpers for repository automation live in scripts/."
+    message: "Python helpers for repository automation live in tools/, imported as narthex_repo."
 
-  - id: require-scripts-namespaces
+  - id: require-tools-layout
     kind: dir_contains
-    select: scripts
+    select: tools
     require:
-      - _lib
+      - pyproject.toml
+      - src
       - tests
     level: error
     message: >-
-      Task helper modules stay flat under scripts/. Shared helpers live in
-      scripts/_lib/ and test-only modules in scripts/tests/. Simple commands
-      belong in crossgrain.toml, not in another one-command Python wrapper.
+      tools/ is a Python project: its pyproject.toml carries the import-linter
+      contracts, the narthex_repo package lives under src/, and the repository's
+      own tests live beside it under tests/.
 
-  - id: require-scripts-helper-is-private
+  - id: require-tools-helper-is-private
     kind: dir_contains
-    select: scripts/_lib
+    select: tools/src/narthex_repo/_lib
     require:
       - "__init__.py"
     level: error
     message: >-
-      scripts/_lib/ holds shared private helpers. The package marker keeps them
-      importable by the task and documentation modules.
+      narthex_repo._lib holds shared private helpers. The package marker keeps
+      them importable by the task and documentation modules.
 
-  # Every retained scripts namespace is a package so Python helpers stay importable.
-  - id: scripts-namespaces-are-packages
+  # Every narthex_repo namespace is a package so Python helpers stay importable.
+  - id: tools-namespaces-are-packages
     kind: dir_contains
-    select: "scripts/*"
+    select: "tools/src/narthex_repo/*"
     require:
       - "__init__.py"
     level: error
     message: >-
-      Every directory under scripts/ is a Python package and carries __init__.py.
+      Every directory under narthex_repo/ is a Python package and carries __init__.py.
 
   # Simple commands and the task graph live in crossgrain.toml; Python modules are
   # reserved for logic that needs code, dynamic inputs, or artifact metadata.
-  - id: scripts-no-legacy-task-decorators
+  - id: tools-no-legacy-task-decorators
     kind: file_content_forbidden
-    paths: "scripts/**/*.py"
+    paths: "tools/**/*.py"
     pattern: "@tool"
     level: error
     message: "Put simple commands in crossgrain.toml; use Python only when task logic or artifacts require it."
@@ -368,7 +369,7 @@ rules:
   # `import_gate` is a regex over extracted import targets, so it sees only
   # absolute imports. These rules therefore cover the two boundaries that are
   # written absolutely in the source; the relative-import boundary
-  # (`..settings` from inside `core`) is checked by `scripts/tests`, because a
+  # (`..settings` from inside `core`) is checked by `tools/tests`, because a
   # regex cannot resolve `...` and pretending otherwise would be a rule that is
   # green because it is blind.
   # ------------------------------------------------------------------------

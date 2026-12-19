@@ -8,8 +8,8 @@ import pytest
 
 import narthex
 import narthex_tools
-from scripts import check_tag
-from scripts._lib.release import read_release_versions
+from narthex_repo import check_tag
+from narthex_repo._lib.release import read_release_versions
 
 if TYPE_CHECKING:
     from pathlib import Path

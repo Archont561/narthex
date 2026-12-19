@@ -1,6 +1,6 @@
 """Checks for freshness detection of Crossgrain-generated package docs."""
 
-from scripts._lib.check_crossgrain_docs import has_changes
+from narthex_repo.check_crossgrain_docs import has_changes
 
 
 def test_an_unchanged_crossgrain_dry_run_is_current() -> None:

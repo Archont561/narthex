@@ -15,7 +15,7 @@ $ pixi run --locked -e lint crossgrain run python-lint
 $ pixi run --locked -e py crossgrain run narthex:test            # runtime package tests
 $ pixi run --locked -e py crossgrain run narthex-tools:test      # CLI package tests
 $ pixi run --locked -e py crossgrain run examples:test           # invoice and wrapper examples
-$ pixi run --locked -e py crossgrain run python-test             # package, examples, scripts and Isolock
+$ pixi run --locked -e py crossgrain run python-test             # package, examples, tools and Isolock
 $ pixi run --locked -e py crossgrain run narthex:goldens         # runtime goldens
 $ pixi run --locked -e py crossgrain run narthex-tools:goldens   # CLI goldens
 ```

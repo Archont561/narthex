@@ -50,5 +50,5 @@ ignore:
   - "backlog/**"
   - "templates/**"
   - ".alint/**"
-  - "scripts/**"
+  - "tools/**"
   - "examples/**"

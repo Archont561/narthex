@@ -88,13 +88,14 @@ environment = "py"
 locked = true
 
 [tasks.build]
-command = "python ../../scripts/build_distribution.py narthex --outdir dist"
+command = "python -m narthex_repo.build_distribution narthex --outdir dist"
+env = { PYTHONPATH = "../../tools/src" }
 inputs = [
   "src/**/*",
   "pyproject.toml",
   "README.md",
   "LICENSE",
-  "../../scripts/build_distribution.py",
+  "../../tools/src/narthex_repo/build_distribution.py",
 ]
 cache = false
 tags = ["build", "release", "python", "package", "runtime"]
@@ -109,14 +110,15 @@ environment = "py"
 locked = true
 
 [tasks.check-tag]
-command = "python ../../scripts/check_tag.py"
+command = "python -m narthex_repo.check_tag"
+env = { PYTHONPATH = "../../tools/src" }
 inputs = [
   "pyproject.toml",
   "../narthex-tools/pyproject.toml",
   "../../pixi.toml",
   "../../crossgrain.toml",
-  "../../scripts/check_tag.py",
-  "../../scripts/_lib/release.py",
+  "../../tools/src/narthex_repo/check_tag.py",
+  "../../tools/src/narthex_repo/_lib/release.py",
 ]
 cache = false
 tags = ["release", "check", "version", "package", "runtime"]
@@ -145,7 +147,8 @@ environment = "lint"
 locked = true
 
 [tasks.docs-check]
-command = "python ../../scripts/_lib/check_crossgrain_docs.py narthex"
+command = "python -m narthex_repo.check_crossgrain_docs narthex"
+env = { PYTHONPATH = "../../tools/src:../../packages/narthex/src:../../packages/narthex-tools/src" }
 cache = false
 tags = ["check", "docs", "runtime"]
 

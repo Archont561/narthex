@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 
 #: The package, repository-level examples and tests are all authored code;
-#: `scripts/` is this repository's automation, held to the same standard because
-#: a broken tool is a broken gate.
-ROOTS = ("packages/narthex/src", "packages/narthex-tools/src", "examples", "packages/narthex/tests", "packages/narthex-tools/tests", "scripts")
+#: `tools/` is this repository's automation -- the `narthex_repo` package --
+#: held to the same standard because a broken tool is a broken gate.
+ROOTS = ("packages/narthex/src", "packages/narthex-tools/src", "examples", "packages/narthex/tests", "packages/narthex-tools/tests", "tools")
 
 #: The directory a gate does not read. A golden is not code: it is what a command
 #: wrote, recorded so that a change is a diff -- and ``tests/golden/clients/cafe.py``

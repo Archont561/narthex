@@ -58,7 +58,7 @@ cache = false
 tags = ["check", "format"]
 
 [tasks.python-format-check]
-command = "ruff format --check packages/narthex/src packages/narthex/tests packages/narthex-tools/src packages/narthex-tools/tests examples scripts"
+command = "ruff format --check packages/narthex/src packages/narthex/tests packages/narthex-tools/src packages/narthex-tools/tests examples tools"
 cache = false
 tags = ["check", "format", "python"]
 
@@ -74,7 +74,8 @@ cache = false
 tags = ["check", "lint", "python"]
 
 [tasks.python-pyflakes]
-command = "python -c \"import subprocess, sys; from scripts._paths import ROOT, python_files; raise SystemExit(subprocess.run([sys.executable, '-m', 'pyflakes', *python_files(ROOT)]).returncode)\""
+command = "python -c \"import subprocess, sys; from narthex_repo._paths import ROOT, python_files; raise SystemExit(subprocess.run([sys.executable, '-m', 'pyflakes', *python_files(ROOT)]).returncode)\""
+env = { PYTHONPATH = "tools/src" }
 cache = false
 tags = ["check", "lint", "python"]
 
@@ -83,7 +84,8 @@ environment = "lint"
 locked = true
 
 [tasks.python-rude]
-command = "python -c \"import subprocess; from scripts._paths import ROOT, python_files; raise SystemExit(subprocess.run(['rude', 'check', *python_files(ROOT)]).returncode)\""
+command = "python -c \"import subprocess; from narthex_repo._paths import ROOT, python_files; raise SystemExit(subprocess.run(['rude', 'check', *python_files(ROOT)]).returncode)\""
+env = { PYTHONPATH = "tools/src" }
 cache = false
 tags = ["check", "lint", "python"]
 
@@ -98,7 +100,16 @@ tags = ["check", "lint", "python"]
 
 [tasks.python-imports]
 command = "python -c \"print('Runtime and tools import contracts passed')\""
-depends = ["narthex:imports", "narthex-tools:imports"]
+depends = ["narthex:imports", "narthex-tools:imports", "repo-imports"]
+cache = false
+tags = ["check", "architecture", "python"]
+
+[tasks.repo-imports]
+# The repository's own app (`tools/`): every contract of tools/pyproject.toml --
+# the direction contract and the dependency-injection boundary. The runner needs
+# both roots on its own path, so the task sets that path itself rather than
+# through a task env, which would replace the one the environment activated.
+command = '''python -c "import os, subprocess, sys; from pathlib import Path; root = Path.cwd().resolve(); env = os.environ.copy(); env['PYTHONPATH'] = os.pathsep.join([str(root / 'tools' / 'src'), str(root / 'packages' / 'narthex' / 'src')]); raise SystemExit(subprocess.run(['lint-imports', '--no-cache', 'tools/pyproject.toml'], env=env, cwd=root, check=False).returncode)"'''
 cache = false
 tags = ["check", "architecture", "python"]
 
@@ -186,8 +197,9 @@ cache = false
 tags = ["check", "lint", "actions"]
 
 [tasks.workflow-run-lint]
-command = "python -m scripts.workflow_run_lint"
-inputs = [".github/workflows/*.yml", "scripts/workflow_run_lint.py"]
+command = "python -m narthex_repo.workflow_run_lint"
+env = { PYTHONPATH = "tools/src" }
+inputs = [".github/workflows/*.yml", "tools/src/narthex_repo/workflow_run_lint.py"]
 cache = false
 tags = ["check", "lint", "actions", "workflow"]
 
@@ -206,13 +218,15 @@ cache = false
 tags = ["check", "prose", "docs"]
 
 [tasks.docs-generate]
-command = "python -m scripts._lib.docs_render"
+command = "python -m narthex_repo.docs_render"
+env = { PYTHONPATH = "tools/src" }
 depends = ["narthex:docs-generate", "narthex-tools:docs-generate"]
 cache = false
 tags = ["docs", "writes"]
 
 [tasks.docs-check]
-command = "python -m scripts._lib.docs_render --check"
+command = "python -m narthex_repo.docs_render --check"
+env = { PYTHONPATH = "tools/src" }
 depends = ["narthex:docs-check", "narthex-tools:docs-check"]
 cache = false
 tags = ["check", "docs"]
@@ -223,7 +237,8 @@ cache = false
 tags = ["check", "docs"]
 
 [tasks.backlog-docs-check]
-command = "python -m scripts.backlog_docs"
+command = "python -m narthex_repo.backlog_docs"
+env = { PYTHONPATH = "tools/src" }
 cache = false
 tags = ["check", "docs", "policy"]
 
@@ -283,8 +298,8 @@ environment = "py"
 locked = true
 
 [tasks.repo-script-test]
-command = "python -m pytest scripts/tests --ignore=scripts/tests/test_isolock_storage.py"
-inputs = ["scripts/**/*.py", "pyproject.toml"]
+command = "python -m pytest tools/tests --ignore=tools/tests/test_isolock_storage.py"
+inputs = ["tools/**/*.py", "pyproject.toml"]
 cache = false
 tags = ["test", "python", "repository"]
 
@@ -314,7 +329,7 @@ cache = false
 tags = ["format", "writes"]
 
 [tasks.repo-fmt-python]
-command = "ruff format packages/narthex/src packages/narthex/tests packages/narthex-tools/src packages/narthex-tools/tests examples scripts"
+command = "ruff format packages/narthex/src packages/narthex/tests packages/narthex-tools/src packages/narthex-tools/tests examples tools"
 cache = false
 tags = ["format", "writes", "python"]
 
@@ -348,10 +363,11 @@ environment = "py"
 locked = true
 
 [tasks.release-artifacts-check]
-command = "python scripts/check_distributions.py dist"
+command = "python -m narthex_repo.check_distributions dist"
+env = { PYTHONPATH = "tools/src" }
 inputs = [
-  "scripts/check_distributions.py",
-  "scripts/_lib/release.py",
+  "tools/src/narthex_repo/check_distributions.py",
+  "tools/src/narthex_repo/_lib/release.py",
   "packages/narthex/pyproject.toml",
   "packages/narthex-tools/pyproject.toml",
   "pixi.toml",
@@ -382,56 +398,64 @@ locked = true
 # GitHub Actions steps call these repository tasks through Pixi and Crossgrain.
 # The operation script carries the shell/Git/API details behind a testable boundary.
 [tasks.workflow-python-compatibility]
-command = "python -m scripts.workflow_tasks ci-python-compatibility"
+command = "python -m narthex_repo.workflow_tasks ci-python-compatibility"
+env = { PYTHONPATH = "tools/src" }
 inputs = [
-  "scripts/workflow_tasks.py",
+  "tools/src/narthex_repo/workflow_tasks.py",
   "packages/**/*.py",
   "examples/**/*.py",
-  "scripts/tests/**/*.py",
+  "tools/tests/**/*.py",
 ]
 cache = false
 tags = ["ci", "test", "python"]
 
 [tasks.workflow-release-check-ancestry]
-command = "python -m scripts.workflow_tasks release-check-ancestry"
-inputs = ["scripts/workflow_tasks.py"]
+command = "python -m narthex_repo.workflow_tasks release-check-ancestry"
+env = { PYTHONPATH = "tools/src" }
+inputs = ["tools/src/narthex_repo/workflow_tasks.py"]
 cache = false
 tags = ["ci", "release", "git"]
 
 [tasks.workflow-release-clean-artifacts]
-command = "python -m scripts.workflow_tasks release-clean-artifacts"
-inputs = ["scripts/workflow_tasks.py"]
+command = "python -m narthex_repo.workflow_tasks release-clean-artifacts"
+env = { PYTHONPATH = "tools/src" }
+inputs = ["tools/src/narthex_repo/workflow_tasks.py"]
 cache = false
 tags = ["ci", "release", "artifacts"]
 
 [tasks.workflow-release-stage-artifacts]
-command = "python -m scripts.workflow_tasks release-stage-artifacts"
-inputs = ["scripts/workflow_tasks.py"]
+command = "python -m narthex_repo.workflow_tasks release-stage-artifacts"
+env = { PYTHONPATH = "tools/src" }
+inputs = ["tools/src/narthex_repo/workflow_tasks.py"]
 cache = false
 tags = ["ci", "release", "artifacts"]
 
 [tasks.workflow-release-create-github-release]
-command = "python -m scripts.workflow_tasks release-create-github-release"
-inputs = ["scripts/workflow_tasks.py"]
+command = "python -m narthex_repo.workflow_tasks release-create-github-release"
+env = { PYTHONPATH = "tools/src" }
+inputs = ["tools/src/narthex_repo/workflow_tasks.py"]
 cache = false
 tags = ["ci", "release", "github"]
 
 [tasks.workflow-isolock-preflight]
-command = "python -m scripts.workflow_tasks isolock-preflight"
-inputs = ["scripts/workflow_tasks.py", "isolock.toml"]
+command = "python -m narthex_repo.workflow_tasks isolock-preflight"
+env = { PYTHONPATH = "tools/src" }
+inputs = ["tools/src/narthex_repo/workflow_tasks.py", "isolock.toml"]
 cache = false
 tags = ["ci", "isolock", "publish"]
 
 [tasks.workflow-isolock-publish-payloads]
-command = "python -m scripts.workflow_tasks isolock-publish-payloads"
-inputs = ["scripts/workflow_tasks.py", "isolock.toml", "isolock.ingest.json"]
+command = "python -m narthex_repo.workflow_tasks isolock-publish-payloads"
+env = { PYTHONPATH = "tools/src" }
+inputs = ["tools/src/narthex_repo/workflow_tasks.py", "isolock.toml", "isolock.ingest.json"]
 cache = false
 tags = ["ci", "isolock", "publish"]
 
 [tasks.workflow-isolock-publish-profile]
-command = "python -m scripts.workflow_tasks isolock-publish-profile"
+command = "python -m narthex_repo.workflow_tasks isolock-publish-profile"
+env = { PYTHONPATH = "tools/src" }
 inputs = [
-  "scripts/workflow_tasks.py",
+  "tools/src/narthex_repo/workflow_tasks.py",
   "isolock.toml",
   "isolock.ingest.json",
   ".isolock/plans/**/*.lock",
@@ -450,8 +474,8 @@ environment = "lint"
 locked = true
 
 [tasks.isolock-local-test]
-command = "python -m pytest scripts/tests/test_isolock_storage.py"
-inputs = ["scripts/tests/test_isolock_storage.py", "isolock.toml", "isolock.ingest.json"]
+command = "python -m pytest tools/tests/test_isolock_storage.py"
+inputs = ["tools/tests/test_isolock_storage.py", "isolock.toml", "isolock.ingest.json"]
 cache = false
 tags = ["test", "isolock", "repository"]
 

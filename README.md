@@ -54,7 +54,7 @@ described as planned.
 | `.github/workflows/isolock.yml` | manual publication of reviewed dependency payloads and a locked Isolock profile |
 | `SECURITY.md`, `CODE_OF_CONDUCT.md` | vulnerability reporting and community expectations |
 | `templates/` | generated repository docs and policies; edit the templates, then run `docs-generate` |
-| `scripts/` | Python helpers for dynamic checks and artifact-producing tasks |
+| `tools/` | the `narthex_repo` package: Python helpers for dynamic checks and artifact-producing tasks, and the app its automation commands run on |
 | `backlog/` | tasks, decisions, design notes |
 | `conformance/` | reserved for the cross-surface contract, which is not written yet |
 

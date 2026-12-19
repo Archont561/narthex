@@ -240,7 +240,7 @@ class TestTheSourceDistribution:
         import tarfile
         import tempfile
 
-        build_script = ROOT.parents[1] / "scripts" / "build_distribution.py"
+        build_script = ROOT.parents[1] / "tools" / "src" / "narthex_repo" / "build_distribution.py"
         with tempfile.TemporaryDirectory() as scratch:
             command = [sys.executable, str(build_script), "narthex", "--sdist-only", "--outdir", scratch]
             options = {"capture_output": True, "text": True, "check": False, "timeout": 300, "shell": False}

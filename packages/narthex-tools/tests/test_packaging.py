@@ -17,7 +17,7 @@ class TestToolsSourceDistribution:
     """The sdist carries the tools source and required project metadata only."""
 
     def test_the_tarball_contains_source_but_not_repository_contents(self) -> None:
-        build_script = ROOT.parents[1] / "scripts" / "build_distribution.py"
+        build_script = ROOT.parents[1] / "tools" / "src" / "narthex_repo" / "build_distribution.py"
         with tempfile.TemporaryDirectory() as scratch:
             command = [sys.executable, str(build_script), "narthex-tools", "--sdist-only", "--outdir", scratch]
             options = {"capture_output": True, "text": True, "check": False, "timeout": 300, "shell": False}

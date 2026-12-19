@@ -9,7 +9,7 @@ from typing import Any
 
 import yaml  # type: ignore[import-untyped]
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 WORKFLOWS = ROOT / ".github" / "workflows"
 _ENVIRONMENT = r"(?:[A-Za-z0-9_-]+|\$\{\{\s*matrix\.pixi-environment\s*\}\})"
 _TASK = r"[A-Za-z0-9_:-]+"

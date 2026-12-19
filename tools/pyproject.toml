@@ -1,0 +1,34 @@
+[project]
+name = "narthex-repo"
+version = "0.1.0"
+description = "This repository's automation, as a narthex application"
+requires-python = ">=3.11"
+
+[tool.importlinter]
+root_packages = ["narthex_repo", "narthex"]
+exclude_type_checking_imports = true
+
+[[tool.importlinter.contracts]]
+name = "the repository app may depend on the runtime, never the reverse"
+type = "layers"
+layers = ["narthex_repo", "narthex"]
+
+# The dependency-injection boundary: a handler reaches the outside world only
+# through a port, so neither `commands` nor `providers` may name a concrete
+# adapter -- the composition root (`narthex_repo.app`) is where the layers meet.
+# Siblings are read transitively, which is why the sanctioned chain lives
+# nowhere: providers gets its implementation by being wired, not by importing.
+[[tool.importlinter.contracts]]
+name = "commands and adapters are siblings: neither imports the other"
+type = "layers"
+layers = ["narthex_repo.commands | narthex_repo.adapters"]
+
+[[tool.importlinter.contracts]]
+name = "providers and adapters are siblings: the root wires, imports do not"
+type = "layers"
+layers = ["narthex_repo.providers | narthex_repo.adapters"]
+
+[[tool.importlinter.contracts]]
+name = "commands ask providers, never the reverse"
+type = "layers"
+layers = ["narthex_repo.commands", "narthex_repo.providers"]
