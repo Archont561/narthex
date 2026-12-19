@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "target-lexicon",
+  "version": "0.13.6",
+  "sha256": "8c447be3a2abfa84b2d91680c56600bd6b2873866de27b36ec911be705e291da",
+  "filename": "target-lexicon-0.13.6.crate",
+  "source": "https://static.crates.io/crates/target-lexicon/target-lexicon-0.13.6.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

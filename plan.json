@@ -1121,6 +1121,90 @@
       "version": "0.15.3",
       "registry": "Pypi",
       "digest": "a83ce6de3b648e68dd9b50aabadad749ba823eb58b1d026f3c0a283c4767a9c1"
+    },
+    {
+      "name": "heck",
+      "version": "0.5.0",
+      "registry": "Cargo",
+      "digest": "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
+    },
+    {
+      "name": "libc",
+      "version": "0.2.191",
+      "registry": "Cargo",
+      "digest": "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
+    },
+    {
+      "name": "once_cell",
+      "version": "1.21.4",
+      "registry": "Cargo",
+      "digest": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
+    },
+    {
+      "name": "portable-atomic",
+      "version": "1.15.0",
+      "registry": "Cargo",
+      "digest": "05c8b63e8d9609db387f0324918f81d68fe27748f084ef092fb35954d0539a85"
+    },
+    {
+      "name": "proc-macro2",
+      "version": "1.0.107",
+      "registry": "Cargo",
+      "digest": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
+    },
+    {
+      "name": "pyo3",
+      "version": "0.30.1",
+      "registry": "Cargo",
+      "digest": "229ca13b8a15bb0d1487b81ab975bfcd97513416499a8312011b6036e42e0de4"
+    },
+    {
+      "name": "pyo3-build-config",
+      "version": "0.30.1",
+      "registry": "Cargo",
+      "digest": "70130e2b6dd1ee589a8788026a429561ca5c40fa7a2fa7914c2282eddae24700"
+    },
+    {
+      "name": "pyo3-ffi",
+      "version": "0.30.1",
+      "registry": "Cargo",
+      "digest": "5e7ff73c555c286d212d4ce7e5fbda845a973c4f61bd5f160f5f2c3c2a04d1c4"
+    },
+    {
+      "name": "pyo3-macros",
+      "version": "0.30.1",
+      "registry": "Cargo",
+      "digest": "c46d2e5862c7bb8207e3b639f713dda3c499933444784154c11d013c5a691b60"
+    },
+    {
+      "name": "pyo3-macros-backend",
+      "version": "0.30.1",
+      "registry": "Cargo",
+      "digest": "38b89f066f2ae72a2aef52d1537ca2fcd104440ebfadee06e97aa90738a25b9b"
+    },
+    {
+      "name": "quote",
+      "version": "1.0.47",
+      "registry": "Cargo",
+      "digest": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
+    },
+    {
+      "name": "syn",
+      "version": "3.0.10",
+      "registry": "Cargo",
+      "digest": "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79"
+    },
+    {
+      "name": "target-lexicon",
+      "version": "0.13.6",
+      "registry": "Cargo",
+      "digest": "8c447be3a2abfa84b2d91680c56600bd6b2873866de27b36ec911be705e291da"
+    },
+    {
+      "name": "unicode-ident",
+      "version": "1.0.27",
+      "registry": "Cargo",
+      "digest": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
     }
   ],
   "artifact_metadata": [
@@ -2242,6 +2326,90 @@
     },
     {
       "filename": "tomlkit-0.15.3-py3-none-any.whl",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "heck-0.5.0.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libc-0.2.191.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "once_cell-1.21.4.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "portable-atomic-1.15.0.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "proc-macro2-1.0.107.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pyo3-0.30.1.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pyo3-build-config-0.30.1.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pyo3-ffi-0.30.1.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pyo3-macros-0.30.1.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pyo3-macros-backend-0.30.1.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "quote-1.0.47.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "syn-3.0.10.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "target-lexicon-0.13.6.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "unicode-ident-1.0.27.crate",
       "subdir": null,
       "registry_metadata": null,
       "requires_python": null

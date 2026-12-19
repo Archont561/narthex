@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "pyo3",
+  "version": "0.30.1",
+  "sha256": "229ca13b8a15bb0d1487b81ab975bfcd97513416499a8312011b6036e42e0de4",
+  "filename": "pyo3-0.30.1.crate",
+  "source": "https://static.crates.io/crates/pyo3/pyo3-0.30.1.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

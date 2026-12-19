@@ -1,0 +1,201 @@
+{
+  "schema-version": 1,
+  "artifacts": [
+    {
+      "registry": "cargo",
+      "name": "heck",
+      "version": "0.5.0",
+      "sha256": "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea",
+      "filename": "heck-0.5.0.crate",
+      "source": "https://static.crates.io/crates/heck/heck-0.5.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "libc",
+      "version": "0.2.191",
+      "sha256": "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a",
+      "filename": "libc-0.2.191.crate",
+      "source": "https://static.crates.io/crates/libc/libc-0.2.191.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "once_cell",
+      "version": "1.21.4",
+      "sha256": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50",
+      "filename": "once_cell-1.21.4.crate",
+      "source": "https://static.crates.io/crates/once_cell/once_cell-1.21.4.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "portable-atomic",
+      "version": "1.15.0",
+      "sha256": "05c8b63e8d9609db387f0324918f81d68fe27748f084ef092fb35954d0539a85",
+      "filename": "portable-atomic-1.15.0.crate",
+      "source": "https://static.crates.io/crates/portable-atomic/portable-atomic-1.15.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "proc-macro2",
+      "version": "1.0.107",
+      "sha256": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+      "filename": "proc-macro2-1.0.107.crate",
+      "source": "https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.107.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "pyo3",
+      "version": "0.30.1",
+      "sha256": "229ca13b8a15bb0d1487b81ab975bfcd97513416499a8312011b6036e42e0de4",
+      "filename": "pyo3-0.30.1.crate",
+      "source": "https://static.crates.io/crates/pyo3/pyo3-0.30.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "pyo3-build-config",
+      "version": "0.30.1",
+      "sha256": "70130e2b6dd1ee589a8788026a429561ca5c40fa7a2fa7914c2282eddae24700",
+      "filename": "pyo3-build-config-0.30.1.crate",
+      "source": "https://static.crates.io/crates/pyo3-build-config/pyo3-build-config-0.30.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "pyo3-ffi",
+      "version": "0.30.1",
+      "sha256": "5e7ff73c555c286d212d4ce7e5fbda845a973c4f61bd5f160f5f2c3c2a04d1c4",
+      "filename": "pyo3-ffi-0.30.1.crate",
+      "source": "https://static.crates.io/crates/pyo3-ffi/pyo3-ffi-0.30.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "pyo3-macros",
+      "version": "0.30.1",
+      "sha256": "c46d2e5862c7bb8207e3b639f713dda3c499933444784154c11d013c5a691b60",
+      "filename": "pyo3-macros-0.30.1.crate",
+      "source": "https://static.crates.io/crates/pyo3-macros/pyo3-macros-0.30.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "pyo3-macros-backend",
+      "version": "0.30.1",
+      "sha256": "38b89f066f2ae72a2aef52d1537ca2fcd104440ebfadee06e97aa90738a25b9b",
+      "filename": "pyo3-macros-backend-0.30.1.crate",
+      "source": "https://static.crates.io/crates/pyo3-macros-backend/pyo3-macros-backend-0.30.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "quote",
+      "version": "1.0.47",
+      "sha256": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+      "filename": "quote-1.0.47.crate",
+      "source": "https://static.crates.io/crates/quote/quote-1.0.47.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "syn",
+      "version": "3.0.10",
+      "sha256": "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79",
+      "filename": "syn-3.0.10.crate",
+      "source": "https://static.crates.io/crates/syn/syn-3.0.10.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "target-lexicon",
+      "version": "0.13.6",
+      "sha256": "8c447be3a2abfa84b2d91680c56600bd6b2873866de27b36ec911be705e291da",
+      "filename": "target-lexicon-0.13.6.crate",
+      "source": "https://static.crates.io/crates/target-lexicon/target-lexicon-0.13.6.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "unicode-ident",
+      "version": "1.0.27",
+      "sha256": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+      "filename": "unicode-ident-1.0.27.crate",
+      "source": "https://static.crates.io/crates/unicode-ident/unicode-ident-1.0.27.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    }
+  ]
+}

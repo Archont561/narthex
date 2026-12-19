@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "pyo3-macros-backend",
+  "version": "0.30.1",
+  "sha256": "38b89f066f2ae72a2aef52d1537ca2fcd104440ebfadee06e97aa90738a25b9b",
+  "filename": "pyo3-macros-backend-0.30.1.crate",
+  "source": "https://static.crates.io/crates/pyo3-macros-backend/pyo3-macros-backend-0.30.1.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}
