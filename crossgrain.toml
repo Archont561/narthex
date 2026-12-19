@@ -132,8 +132,7 @@ tags = ["check", "lint", "docker"]
 # rust-toolchain.toml and installs the pinned toolchain on first use, so CI
 # runners and developer machines build with the same compiler.
 [tasks.rust-fmt]
-command = "python -m narthex_repo.rust_gate fmt"
-env = { PYTHONPATH = "tools/src" }
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.rust_gate import main; raise SystemExit(main(['fmt']))\""
 cache = false
 tags = ["check", "lint", "rust"]
 
@@ -145,8 +144,7 @@ environment = "py"
 locked = true
 
 [tasks.rust-clippy]
-command = "python -m narthex_repo.rust_gate clippy"
-env = { PYTHONPATH = "tools/src" }
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.rust_gate import main; raise SystemExit(main(['clippy']))\""
 cache = false
 tags = ["check", "lint", "rust"]
 
@@ -161,8 +159,7 @@ cache = false
 tags = ["check", "lint", "rust"]
 
 [tasks.rust-test]
-command = "python -m narthex_repo.rust_gate test"
-env = { PYTHONPATH = "tools/src" }
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.rust_gate import main; raise SystemExit(main(['test']))\""
 cache = false
 tags = ["check", "test", "rust"]
 
