@@ -9,7 +9,7 @@ from narthex_repo import rust_gate
 
 
 def test_every_leg_of_the_workspace_surface_is_declared() -> None:
-    assert sorted(rust_gate.ALL_LEGS) == ["clippy", "coverage", "fmt", "lock", "lock-generate", "test"]
+    assert sorted(rust_gate.ALL_LEGS) == ["clippy", "coverage", "fmt", "lock", "lock-generate", "strata", "test"]
 
 
 def test_clippy_and_test_take_the_committed_lock() -> None:

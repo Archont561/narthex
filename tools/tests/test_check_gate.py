@@ -13,7 +13,7 @@ MANIFEST = ROOT / "crossgrain.toml"
 def test_the_checks_come_from_the_toml() -> None:
     checks = check_gate.checks_from(MANIFEST)
     assert checks[0] == "repo-alint"
-    assert {"rust-lock", "rust-lint", "rust-test", "security-audit"} <= set(checks)
+    assert {"rust-lock", "rust-lint", "rust-strata", "rust-test", "security-audit"} <= set(checks)
 
 
 def test_check_is_not_one_of_its_own_checks() -> None:

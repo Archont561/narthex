@@ -10,7 +10,8 @@ The vocabulary is the workspace's cargo surface: ``fmt``, ``clippy`` and
 regenerates that lock and fails when the committed copy has drifted;
 ``lock-generate`` rewrites it for the workflow that publishes the artifact;
 ``coverage`` runs the pinned ``cargo-llvm-cov`` and leaves lcov where the
-gitignore already keeps it.
+gitignore already keeps it; ``strata`` installs the pinned ``cargo-strata``
+and checks the crate dependency contract in ``strata.toml``.
 """
 
 from __future__ import annotations
@@ -30,13 +31,16 @@ SIMPLE_LEGS: dict[str, list[str]] = {
 }
 
 #: Every leg ``main`` accepts: the simple ones plus the composed ones.
-ALL_LEGS: tuple[str, ...] = (*SIMPLE_LEGS, "lock", "coverage")
+ALL_LEGS: tuple[str, ...] = (*SIMPLE_LEGS, "lock", "coverage", "strata")
 
 #: Where coverage lands: under ``coverage/``, which .gitignore already carries.
 COVERAGE_OUTPUT = Path("coverage/rust/lcov.info")
 
 #: The coverage tool, pinned the way a lock pins a crate.
 CARGO_LLVM_COV_VERSION = "0.9.4"
+
+#: The dependency-contract checker, pinned the same way.
+CARGO_STRATA_VERSION = "0.7.1"
 
 
 def _annotate(leg: str, title: str, lines: list[str]) -> None:
@@ -94,6 +98,16 @@ def _coverage() -> int:
     return _run("coverage", ["cargo", "llvm-cov", "--workspace", "--lcov", "--output-path", str(COVERAGE_OUTPUT)])
 
 
+def _strata() -> int:
+    """Install the pinned cargo-strata when absent, then check the dependency contract."""
+    if shutil.which("cargo-strata") is None:
+        install = ["cargo", "install", "cargo-strata", "--version", CARGO_STRATA_VERSION, "--locked"]
+        code = _run("strata", install)
+        if code != 0:
+            return code
+    return _run("strata", ["cargo", "strata", "check"])
+
+
 def main(argv: list[str]) -> int:
     """Run the leg ``argv[0]``, annotate its failure under GitHub Actions, and exit as cargo did."""
     leg = argv[0] if len(argv) == 1 else None
@@ -104,6 +118,8 @@ def main(argv: list[str]) -> int:
         return _lock()
     if leg == "coverage":
         return _coverage()
+    if leg == "strata":
+        return _strata()
     return _run(leg, SIMPLE_LEGS[leg])
 
 
