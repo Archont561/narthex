@@ -17,7 +17,9 @@ manifests = [
 name = "narthex-tools"
 strategy = "fixed"
 version = "0.1.0"
-manifests = [{ path = "packages/narthex-tools/pyproject.toml", kind = "pyproject" }]
+manifests = [
+  { path = "packages/narthex-tools/pyproject.toml", kind = "pyproject" },
+]
 
 # Workspace tasks cover repository-wide checks and automation. The runtime and tools
 # distributions, Fumadocs site, and runnable examples each own project-scoped tasks in
@@ -49,6 +51,7 @@ depends = [
   "backlog-lint",
   "release-check",
   "security-audit",
+  "rust-lock",
   "rust-lint",
   "rust-test",
 ]
@@ -167,6 +170,40 @@ tags = ["check", "test", "rust"]
 environment = "py"
 locked = true
 
+# The lock is the reviewed resolution of the workspace manifests: this regenerates
+# it and fails when the committed copy no longer matches. CI has the crates.io
+# index; an offline checkout fails here rather than drifting.
+[tasks.rust-lock]
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.rust_gate import main; raise SystemExit(main(['lock']))\""
+cache = false
+tags = ["check", "lint", "rust"]
+
+[tasks.rust-lock.pixi]
+environment = "py"
+locked = true
+
+# Rewrite Cargo.lock on its own -- the cargo-lock workflow runs this and
+# publishes the artifact for review; the gate's rust-lock checks instead.
+[tasks.rust-lock-generate]
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.rust_gate import main; raise SystemExit(main(['lock-generate']))\""
+cache = false
+tags = ["rust", "ci"]
+
+[tasks.rust-lock-generate.pixi]
+environment = "py"
+locked = true
+
+# cargo-llvm-cov (pinned in rust_gate, installed on first use) writes lcov under
+# coverage/, which .gitignore already carries, for Codecov's rust flag.
+[tasks.rust-coverage]
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.rust_gate import main; raise SystemExit(main(['coverage']))\""
+cache = false
+tags = ["test", "rust", "repository"]
+
+[tasks.rust-coverage.pixi]
+environment = "py"
+locked = true
+
 [tasks.gherkin-feature-lint]
 command = "python -c \"print('Package Gherkin checks complete')\""
 depends = ["gherkin-runtime-features", "gherkin-tools-features"]
@@ -208,7 +245,10 @@ tags = ["check", "lint", "actions"]
 [tasks.workflow-run-lint]
 command = "python -m narthex_repo.workflow_run_lint"
 env = { PYTHONPATH = "tools/src" }
-inputs = [".github/workflows/*.yml", "tools/src/narthex_repo/workflow_run_lint.py"]
+inputs = [
+  ".github/workflows/*.yml",
+  "tools/src/narthex_repo/workflow_run_lint.py",
+]
 cache = false
 tags = ["check", "lint", "actions", "workflow"]
 
@@ -286,7 +326,12 @@ locked = true
 
 [tasks.backlog-lint]
 command = "python -c \"print('Backlog checks complete')\""
-depends = ["backlog-docs-check", "backlog-md-doctor", "backlog-markdown", "backlog-links"]
+depends = [
+  "backlog-docs-check",
+  "backlog-md-doctor",
+  "backlog-markdown",
+  "backlog-links",
+]
 cache = false
 tags = ["check", "backlog"]
 
@@ -449,7 +494,11 @@ tags = ["ci", "isolock", "publish"]
 
 [tasks.workflow-isolock-publish-payloads]
 command = '''python -c "import os, subprocess, sys; from pathlib import Path; root = Path.cwd().resolve(); env = os.environ.copy(); env['PYTHONPATH'] = os.pathsep.join([p for p in [str(root / 'tools' / 'src'), env.get('PYTHONPATH', '')] if p]); raise SystemExit(subprocess.run([sys.executable, '-m', 'narthex_repo.workflow_tasks', 'isolock-publish-payloads'], env=env, cwd=root, check=False).returncode)"'''
-inputs = ["tools/src/narthex_repo/workflow_tasks.py", "isolock.toml", "isolock.ingest.json"]
+inputs = [
+  "tools/src/narthex_repo/workflow_tasks.py",
+  "isolock.toml",
+  "isolock.ingest.json",
+]
 cache = false
 tags = ["ci", "isolock", "publish"]
 
@@ -476,7 +525,11 @@ locked = true
 
 [tasks.isolock-local-test]
 command = "python -m pytest tools/tests/test_isolock_storage.py"
-inputs = ["tools/tests/test_isolock_storage.py", "isolock.toml", "isolock.ingest.json"]
+inputs = [
+  "tools/tests/test_isolock_storage.py",
+  "isolock.toml",
+  "isolock.ingest.json",
+]
 cache = false
 tags = ["test", "isolock", "repository"]
 

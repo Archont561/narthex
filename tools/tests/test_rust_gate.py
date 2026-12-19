@@ -8,8 +8,17 @@ from unittest import mock
 from narthex_repo import rust_gate
 
 
-def test_the_three_gate_legs_are_declared() -> None:
-    assert sorted(rust_gate.LEGS) == ["clippy", "fmt", "test"]
+def test_every_leg_of_the_workspace_surface_is_declared() -> None:
+    assert sorted(rust_gate.ALL_LEGS) == ["clippy", "coverage", "fmt", "lock", "lock-generate", "test"]
+
+
+def test_clippy_and_test_take_the_committed_lock() -> None:
+    assert "--locked" in rust_gate.SIMPLE_LEGS["clippy"]
+    assert "--locked" in rust_gate.SIMPLE_LEGS["test"]
+
+
+def test_coverage_lands_where_the_gitignore_still_covers_it() -> None:
+    assert str(rust_gate.COVERAGE_OUTPUT).startswith("coverage/")
 
 
 def test_an_unknown_leg_is_refused() -> None:
