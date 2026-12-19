@@ -49,6 +49,7 @@ depends = [
   "backlog-lint",
   "release-check",
   "security-audit",
+  "rust-strata",
   "rust-lock",
   "rust-lint",
   "rust-test",
@@ -199,6 +200,18 @@ cache = false
 tags = ["test", "rust", "repository"]
 
 [tasks.rust-coverage.pixi]
+environment = "py"
+locked = true
+
+# The dependency contract in strata.toml: crate layers, the external allow
+# lists, and the exhaustive placement every new crate answers to. cargo-strata
+# is pinned in rust_gate and installed on first use, the way cargo-llvm-cov is.
+[tasks.rust-strata]
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.rust_gate import main; raise SystemExit(main(['strata']))\""
+cache = false
+tags = ["check", "lint", "rust"]
+
+[tasks.rust-strata.pixi]
 environment = "py"
 locked = true
 

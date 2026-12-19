@@ -1,0 +1,36 @@
+# The Rust side of the import-linter column: which workspace crates may depend
+# on which, and on what from outside the workspace. Crate rules are read from
+# cargo metadata by the pinned cargo-strata; module rules join as the crates
+# fill in (task-30 and after), the same way the Python configs grew theirs.
+#
+# `require_layer = true` is the exhaustive clause every new crate answers to: a
+# fifth crate fails this check until it is placed here. `external_allow` is the
+# same fail-closed idea for registry dependencies -- an empty list means the
+# layer takes none, and opening one is a reviewed edit to this file, never a
+# side effect of a manifest change.
+
+require_layer = true
+
+[[layer]]
+name = "core"
+crates = ["narthex-core"]
+may_depend_on = []
+external_allow = []
+
+[[layer]]
+name = "macros"
+crates = ["narthex-macros"]
+may_depend_on = []
+external_allow = []
+
+[[layer]]
+name = "runtime"
+crates = ["narthex"]
+may_depend_on = ["core", "macros"]
+external_allow = []
+
+[[layer]]
+name = "python"
+crates = ["narthex-py"]
+may_depend_on = ["core"]
+external_allow = ["pyo3"]
