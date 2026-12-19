@@ -1,0 +1,28 @@
+{
+  "accepted": [
+    {
+      "package": "python",
+      "version": "3.12.16",
+      "cves": [
+        "CVE-2025-12781",
+        "CVE-2025-15366",
+        "CVE-2025-15367",
+        "CVE-2026-6019",
+        "CVE-2026-107784",
+        "CVE-2026-115559",
+        "CVE-2026-116566",
+        "CVE-2026-124249",
+        "CVE-2026-147483"
+      ],
+      "reason": "Fixes are merged into CPython's 3.12 branch but no 3.12.x release carries them yet (the changelog entries are undated); conda-forge cannot ship what upstream has not released.",
+      "review_by": "2027-03-17"
+    },
+    {
+      "package": "zlib",
+      "version": "1.3.2",
+      "cves": ["CVE-2026-85091"],
+      "reason": "Fixed only by madler/zlib@df84af2, which ships in no release yet (1.3.2 is current); the conda-forge backport is tracked in zlib-feedstock#94. No fixed build exists to upgrade to.",
+      "review_by": "2027-03-17"
+    }
+  ]
+}

@@ -88,7 +88,16 @@ def test_conda_meta_dir_describes_only_conda_records() -> None:
 
 
 def test_findings_carry_the_match_type() -> None:
-    assert conda_gate._findings(GRYPE_REPORT) == ["openssl==3.1.4: CVE-2026-1 [High] via cpe-match"]
+    assert conda_gate._findings(GRYPE_REPORT) == [
+        {
+            "name": "openssl",
+            "version": "3.1.4",
+            "cve": "CVE-2026-1",
+            "severity": "High",
+            "how": "cpe-match",
+        }
+    ]
+    assert conda_gate._line(conda_gate._findings(GRYPE_REPORT)[0]) == ("openssl==3.1.4: CVE-2026-1 [High] via cpe-match")
     assert conda_gate._findings({"matches": []}) == []
 
 
@@ -155,6 +164,61 @@ def test_an_unexpected_crash_is_annotated_not_silent(tmp_path: Path, monkeypatch
     out = capsys.readouterr().out
     assert "::error title=conda-audit::conda-audit crashed:" in out
     assert "TypeError: unexpected shape" in out
+
+
+def _write_accepted(tmp_path: Path, review_by: str) -> None:
+    (tmp_path / "conda-audit-accepted.json").write_text(
+        json.dumps(
+            {
+                "accepted": [
+                    {
+                        "package": "openssl",
+                        "version": "3.1.4",
+                        "cves": ["CVE-2026-1"],
+                        "reason": "no fix yet",
+                        "review_by": review_by,
+                    }
+                ]
+            }
+        )
+    )
+
+
+def test_a_future_dated_acceptance_turns_a_hit_green(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    _write_manifest(tmp_path)
+    _write_accepted(tmp_path, review_by="9999-12-31")
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
+    monkeypatch.setattr(conda_gate, "_selftest", lambda: None)
+    monkeypatch.setattr(conda_gate, "_run_grype", lambda target: GRYPE_REPORT)
+    assert conda_gate.main(["audit"]) == 0
+    # the finding is still visible, just not fatal
+    assert "openssl==3.1.4: CVE-2026-1" in capsys.readouterr().out
+    assert "1 accepted, 0 unaccepted" in summary.read_text()
+
+
+def test_an_expired_acceptance_fails_again(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A review date in the past re-arms the failure -- nothing is
+    accepted forever by accident."""
+    _write_manifest(tmp_path)
+    _write_accepted(tmp_path, review_by="0001-01-01")
+    monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
+    monkeypatch.setattr(conda_gate, "_selftest", lambda: None)
+    monkeypatch.setattr(conda_gate, "_run_grype", lambda target: GRYPE_REPORT)
+    assert conda_gate.main(["audit"]) == 1
+
+
+def test_a_stale_acceptance_is_reported_not_silently_kept(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _write_manifest(tmp_path)
+    _write_accepted(tmp_path, review_by="9999-12-31")
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
+    monkeypatch.setattr(conda_gate, "_selftest", lambda: None)
+    monkeypatch.setattr(conda_gate, "_run_grype", lambda target: {"matches": []})
+    assert conda_gate.main(["audit"]) == 0
+    assert "stale acceptance" in summary.read_text()
 
 
 def test_unknown_argument_exits_two() -> None:

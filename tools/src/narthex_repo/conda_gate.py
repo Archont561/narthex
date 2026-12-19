@@ -20,6 +20,20 @@ trusting any clean answer -- runs the same matcher over a control
 package old enough to carry published CVEs that will never be
 withdrawn. No match in the control means the sweep fails and says why.
 
+Findings with no fix available upstream -- the common case for conda,
+where a fix must first exist as a release -- can be recorded in
+``conda-audit-accepted.json`` with a reason and a ``review_by`` date.
+Accepted findings stay in the run-page summary but do not fail the job;
+once the date passes the acceptance stops working and the sweep goes red
+again, so nothing can be accepted forever by accident.
+
+Findings with no fix available upstream -- the common case for conda,
+where a fix must first exist as a release -- can be recorded in
+``conda-audit-accepted.json`` with a reason and a ``review_by`` date.
+Accepted findings stay in the run-page summary but do not fail the job;
+once the date passes the acceptance stops working and the sweep goes red
+again, so nothing can be accepted forever by accident.
+
 It is the third sweep of the weekly security workflow and, like the other
 two, deliberately absent from the gate: advisories land after the pull
 requests that pulled the packages in, so a pull request never goes red
@@ -44,6 +58,7 @@ import tempfile
 import traceback
 import urllib.error
 import urllib.request
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -198,17 +213,53 @@ def _run_grype(target: Path) -> dict[str, Any]:
     return report
 
 
-def _findings(report: dict[str, Any]) -> list[str]:
-    """One line per match: package, advisory, severity, and how it matched."""
-    lines: list[str] = []
+def _findings(report: dict[str, Any]) -> list[dict[str, str]]:
+    """One record per match: package, advisory, severity, and how it matched."""
+    found: list[dict[str, str]] = []
     for match in report.get("matches", []):
         vuln = match.get("vulnerability", {})
         artifact = match.get("artifact", {})
         how = ", ".join(sorted({detail.get("type", "?") for detail in match.get("matchDetails", [])}))
-        lines.append(
-            f"{artifact.get('name', '?')}=={artifact.get('version', '?')}: {vuln.get('id', '?')} [{vuln.get('severity', '?')}] via {how or '?'}"
+        found.append(
+            {
+                "name": str(artifact.get("name", "?")),
+                "version": str(artifact.get("version", "?")),
+                "cve": str(vuln.get("id", "?")),
+                "severity": str(vuln.get("severity", "?")),
+                "how": how or "?",
+            }
         )
-    return lines
+    return found
+
+
+def _line(finding: dict[str, str]) -> str:
+    return f"{finding['name']}=={finding['version']}: {finding['cve']} [{finding['severity']}] via {finding['how']}"
+
+
+def _accepted() -> dict[tuple[str, str], dict[str, Any]]:
+    """(package, cve) -> acceptance entry from the tracked file, if any."""
+    path = MANIFEST_DIR / "conda-audit-accepted.json"
+    if not path.is_file():
+        return {}
+    entries: dict[tuple[str, str], dict[str, Any]] = {}
+    for entry in json.loads(path.read_text()).get("accepted", []):
+        for cve in entry.get("cves", []):
+            entries[(str(entry.get("package")), str(cve))] = entry
+    return entries
+
+
+def _is_accepted(finding: dict[str, str], entries: dict[tuple[str, str], dict[str, Any]]) -> bool:
+    """Accepted means recorded AND not past its review date."""
+    entry = entries.get((finding["name"], finding["cve"]))
+    if entry is None:
+        return False
+    return str(entry.get("review_by", "0000-00-00")) >= date.today().isoformat()
+
+
+def _stale_acceptances(findings: list[dict[str, str]], entries: dict[tuple[str, str], dict[str, Any]]) -> list[str]:
+    """Entries whose advisory no longer fires -- room to tidy up."""
+    live = {(f["name"], f["cve"]) for f in findings}
+    return sorted(f"{name} {cve}" for (name, cve) in entries if (name, cve) not in live)
 
 
 def _selftest() -> None:
@@ -244,14 +295,36 @@ def _sweep() -> int:
         shutil.rmtree(root, ignore_errors=True)
 
     findings = _findings(report)
-    if findings:
-        _annotate(findings)
-        print("\n".join(findings))
-        print(f"{len(findings)} conda finding(s) in {len(records)} packages", file=sys.stderr)
-        _summary(f"**conda-audit**: {len(records)} packages, **{len(findings)} findings**")
+    entries = _accepted()
+    accepted = [f for f in findings if _is_accepted(f, entries)]
+    unaccepted = [f for f in findings if not _is_accepted(f, entries)]
+    stale = _stale_acceptances(findings, entries)
+
+    lines = [_line(f) for f in findings]
+    if lines:
+        print("\n".join(lines))
+    if unaccepted:
+        _annotate([_line(f) for f in unaccepted])
+        print(
+            f"{len(unaccepted)} unaccepted conda finding(s) in {len(records)} packages",
+            file=sys.stderr,
+        )
+        _summary(f"**conda-audit**: {len(records)} packages, {len(findings)} findings -- **{len(unaccepted)} unaccepted**, {len(accepted)} accepted")
         return 1
-    print(f"{len(records)} conda packages: no known vulnerabilities")
-    _summary(f"**conda-audit**: {len(records)} packages, 0 findings (matcher self-test passed)")
+    if findings:
+        print(
+            f"{len(findings)} conda finding(s), all accepted with a future review date",
+            file=sys.stderr,
+        )
+    else:
+        print(f"{len(records)} conda packages: no known vulnerabilities")
+    summary = (
+        f"**conda-audit**: {len(records)} packages, {len(findings)} findings -- {len(accepted)} accepted, 0 unaccepted (matcher self-test passed)"
+    )
+    if stale:
+        summary += f"; {len(stale)} stale acceptance(s): " + ", ".join(stale)
+        print(f"stale acceptance(s): {', '.join(stale)}", file=sys.stderr)
+    _summary(summary)
     return 0
 
 
