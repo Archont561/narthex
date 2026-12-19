@@ -434,12 +434,15 @@ locked = true
 # The conda sweep: the non-Python libraries in the Isolock closure have no
 # pip-audit surface (they are not Python distributions) and no Cargo.lock
 # entry, and no OSV-shaped database has a conda ecosystem either. This
-# builds a CycloneDX SBOM of pkg:conda purls from the tracked ingest
-# manifest and runs the pinned grype over it -- its documented CPE-to-NVD
-# fallback, the path that actually matches conda. The weekly security
-# workflow runs it; the gate does not, for the same reason as the other
-# two sweeps -- advisories land later than the pull requests that pulled
-# the packages in.
+# synthesizes the conda-meta JSONs the tracked ingest manifest describes
+# and runs the pinned grype over them -- cataloging is what generates the
+# CPEs its NVD matching needs, and a purl-only SBOM would silently match
+# nothing. Findings with no fix available upstream live in
+# .isolock/conda-audit-accepted.json, each with a reason and a review date
+# after which the acceptance stops working. The weekly security workflow
+# runs it; the gate does not, for the same reason as the other two
+# sweeps -- advisories land later than the pull requests that pulled the
+# packages in.
 [tasks.conda-audit]
 command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.conda_gate import main; raise SystemExit(main(['audit']))\""
 cache = false
