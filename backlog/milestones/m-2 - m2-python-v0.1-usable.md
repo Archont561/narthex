@@ -17,3 +17,10 @@ feature and its schema pin. The items the section above lists as left (env
 binding, the examples, docs, packaging, the golden set) all closed in the weeks
 after it was written; this line exists so the section above is read as the
 history it is.
+
+*Reconciled 2026-12-19: task-65 closed.* The plan API redesign -- inject the
+plan, make `Plan` the context manager, execute steps where declared -- landed
+2026-12-19 (PR #21, follow-up PR #22 removing `ctx.dry_run()`), and its status
+line flipped with it. It was created after the note above was written, so the
+milestone's last task is now Done and the section above reads as the history
+it is.

@@ -1,10 +1,10 @@
 ---
 id: TASK-65
 title: Inject the plan, make Plan the context manager, execute steps where declared
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-18T00:00:00Z'
-updated_date: '2026-12-18T00:00:00Z'
+updated_date: '2026-12-19T00:00:00Z'
 labels:
   - python
 milestone: m-2
