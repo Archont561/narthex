@@ -3,9 +3,11 @@ name: cargo-lock
 # Resolution needs the crates.io index, which only a networked runner has, so
 # the lock is produced here and committed by review: run this, download the
 # Cargo.lock artifact, and commit it. The gate's rust-lock task then fails CI
-# whenever the manifests and the committed lock disagree.
+# whenever the manifests and the committed lock disagree. The pull_request
+# trigger is how a branch-only copy of this workflow first reaches a runner.
 on:
   workflow_dispatch:
+  pull_request:
 
 concurrency:
   group: cargo-lock-${{ github.ref }}
