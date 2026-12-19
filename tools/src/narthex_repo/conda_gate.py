@@ -5,17 +5,20 @@ pip-audit sees the Python distributions and cargo-audit the committed
 No OSV-shaped database can either: the OSV schema lists fifty-five
 ecosystems and conda is not one of them, the GitHub Advisory Database has
 no conda ecosystem, and Trivy parses conda but declines to
-vulnerability-scan it. What does exist is grype's documented fallback for
-conda packages: construct a CPE from the package name and version and
-match it against the NVD -- the path Anchore documents for conda and
-prefix.dev recommends for pixi environments.
+vulnerability-scan it.
 
-This leg turns the tracked ingest manifest into a CycloneDX SBOM of
-``pkg:conda`` purls, runs the pinned grype over it (installed on first
-use, the way cargo-audit and cargo-strata are), and fails on any
-finding. CPE matching has known limits -- it misses code with no CPE and
-can collide on names shared with unrelated products -- so every finding
-carries its match type into the annotation, where a human can judge it.
+What exists is grype cataloging a directory of ``conda-meta/*.json``
+files -- the flow prefix.dev recommends for pixi environments. It
+matters that the packages are *cataloged* rather than handed over as
+purl-only SBOM components: grype matches conda by CPE against the NVD,
+and CPEs are generated when syft's cataloger reads conda-meta. A purl
+fed in from the outside never gets one, which is how a scan can look
+green while having matched nothing. This leg therefore synthesizes the
+conda-meta JSONs the tracked ingest manifest already describes (name,
+version, build, subdir, sha256), points grype at them, and -- before
+trusting any clean answer -- runs the same matcher over a control
+package old enough to carry published CVEs that will never be
+withdrawn. No match in the control means the sweep fails and says why.
 
 It is the third sweep of the weekly security workflow and, like the other
 two, deliberately absent from the gate: advisories land after the pull
@@ -33,6 +36,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -55,6 +59,19 @@ GRYPE_VERSION = "0.124.0"
 GRYPE_URL = f"https://github.com/anchore/grype/releases/download/v{GRYPE_VERSION}/grype_{GRYPE_VERSION}_linux_amd64.tar.gz"
 GRYPE_SHA256 = "eac3d7bfde660dcf286c32da3e470e1dd957fe5fe31bf4b32967587b35fb28fe"
 GRYPE_BIN = ROOT / ".isolock" / "bin" / ".grype" / GRYPE_VERSION / "grype"
+
+#: A control old enough to carry published CVEs: conda packages at this
+#: version are the documented example of grype's CPE mapping working. If
+#: the matcher cannot find these, a clean sweep means nothing.
+CONTROL = [
+    {
+        "name": "openssl",
+        "version": "3.0.7",
+        "filename": "openssl-3.0.7-h596c11e_0.conda",
+        "source": "https://repo.anaconda.com/pkgs/main/linux-64/openssl-3.0.7-h596c11e_0.conda",
+        "sha256": "0" * 64,
+    }
+]
 
 
 def _manifests() -> list[Path]:
@@ -121,32 +138,54 @@ def _ensure_grype() -> Path:
     return GRYPE_BIN
 
 
-def _sbom(records: list[dict[str, Any]]) -> dict[str, Any]:
-    """A CycloneDX SBOM of pkg:conda purls -- what grype maps to CPEs."""
-    components = [
-        {
-            "type": "library",
+def _build_of(record: dict[str, Any]) -> str:
+    """The conda build string from the package filename (name-ver-build)."""
+    filename = record.get("filename") or ""
+    stem = filename.removesuffix(".conda").removesuffix(".tar.bz2")
+    parts = stem.rsplit("-", 2)
+    return parts[2] if len(parts) == 3 else "0"
+
+
+def _subdir_of(record: dict[str, Any]) -> str:
+    """The channel subdir (linux-64, noarch, ...) from the source URL."""
+    parts = (record.get("source") or "").split("/")
+    for part in parts:
+        if part in {"linux-64", "linux-aarch64", "osx-64", "osx-arm64", "win-64", "noarch"}:
+            return part
+    return "linux-64"
+
+
+def _conda_meta_dir(records: list[dict[str, Any]]) -> Path:
+    """Synthesize the conda-meta JSONs a real environment would carry.
+
+    This is what makes the packages *catalogable*: syft's conda-meta
+    cataloger reads these files, assigns the conda package type, and
+    generates the CPEs the NVD matcher needs. Handing grype purl-only
+    components instead skips that step entirely.
+    """
+    root = Path(tempfile.mkdtemp(prefix="narthex-conda-meta-"))
+    meta = root / "conda-meta"
+    meta.mkdir()
+    for record in records:
+        build = _build_of(record)
+        document = {
             "name": record["name"],
             "version": record["version"],
-            "purl": f"pkg:conda/{record['name']}@{record['version']}",
-            "hashes": [{"alg": "SHA-256", "content": record["sha256"]}],
+            "build": build,
+            "build_number": 0,
+            "subdir": _subdir_of(record),
+            "sha256": record["sha256"],
         }
-        for record in records
-    ]
-    return {
-        "bomFormat": "CycloneDX",
-        "specVersion": "1.5",
-        "version": 1,
-        "metadata": {"tools": [{"name": "narthex-conda-gate"}]},
-        "components": components,
-    }
+        target = meta / f"{record['name']}-{record['version']}-{build}.json"
+        target.write_text(json.dumps(document))
+    return root
 
 
-def _run_grype(sbom: Path) -> dict[str, Any]:
-    """Run the matcher over the SBOM and return its JSON report."""
+def _run_grype(target: Path) -> dict[str, Any]:
+    """Run the matcher over a directory and return its JSON report."""
     grype = _ensure_grype()
     done = subprocess.run(
-        [str(grype), f"sbom:{sbom}", "--output", "json", "--quiet"],
+        [str(grype), f"dir:{target}", "--output", "json", "--quiet"],
         text=True,
         capture_output=True,
         timeout=900,
@@ -172,23 +211,15 @@ def _findings(report: dict[str, Any]) -> list[str]:
     return lines
 
 
-#: A control old enough to carry published CVEs: conda packages at this
-#: version are the documented example of grype's CPE mapping working. If
-#: the matcher cannot find these, a clean sweep means nothing.
-CONTROL = [{"name": "openssl", "version": "3.0.7", "sha256": "0" * 64}]
-
-
 def _selftest() -> None:
     """Fail loudly when the matcher stops matching -- a green sweep that
     ingested zero components is the exact false negative this sweep
     exists to prevent."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".cdx.json", delete=False) as handle:
-        json.dump(_sbom(CONTROL), handle)
-        sbom = Path(handle.name)
+    root = _conda_meta_dir(CONTROL)
     try:
-        report = _run_grype(sbom)
+        report = _run_grype(root)
     finally:
-        sbom.unlink(missing_ok=True)
+        shutil.rmtree(root, ignore_errors=True)
     if not _findings(report):
         raise RuntimeError("matcher self-test found nothing in openssl 3.0.7 -- conda CPE matching is broken, a clean sweep would be a lie")
 
@@ -203,16 +234,14 @@ def _sweep() -> int:
     if not records:
         return _fail("no conda records to sweep", 127)
 
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".cdx.json", delete=False) as handle:
-        json.dump(_sbom(records), handle)
-        sbom = Path(handle.name)
+    root = _conda_meta_dir(records)
     try:
         _selftest()
-        report = _run_grype(sbom)
+        report = _run_grype(root)
     except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
         return _fail(f"grype failed: {error}", 2)
     finally:
-        sbom.unlink(missing_ok=True)
+        shutil.rmtree(root, ignore_errors=True)
 
     findings = _findings(report)
     if findings:
