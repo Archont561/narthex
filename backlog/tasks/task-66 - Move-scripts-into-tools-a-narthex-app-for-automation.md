@@ -101,9 +101,14 @@ Implementation notes beyond the description:
   `narthex_repo`.
 - Crossgrain task `env` overlays `PYTHONPATH = "tools/src"` (the engine copies
   the environment and updates, without `$VAR` expansion), so it is relative to
-  the task's cwd; pytest paths come from the root `pythonpath`. The package
-  `docs-check` tasks need narthex as well, so their env lists the package roots
-  beside `tools/src`.
+  the task's cwd; pytest paths come from the root `pythonpath`. Tasks whose
+  children spawn their own Python -- the eight `workflow_tasks` operations,
+  whose suites start pytest and the conformance servers in subprocesses --
+  cannot use the overlay: it would replace the activated `PYTHONPATH` those
+  children inherit. They run through a `python -c` bootstrap that prepends
+  `tools/src` to the path that is already there, and report a failed suite as a
+  GitHub Actions annotation. The package `docs-check` tasks need narthex as
+  well, so their env lists the package roots beside `tools/src`.
 - New root task `repo-imports` runs `lint-imports --no-cache
   tools/pyproject.toml` with both roots joined by `os.pathsep`, and joins
   `python-imports`.
