@@ -402,10 +402,6 @@ class AppContext(Generic[SettingsT]):
             return True
         return inv.host.confirm(message, default=default)
 
-    def dry_run(self) -> Plan:
-        """Open a plan block: the alias of ``with plan:``, kept for the ``ports.Context`` protocol. See ``Plan``."""
-        return self._i.plan
-
     def progress(self, label: str, *, total: int | None = None) -> Progress:
         """A progress line on stderr; see ``Progress``."""
         return Progress(self._i, label, total)

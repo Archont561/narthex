@@ -12,7 +12,6 @@ from typing import TYPE_CHECKING, Any, ClassVar, Protocol
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
-    from contextlib import AbstractContextManager
     from pathlib import Path
 
     from narthex.settings import Settings
@@ -90,8 +89,4 @@ class Context(Protocol):
     @property
     def overrides(self) -> Mapping[str, str]:
         """The ``--set key=value`` settings of this invocation."""
-        ...
-
-    def dry_run(self) -> AbstractContextManager[Plan]:
-        """Open a plan block: what the command would do, step by step."""
         ...

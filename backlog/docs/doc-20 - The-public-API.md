@@ -148,7 +148,7 @@ app may call and expect to keep:
 `ctx.table(...)`, `ctx.tree(value)`, `ctx.style(...)`, `ctx.console.print(...)`,
 `ctx.console.rule(...)`,
 `ctx.progress(...)`, `ctx.ask(...)`, `ctx.pick(...)`, `ctx.confirm(...)`,
-`ctx.dry_run()`, and the properties `ctx.app`, `ctx.command`, `ctx.argv`, `ctx.env`,
+and the properties `ctx.app`, `ctx.command`, `ctx.argv`, `ctx.env`,
 `ctx.cwd`, `ctx.settings`, `ctx.dry`, `ctx.json`, `ctx.width`, `ctx.color`,
 `ctx.clock`, `ctx.cancelled`, `ctx.plan`, `ctx.overrides`, `ctx.origins`,
 `ctx.origin(name)`.

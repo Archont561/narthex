@@ -1,0 +1,145 @@
+---
+title: Plan
+_fumero: { kind: class }
+---
+
+
+
+
+
+The invocation's plan: the steps a command declares, and the block that emits them.
+
+The plan arrives by annotation -- ``plan: Plan`` on a handler, a
+dependency or a hook -- the same way the context does, and ``with plan:``
+opens the region the steps belong to. ``plan.step(text, fn, *args)`` runs
+``fn`` and returns its result in a real run; in a dry run it records
+``text`` and returns ``None`` without calling ``fn``, so the declaration
+is the execution moment. Use ``plan.astep`` for an ``async def`` body.
+The text is formatted where it is written -- an f-string that names only
+what the caller passed in, because a dry run has no result to name.
+
+When the outermost block exits in a dry run, the steps go through the
+output channel: ``would ...`` lines in text mode, one
+``{"dry_run": true, "steps": [...]}`` record under ``--json``.
+
+
+
+## Constructor [#section-constructor-parameters]
+
+<PdxConstructor definition={"Plan(ctx: AppContext[Any])"} links={{"AppContext": "/docs/reference/python-api/narthex/AppContext"}}>
+
+<PdxParameter name={"ctx"} type={"AppContext[Any]"} links={{"AppContext": "/docs/reference/python-api/narthex/AppContext"}}>
+
+</PdxParameter>
+
+</PdxConstructor>
+
+
+
+
+
+## Attributes [#section-attributes]
+
+<PdxAttributes>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-red-600 dark:text-red-400">attr</span> steps [#steps]
+
+</div>
+
+
+<PdxAttribute name={"steps"} type={"list[str]"} value={"[]"} />
+
+
+</PdxAttributes>
+
+
+
+## Methods [#section-methods]
+
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> astep [#astep]
+
+</div>
+
+<PdxFunction name={"astep"} definition={"def astep(\n    text: str,\n    fn: Callable[P, Coroutine[Any, Any, R]],\n    *args: P.args,\n    **kwargs: P.kwargs,\n) -> R | None"}>
+
+Await an ``async def`` step's body; in a dry run record ``text`` and return ``None``.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"text"} type={"str"}>
+
+</PdxParameter>
+
+<PdxParameter name={"fn"} type={"Callable[P, Coroutine[Any, Any, R]]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"args"} type={"P.args"}>
+
+</PdxParameter>
+
+<PdxParameter name={"kwargs"} type={"P.kwargs"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"R | None"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+
+<div className="absolute opacity-0 pointer-events-none">
+
+### <span className="not-prose font-mono text-[11px] text-blue-600 dark:text-blue-400">method</span> step [#step]
+
+</div>
+
+<PdxFunction name={"step"} definition={"def step(\n    text: str,\n    fn: Callable[P, R],\n    *args: P.args,\n    **kwargs: P.kwargs,\n) -> R | None"}>
+
+Run the step's body and return its result; in a dry run record ``text`` and return ``None``.
+
+
+
+
+
+<PdxParameters>
+
+<PdxParameter name={"text"} type={"str"}>
+
+</PdxParameter>
+
+<PdxParameter name={"fn"} type={"Callable[P, R]"}>
+
+</PdxParameter>
+
+<PdxParameter name={"args"} type={"P.args"}>
+
+</PdxParameter>
+
+<PdxParameter name={"kwargs"} type={"P.kwargs"}>
+
+</PdxParameter>
+
+</PdxParameters>
+
+
+<PdxReturns type={"R | None"}>
+
+</PdxReturns>
+
+
+</PdxFunction>
+

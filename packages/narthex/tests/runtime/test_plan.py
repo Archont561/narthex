@@ -2,9 +2,8 @@
 
 The promises, each with a test: the annotation receives the same plan
 ``ctx.plan`` exposes; a step runs its body and returns its result in a real
-run; a dry run records the text and never calls the body; ``plan.astep``
-awaits an ``async def`` body the same way; and ``ctx.dry_run()`` opens the
-same block as ``with plan:``. Run with::
+run; a dry run records the text and never calls the body; and ``plan.astep``
+awaits an ``async def`` body the same way. Run with::
 
     pytest
 """
@@ -55,13 +54,6 @@ def probe() -> tuple[App[Any], list[str]]:
         with plan:
             return {"result": await plan.astep("wait for it", step)}
 
-    @app.cmd
-    def aliased(ctx: AppContext[Any]) -> dict[str, Any]:
-        """The alias: ``ctx.dry_run()`` opens the same block ``with plan:`` does."""
-        with ctx.dry_run() as plan:
-            plan.step("only here", lambda: None)
-        return {"same": plan is ctx.plan}
-
     return app, calls
 
 
@@ -102,13 +94,3 @@ class TestAStep:
         assert (code, records) == (0, [{"dry_run": True, "steps": ["wait for it"]}, {"result": None}])
         assert "would wait for it" in out
         assert calls == []
-
-
-class TestTheDryRunAlias:
-    """AC #2: ``with ctx.dry_run() as plan:`` still works, and is the same block."""
-
-    def test_it_opens_the_same_block(self, probe: tuple[App[Any], list[str]], run: Run) -> None:
-        app, _ = probe
-        code, records, out, _ = run(app, "--dry-run", "aliased")
-        assert (code, records) == (0, [{"dry_run": True, "steps": ["only here"]}, {"same": True}])
-        assert "would only here" in out

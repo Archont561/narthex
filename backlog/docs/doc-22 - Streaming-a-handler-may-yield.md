@@ -61,8 +61,8 @@ cannot say. That is the same reason `ctx.output(..., shape=...)` exists.
   finished.
 - **`--dry-run` is unchanged, and it does not mean "do not run".** The handler
   runs; what a dry run defers is each effect the handler wraps in
-  ``with ctx.dry_run() as plan:`` — that block records a step instead of doing
-  it, and the plan is written as one record. A generator handler is therefore
+  ``with plan:`` — that block records a step instead of doing it, and the
+  plan is written as one record. A generator handler is therefore
   in exactly the same position as any other: what it yields, it yields, unless
   the effect producing each record is itself inside a plan block. That is the
   app author's call, per effect, and it is the same call `narthex new` makes.
