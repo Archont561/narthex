@@ -4,41 +4,102 @@ CI's job logs are out of reach for every consumer of this repository, so a
 failed leg emits ``::error::`` annotations, the channel that survives,
 carrying the leg's name and the last lines of its output. Gated on
 ``GITHUB_ACTIONS``: locally the task is cargo with a passthrough.
+
+The vocabulary is the workspace's cargo surface: ``fmt``, ``clippy`` and
+``test`` are single invocations of the committed ``Cargo.lock``; ``lock``
+regenerates that lock and fails when the committed copy has drifted;
+``lock-generate`` rewrites it for the workflow that publishes the artifact;
+``coverage`` runs the pinned ``cargo-llvm-cov`` and leaves lcov where the
+gitignore already keeps it.
 """
 
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
+from pathlib import Path
 
-#: The gate's three legs (``crossgrain.toml``), as subcommands of this module.
-LEGS: dict[str, list[str]] = {
+#: Single-invocation legs of the gate.
+SIMPLE_LEGS: dict[str, list[str]] = {
     "fmt": ["cargo", "fmt", "--all", "--", "--check"],
-    "clippy": ["cargo", "clippy", "--workspace", "--all-targets", "--", "-D", "warnings"],
-    "test": ["cargo", "test", "--workspace"],
+    "clippy": ["cargo", "clippy", "--locked", "--workspace", "--all-targets", "--", "-D", "warnings"],
+    "test": ["cargo", "test", "--locked", "--workspace"],
+    "lock-generate": ["cargo", "generate-lockfile"],
 }
+
+#: Every leg ``main`` accepts: the simple ones plus the composed ones.
+ALL_LEGS: tuple[str, ...] = (*SIMPLE_LEGS, "lock", "coverage")
+
+#: Where coverage lands: under ``coverage/``, which .gitignore already carries.
+COVERAGE_OUTPUT = Path("coverage/rust/lcov.info")
+
+#: The coverage tool, pinned the way a lock pins a crate.
+CARGO_LLVM_COV_VERSION = "0.9.4"
+
+
+def _annotate(leg: str, title: str, lines: list[str]) -> None:
+    """Emit one ``::error::`` per line under GitHub Actions; nothing locally."""
+    if not os.environ.get("GITHUB_ACTIONS"):
+        return
+    print(f"::error title={title}::{lines[0]}" if lines else f"::error title={title}::{leg} failed")
+    for line in lines[1:]:
+        print(f"::error title={title}::{line}")
+
+
+def _run(leg: str, cmd: list[str]) -> int:
+    """Run one cargo command, print its output, and annotate its failure."""
+    try:
+        done = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    except FileNotFoundError:
+        message = f"{cmd[0]} is not on PATH"
+        print(f"{leg}: {message}", file=sys.stderr)
+        return 127
+    out = f"{done.stdout or ''}{done.stderr or ''}"
+    print(out, end="")
+    if done.returncode != 0:
+        tail = [line for line in out.splitlines() if line.strip()][-15:]
+        _annotate(leg, leg, [f"{' '.join(cmd)} failed with exit {done.returncode}", *tail])
+    return done.returncode
+
+
+def _lock() -> int:
+    """Regenerate the lock, then fail if the committed copy no longer matches it."""
+    code = _run("lock", SIMPLE_LEGS["lock-generate"])
+    if code != 0:
+        return code
+    drift = subprocess.run(["git", "diff", "--quiet", "--", "Cargo.lock"], check=False)
+    if drift.returncode != 0:
+        print("Cargo.lock does not match the manifests; run `crossgrain run rust-lock-generate` and commit it")
+        _annotate("lock", "lock", ["Cargo.lock is stale: the manifests resolve differently than the committed lock"])
+        return 1
+    print("Cargo.lock matches the manifests")
+    return 0
+
+
+def _coverage() -> int:
+    """Install the pinned cargo-llvm-cov when absent, then write the lcov report."""
+    if shutil.which("cargo-llvm-cov") is None:
+        install = ["cargo", "install", "cargo-llvm-cov", "--version", CARGO_LLVM_COV_VERSION, "--locked"]
+        code = _run("coverage", install)
+        if code != 0:
+            return code
+    COVERAGE_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    return _run("coverage", ["cargo", "llvm-cov", "--workspace", "--lcov", "--output-path", str(COVERAGE_OUTPUT)])
 
 
 def main(argv: list[str]) -> int:
     """Run the leg ``argv[0]``, annotate its failure under GitHub Actions, and exit as cargo did."""
     leg = argv[0] if len(argv) == 1 else None
-    if leg is None or leg not in LEGS:
-        print(f"rust-gate: expected one of {', '.join(sorted(LEGS))}", file=sys.stderr)
+    if leg is None or leg not in ALL_LEGS:
+        print(f"rust-gate: expected one of {', '.join(sorted(ALL_LEGS))}", file=sys.stderr)
         return 2
-    try:
-        done = subprocess.run(LEGS[leg], capture_output=True, text=True, check=False)
-    except FileNotFoundError:
-        print("rust-gate: cargo is not on PATH", file=sys.stderr)
-        return 127
-    out = f"{done.stdout or ''}{done.stderr or ''}"
-    print(out, end="")
-    if done.returncode != 0 and os.environ.get("GITHUB_ACTIONS"):
-        tail = [line for line in out.splitlines() if line.strip()][-15:]
-        print(f"::error title=rust-{leg}::cargo {leg} failed with exit {done.returncode}")
-        for line in tail:
-            print(f"::error title=rust-{leg}::{line}")
-    return done.returncode
+    if leg == "lock":
+        return _lock()
+    if leg == "coverage":
+        return _coverage()
+    return _run(leg, SIMPLE_LEGS[leg])
 
 
 if __name__ == "__main__":

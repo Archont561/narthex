@@ -30,6 +30,13 @@ jobs:
       - name: tests, with coverage
         run: pixi run --locked -e py crossgrain run python-coverage
 
+      # Coverage is a signal for the crates as well: cargo-llvm-cov installs on
+      # first use and lcov lands under coverage/, so an install or crates.io
+      # hiccup must not hold up a merge -- the suites above are the gate.
+      - name: rust, with coverage
+        continue-on-error: true
+        run: pixi run --locked -e py crossgrain run rust-coverage
+
       # `continue-on-error` and `fail_ci_if_error: false` keep a Codecov outage
       # from holding up a merge; the report is a signal, and the suite above is the gate.
       - name: upload coverage
@@ -41,6 +48,16 @@ jobs:
             packages/narthex/coverage.xml
             packages/narthex-tools/coverage.xml
           flags: python
+          disable_search: true
+          fail_ci_if_error: false
+
+      - name: upload rust coverage
+        continue-on-error: true
+        uses: codecov/codecov-action@e28ff129e5465c2c0dcc6f003fc735cb6ae0c673 # v4.5.0
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage/rust/lcov.info
+          flags: rust
           disable_search: true
           fail_ci_if_error: false
 
