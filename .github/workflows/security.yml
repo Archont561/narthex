@@ -1,0 +1,33 @@
+name: security
+
+# Weekly advisory sweep over both ecosystems this repository locks: pip-audit
+# over the Python environment, cargo-audit over the committed Cargo.lock. The
+# gate runs pip-audit per pull request, but advisories land continuously --
+# this catches what merged after the check ran, and gives the Rust lock its
+# first RustSec coverage at all. Scheduled workflows run from the default
+# branch; dispatch runs it on demand.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
+        with:
+          environments: py
+      - name: python dependencies
+        run: pixi run --locked -e py crossgrain run security-audit
+      - name: rust dependencies
+        run: pixi run --locked -e py crossgrain run rust-audit

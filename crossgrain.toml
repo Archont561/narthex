@@ -215,6 +215,19 @@ tags = ["check", "lint", "rust"]
 environment = "py"
 locked = true
 
+# The RustSec sweep: the pinned cargo-audit (installed on first use, the way
+# cargo-llvm-cov and cargo-strata are) checks the committed Cargo.lock against
+# the advisory database. The weekly security workflow runs it; the gate does
+# not, because advisories land after the pull request that introduced them.
+[tasks.rust-audit]
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.rust_gate import main; raise SystemExit(main(['audit']))\""
+cache = false
+tags = ["check", "security", "rust"]
+
+[tasks.rust-audit.pixi]
+environment = "py"
+locked = true
+
 [tasks.gherkin-feature-lint]
 command = "python -c \"print('Package Gherkin checks complete')\""
 depends = ["gherkin-runtime-features", "gherkin-tools-features"]

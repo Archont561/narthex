@@ -11,7 +11,8 @@ regenerates that lock and fails when the committed copy has drifted;
 ``lock-generate`` rewrites it for the workflow that publishes the artifact;
 ``coverage`` runs the pinned ``cargo-llvm-cov`` and leaves lcov where the
 gitignore already keeps it; ``strata`` installs the pinned ``cargo-strata``
-and checks the crate dependency contract in ``strata.toml``.
+and checks the crate dependency contract in ``strata.toml``; ``audit`` installs
+the pinned ``cargo-audit`` and sweeps the lock against the RustSec advisories.
 """
 
 from __future__ import annotations
@@ -31,7 +32,7 @@ SIMPLE_LEGS: dict[str, list[str]] = {
 }
 
 #: Every leg ``main`` accepts: the simple ones plus the composed ones.
-ALL_LEGS: tuple[str, ...] = (*SIMPLE_LEGS, "lock", "coverage", "strata")
+ALL_LEGS: tuple[str, ...] = (*SIMPLE_LEGS, "lock", "coverage", "strata", "audit")
 
 #: Where coverage lands: under ``coverage/``, which .gitignore already carries.
 COVERAGE_OUTPUT = Path("coverage/rust/lcov.info")
@@ -43,6 +44,9 @@ CARGO_LLVM_COV_VERSION = "0.9.4"
 #: version crates.io has: the README's CI example names 0.7.1, which was
 #: never published.
 CARGO_STRATA_VERSION = "0.5.2"
+
+#: The advisory sweeper, pinned the same way.
+CARGO_AUDIT_VERSION = "0.23.0"
 
 
 def _annotate(leg: str, title: str, lines: list[str]) -> None:
@@ -110,6 +114,16 @@ def _strata() -> int:
     return _run("strata", ["cargo", "strata", "check"])
 
 
+def _audit() -> int:
+    """Install the pinned cargo-audit when absent, then sweep the committed lock."""
+    if shutil.which("cargo-audit") is None:
+        install = ["cargo", "install", "cargo-audit", "--version", CARGO_AUDIT_VERSION, "--locked"]
+        code = _run("audit", install)
+        if code != 0:
+            return code
+    return _run("audit", ["cargo", "audit"])
+
+
 def main(argv: list[str]) -> int:
     """Run the leg ``argv[0]``, annotate its failure under GitHub Actions, and exit as cargo did."""
     leg = argv[0] if len(argv) == 1 else None
@@ -122,6 +136,8 @@ def main(argv: list[str]) -> int:
         return _coverage()
     if leg == "strata":
         return _strata()
+    if leg == "audit":
+        return _audit()
     return _run(leg, SIMPLE_LEGS[leg])
 
 
