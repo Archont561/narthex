@@ -65,7 +65,12 @@ def _run(leg: str, cmd: list[str]) -> int:
 
 
 def _lock() -> int:
-    """Regenerate the lock, then fail if the committed copy no longer matches it."""
+    """Require a tracked lock, regenerate it, then fail if the committed copy has drifted."""
+    tracked = subprocess.run(["git", "ls-files", "--error-unmatch", "--", "Cargo.lock"], capture_output=True, check=False)
+    if tracked.returncode != 0:
+        print("Cargo.lock is not tracked; commit the artifact the cargo-lock workflow publishes")
+        _annotate("lock", "lock", ["Cargo.lock is not tracked: commit the artifact the cargo-lock workflow publishes"])
+        return 1
     code = _run("lock", SIMPLE_LEGS["lock-generate"])
     if code != 0:
         return code

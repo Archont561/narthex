@@ -1,10 +1,12 @@
 name: cargo-lock
 
 # Resolution needs the crates.io index, which only a networked runner has, so
-# the lock is produced here and committed by review: run this, download the
-# Cargo.lock artifact, and commit it. The gate's rust-lock task then fails CI
-# whenever the manifests and the committed lock disagree. The pull_request
-# trigger is how a branch-only copy of this workflow first reaches a runner.
+# this resolves Cargo.lock and writes it back to the branch the run came from:
+# the artifact channel is not fetchable from every consumer of this repository,
+# and a commit on the pull request reviews exactly where it lands. The gate's
+# rust-lock task then fails CI whenever the manifests and the lock disagree.
+# The pull_request trigger is how a branch-only copy of this workflow first
+# reaches a runner; workflow_dispatch refreshes on demand once it is default.
 on:
   workflow_dispatch:
   pull_request:
@@ -20,15 +22,18 @@ jobs:
   lock:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # contents: write is the write-back: committing Cargo.lock to the reviewed
+    # branch. Read-only stays the workflow default; the grant is per job.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
       - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
         with:
           environments: py
       - name: resolve the workspace lockfile
         run: pixi run --locked -e py crossgrain run rust-lock-generate
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: Cargo.lock
-          path: Cargo.lock
-          if-no-files-found: error
+      - name: commit the resolved lock to the reviewed branch
+        run: pixi run --locked -e py crossgrain run workflow-rust-lock-commit
