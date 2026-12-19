@@ -1,12 +1,21 @@
-"""Sweep the Isolock conda closure against the OSV database.
+"""Sweep the Isolock conda closure with grype, and say so honestly.
 
 pip-audit sees the Python distributions and cargo-audit the committed
-``Cargo.lock``; neither sees the conda libraries the profile materializes
--- the Linux packages behind ``pixi.lock`` whose only durable record is
-the tracked ingest manifest. This leg reads that manifest, asks OSV's
-conda ecosystem about each package and version in batched querybatch
-calls (the API model pip-audit's family already uses -- a service, not a
-pinned binary), and fails on any hit.
+``Cargo.lock``; neither sees the conda libraries the profile materializes.
+No OSV-shaped database can either: the OSV schema lists fifty-five
+ecosystems and conda is not one of them, the GitHub Advisory Database has
+no conda ecosystem, and Trivy parses conda but declines to
+vulnerability-scan it. What does exist is grype's documented fallback for
+conda packages: construct a CPE from the package name and version and
+match it against the NVD -- the path Anchore documents for conda and
+prefix.dev recommends for pixi environments.
+
+This leg turns the tracked ingest manifest into a CycloneDX SBOM of
+``pkg:conda`` purls, runs the pinned grype over it (installed on first
+use, the way cargo-audit and cargo-strata are), and fails on any
+finding. CPE matching has known limits -- it misses code with no CPE and
+can collide on names shared with unrelated products -- so every finding
+carries its match type into the annotation, where a human can judge it.
 
 It is the third sweep of the weekly security workflow and, like the other
 two, deliberately absent from the gate: advisories land after the pull
@@ -21,10 +30,13 @@ tools with no package metadata to match on.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import subprocess
 import sys
-import time
+import tarfile
+import tempfile
 import traceback
 import urllib.error
 import urllib.request
@@ -37,11 +49,12 @@ ROOT = Path(__file__).resolve().parents[3]
 #: Tracked closure manifests live here (one per profile/platform).
 MANIFEST_DIR = ROOT / ".isolock"
 
-#: OSV's batched query endpoint.
-OSV_QUERYBATCH = "https://api.osv.dev/v1/querybatch"
-
-#: Queries per request; well under the API's ceiling, big enough for one call.
-BATCH = 100
+#: The matcher, pinned the way a lock pins a crate; sha256 from the
+#: release's own published digest.
+GRYPE_VERSION = "0.124.0"
+GRYPE_URL = f"https://github.com/anchore/grype/releases/download/v{GRYPE_VERSION}/grype_{GRYPE_VERSION}_linux_amd64.tar.gz"
+GRYPE_SHA256 = "eac3d7bfde660dcf286c32da3e470e1dd957fe5fe31bf4b32967587b35fb28fe"
+GRYPE_BIN = ROOT / ".isolock" / "bin" / ".grype" / GRYPE_VERSION / "grype"
 
 
 def _manifests() -> list[Path]:
@@ -50,39 +63,6 @@ def _manifests() -> list[Path]:
 
 def _conda_records(manifest: dict[str, Any]) -> list[dict[str, Any]]:
     return [a for a in manifest.get("artifacts", []) if a.get("registry") == "conda"]
-
-
-def _queries(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    return [{"package": {"name": r["name"], "ecosystem": "conda"}, "version": r["version"]} for r in records]
-
-
-def _batches(items: list[Any], size: int) -> list[list[Any]]:
-    return [items[i : i + size] for i in range(0, len(items), size)]
-
-
-def _vulns_of(entry: Any) -> list[dict[str, Any]]:
-    """Pull the vulnerability list out of one querybatch result entry.
-
-    The documented shape is an object carrying ``vulns`` (querybatch
-    returns ids and modified timestamps only -- no summaries); a bare
-    array is tolerated as the older shape of the same answer.
-    """
-    if isinstance(entry, dict):
-        return entry.get("vulns") or []
-    return entry or []
-
-
-def _post(payload: dict[str, Any]) -> dict[str, Any]:
-    request = urllib.request.Request(
-        OSV_QUERYBATCH,
-        data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json"},
-    )
-    # The endpoint is the module's own https constant; ruff cannot see
-    # through the Request object to check the scheme itself.
-    with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
-        data: dict[str, Any] = json.load(response)
-    return data
 
 
 def _annotate(lines: list[str]) -> None:
@@ -99,6 +79,91 @@ def _fail(message: str, code: int) -> int:
     return code
 
 
+def _download(url: str) -> bytes:
+    # The URL is this module's own https release constant; ruff cannot
+    # see through the Request object to check the scheme itself.
+    request = urllib.request.Request(url, headers={"User-Agent": "narthex-conda-gate"})  # noqa: S310
+    with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310
+        blob: bytes = response.read()
+    return blob
+
+
+def _ensure_grype() -> Path:
+    """Install the pinned grype on first use, verifying its digest."""
+    if GRYPE_BIN.is_file():
+        return GRYPE_BIN
+    GRYPE_BIN.parent.mkdir(parents=True, exist_ok=True)
+    blob = _download(GRYPE_URL)
+    digest = hashlib.sha256(blob).hexdigest()
+    if digest != GRYPE_SHA256:
+        raise ValueError(f"grype download sha256 {digest} != pinned {GRYPE_SHA256}")
+    with tempfile.NamedTemporaryFile(suffix=".tar.gz", delete=False) as handle:
+        handle.write(blob)
+        archive = Path(handle.name)
+    try:
+        with tarfile.open(archive) as tar:
+            member = tar.getmember("grype")
+            try:
+                tar.extract(member, path=GRYPE_BIN.parent, filter="data")
+            except TypeError:  # pragma: no cover - python < 3.12
+                tar.extract(member, path=GRYPE_BIN.parent)
+    finally:
+        archive.unlink(missing_ok=True)
+    GRYPE_BIN.chmod(0o755)
+    return GRYPE_BIN
+
+
+def _sbom(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """A CycloneDX SBOM of pkg:conda purls -- what grype maps to CPEs."""
+    components = [
+        {
+            "type": "library",
+            "name": record["name"],
+            "version": record["version"],
+            "purl": f"pkg:conda/{record['name']}@{record['version']}",
+            "hashes": [{"alg": "SHA-256", "content": record["sha256"]}],
+        }
+        for record in records
+    ]
+    return {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "version": 1,
+        "metadata": {"tools": [{"name": "narthex-conda-gate"}]},
+        "components": components,
+    }
+
+
+def _run_grype(sbom: Path) -> dict[str, Any]:
+    """Run the matcher over the SBOM and return its JSON report."""
+    grype = _ensure_grype()
+    done = subprocess.run(
+        [str(grype), f"sbom:{sbom}", "--output", "json", "--quiet"],
+        text=True,
+        capture_output=True,
+        timeout=900,
+    )
+    try:
+        report: dict[str, Any] = json.loads(done.stdout)
+    except json.JSONDecodeError:
+        tail = (done.stdout + done.stderr).splitlines()
+        raise RuntimeError(f"grype produced no JSON (exit {done.returncode}): {tail[-5:]}") from None
+    return report
+
+
+def _findings(report: dict[str, Any]) -> list[str]:
+    """One line per match: package, advisory, severity, and how it matched."""
+    lines: list[str] = []
+    for match in report.get("matches", []):
+        vuln = match.get("vulnerability", {})
+        artifact = match.get("artifact", {})
+        how = ", ".join(sorted({detail.get("type", "?") for detail in match.get("matchDetails", [])}))
+        lines.append(
+            f"{artifact.get('name', '?')}=={artifact.get('version', '?')}: {vuln.get('id', '?')} [{vuln.get('severity', '?')}] via {how or '?'}"
+        )
+    return lines
+
+
 def _sweep() -> int:
     manifests = _manifests()
     if not manifests:
@@ -109,34 +174,17 @@ def _sweep() -> int:
     if not records:
         return _fail("no conda records to sweep", 127)
 
-    queries = _queries(records)
-    results: list[list[dict[str, Any]]] = []
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".cdx.json", delete=False) as handle:
+        json.dump(_sbom(records), handle)
+        sbom = Path(handle.name)
     try:
-        for batch in _batches(queries, BATCH):
-            # One retry: a lone 400 or reset has proven transient, and the
-            # payload itself is identical to one the API has accepted.
-            for attempt in (1, 2):
-                try:
-                    response = _post({"queries": batch})
-                    break
-                except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError):
-                    if attempt == 2:
-                        raise
-                    time.sleep(2)
-            results.extend(_vulns_of(entry) for entry in (response.get("results") or []))
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError) as error:
-        return _fail(f"OSV query failed: {error}", 2)
+        report = _run_grype(sbom)
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
+        return _fail(f"grype failed: {error}", 2)
+    finally:
+        sbom.unlink(missing_ok=True)
 
-    if len(results) != len(records):
-        return _fail(
-            f"OSV returned {len(results)} results for {len(records)} queries",
-            2,
-        )
-
-    findings: list[str] = []
-    for record, vulns in zip(records, results, strict=True):
-        for vuln in vulns:
-            findings.append(f"{record['name']}=={record['version']}: {vuln.get('id', '?')} {vuln.get('summary', '')}".rstrip())
+    findings = _findings(report)
     if findings:
         _annotate(findings)
         print("\n".join(findings))

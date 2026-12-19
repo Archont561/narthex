@@ -1,4 +1,4 @@
-"""The conda sweep queries what the manifest records, and nothing else."""
+"""The conda sweep builds an SBOM from the manifest, then reads grype's answer."""
 
 from __future__ import annotations
 
@@ -36,68 +36,58 @@ MANIFEST_FIXTURE = {
     ]
 }
 
+GRYPE_REPORT = {
+    "matches": [
+        {
+            "vulnerability": {"id": "CVE-2026-1", "severity": "High"},
+            "artifact": {"name": "openssl", "version": "3.1.4"},
+            "matchDetails": [{"type": "cpe-match"}],
+        }
+    ]
+}
+
 
 def _write_manifest(tmp_path: Path) -> None:
     (tmp_path / "ingest-dev-linux-64.json").write_text(json.dumps(MANIFEST_FIXTURE))
 
 
-def test_only_conda_records_become_queries(tmp_path: Path) -> None:
+def test_only_conda_records_reach_the_sbom() -> None:
     records = conda_gate._conda_records(MANIFEST_FIXTURE)
-    assert [r["name"] for r in records] == ["numpy", "openssl"]
-    queries = conda_gate._queries(records)
-    assert queries == [
-        {"package": {"name": "numpy", "ecosystem": "conda"}, "version": "1.26.4"},
-        {"package": {"name": "openssl", "ecosystem": "conda"}, "version": "3.1.4"},
-    ]
+    sbom = conda_gate._sbom(records)
+    purls = [component["purl"] for component in sbom["components"]]
+    assert purls == ["pkg:conda/numpy@1.26.4", "pkg:conda/openssl@3.1.4"]
+    assert sbom["bomFormat"] == "CycloneDX"
+    assert sbom["components"][0]["hashes"][0]["content"] == "aa"
 
 
-def test_batches_stay_within_the_request_ceiling() -> None:
-    batches = conda_gate._batches(list(range(250)), 100)
-    assert [len(b) for b in batches] == [100, 100, 50]
+def test_findings_carry_the_match_type() -> None:
+    assert conda_gate._findings(GRYPE_REPORT) == ["openssl==3.1.4: CVE-2026-1 [High] via cpe-match"]
+    assert conda_gate._findings({"matches": []}) == []
 
 
 def test_clean_sweep_exits_zero(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _write_manifest(tmp_path)
     monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
-    monkeypatch.setattr(
-        conda_gate,
-        "_post",
-        lambda payload: {"results": [{"vulns": []} for _ in payload["queries"]]},
-    )
+    monkeypatch.setattr(conda_gate, "_run_grype", lambda sbom: {"matches": []})
     assert conda_gate.main(["audit"]) == 0
 
 
-def test_a_hit_exits_one_and_names_the_package(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
+def test_a_hit_exits_one_and_names_the_package(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     _write_manifest(tmp_path)
     monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
-
-    def fake_post(payload: dict[str, Any]) -> dict[str, Any]:
-        results = []
-        for query in payload["queries"]:
-            if query["package"]["name"] == "openssl":
-                results.append({"vulns": [{"id": "OSV-2026-1"}]})
-            else:
-                results.append({"vulns": []})
-        return {"results": results}
-
-    monkeypatch.setattr(conda_gate, "_post", fake_post)
+    monkeypatch.setattr(conda_gate, "_run_grype", lambda sbom: GRYPE_REPORT)
     assert conda_gate.main(["audit"]) == 1
-    assert "openssl==3.1.4: OSV-2026-1" in capsys.readouterr().out
+    assert "openssl==3.1.4: CVE-2026-1" in capsys.readouterr().out
 
 
-def test_api_failure_exits_two(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_tool_failure_exits_two(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _write_manifest(tmp_path)
     monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
-    monkeypatch.setattr("narthex_repo.conda_gate.time.sleep", lambda seconds: None)
 
-    def boom(payload: dict[str, Any]) -> dict[str, Any]:
-        raise TimeoutError("osv unreachable")
+    def boom(sbom: Path) -> dict[str, Any]:
+        raise RuntimeError("grype produced no JSON (exit 1)")
 
-    monkeypatch.setattr(conda_gate, "_post", boom)
+    monkeypatch.setattr(conda_gate, "_run_grype", boom)
     assert conda_gate.main(["audit"]) == 2
 
 
@@ -112,37 +102,14 @@ def test_an_unexpected_crash_is_annotated_not_silent(tmp_path: Path, monkeypatch
     monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
 
-    def boom(payload: dict[str, Any]) -> dict[str, Any]:
-        raise ValueError("unexpected shape")
+    def boom(sbom: Path) -> dict[str, Any]:
+        raise TypeError("unexpected shape")
 
-    monkeypatch.setattr(conda_gate, "_post", boom)
+    monkeypatch.setattr(conda_gate, "_run_grype", boom)
     assert conda_gate.main(["audit"]) == 1
     out = capsys.readouterr().out
     assert "::error title=conda-audit::conda-audit crashed:" in out
-    assert "ValueError: unexpected shape" in out
-
-
-def test_bare_array_results_are_still_read(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The older answer shape -- a bare list per query -- must not crash."""
-    _write_manifest(tmp_path)
-    monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
-    monkeypatch.setattr(
-        conda_gate,
-        "_post",
-        lambda payload: {"results": [[] for _ in payload["queries"]]},
-    )
-    assert conda_gate.main(["audit"]) == 0
-
-
-def test_null_entries_and_missing_vulns_keys_are_clean(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    _write_manifest(tmp_path)
-    monkeypatch.setattr(conda_gate, "MANIFEST_DIR", tmp_path)
-    monkeypatch.setattr(
-        conda_gate,
-        "_post",
-        lambda payload: {"results": [None, {"vulns": None}, {}][: len(payload["queries"])] + [{"vulns": []} for _ in payload["queries"][3:]]},
-    )
-    assert conda_gate.main(["audit"]) == 0
+    assert "TypeError: unexpected shape" in out
 
 
 def test_unknown_argument_exits_two() -> None:
