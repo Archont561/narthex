@@ -24,6 +24,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 import traceback
 import urllib.error
 import urllib.request
@@ -57,6 +58,18 @@ def _queries(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def _batches(items: list[Any], size: int) -> list[list[Any]]:
     return [items[i : i + size] for i in range(0, len(items), size)]
+
+
+def _vulns_of(entry: Any) -> list[dict[str, Any]]:
+    """Pull the vulnerability list out of one querybatch result entry.
+
+    The documented shape is an object carrying ``vulns`` (querybatch
+    returns ids and modified timestamps only -- no summaries); a bare
+    array is tolerated as the older shape of the same answer.
+    """
+    if isinstance(entry, dict):
+        return entry.get("vulns") or []
+    return entry or []
 
 
 def _post(payload: dict[str, Any]) -> dict[str, Any]:
@@ -100,9 +113,17 @@ def _sweep() -> int:
     results: list[list[dict[str, Any]]] = []
     try:
         for batch in _batches(queries, BATCH):
-            response = _post({"queries": batch})
-            # OSV may omit or null out empty result lists; normalise both.
-            results.extend([vulns or [] for vulns in (response.get("results") or [])])
+            # One retry: a lone 400 or reset has proven transient, and the
+            # payload itself is identical to one the API has accepted.
+            for attempt in (1, 2):
+                try:
+                    response = _post({"queries": batch})
+                    break
+                except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError):
+                    if attempt == 2:
+                        raise
+                    time.sleep(2)
+            results.extend(_vulns_of(entry) for entry in (response.get("results") or []))
     except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError) as error:
         return _fail(f"OSV query failed: {error}", 2)
 
