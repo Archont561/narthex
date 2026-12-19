@@ -48,7 +48,6 @@ depends = [
   "docs-check",
   "backlog-lint",
   "release-check",
-  "security-audit",
   "rust-strata",
   "rust-lock",
   "rust-lint",

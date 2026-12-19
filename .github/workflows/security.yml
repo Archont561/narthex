@@ -1,11 +1,11 @@
 name: security
 
 # Weekly advisory sweep over both ecosystems this repository locks: pip-audit
-# over the Python environment, cargo-audit over the committed Cargo.lock. The
-# gate runs pip-audit per pull request, but advisories land continuously --
-# this catches what merged after the check ran, and gives the Rust lock its
-# first RustSec coverage at all. Scheduled workflows run from the default
-# branch; dispatch runs it on demand.
+# over the Python environment, cargo-audit over the committed Cargo.lock.
+# Both audits live here and nowhere else: the gate deliberately carries no
+# advisory check, so a pull request never goes red for a database entry it
+# did not introduce -- this sweep is the single place vulnerabilities surface.
+# Scheduled workflows run from the default branch; dispatch runs it on demand.
 on:
   schedule:
     - cron: "17 6 * * 1"
