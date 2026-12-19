@@ -1,0 +1,15 @@
+# The metacrate: what a Rust author names `narthex`. It re-exports the engine
+# and the attribute macros as one dependency -- the way `serde` is serde_core
+# plus serde_derive -- and the facade of task-35 (`App::builder`, `run`)
+# lands here as its task lands.
+[package]
+name = "narthex"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+narthex-core = { workspace = true }
+narthex-macros = { workspace = true }

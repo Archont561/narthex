@@ -25,4 +25,6 @@ thiserror = "2"
 # The workspace's own crates: members depend on each other with
 # `{ workspace = true }` and never a relative path.
 narthex-core = { path = "crates/narthex-core" }
+narthex-macros = { path = "crates/narthex-macros" }
+narthex = { path = "crates/narthex" }
 narthex-py = { path = "crates/narthex-py" }

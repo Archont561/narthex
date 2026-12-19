@@ -1,0 +1,13 @@
+# The attribute macros (task-36): the Rust authoring experience, expanding to
+# the builder API of task-35. It is a member from this commit on so the set
+# task-38 publishes -- core, macros, narthex -- exists and CI-builds.
+[package]
+name = "narthex-macros"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+proc-macro = true
