@@ -398,8 +398,7 @@ locked = true
 # GitHub Actions steps call these repository tasks through Pixi and Crossgrain.
 # The operation script carries the shell/Git/API details behind a testable boundary.
 [tasks.workflow-python-compatibility]
-command = "python -m narthex_repo.workflow_tasks ci-python-compatibility"
-env = { PYTHONPATH = "tools/src" }
+command = '''python -c "import os, subprocess, sys; from pathlib import Path; root = Path.cwd().resolve(); env = os.environ.copy(); env['PYTHONPATH'] = os.pathsep.join([p for p in [str(root / 'tools' / 'src'), env.get('PYTHONPATH', '')] if p]); raise SystemExit(subprocess.run([sys.executable, '-m', 'narthex_repo.workflow_tasks', 'ci-python-compatibility'], env=env, cwd=root, check=False).returncode)"'''
 inputs = [
   "tools/src/narthex_repo/workflow_tasks.py",
   "packages/**/*.py",
@@ -410,50 +409,43 @@ cache = false
 tags = ["ci", "test", "python"]
 
 [tasks.workflow-release-check-ancestry]
-command = "python -m narthex_repo.workflow_tasks release-check-ancestry"
-env = { PYTHONPATH = "tools/src" }
+command = '''python -c "import os, subprocess, sys; from pathlib import Path; root = Path.cwd().resolve(); env = os.environ.copy(); env['PYTHONPATH'] = os.pathsep.join([p for p in [str(root / 'tools' / 'src'), env.get('PYTHONPATH', '')] if p]); raise SystemExit(subprocess.run([sys.executable, '-m', 'narthex_repo.workflow_tasks', 'release-check-ancestry'], env=env, cwd=root, check=False).returncode)"'''
 inputs = ["tools/src/narthex_repo/workflow_tasks.py"]
 cache = false
 tags = ["ci", "release", "git"]
 
 [tasks.workflow-release-clean-artifacts]
-command = "python -m narthex_repo.workflow_tasks release-clean-artifacts"
-env = { PYTHONPATH = "tools/src" }
+command = '''python -c "import os, subprocess, sys; from pathlib import Path; root = Path.cwd().resolve(); env = os.environ.copy(); env['PYTHONPATH'] = os.pathsep.join([p for p in [str(root / 'tools' / 'src'), env.get('PYTHONPATH', '')] if p]); raise SystemExit(subprocess.run([sys.executable, '-m', 'narthex_repo.workflow_tasks', 'release-clean-artifacts'], env=env, cwd=root, check=False).returncode)"'''
 inputs = ["tools/src/narthex_repo/workflow_tasks.py"]
 cache = false
 tags = ["ci", "release", "artifacts"]
 
 [tasks.workflow-release-stage-artifacts]
-command = "python -m narthex_repo.workflow_tasks release-stage-artifacts"
-env = { PYTHONPATH = "tools/src" }
+command = '''python -c "import os, subprocess, sys; from pathlib import Path; root = Path.cwd().resolve(); env = os.environ.copy(); env['PYTHONPATH'] = os.pathsep.join([p for p in [str(root / 'tools' / 'src'), env.get('PYTHONPATH', '')] if p]); raise SystemExit(subprocess.run([sys.executable, '-m', 'narthex_repo.workflow_tasks', 'release-stage-artifacts'], env=env, cwd=root, check=False).returncode)"'''
 inputs = ["tools/src/narthex_repo/workflow_tasks.py"]
 cache = false
 tags = ["ci", "release", "artifacts"]
 
 [tasks.workflow-release-create-github-release]
-command = "python -m narthex_repo.workflow_tasks release-create-github-release"
-env = { PYTHONPATH = "tools/src" }
+command = '''python -c "import os, subprocess, sys; from pathlib import Path; root = Path.cwd().resolve(); env = os.environ.copy(); env['PYTHONPATH'] = os.pathsep.join([p for p in [str(root / 'tools' / 'src'), env.get('PYTHONPATH', '')] if p]); raise SystemExit(subprocess.run([sys.executable, '-m', 'narthex_repo.workflow_tasks', 'release-create-github-release'], env=env, cwd=root, check=False).returncode)"'''
 inputs = ["tools/src/narthex_repo/workflow_tasks.py"]
 cache = false
 tags = ["ci", "release", "github"]
 
 [tasks.workflow-isolock-preflight]
-command = "python -m narthex_repo.workflow_tasks isolock-preflight"
-env = { PYTHONPATH = "tools/src" }
+command = '''python -c "import os, subprocess, sys; from pathlib import Path; root = Path.cwd().resolve(); env = os.environ.copy(); env['PYTHONPATH'] = os.pathsep.join([p for p in [str(root / 'tools' / 'src'), env.get('PYTHONPATH', '')] if p]); raise SystemExit(subprocess.run([sys.executable, '-m', 'narthex_repo.workflow_tasks', 'isolock-preflight'], env=env, cwd=root, check=False).returncode)"'''
 inputs = ["tools/src/narthex_repo/workflow_tasks.py", "isolock.toml"]
 cache = false
 tags = ["ci", "isolock", "publish"]
 
 [tasks.workflow-isolock-publish-payloads]
-command = "python -m narthex_repo.workflow_tasks isolock-publish-payloads"
-env = { PYTHONPATH = "tools/src" }
+command = '''python -c "import os, subprocess, sys; from pathlib import Path; root = Path.cwd().resolve(); env = os.environ.copy(); env['PYTHONPATH'] = os.pathsep.join([p for p in [str(root / 'tools' / 'src'), env.get('PYTHONPATH', '')] if p]); raise SystemExit(subprocess.run([sys.executable, '-m', 'narthex_repo.workflow_tasks', 'isolock-publish-payloads'], env=env, cwd=root, check=False).returncode)"'''
 inputs = ["tools/src/narthex_repo/workflow_tasks.py", "isolock.toml", "isolock.ingest.json"]
 cache = false
 tags = ["ci", "isolock", "publish"]
 
 [tasks.workflow-isolock-publish-profile]
-command = "python -m narthex_repo.workflow_tasks isolock-publish-profile"
-env = { PYTHONPATH = "tools/src" }
+command = '''python -c "import os, subprocess, sys; from pathlib import Path; root = Path.cwd().resolve(); env = os.environ.copy(); env['PYTHONPATH'] = os.pathsep.join([p for p in [str(root / 'tools' / 'src'), env.get('PYTHONPATH', '')] if p]); raise SystemExit(subprocess.run([sys.executable, '-m', 'narthex_repo.workflow_tasks', 'isolock-publish-profile'], env=env, cwd=root, check=False).returncode)"'''
 inputs = [
   "tools/src/narthex_repo/workflow_tasks.py",
   "isolock.toml",
