@@ -18,6 +18,7 @@ def test_the_checks_come_from_the_toml() -> None:
     # The audits have one home: security.yml. The gate carries neither.
     assert "security-audit" not in found
     assert "rust-audit" not in found
+    assert "conda-audit" not in found
 
 
 def test_check_is_not_one_of_its_own_checks() -> None:
