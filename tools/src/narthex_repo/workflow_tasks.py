@@ -34,32 +34,47 @@ def _run_quietly(command: list[str], *, cwd: Path = ROOT) -> subprocess.Complete
     return subprocess.run(command, cwd=cwd, check=False, capture_output=True, text=True)
 
 
+def _report(kind: str, message: str) -> None:
+    """Surface one line as a GitHub Actions annotation, so a failed step says why."""
+    if os.environ.get("GITHUB_ACTIONS"):
+        print(f"::{kind} title=workflow-python-compatibility::{message}", flush=True)
+
+
 def ci_python_compatibility() -> None:
     """Check the selected matrix interpreter, then run every repository test suite."""
-    expected = _required_env("EXPECTED_PYTHON").split(".")
-    if len(expected) != 2 or not all(part.isdecimal() for part in expected):
-        raise SystemExit(f"EXPECTED_PYTHON must be MAJOR.MINOR, found {'.'.join(expected)!r}")
-    expected_version = (int(expected[0]), int(expected[1]))
-    actual_version = sys.version_info[:2]
-    print(sys.version, flush=True)
-    if actual_version != expected_version:
-        raise SystemExit(f"Pixi selected Python {actual_version}, expected {expected_version}")
+    _report("notice", f"python {sys.version.split()[0]}, PYTHONPATH={os.environ.get('PYTHONPATH')}")
+    try:
+        expected = _required_env("EXPECTED_PYTHON").split(".")
+        if len(expected) != 2 or not all(part.isdecimal() for part in expected):
+            raise SystemExit(f"EXPECTED_PYTHON must be MAJOR.MINOR, found {'.'.join(expected)!r}")
+        expected_version = (int(expected[0]), int(expected[1]))
+        actual_version = sys.version_info[:2]
+        print(sys.version, flush=True)
+        if actual_version != expected_version:
+            raise SystemExit(f"Pixi selected Python {actual_version}, expected {expected_version}")
 
-    suites: list[tuple[str, Path, list[str]]] = [
-        ("runtime package tests", ROOT / "packages" / "narthex", ["-m", "pytest"]),
-        ("tools package tests", ROOT / "packages" / "narthex-tools", ["-m", "pytest"]),
-        ("invoice example tests", ROOT / "examples", ["-m", "pytest", "invoices"]),
-        ("wrapper example tests", ROOT / "examples", ["-m", "pytest", "wrapper"]),
-        (
-            "repository automation tests",
-            ROOT,
-            ["-m", "pytest", "tools/tests", "--ignore=tools/tests/test_isolock_storage.py"],
-        ),
-        ("local Isolock storage tests", ROOT, ["-m", "pytest", "tools/tests/test_isolock_storage.py"]),
-    ]
-    for name, working_directory, arguments in suites:
-        print(f"\n=== {name} ===", flush=True)
-        _run([sys.executable, *arguments], cwd=working_directory)
+        suites: list[tuple[str, Path, list[str]]] = [
+            ("runtime package tests", ROOT / "packages" / "narthex", ["-m", "pytest"]),
+            ("tools package tests", ROOT / "packages" / "narthex-tools", ["-m", "pytest"]),
+            ("invoice example tests", ROOT / "examples", ["-m", "pytest", "invoices"]),
+            ("wrapper example tests", ROOT / "examples", ["-m", "pytest", "wrapper"]),
+            (
+                "repository automation tests",
+                ROOT,
+                ["-m", "pytest", "tools/tests", "--ignore=tools/tests/test_isolock_storage.py"],
+            ),
+            ("local Isolock storage tests", ROOT, ["-m", "pytest", "tools/tests/test_isolock_storage.py"]),
+        ]
+        for name, working_directory, arguments in suites:
+            print(f"\n=== {name} ===", flush=True)
+            result = subprocess.run([sys.executable, *arguments], cwd=working_directory, check=False, text=True)
+            if result.returncode:
+                _report("error", f"{name} failed with exit code {result.returncode}")
+                raise SystemExit(result.returncode)
+    except SystemExit as exc:
+        if isinstance(exc.code, str):
+            _report("error", exc.code)
+        raise
 
 
 def release_check_ancestry() -> None:
