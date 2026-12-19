@@ -39,8 +39,10 @@ COVERAGE_OUTPUT = Path("coverage/rust/lcov.info")
 #: The coverage tool, pinned the way a lock pins a crate.
 CARGO_LLVM_COV_VERSION = "0.9.4"
 
-#: The dependency-contract checker, pinned the same way.
-CARGO_STRATA_VERSION = "0.7.1"
+#: The dependency-contract checker, pinned the same way. 0.5.2 is the newest
+#: version crates.io has: the README's CI example names 0.7.1, which was
+#: never published.
+CARGO_STRATA_VERSION = "0.5.2"
 
 
 def _annotate(leg: str, title: str, lines: list[str]) -> None:
