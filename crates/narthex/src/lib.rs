@@ -6,6 +6,10 @@
 //! is where the surface of its own grows.
 
 pub use narthex_core::*;
+// Empty until task-36 puts the macros there: a glob that brings in
+// nothing trips `unused_imports` under `-D warnings`, so the facade's
+// half of the contract carries an explicit allow until then.
+#[allow(unused_imports)]
 pub use narthex_macros::*;
 
 #[cfg(test)]
