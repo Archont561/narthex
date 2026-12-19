@@ -23,8 +23,17 @@ manifests = [{ path = "packages/narthex-tools/pyproject.toml", kind = "pyproject
 # distributions, Fumadocs site, and runnable examples each own project-scoped tasks in
 # their respective crossgrain.toml files. Static commands are
 # declared directly; Python helpers remain for dynamic logic.
+# The gate runs its checks through narthex_repo.check_gate, which walks
+# check-deps one task at a time and annotates each failure by name --
+# the raw step log is not readable from every consumer of this repository.
 [tasks.check]
+command = "python -c \"import pathlib, sys; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.check_gate import main; raise SystemExit(main())\""
+cache = false
+tags = ["check", "ci"]
+
+[tasks.check-deps]
 command = "python -c \"print('Repository checks complete')\""
+
 depends = [
   "repo-alint",
   "repo-format-check",
