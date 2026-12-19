@@ -13,7 +13,7 @@ from ..core.declarations.depends import Depends
 from ..core.declarations.field import Field
 from ..core.declarations.group import CommandGroup
 from ..core.errors import Conflict, UsageError
-from ..core.ports import Context
+from ..core.ports import Context, Plan
 from . import Scope, Settings, get_settings
 
 if TYPE_CHECKING:
@@ -71,6 +71,7 @@ def config_group() -> CommandGroup[Any]:
     @group.cmd("set")
     def set_setting(
         ctx: Context,
+        plan: Plan,
         assignment: str,
         settings: Settings[Any] = Depends(get_settings),
         *,
@@ -84,18 +85,18 @@ def config_group() -> CommandGroup[Any]:
         target = _target(settings, ctx.cwd, ctx.app.name, scope)
         data = settings.read(target) if target.is_file() else {}
         data[key] = settings.from_text(f, raw, key)
-        with ctx.dry_run() as plan:
+        with plan:
 
-            @plan.step("set {key} in {path}")
-            def write(key: str, path: str) -> None:
+            def write() -> None:
                 settings.write(target, {f.name: data[f.name] for f in settings.declarations() if f.name in data})
 
-            write(key, str(target))
+            plan.step(f"set {key} in {target}", write)
         return {"key": key, "value": settings.mask(f, data[key]), "file": str(target)}
 
     @group.cmd("init")
     def init_file(
         ctx: Context,
+        plan: Plan,
         settings: Settings[Any] = Depends(get_settings),
         *,
         scope: Scope = Field("local", help="Which file to create"),
@@ -106,16 +107,15 @@ def config_group() -> CommandGroup[Any]:
         if target.exists() and not force:
             raise Conflict(f"{target} already exists", hint="pass --force to overwrite it")
         values, _ = settings.merge(app_name=ctx.app.name, env=ctx.env, cwd=ctx.cwd, overrides=ctx.overrides)
-        with ctx.dry_run() as plan:
+        with plan:
 
-            @plan.step("write {path}")
-            def write(path: str) -> None:
+            def write() -> None:
                 settings.write(
                     target,
                     {f.name: ("" if f.secret and isinstance(values[f.name], str) else values[f.name]) for f in settings.declarations()},
                 )
 
-            write(str(target))
+            plan.step(f"write {target}", write)
         return {"file": str(target), "settings": len(values)}
 
     return group

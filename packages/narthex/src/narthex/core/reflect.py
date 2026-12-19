@@ -107,6 +107,18 @@ def is_context(ann: Any) -> bool:
     return isinstance(ann, type) and getattr(ann, "__narthex_context__", False) is True
 
 
+def is_plan(ann: Any) -> bool:
+    """True for an annotation that asks for the invocation's plan: the class or a subscript of it.
+
+    The plan class marks itself with ``__narthex_plan__``; core reads the
+    mark and never imports the class.
+    """
+    origin = get_origin(ann)
+    if origin is not None:
+        ann = origin
+    return isinstance(ann, type) and getattr(ann, "__narthex_plan__", False) is True
+
+
 def shape_key(shape: Any) -> Any:
     """The registry key of a renderer shape: the class itself, ``("seq", item)`` or ``("map", key, value)``."""
     origin = get_origin(shape)

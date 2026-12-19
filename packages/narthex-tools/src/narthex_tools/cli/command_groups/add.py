@@ -8,7 +8,7 @@ from narthex import CommandGroup
 from narthex.core.declarations.depends import Depends
 from narthex.core.declarations.field import Argument, Option
 from narthex.core.errors import Conflict
-from narthex.runtime.context import AppContext
+from narthex.runtime.context import AppContext, Plan
 from narthex_tools.cli.contracts.ports import ScaffoldPort
 from narthex_tools.cli.services.scaffold import get_scaffold
 
@@ -18,6 +18,7 @@ group: CommandGroup[Any] = CommandGroup("add")
 @group.cmd("add")
 def handle_add(
     ctx: AppContext[Any],
+    plan: Plan,
     path: Annotated[str, Argument(help="The command to add, as the words that type it: users/search")],
     scaffold: ScaffoldPort = Depends(get_scaffold),
     *,
@@ -31,18 +32,17 @@ def handle_add(
     module is written where the registration will find it.
     """
     import_name = package or _package_under(ctx.cwd)
-    plan = scaffold.plan_command(path, root=ctx.cwd, package=import_name)
-    if plan.exists and not force:
-        raise Conflict(f"{plan.root / plan.relative} already exists", hint="pass --force to overwrite it")
-    with ctx.dry_run() as plan_steps:
+    module = scaffold.plan_command(path, root=ctx.cwd, package=import_name)
+    if module.exists and not force:
+        raise Conflict(f"{module.root / module.relative} already exists", hint="pass --force to overwrite it")
+    with plan:
 
-        @plan_steps.step("write {relative}")
-        def write(relative: str) -> None:
-            scaffold.write_command(plan)
+        def write() -> None:
+            scaffold.write_command(module)
 
-        write(str(plan.relative))
+        plan.step(f"write {module.relative}", write)
     if not ctx.dry:
-        ctx.console.print(f"wrote {plan.root / plan.relative}")
+        ctx.console.print(f"wrote {module.root / module.relative}")
 
 
 def _package_under(root: object) -> str:

@@ -102,7 +102,7 @@ invoice to take an id from.
 | File | What it shows |
 |---|---|
 | `invoice/store.py` | A data shape, the states it moves through, and errors that are *data*: `NotFound` is exit 4, `Conflict` is 5 |
-| `invoice/cli.py` | The app: `@app.cmd`, `Depends`, `ctx.dry_run()`, a custom-text renderer and a template-calling renderer, a before hook and an after hook, a `Secret` |
+| `invoice/cli.py` | The app: `@app.cmd`, `Depends`, `plan: Plan`, a custom-text renderer and a template-calling renderer, a before hook and an after hook, a `Secret` |
 | `invoice/templates/summary.txt.j2` | A template of the app's own, found because `App(templates=...)` names the directory |
 | `tests/test_invoice.py` | What a reader would write first: twelve assertions, no knowledge of the framework's insides |
 
@@ -118,8 +118,9 @@ why `report | cut -f3` works with no work from the app at all.
 **An app's renderer wins.** `list` is drawn by `invoice_text`, which is exactly as
 wide as it looks, on any stream. The framework lays out what the app did not.
 
-**A write is a plan step.** `new`, `send` and `pay` put the write inside
-`ctx.dry_run()`, so `--dry-run` runs the reporting and skips the writing.
+**A write is a plan step.** `new`, `send` and `pay` take `plan: Plan` and put
+the write inside `with plan:`, so `--dry-run` runs the reporting and skips the
+writing.
 
 ## Its tests
 

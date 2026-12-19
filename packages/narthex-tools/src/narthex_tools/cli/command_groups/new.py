@@ -8,7 +8,7 @@ from narthex import CommandGroup
 from narthex.core.declarations.depends import Depends
 from narthex.core.declarations.field import Argument, Option
 from narthex.core.errors import Conflict
-from narthex.runtime.context import AppContext
+from narthex.runtime.context import AppContext, Plan
 from narthex_tools.cli.contracts.ports import ScaffoldPort
 from narthex_tools.cli.services.scaffold import get_scaffold
 
@@ -18,6 +18,7 @@ group: CommandGroup[Any] = CommandGroup("new")
 @group.cmd("new")
 def handle_new(
     ctx: AppContext[Any],
+    plan: Plan,
     name: Annotated[str, Argument()],
     scaffold: ScaffoldPort = Depends(get_scaffold),
     *,
@@ -35,13 +36,12 @@ def handle_new(
     existing = tool.existing
     if existing and not force:
         raise Conflict(f"{tool.root / existing[0]} already exists", hint="pass --force to overwrite it")
-    with ctx.dry_run() as plan:
+    with plan:
 
-        @plan.step("write {count} file(s) under {directory}")
-        def write(count: int, directory: str) -> None:
+        def write() -> None:
             scaffold.write(tool)
 
-        write(len(tool.files), str(tool.root))
+        plan.step(f"write {len(tool.files)} file(s) under {tool.root}", write)
     if not ctx.dry:
         ctx.console.print(f"wrote {len(tool.files)} files under {tool.root}")
         ctx.console.print(f"  cd {tool.directory} && pip install -e .")

@@ -233,13 +233,15 @@ Anything else is a bug in the app: exit 1, and `--debug` adds the traceback.
 
 ## 4. A dry run, for free (2 minutes)
 
-`add` writes a file. Wrapping the write in `ctx.dry_run()` makes `--dry-run` work
-with no extra code:
+`add` writes a file. Giving the command the plan and putting the write inside
+`with plan:` makes `--dry-run` work with no extra machinery — `ctx.dry_run()`
+opens the same block and is kept as an alias:
 
 ```python
 @app.cmd
 def add(
     ctx: AppContext[Any],
+    plan: Plan,
     title: str = Argument(help="What there is to do."),
     *,
     path: Path = Option(DEFAULT_FILE, env="TODOBOX_FILE", help="The file to write."),
@@ -248,13 +250,12 @@ def add(
     items = read(path)
     items.append({"id": len(items) + 1, "title": title, "done": False})
 
-    with ctx.dry_run() as plan:
+    with plan:
 
-        @plan.step("write {n} item(s) to {path}")
-        def save(n: int, path: Path) -> None:
+        def save(path: Path, items: list[dict[str, Any]]) -> None:
             write(path, items)
 
-        save(len(items), path)
+        plan.step(f"write {len(items)} item(s) to {path}", save, path, items)
     return None if ctx.dry else items[-1]
 ```
 

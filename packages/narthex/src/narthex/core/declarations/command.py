@@ -15,7 +15,7 @@ import inspect
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
-from ..reflect import base, choices_of, is_context, is_sequence, is_stream, item_type, type_name
+from ..reflect import base, choices_of, is_context, is_plan, is_sequence, is_stream, item_type, type_name
 from ..secret import is_secret_field, redacted
 from ..vocabulary import GLOBAL_ALIASES, GLOBAL_SWITCHES, GLOBAL_VALUE_FLAGS, flag_name, kebab
 from .base import Declaration, Shape, plain
@@ -116,10 +116,18 @@ class Dependency(Declaration):
 
     kind = "dependency"
 
-    def __init__(self, fn: Callable[..., Any], *, use_cache: bool = True, is_ctx: Callable[[Any], bool] = is_context) -> None:
+    def __init__(
+        self,
+        fn: Callable[..., Any],
+        *,
+        use_cache: bool = True,
+        is_ctx: Callable[[Any], bool] = is_context,
+        is_plan: Callable[[Any], bool] = is_plan,
+    ) -> None:
         super().__init__(fn)
         self.use_cache = use_cache
         self._is_ctx = is_ctx
+        self._is_plan = is_plan
 
     def problems(self) -> list[Problem]:
         """What stops this dependency from being declared."""
@@ -136,7 +144,7 @@ class Dependency(Declaration):
         for param in signature.parameters.values():
             if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
                 problems.append(self.problem(f"dependency {self.name}: *{param.name} and **{param.name} are not supported"))
-            elif param.default is inspect.Parameter.empty and not self._is_ctx(hints.get(param.name)):
+            elif param.default is inspect.Parameter.empty and not self._is_ctx(hints.get(param.name)) and not self._is_plan(hints.get(param.name)):
                 problems.append(
                     self.problem(
                         f"dependency {self.name}: parameter {param.name!r} has no default; "
@@ -151,7 +159,7 @@ class Dependency(Declaration):
         if signature is None:
             return ()
         return tuple(
-            Dependency(param.default.dependency, use_cache=param.default.use_cache, is_ctx=self._is_ctx)
+            Dependency(param.default.dependency, use_cache=param.default.use_cache, is_ctx=self._is_ctx, is_plan=self._is_plan)
             for param in signature.parameters.values()
             if isinstance(param.default, Depends)
         )
@@ -161,12 +169,12 @@ class Dependency(Declaration):
         return {"use_cache": self.use_cache}
 
 
-SlotKind = Literal["input", "depends", "ctx"]
+SlotKind = Literal["input", "depends", "ctx", "plan"]
 
 
 @dataclass(frozen=True)
 class Slot:
-    """One parameter of the handler: an input, a dependency or the context."""
+    """One parameter of the handler: an input, a dependency, the context or the plan."""
 
     name: str
     kind: SlotKind
@@ -176,7 +184,7 @@ class Slot:
 
 
 class Command(Declaration):
-    """One ``@group.cmd`` function: its inputs, its dependencies, its context slot and what it returns.
+    """One ``@group.cmd`` function: its inputs, its dependencies, its context and plan slots and what it returns.
 
     The signature is reflected once, here. Whatever is wrong with it is in
     ``problems()`` and the command has no slots; what is right is in ``slots``,
@@ -193,6 +201,7 @@ class Command(Declaration):
         mcp: bool | None = None,
         builtin: bool = False,
         is_ctx: Callable[[Any], bool] = is_context,
+        is_plan: Callable[[Any], bool] = is_plan,
         own: bool = False,
     ) -> None:
         super().__init__(fn, name=name or kebab(getattr(fn, "__name__", "command")))
@@ -200,6 +209,7 @@ class Command(Declaration):
         self.builtin = builtin
         self.own = own
         self._is_ctx = is_ctx
+        self._is_plan = is_plan
         summary, _, description = (inspect.getdoc(fn) or "").partition("\n")
         self.summary = summary.strip()
         self.description = description.strip()
@@ -271,6 +281,9 @@ class Command(Declaration):
                 continue
             if self._is_ctx(ann):
                 slots.append(Slot(p.name, "ctx", positional_only))
+                continue
+            if self._is_plan(ann):
+                slots.append(Slot(p.name, "plan", positional_only))
                 continue
             slot = self._input_slot(p, ann, positional_only, flags, problems)
             if slot is not None:

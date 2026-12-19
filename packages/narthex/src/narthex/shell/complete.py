@@ -19,9 +19,10 @@ from __future__ import annotations
 import inspect
 from typing import TYPE_CHECKING, Any, cast
 
-from ..core.reflect import hints_of, instance_of, is_context, is_path
+from ..core.reflect import hints_of, instance_of, is_context, is_path, is_plan
 from ..core.vocabulary import GLOBAL_HELP
 from ..runtime.argv import cursor, options_in
+from ..runtime.context import Plan
 from ..runtime.invocation import new_invocation
 from .kinds import ShellKind
 from .models import FILE, NONE, Completion
@@ -103,9 +104,15 @@ def _offered(param: Input, prefix: str, *, context: Callable[[], AppContext[Any]
     args: list[Any] = []
     kwargs: dict[str, Any] = {}
     typed = False
+    ctx_value: AppContext[Any] | None = None
     for item in parameters:
         if is_context(hints.get(item.name)):
-            value: Any = context()
+            ctx_value = context()
+            value: Any = ctx_value
+        elif is_plan(hints.get(item.name)):
+            if ctx_value is None:
+                ctx_value = context()
+            value = Plan(ctx_value)
         elif not typed:
             value = prefix
             typed = True

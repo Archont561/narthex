@@ -124,19 +124,20 @@ that returned one would print the tool's output and then a report about it.
 
 ## A dry run that runs nothing
 
-```python
-with ctx.dry_run() as plan:
+`run` takes the plan by annotation (`plan: Plan`) and opens it:
 
-    @plan.step("run {shown}")
-    def step(shown: str) -> Ran:
+```python
+with plan:
+
+    def step() -> Ran:
         return run_tool(executable, args, out=out, err=err, stdin=stdin)
 
-    ran = step(shown)
+    ran = plan.step(f"run {shown}", step)
 ```
 
-In a real run, `step` is `run_tool`. In a dry run its body is never called: the text
-is filled in from the call and the call returns `None`. The tool is where the side
-effects are, so a dry run of a wrapper must not start it.
+In a real run, `step` runs `run_tool`. In a dry run its body is never called: the
+text was already formatted at the call, and the call returns `None`. The tool is
+where the side effects are, so a dry run of a wrapper must not start it.
 
 ```console
 $ dockerish --dry-run run ps -a

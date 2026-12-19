@@ -51,7 +51,7 @@ from .core.declarations.group import CommandGroup
 from .core.errors import Conflict, NarthexError, NotFound, OutputError, Refused, StartupError, UsageError
 from .core.origin import Origin
 from .core.secret import Secret
-from .runtime.context import AppContext, get_host
+from .runtime.context import AppContext, Plan, get_host
 from .settings import Settings, get_settings
 from .shell import Shell, ShellKind, get_shell
 
@@ -95,6 +95,7 @@ __all__ = [
     "Origin",
     "Outcome",
     "OutputError",
+    "Plan",
     "Refused",
     "Secret",
     "Settings",

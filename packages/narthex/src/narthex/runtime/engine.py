@@ -185,7 +185,7 @@ async def run_command(
         return Result(exit_code_of(exc), [], options, exc)
     ctx = inv.ctx
     host.configure(no_input=options.no_input, no_color=options.no_color)
-    resolver = Resolver(ctx=ctx, overrides=root.dependency_overrides)
+    resolver = Resolver(ctx=ctx, plan=inv.plan, overrides=root.dependency_overrides)
     error: BaseException | None = None
     try:
         known = {param.name for param in command.inputs}
@@ -195,13 +195,13 @@ async def run_command(
         if root.settings is not None:
             inv.settings = root.settings.load(app_name=root.name, env=env, cwd=cwd, overrides=options.overrides)
         for hook in node.before:
-            await hook.call(ctx=ctx)
+            await hook.call(ctx=ctx, plan=inv.plan)
         values = await _complete(inv, command, given, resolver)
         for slot in command.slots:
             if slot.kind == "depends" and slot.dependency is not None:
                 values[slot.name] = await resolver.resolve(slot.dependency.fn, use_cache=slot.dependency.use_cache)
-            elif slot.kind == "ctx":
-                values[slot.name] = ctx
+            elif slot.kind in ("ctx", "plan"):
+                values[slot.name] = ctx if slot.kind == "ctx" else inv.plan
         args, kwargs = call_arguments(command, values)
         result = command.fn(*args, **kwargs)
         if inspect.isawaitable(result):
@@ -213,7 +213,7 @@ async def run_command(
     outcome = Outcome(exit_code_of(error) if error is not None else 0, inv.records, error)
     for hook in node.after:
         try:
-            await hook.call(ctx=ctx, outcome=outcome)
+            await hook.call(ctx=ctx, plan=inv.plan, outcome=outcome)
         except BaseException as exc:
             if error is None:
                 error = exc

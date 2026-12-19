@@ -26,12 +26,39 @@ class Application(Protocol):
 
 
 class Plan(Protocol):
-    """What ``ctx.dry_run()`` yields: the steps a command declares under it."""
+    """What the invocation's plan is: the steps a command declares, and the block that emits them.
+
+    The mark is what ``is_plan`` reads, so that the core never imports the
+    plan class. A handler, dependency or hook asks for it by annotation, the
+    same way it asks for the context.
+    """
+
+    __narthex_plan__: ClassVar[bool] = True
 
     steps: list[str]
 
-    def step(self, text: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-        """The decorator that declares ``text`` as one step of the plan."""
+    def step(self, text: str, fn: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
+        """Run ``fn`` and return its result; in a dry run record ``text`` and return ``None``."""
+        ...
+
+    async def astep(self, text: str, fn: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
+        """Await ``fn`` and return its result; in a dry run record ``text`` and return ``None``."""
+        ...
+
+    def __enter__(self) -> Plan:
+        """Open the plan region; the outermost exit in a dry run emits the steps."""
+        ...
+
+    def __exit__(self, *exc: object) -> None:
+        """Close the plan region; the outermost exit in a dry run emits the steps."""
+        ...
+
+    async def __aenter__(self) -> Plan:
+        """Open the plan region from an ``async`` body."""
+        ...
+
+    async def __aexit__(self, *exc: object) -> None:
+        """Close the plan region from an ``async`` body."""
         ...
 
 

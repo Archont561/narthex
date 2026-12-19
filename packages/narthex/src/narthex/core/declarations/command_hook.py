@@ -17,7 +17,7 @@ import dataclasses
 import inspect
 from typing import TYPE_CHECKING, Any, Literal, get_origin
 
-from ..reflect import is_context
+from ..reflect import is_context, is_plan
 from .base import Declaration
 
 if TYPE_CHECKING:
@@ -55,10 +55,18 @@ class CommandHook(Declaration):
 
     kind = "hook"
 
-    def __init__(self, fn: Callable[..., Any], *, when: HookKind, is_ctx: Callable[[Any], bool] = is_context) -> None:
+    def __init__(
+        self,
+        fn: Callable[..., Any],
+        *,
+        when: HookKind,
+        is_ctx: Callable[[Any], bool] = is_context,
+        is_plan: Callable[[Any], bool] = is_plan,
+    ) -> None:
         super().__init__(fn)
         self.when = when
         self._is_ctx = is_ctx
+        self._is_plan = is_plan
 
     def problems(self) -> list[Problem]:
         """What stops this hook from being declared."""
@@ -68,13 +76,13 @@ class CommandHook(Declaration):
         if signature is None:
             return [self.problem(f"{self.when} hook {self.name}: cannot read its signature ({self.signature_error})")]
         hints = self.hints or {}
-        takes = "the context and the outcome" if self.when == "after" else "the context"
+        takes = "the context, the plan and the outcome" if self.when == "after" else "the context or the plan"
         problems: list[Problem] = []
         for param in signature.parameters.values():
             ann = hints.get(param.name)
             if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
                 problems.append(self.problem(f"{self.when} hook {self.name}: *{param.name} and **{param.name} are not supported"))
-            elif param.default is not inspect.Parameter.empty or self._is_ctx(ann):
+            elif param.default is not inspect.Parameter.empty or self._is_ctx(ann) or self._is_plan(ann):
                 continue
             elif is_outcome(ann):
                 if self.when == "before":
@@ -96,7 +104,7 @@ class CommandHook(Declaration):
         """Declare this hook under ``group``."""
         group.declarations.hooks.append(self)
 
-    async def call(self, *, ctx: Any, outcome: Outcome | None = None) -> None:
+    async def call(self, *, ctx: Any, plan: Any = None, outcome: Outcome | None = None) -> None:
         """Call the hook with the arguments its signature asks for; an async hook is awaited."""
         hints = self.hints or {}
         kwargs: dict[str, Any] = {}
@@ -105,6 +113,8 @@ class CommandHook(Declaration):
                 ann = hints.get(param.name)
                 if self._is_ctx(ann):
                     kwargs[param.name] = ctx
+                elif self._is_plan(ann):
+                    kwargs[param.name] = plan
                 elif outcome is not None and is_outcome(ann):
                     kwargs[param.name] = outcome
         result = self.fn(**kwargs)

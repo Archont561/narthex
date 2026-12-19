@@ -22,7 +22,7 @@ import os
 import sys
 from typing import IO, Any
 
-from narthex import App, AppContext, Argument, Depends, Option, get_host
+from narthex import App, AppContext, Argument, Depends, Option, Plan, get_host
 from narthex.runtime.ports import Host  # noqa: TC001  # Depends(get_streams) resolves this annotation at runtime
 
 from .tool import Ran, exit_like, find, run_tool
@@ -59,6 +59,7 @@ def get_streams(host: Host = Depends(get_host)) -> tuple[IO[str] | None, IO[str]
 @app.cmd
 def run(
     ctx: AppContext[Any],
+    plan: Plan,
     args: list[str] = Argument(help="Every word after this one, passed to the tool unchanged."),
     *,
     tool: str = Depends(get_tool),
@@ -75,13 +76,12 @@ def run(
     shown = " ".join([tool, *args]).rstrip()
     out, err, stdin = streams
 
-    with ctx.dry_run() as plan:
+    with plan:
 
-        @plan.step("run {shown}")
-        def step(shown: str) -> Ran:
+        def step() -> Ran:
             return run_tool(executable, args, out=out, err=err, stdin=stdin)
 
-        ran = step(shown)
+        ran = plan.step(f"run {shown}", step)
 
     if ran is None:  # a dry run: the block has said "would run ..." and nothing ran
         return
