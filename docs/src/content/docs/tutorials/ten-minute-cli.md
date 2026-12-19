@@ -234,8 +234,7 @@ Anything else is a bug in the app: exit 1, and `--debug` adds the traceback.
 ## 4. A dry run, for free (2 minutes)
 
 `add` writes a file. Giving the command the plan and putting the write inside
-`with plan:` makes `--dry-run` work with no extra machinery — `ctx.dry_run()`
-opens the same block and is kept as an alias:
+`with plan:` makes `--dry-run` work with no extra machinery:
 
 ```python
 @app.cmd

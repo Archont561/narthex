@@ -130,3 +130,9 @@ contracts 4/2/1 KEPT; alint 85/85; rumdl; vale 0 errors; `taplo`; `docs_render
 were touched and fixed on the way: the engine's try lost two lines to a
 combined `ctx`/`plan` slot branch, and the duplicate `plan` property (mine,
 beside the original) came out — AppContext is back at 30 methods.
+
+**Follow-up (2026-12-19):** the alias itself was removed afterwards —
+`ctx.dry_run()` and its `ports.Context` entry are gone, `with plan:` is the
+only way to open the region, and `ctx.dry` stays as the question it answers.
+The tutorial-coverage word in `test_docs` moved from `dry_run` to `--dry-run`
+with it, and the python-api pages were regenerated (`Plan` included).

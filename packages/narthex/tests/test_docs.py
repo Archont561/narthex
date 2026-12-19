@@ -84,7 +84,7 @@ class TestTheTutorial:
 
     def test_it_covers_the_nine_areas_of_the_criterion(self) -> None:
         text = TUTORIAL.read_text(encoding="utf-8")
-        for word in ("App", "Argument", "Option", "Depends", "Secret", "dry_run", "run("):
+        for word in ("App", "Argument", "Option", "Depends", "Secret", "--dry-run", "run("):
             assert word in text, word
 
 

@@ -218,7 +218,7 @@ itself.
 | Flag | Kind | Effect |
 |---|---|---|
 | `--json` | switch | one JSON document per record, and JSON for help and errors |
-| `--dry-run` | switch | `ctx.dry_run()` marks a plan instead of doing it |
+| `--dry-run` | switch | the plan records its steps instead of doing them |
 | `--no-input` | switch | a prompt is never shown; a missing value is a usage error |
 | `--yes`, `-y` | switch | every confirmation is answered yes |
 | `--debug` | switch | tracebacks are shown, not the error tree |
