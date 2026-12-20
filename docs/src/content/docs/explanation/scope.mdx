@@ -1,13 +1,13 @@
 ---
 title: Scope and prototype status
-description: What Narthex supports today—and what it deliberately does not promise.
+description: What Narthex supports today—and what it does not promise.
 ---
 
 Narthex is a Python-only prototype for building terminal command-line applications. An app may also opt in to an MCP surface for agents. The package supports Python 3.11 and newer.
 
 ## Supported surfaces
 
-- **Command line:** declared Python functions become commands, with help and typed inputs.
+- **Command line:** declared Python functions become commands that carry help and typed inputs.
 - **Structured output:** handlers return records a terminal renders or JSON carries.
 - **MCP:** attach `Agent` to an app and expose selected commands to an MCP client over stdio.
 
