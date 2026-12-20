@@ -23,8 +23,11 @@ indexmap = { version = "2", features = ["serde"] }
 # Failures carry their kind and message across the Host SPI (task-34).
 thiserror = "2"
 # The workspace's own crates: members depend on each other with
-# `{ workspace = true }` and never a relative path.
-narthex-core = { path = "crates/narthex-core" }
-narthex-macros = { path = "crates/narthex-macros" }
-narthex = { path = "crates/narthex" }
-narthex-py = { path = "crates/narthex-py" }
+# `{ workspace = true }` and never a relative path. The version travels with
+# the path: locally the path wins, a published crate carries the version
+# crates.io requires, and cargo-deny sees a requirement instead of a
+# wildcard (deny.toml's bans).
+narthex-core = { version = "0.2.0", path = "crates/narthex-core" }
+narthex-macros = { version = "0.2.0", path = "crates/narthex-macros" }
+narthex = { version = "0.2.0", path = "crates/narthex" }
+narthex-py = { version = "0.2.0", path = "crates/narthex-py" }
