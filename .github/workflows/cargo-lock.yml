@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   lock:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     # contents: write is the write-back: committing Cargo.lock to the reviewed
     # branch. Read-only stays the workflow default; the grant is per job.
