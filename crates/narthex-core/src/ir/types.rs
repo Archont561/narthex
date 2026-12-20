@@ -53,7 +53,10 @@ pub enum TypeExpr {
     /// `str | None`: a value of any member.
     Union(Vec<TypeExpr>),
     /// `list[str]`, `dict[str, int]`, `AsyncIterator[str]`: a head and its arguments.
-    Generic { name: String, args: Vec<TypeExpr> },
+    Generic {
+        name: String,
+        args: Vec<TypeExpr>,
+    },
     /// `Literal['a', 'b']`: exactly one of these values.
     Literal(Vec<Value>),
     /// A named type -- an enum, a dataclass, a registered class. Its text carries no
