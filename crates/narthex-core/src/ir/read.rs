@@ -259,15 +259,7 @@ fn hook(value: Value, at: &JsonPath) -> Result<Hook, ReadError> {
         &map,
         at,
         &[
-            "kind",
-            "name",
-            "module",
-            "qualname",
-            "file",
-            "line",
-            "source",
-            "returns",
-            "when",
+            "kind", "name", "module", "qualname", "file", "line", "source", "returns", "when",
         ],
     )?;
     Ok(Hook {
@@ -289,14 +281,7 @@ fn renderer(value: Value, at: &JsonPath) -> Result<Renderer, ReadError> {
         &map,
         at,
         &[
-            "kind",
-            "name",
-            "module",
-            "qualname",
-            "file",
-            "line",
-            "source",
-            "returns",
+            "kind", "name", "module", "qualname", "file", "line", "source", "returns",
         ],
     )?;
     Ok(Renderer {
