@@ -39,3 +39,11 @@ may_depend_on = ["core"]
 # pyo3 is the binding (decision-28); the pair below is the Tokio ↔ asyncio
 # bridge of task-39 (doc-13, doc-32 §6).
 external_allow = ["pyo3", "pyo3-async-runtimes", "tokio"]
+
+[[layer]]
+name = "tools"
+crates = ["narthex-tools"]
+may_depend_on = ["runtime"]
+# The binary consumer (task-68): narthex-tools -> narthex -> core, never
+# reversed (task-67 AC#3) and never around the metacrate.
+external_allow = []
