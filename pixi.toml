@@ -48,7 +48,7 @@ pyyaml = ">=6,<7"
 # Generated-client conformance compiles and runs each non-Python target with its
 # real tools. These conda-forge packages provision TypeScript, Node, and Rust in the
 # `py` environment; tests skip only outside Pixi and fail if a Pixi tool is missing.
-typescript = ">=5.4,<6"
+typescript = ">=7,<8"
 nodejs = ">=20,<21"
 rust = ">=1.85,<2"
 packaging = ">=24,<27"
