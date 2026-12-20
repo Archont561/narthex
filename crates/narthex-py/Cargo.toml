@@ -26,3 +26,8 @@ extension-module = ["pyo3/extension-module"]
 [dependencies]
 narthex-core = { workspace = true }
 pyo3 = { workspace = true, features = ["abi3-py311"] }
+# The Tokio ↔ asyncio bridge (task-39, doc-13, doc-32 §2): into_future and
+# future_into_py with every future drained before exit. `tokio-runtime` is
+# the feature that names tokio on this edge.
+pyo3-async-runtimes = { workspace = true, features = ["tokio-runtime"] }
+tokio = { workspace = true }

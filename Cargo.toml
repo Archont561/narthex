@@ -22,6 +22,32 @@ serde_json = { version = "1", features = ["preserve_order"] }
 indexmap = { version = "2", features = ["serde"] }
 # Failures carry their kind and message across the Host SPI (task-34).
 thiserror = "2"
+# --- doc-32 §6's shortlist, entered through the airlock: Cargo.lock via the
+# cargo-lock workflow, deny.toml and strata.toml reviewed here, Renovate's
+# cargo group afterwards. The WHY of each crate is doc-32 §2's. ---
+
+# Settings files: parse-only, so a value's span reports the error at the
+# line it was written on, the way tomllib names the key (doc-31 §3).
+toml_edit = { version = "0.25", default-features = false, features = ["parse"] }
+# Help and error width (task-32): terminal_size beside std::io::IsTerminal,
+# never hand-rolled ioctls (doc-32 §2).
+terminal_size = { version = "0.4" }
+# The MCP server loop (doc-32 §2): the wire protocol is specification, not
+# invention. narthex-core's `mcp` feature gates it; clifacet locks 3.11
+# behind green CI with this feature set.
+rmcp = { version = "3", default-features = false, features = ["server", "transport-io"] }
+# The Tokio ↔ asyncio bridge (task-39, doc-13): every future drained before
+# exit, nothing blocking the GIL (doc-32 §2).
+pyo3-async-runtimes = { version = "0.30" }
+# tokio enters with defaults off and `rt` only -- the pluggable-executor
+# pattern (doc-32 §2).
+tokio = { version = "1", default-features = false, features = ["rt"] }
+# Test-only, one per crate: compile-fail fixtures (task-36 AC#3), the
+# narthex binary's tests (task-68), grammar properties (task-31, doc-18) --
+# doc-32 §2 records the evidence per crate.
+trybuild = { version = "1" }
+assert_cmd = { version = "2" }
+proptest = { version = "1" }
 # The workspace's own crates: members depend on each other with
 # `{ workspace = true }` and never a relative path. The version travels with
 # the path: locally the path wins, a published crate carries the version

@@ -11,3 +11,7 @@ rust-version.workspace = true
 
 [lib]
 proc-macro = true
+
+[dev-dependencies]
+# Compile-fail fixtures for the attribute macros (task-36 AC#3, doc-32 §2).
+trybuild = { workspace = true }
