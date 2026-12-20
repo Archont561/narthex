@@ -20,11 +20,11 @@ def greet(
     return f"{greeting}, {name}!"
 ```
 
-- `Argument` is supplied by position: `greet Ada`.
-- `Option` is supplied by a flag: `greet Ada --greeting Welcome`.
-- `Field` declares a setting on a settings model, rather than a parameter on one command.
-- `Depends` asks Narthex to provide an application service or dependency to the handler — a function, or a class constructed for the invocation; it is not user input.
+- `Argument` arrives by position: `greet Ada`.
+- `Option` arrives with a flag: `greet Ada --greeting Welcome`.
+- `Field` declares a setting on a settings model, instead of a parameter on one command.
+- `Depends` asks Narthex to provide an application service or dependency to the handler — a function, or a class constructed for the invocation; neither is user input.
 
-Annotations drive conversion. `Option` and `Argument` can also declare defaults, environment variables, prompts, validators, and secret handling. A positional `Argument` cannot be made optional with a default; use an `Option` for an optional value.
+Annotations drive conversion. `Option` and `Argument` can also declare defaults, environment variables, prompts, validators, and secret handling. You cannot make a positional `Argument` optional with a default; use an `Option` for an optional value.
 
 See [Inputs in the API reference](../reference/api-reference.md#inputs) for the complete rules and supported declarations.
