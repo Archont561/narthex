@@ -9,6 +9,10 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
+# The PyO3 extension module ships inside the Python wheel maturin builds,
+# never on crates.io -- and a crate crates.io would accept is a crate
+# cargo-deny holds to version-carrying dependencies (deny.toml's bans).
+publish = false
 
 [lib]
 name = "narthex_native"
