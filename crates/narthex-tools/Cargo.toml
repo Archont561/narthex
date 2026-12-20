@@ -1,0 +1,30 @@
+# The `narthex` binary crate (task-68): it mirrors packages/narthex-tools --
+# the Python distribution ships the `narthex` console script, this crate
+# ships `[[bin]] name = "narthex"`, so `cargo install narthex-tools` claims
+# the same command in the second ecosystem (task-45's name-claiming extends
+# here).
+#
+# Written as a consumer of the public `narthex` surface -- the dogfood that
+# catches an awkward API before anything reaches crates.io, and TASK-38's
+# "Rust example app passes the unmodified suite" as a living instance.
+# `publish = false` until the launcher (TASK-42) and the publish story
+# settle; one line flips it.
+[package]
+name = "narthex-tools"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+# Never on crates.io before the publish story settles (see above).
+publish = false
+
+[[bin]]
+name = "narthex"
+path = "src/main.rs"
+
+[dependencies]
+# `features = ["cli"]` joins this edge the moment TASK-67 introduces the
+# feature; until then the dependency alone is the seam (TASK-68 AC#1's
+# "narthex and nothing else from the workspace").
+narthex = { workspace = true }
