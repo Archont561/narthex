@@ -1,13 +1,15 @@
 name: security
 
-# Weekly advisory sweep over all three ecosystems this repository locks:
+# Weekly supply-chain sweep over everything this repository locks:
 # pip-audit over the Python environment, cargo-audit over the committed
-# Cargo.lock, and the grype conda sweep over the synthesized conda-meta
-# inventory (the non-Python libraries neither of the other two sees).
-# All three audits live here and nowhere else: the gate deliberately
-# carries no advisory check, so a pull request never goes red for a
-# database entry it did not introduce -- this sweep is the single place
-# vulnerabilities surface.
+# Cargo.lock, the grype conda sweep over the synthesized conda-meta
+# inventory (the non-Python libraries neither of the other two sees), and
+# cargo-deny over the workspace's dependency policy (deny.toml: licenses,
+# bans, sources -- never advisories, which cargo-audit's are).
+# All four live here and nowhere else: the gate deliberately carries no
+# advisory or policy check, so a pull request never goes red for an
+# upstream change it did not introduce -- this sweep is the single place
+# vulnerabilities and dependency-policy findings surface.
 # Scheduled workflows run from the default branch; dispatch runs it on demand.
 on:
   schedule:
@@ -24,7 +26,9 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Two cargo tools are installed on first use (cargo-audit, cargo-deny);
+    # the compile is most of the budget beyond the three sweeps.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.11.4
@@ -34,5 +38,7 @@ jobs:
         run: pixi run --locked -e py crossgrain run security-audit
       - name: rust dependencies
         run: pixi run --locked -e py crossgrain run rust-audit
+      - name: rust dependency policy
+        run: pixi run --locked -e py crossgrain run rust-deny
       - name: conda dependencies
         run: pixi run --locked -e py crossgrain run conda-audit

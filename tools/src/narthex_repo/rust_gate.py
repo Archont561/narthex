@@ -12,7 +12,10 @@ regenerates that lock and fails when the committed copy has drifted;
 ``coverage`` runs the pinned ``cargo-llvm-cov`` and leaves lcov where the
 gitignore already keeps it; ``strata`` installs the pinned ``cargo-strata``
 and checks the crate dependency contract in ``strata.toml``; ``audit`` installs
-the pinned ``cargo-audit`` and sweeps the lock against the RustSec advisories.
+the pinned ``cargo-audit`` and sweeps the lock against the RustSec advisories;
+``deny`` installs the pinned ``cargo-deny`` and checks the dependency policy
+in ``deny.toml`` -- licenses, bans and sources, never advisories, which are
+``audit``'s alone (security.yml is where both run).
 """
 
 from __future__ import annotations
@@ -32,7 +35,7 @@ SIMPLE_LEGS: dict[str, list[str]] = {
 }
 
 #: Every leg ``main`` accepts: the simple ones plus the composed ones.
-ALL_LEGS: tuple[str, ...] = (*SIMPLE_LEGS, "lock", "coverage", "strata", "audit")
+ALL_LEGS: tuple[str, ...] = (*SIMPLE_LEGS, "lock", "coverage", "strata", "audit", "deny")
 
 #: Where coverage lands: under ``coverage/``, which .gitignore already carries.
 COVERAGE_OUTPUT = Path("coverage/rust/lcov.info")
@@ -47,6 +50,10 @@ CARGO_STRATA_VERSION = "0.5.2"
 
 #: The advisory sweeper, pinned the same way.
 CARGO_AUDIT_VERSION = "0.23.0"
+
+#: The dependency-policy checker, pinned the same way. Licenses, bans and
+#: sources only -- advisories stay with the sweeper above.
+CARGO_DENY_VERSION = "0.20.2"
 
 
 def _annotate(leg: str, title: str, lines: list[str]) -> None:
@@ -136,6 +143,18 @@ def _audit() -> int:
     return _run("audit", ["cargo", "audit"])
 
 
+def _deny() -> int:
+    """Install the pinned cargo-deny when absent, then check the policy in deny.toml."""
+    if shutil.which("cargo-deny") is None:
+        install = ["cargo", "install", "cargo-deny", "--version", CARGO_DENY_VERSION, "--locked"]
+        code = _run("deny", install)
+        if code != 0:
+            return code
+    # Policy only. Advisories are rust-audit's, and security.yml is the one
+    # place either of them runs.
+    return _run("deny", ["cargo", "deny", "check", "licenses", "bans", "sources"])
+
+
 def main(argv: list[str]) -> int:
     """Run the leg ``argv[0]``, annotate its failure under GitHub Actions, and exit as cargo did."""
     leg = argv[0] if len(argv) == 1 else None
@@ -150,6 +169,8 @@ def main(argv: list[str]) -> int:
         return _strata()
     if leg == "audit":
         return _audit()
+    if leg == "deny":
+        return _deny()
     return _run(leg, SIMPLE_LEGS[leg])
 
 
