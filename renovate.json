@@ -5,6 +5,7 @@
     "helpers:pinGitHubActionDigests"
   ],
   "enabledManagers": [
+    "cargo",
     "github-actions",
     "pep621",
     "pixi"

@@ -10,6 +10,15 @@ name: cargo-lock
 on:
   workflow_dispatch:
   pull_request:
+    # The lockfile derives only from the Cargo manifests and the resolver
+    # configuration, so a pull request that touches none of them cannot
+    # drift and skips this write-back job entirely. workflow_dispatch stays
+    # the on-demand refresh for crates.io index changes.
+    paths:
+      - "**/Cargo.toml"
+      - "Cargo.lock"
+      - ".cargo/**"
+      - ".github/workflows/cargo-lock.yml"
 
 concurrency:
   group: cargo-lock-${{ github.ref }}

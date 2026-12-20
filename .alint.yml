@@ -545,6 +545,7 @@ rules:
       - .github/workflows/release.yml
       - .github/workflows/pages.yml
       - .github/workflows/isolock.yml
+      - .github/workflows/validate.yml
     format: yaml
     schema_path: .alint/schemas/workflow-hardening.schema.json
     level: error
@@ -552,6 +553,9 @@ rules:
       Every hand-maintained workflow declares a name, a concurrency group,
       read-only default permissions, and a `timeout-minutes` on every job that
       runs steps. A job without a timeout inherits GitHub's six-hour default.
+      A job that only calls a reusable workflow cannot take `timeout-minutes`
+      -- GitHub rejects the key there -- so the suite it calls bounds its own
+      jobs instead.
 
   - id: publish-uses-trusted-publishing
     kind: file_content_forbidden

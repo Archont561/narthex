@@ -2,8 +2,8 @@ name: security
 
 # Weekly advisory sweep over all three ecosystems this repository locks:
 # pip-audit over the Python environment, cargo-audit over the committed
-# Cargo.lock, and the OSV conda sweep over the tracked Isolock ingest
-# manifest (the non-Python libraries neither of the other two sees).
+# Cargo.lock, and the grype conda sweep over the synthesized conda-meta
+# inventory (the non-Python libraries neither of the other two sees).
 # All three audits live here and nowhere else: the gate deliberately
 # carries no advisory check, so a pull request never goes red for a
 # database entry it did not introduce -- this sweep is the single place

@@ -2,6 +2,18 @@ name: ci
 
 # `permissions` is read-only at the workflow level: a step that needs to write
 # asks for it in its own job, where the reason is next to the grant.
+#
+# The suite itself (gate, docs, goldens, python-compatibility) lives in
+# validate.yml, shared with the release workflow; `validate` is the caller.
+# `docs` inside it is skipped on pushes to main, where pages.yml builds the
+# same site, and runs on every pull request, where it is a required check.
+#
+# The five jobs below exist for branch protection alone. A job that calls a
+# reusable workflow reports as `validate / <job>`, GitHub offers no way to
+# suppress the prefix, and the ruleset requires the bare names -- so each
+# aggregate re-reports its required name and passes exactly when the shared
+# suite passed. `if: always()` is load-bearing: without it a failed suite
+# would skip these jobs, and a skipped required check reads as satisfied.
 on:
   push:
     branches: [main]
@@ -15,79 +27,63 @@ permissions:
   contents: read
 
 jobs:
+  validate:
+    uses: ./.github/workflows/validate.yml
+    secrets: inherit
+    with:
+      coverage: true
+      docs: ${{ github.event_name == 'pull_request' }}
+
   gate:
+    if: always()
+    needs: [validate]
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
         with:
           environments: lint
-      - name: the repository's own gate
-        run: pixi run --locked -e lint crossgrain run check
-      - name: validate the Isolock configuration
-        run: pixi run --locked -e lint crossgrain run isolock-config-check
-      - name: tests, with coverage
-        run: pixi run --locked -e py crossgrain run python-coverage
-
-      # Coverage is a signal for the crates as well: cargo-llvm-cov installs on
-      # first use and lcov lands under coverage/, so an install or crates.io
-      # hiccup must not hold up a merge -- the suites above are the gate.
-      - name: rust, with coverage
-        continue-on-error: true
-        run: pixi run --locked -e py crossgrain run rust-coverage
-
-      # `continue-on-error` and `fail_ci_if_error: false` keep a Codecov outage
-      # from holding up a merge; the report is a signal, and the suite above is the gate.
-      - name: upload coverage
-        continue-on-error: true
-        uses: codecov/codecov-action@e28ff129e5465c2c0dcc6f003fc735cb6ae0c673 # v4.5.0
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: |
-            packages/narthex/coverage.xml
-            packages/narthex-tools/coverage.xml
-          flags: python
-          disable_search: true
-          fail_ci_if_error: false
-
-      - name: upload rust coverage
-        continue-on-error: true
-        uses: codecov/codecov-action@e28ff129e5465c2c0dcc6f003fc735cb6ae0c673 # v4.5.0
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: coverage/rust/lcov.info
-          flags: rust
-          disable_search: true
-          fail_ci_if_error: false
+      - name: the gate leg of the shared suite must have passed
+        env:
+          RESULT: ${{ needs.validate.result }}
+        run: pixi run --locked -e lint crossgrain run workflow-aggregate
 
   docs:
+    if: always()
+    needs: [validate]
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
         with:
-          environments: docs
-      - name: typecheck and build the static Fumadocs site
-        run: pixi run --locked -e docs crossgrain run docs:build
+          environments: lint
+      - name: the docs leg of the shared suite must have passed
+        env:
+          RESULT: ${{ needs.validate.result }}
+        run: pixi run --locked -e lint crossgrain run workflow-aggregate
 
   goldens:
+    if: always()
+    needs: [validate]
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
         with:
-          environments: py
-      - name: the golden contract
-        run: pixi run --locked -e py crossgrain run narthex:goldens
-      - name: the tools golden contract
-        run: pixi run --locked -e py crossgrain run narthex-tools:goldens
+          environments: lint
+      - name: the goldens leg of the shared suite must have passed
+        env:
+          RESULT: ${{ needs.validate.result }}
+        run: pixi run --locked -e lint crossgrain run workflow-aggregate
 
   python-compatibility:
+    if: always()
+    needs: [validate]
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 5
     strategy:
       fail-fast: false
       matrix:
@@ -100,8 +96,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
         with:
-          environments: ${{ matrix.pixi-environment }}
-      - name: confirm the matrix interpreter and run compatibility suites
+          environments: lint
+      - name: the compatibility leg of the shared suite must have passed
         env:
-          EXPECTED_PYTHON: ${{ matrix.python-version }}
-        run: pixi run --locked -e ${{ matrix.pixi-environment }} crossgrain run workflow-python-compatibility
+          RESULT: ${{ needs.validate.result }}
+        run: pixi run --locked -e lint crossgrain run workflow-aggregate
