@@ -10,6 +10,10 @@
     "pep621",
     "pixi"
   ],
+  "timezone": "UTC",
+  "schedule": ["before 06:00 on Monday"],
+  "labels": ["dependencies"],
+  "minimumReleaseAge": "3 days",
   "lockFileMaintenance": {
     "enabled": true
   },
