@@ -50,7 +50,7 @@ Decisions recorded while porting:
 
 - **Provenance source literal is `argv`, not Python's `token`** (user decision
   2026-12-17): the stage's `Origin.source` reads `argv`/`env`/`default`; the Python
-  runtime's `Origin` keeps `token`. Both are pinned where they live.
+  runtime's `Origin` keeps `token`. The fixtures carry both.
 - **Missing required input is a `Prompt { name }` outcome** (user decision
   2026-12-17): the fixtures pin `prompt`, not a refusal — the engine asks its host.
 - **Two rules, not one**: `is_option` (`-.?\d` with a literal dot) drives walk,
@@ -63,7 +63,7 @@ Decisions recorded while porting:
   and `float` accept Unicode digits, the port reads ASCII; types outside
   int/float/bool/str/`Literal` pass the token through where Python's registry may
   convert more (`Path`, `Decimal`, `abc.Sequence` families only as far as
-  `Sequence`/`Set`/`Iterable` spellings are recognized as sequences).
+  the `Sequence`, `Set`, and `Iterable` spellings count as sequences).
 
 # Dropped
 

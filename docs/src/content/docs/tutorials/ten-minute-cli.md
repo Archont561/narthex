@@ -343,8 +343,8 @@ $ todobox list-tasks
 
 A renderer receives the context first, then the value, and returns the text. It is
 asked **once per record**, so a list gets one line each — and `add`'s single record
-now prints the same way, which is usually what you want and is worth knowing before
-it surprises you. It is used on a pipe too: a shape's own renderer is its author's
+now prints the same way, which is what you want and is worth knowing before
+it surprises you. A pipe uses it too: a shape's own renderer is its author's
 decision, and wins over the tab-separated default.
 
 Instead of building the text in the renderer function, have it call
@@ -383,13 +383,13 @@ token	********
 ```
 
 It prints as `********`, never reaches a record and never appears in an error, and
-`.expose()` is the one way to get the `str` out — so the line where it is used is a
-line that says so. A secret typed on the command line is refused: it would be in your
+`.expose()` is the one way to get the `str` out — so the line that uses it is a
+line that says so. The framework refuses a secret typed on the command line: it would be in your
 shell's history.
 
 ## 8. A test, in ten lines (1 minute)
 
-Every command above is a function, so a test is a command line:
+Every command preceding is a function, so a test is a command line:
 
 ```python
 """tests/test_cli.py"""
@@ -412,10 +412,10 @@ def test_missing_item_exits_4(tmp_path):
     assert "there is no item 9" in result.err
 ```
 
-`run` takes the same words a shell would, and gives back the exit code, the records,
+`run` takes the same words a shell would, and gives back the exit code, the records, and
 stdout and stderr. `env={}` is **empty by default**, so your own environment does not
 leak into a test; `tty=False` asks for the pipe form. `.record` is the one record and
-raises if there are more; `.records` is all of them, and a command that returns a list
+raises if there are more; `.records` holds them all, and a command that returns a list
 returns it as *one* record — `[[]]` is "a list, and it is empty".
 
 ## 9. Where to go next
