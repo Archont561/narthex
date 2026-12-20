@@ -64,8 +64,7 @@ $ narthex check --target todobox.cli:app
 todobox: ok, 9 command(s), 14 input(s)
 ```
 
-Nine, for two commands: the scaffold mounts `shell` (and `config`, once there are
-settings), which are real commands that need checking like any other.
+Nine, for two commands: the scaffold mounts `shell` (and `config` once settings exist), which are real commands that need checking like any other.
 
 ## 2. A real command, with a real file (3 minutes)
 
@@ -278,7 +277,7 @@ record it did not create.
 
 Something a command needs that is not a user input — a store, a client — is a
 `Depends`. The file location counts as app configuration, so resolve it from the
-invocation rather than reading a process-global environment variable. Add `Depends`
+invocation instead of reading a process-global environment variable. Add `Depends`
 to the imports, place the provider before the new command, and keep both before
 `main()` at the bottom of `cli.py`:
 
@@ -415,7 +414,7 @@ def test_missing_item_exits_4(tmp_path):
 `run` takes the same words a shell would, and gives back the exit code, the records, and
 stdout and stderr. `env={}` is **empty by default**, so your own environment does not
 leak into a test; `tty=False` asks for the pipe form. `.record` is the one record and
-raises if there are more; `.records` holds them all, and a command that returns a list
+raises when the list has more; `.records` holds them all, and a command that returns a list
 returns it as *one* record — `[[]]` means "a list with nothing in it".
 
 ## 9. Where to go next

@@ -31,9 +31,9 @@ The runtime framework and developer CLI are separate distributions. `narthex` pr
 | `APP shell completions DIRECTORY` | Write completion scripts for every supported shell and a README. |
 | `APP shell install` / `uninstall` | Install or remove one shell's completion script. |
 
-The exact arguments and options are shown by `narthex --help` and each command's help. App
-subcommands are mounted by their services: `shell` is available by default, `agents` when an
-`Agent` is attached, and `config` when a `Settings` model is attached.
+`narthex --help` shows the exact arguments and options, as does each command's help. App
+services mount their subcommands: `shell` is available by default, `agents` when an
+`Agent` is present, and `config` when a `Settings` model is present.
 
 `narthex clients` writes `client.py`, `client.ts`, or `client.rs` from its packaged Jinja templates. By default, the command generates a client. Set `codegen = false` in `pyproject.toml` to turn generation off:
 
@@ -48,4 +48,4 @@ Client generation needs Jinja2, which the `narthex-tools` distribution installs 
 
 The toolchain supports common flags such as `--json`, `--table`, `--dry-run`, `--no-input`, `--yes`, `--set KEY=VALUE`, `--debug`, and `--no-color`. A command's own options depend on the app it loads.
 
-For runnable examples and explanations, see the [API guide](./api-reference.md). For exact signatures, types and defaults, browse the generated [Python API reference](./python-api/narthex/).
+For runnable examples and explanations, see the [API guide](./api-reference.md). For exact signatures, types, and defaults, browse the generated [Python API reference](./python-api/narthex/).
