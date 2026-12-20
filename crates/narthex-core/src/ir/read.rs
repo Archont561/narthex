@@ -400,7 +400,11 @@ fn nullable_boolean(value: Value, at: &JsonPath) -> Result<Option<bool>, ReadErr
     match value {
         Value::Null => Ok(None),
         Value::Bool(flag) => Ok(Some(flag)),
-        other => Err(ReadError::expected("boolean or null", at, json_kind(&other))),
+        other => Err(ReadError::expected(
+            "boolean or null",
+            at,
+            json_kind(&other),
+        )),
     }
 }
 
