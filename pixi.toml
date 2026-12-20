@@ -19,18 +19,18 @@ platforms = ["linux-64", "linux-aarch64", "osx-64", "osx-arm64", "win-64"]
 # The published distributions support 3.11+ (see requires-python). Each
 # environment adds one of the narrow interpreter features below; development,
 # docs, and lint stay on 3.12, while CI also solves and tests 3.11 and 3.13.
-python = ">=3.11,<3.14"
+python = ">=3.15,<3.16"
 jinja2 = ">=3.1,<4"
 tox = ">=4.0,<5"
 
 [feature.py311.dependencies]
-python = ">=3.11,<3.12"
+python = ">=3.15,<3.16"
 
 [feature.py312.dependencies]
-python = ">=3.12,<3.13"
+python = ">=3.15,<3.16"
 
 [feature.py313.dependencies]
-python = ">=3.13,<3.14"
+python = ">=3.15,<3.16"
 
 [feature.py.dependencies]
 pytest = ">=9.0,<10"
@@ -90,9 +90,9 @@ lefthook = ">=2.2,<3"
 shellcheck = ">=0.11,<1"
 
 [feature.lint.pypi-dependencies]
-alint = "==0.22.1"
-hadolint-py = "==2.16.1.0"
-rumdl = "==0.3.4"
+alint = "==0.24.0"
+hadolint-py = "==2.17.0.0"
+rumdl = "==0.4.2"
 
 # Fumadocs MDX and the Skills CLI need Node 22.20+. Keep their Node toolchain
 # in a separate environment from the Node 20 runtime used by generated-client tests.
@@ -101,7 +101,7 @@ nodejs = ">=22.20,<23"
 
 [feature.docs.pypi-dependencies]
 crossgrain = "==0.2.0"
-fumero = "==0.4.2"
+fumero = "==0.4.3"
 
 # gherlint pins pydantic<2 while Crossgrain and the MCP SDK require pydantic 2.
 # Keep the checker in a separate solve group without the `py` feature.
