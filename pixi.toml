@@ -49,7 +49,7 @@ pyyaml = ">=6,<7"
 # real tools. These conda-forge packages provision TypeScript, Node, and Rust in the
 # `py` environment; tests skip only outside Pixi and fail if a Pixi tool is missing.
 typescript = ">=7,<8"
-nodejs = ">=20,<21"
+nodejs = ">=26,<27"
 rust = ">=1.85,<2"
 packaging = ">=24,<27"
 ruff = ">=0.17,<1"
@@ -97,7 +97,7 @@ rumdl = "==0.3.4"
 # Fumadocs MDX and the Skills CLI need Node 22.20+. Keep their Node toolchain
 # in a separate environment from the Node 20 runtime used by generated-client tests.
 [feature.docs.dependencies]
-nodejs = ">=22.20,<23"
+nodejs = ">=26.15,<27"
 
 [feature.docs.pypi-dependencies]
 crossgrain = "==0.2.0"
