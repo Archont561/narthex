@@ -13,3 +13,8 @@ rust-version.workspace = true
 [dependencies]
 narthex-core = { workspace = true }
 narthex-macros = { workspace = true }
+
+[dev-dependencies]
+# Binary-level tests for the `narthex` [[bin]] (task-68; clifacet-proven,
+# doc-32 §2).
+assert_cmd = { workspace = true }

@@ -11,3 +11,21 @@ repository.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+# Settings files (doc-31 §3, doc-32 §2): parse-only toml_edit names the
+# line the error was written on, the way tomllib names the key.
+toml_edit = { workspace = true }
+# Help and error width (task-32): std::io::IsTerminal beside terminal_size,
+# never hand-rolled ioctls (doc-32 §2).
+terminal_size = { workspace = true }
+# The MCP server loop (doc-32 §2), gated so the base engine stays as small
+# as doc-12's lesson demands; the `mcp` feature below is the gate.
+rmcp = { workspace = true, optional = true }
+
+[features]
+mcp = ["dep:rmcp"]
+
+[dev-dependencies]
+# Grammar properties for the tokenizer (task-31, doc-18): round-trip, `--`
+# isolation and provenance preservation are properties, not example lists
+# (doc-32 §2).
+proptest = { workspace = true }

@@ -15,7 +15,10 @@ require_layer = true
 name = "core"
 crates = ["narthex-core"]
 may_depend_on = []
-external_allow = []
+# doc-32 §6's shortlist as it lands: parse-only settings (toml_edit), help
+# width (terminal_size) and the MCP loop behind narthex-core's `mcp` feature
+# (rmcp -- check_optional reads the declaration, feature or not).
+external_allow = ["toml_edit", "terminal_size", "rmcp"]
 
 [[layer]]
 name = "macros"
@@ -33,4 +36,6 @@ external_allow = []
 name = "python"
 crates = ["narthex-py"]
 may_depend_on = ["core"]
-external_allow = ["pyo3"]
+# pyo3 is the binding (decision-28); the pair below is the Tokio ↔ asyncio
+# bridge of task-39 (doc-13, doc-32 §6).
+external_allow = ["pyo3", "pyo3-async-runtimes", "tokio"]
