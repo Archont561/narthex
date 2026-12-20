@@ -1,0 +1,9 @@
+# actionlint validates `runs-on` against a runner-label list compiled into its
+# binary, and v1.7.12 -- the latest release, 2026-03-30 -- predates Ubuntu
+# 26.04's GA (2026-09-17). Declare the labels here until a release ships them
+# (rhysd/actionlint#682, PR #743), then delete this file: keeping it past that
+# point would suppress the version checks actionlint does for labels it knows.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
+    - ubuntu-26.04-arm
