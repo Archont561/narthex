@@ -138,8 +138,10 @@ quoted to start with a dash — the `--` of §3 is the way to pass a literal `-x
 
 - A command takes as many positionals as it declares, in the order it declares them.
   One too many is `unexpected argument '9'`; one too few is `missing <n>`.
+
 - An option takes exactly one value, except a repeatable one, which takes one per
   occurrence. `--set` is the one option a command never declares: see §7.
+
 - A positional that is not required (it has a default) cannot exist: `_positional()`
   makes "has a default" mean "typed after a flag". A `bool` is never positional. So
   `n: int = Argument(), /` is the positional and `--times` is the option, and
