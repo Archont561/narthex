@@ -302,7 +302,7 @@ cache = false
 tags = ["check", "links", "docs"]
 
 [tasks.repo-vale]
-command = "vale --glob='!**/python-api/**' README.md AGENTS.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md .github backlog docs templates examples packages/narthex packages/narthex-tools"
+command = "vale --version && pwd && ls -la .vale.ini && vale --output=line --glob='!**/python-api/**' README.md AGENTS.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md .github backlog docs templates examples packages/narthex packages/narthex-tools"
 cache = false
 tags = ["check", "prose", "docs"]
 
