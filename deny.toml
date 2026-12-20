@@ -10,10 +10,15 @@
 allow = ["Apache-2.0", "MIT"]
 # An exception is scoped to the reviewed locked crate and named here rather than
 # broadened into the global list: the same shape as the per-CVE accepts in
-# .isolock/conda-audit-accepted.json. unicode-ident carries Unicode-3.0, reached
-# through pyo3 -> syn -> proc-macro2; no workspace crate ships under it.
+# .isolock/conda-audit-accepted.json.
+# - unicode-ident carries Unicode-3.0, reached through pyo3 -> syn ->
+#   proc-macro2; no workspace crate ships under it.
+# - target-lexicon is Apache-2.0 with LLVM's patent and termination terms,
+#   reached through pyo3-ffi; permissive, and named rather than allowed
+#   globally because "Apache-2.0" alone is a different grant.
 exceptions = [
   { name = "unicode-ident", version = "=1.0.27", allow = ["MIT", "Apache-2.0", "Unicode-3.0"] },
+  { name = "target-lexicon", version = "=0.13.6", allow = ["Apache-2.0 WITH LLVM-exception"] },
 ]
 
 [bans]
