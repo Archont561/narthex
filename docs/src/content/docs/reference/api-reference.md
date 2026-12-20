@@ -582,8 +582,8 @@ def report(ctx: AppContext, outcome: Outcome) -> None:
 ```
 
 `Outcome` is a dataclass of `exit_code`, `records` and `error`, built after the handler
-ran and before the `after` hooks are. It is also what a *test* of a hook builds, which
-is why it is public: a hook that takes one can be called directly.
+ran and before the `after` hooks are. A *test* of a hook builds one too, which
+is why the type is public: a test calls such a hook directly.
 
 ## Field
 
@@ -614,7 +614,7 @@ $ demo where --set path=/tmp/y.json
 path  /tmp/y.json
 ```
 
-## testing
+## Testing
 
 `run(app, *argv, *, stdin="", env=None, interactive=False, cwd=".", width=None, replace=None, clock=None, tty=True)`
 
@@ -656,11 +656,11 @@ $ pip install narthex-tools
 |---|---|
 | `narthex new NAME` | Write a project: package, one command, its tests, a pyproject |
 | `narthex add PATH` | Write one command module into a project that exists |
-| `narthex check [--target T]` | Lint an app: declarations, documentation and source |
+| `narthex check [--target T]` | Lint an app: declarations, documentation, and source |
 | `narthex manifest [--check]` | Write, or verify, the IR manifest |
 | `narthex ir` / `commands` | The IR document, or every command path |
-| `narthex routes` | Every command, its flags, and where it is defined |
-| `narthex deps [--why NAME]` | What each command depends on, and whether it is cached |
+| `narthex routes` | Every command, its flags, and where the code defines it |
+| `narthex deps [--why NAME]` | What each command depends on, and whether the cache holds it |
 | `narthex docs [--out FILE]` | The Markdown reference, from the IR |
 | `narthex explain -- LINE` | What a run of `LINE` would do, without doing it |
 | `narthex run TARGET` | Run one command of another app, in this process |
