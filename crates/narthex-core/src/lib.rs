@@ -8,6 +8,9 @@
 /// The IR document: its shapes, its strict reader, its writer, its v0 types (task-30).
 pub mod ir;
 
+/// Tokenizing and binding: the argv grammar in Rust (task-31).
+pub mod argv;
+
 /// The workspace version this crate is built from.
 pub fn core_version() -> &'static str {
     env!("CARGO_PKG_VERSION")
