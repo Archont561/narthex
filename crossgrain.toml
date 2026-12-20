@@ -490,6 +490,11 @@ locked = true
 # The lock workflow's write-back: commit the resolved Cargo.lock to the branch
 # the run came from -- the artifact channel is not fetchable from every consumer
 # of this repository, and a commit on the pull request is reviewable where it lands.
+[tasks.workflow-aggregate]
+command = "python -c \"import os, sys; sys.exit(0 if os.environ.get('RESULT') == 'success' else 1)\""
+cache = false
+tags = ["ci"]
+
 [tasks.workflow-rust-lock-commit]
 command = '''python -c "import os, subprocess, sys; from pathlib import Path; root = Path.cwd().resolve(); env = os.environ.copy(); env['PYTHONPATH'] = os.pathsep.join([p for p in [str(root / 'tools' / 'src'), env.get('PYTHONPATH', '')] if p]); raise SystemExit(subprocess.run([sys.executable, '-m', 'narthex_repo.workflow_tasks', 'cargo-lock-commit'], env=env, cwd=root, check=False).returncode)"'''
 inputs = ["tools/src/narthex_repo/workflow_tasks.py"]

@@ -42,72 +42,16 @@ jobs:
           NARTHEX_RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: pixi run --locked -e py crossgrain run narthex:check-tag
 
-  gate:
+  validate:
     needs: check-tag
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
-        with:
-          environments: lint
-      - name: the repository's own gate
-        run: pixi run --locked -e lint crossgrain run check
-      - name: validate the Isolock configuration
-        run: pixi run --locked -e lint crossgrain run isolock-config-check
-      - name: tests, with coverage
-        run: pixi run --locked -e py crossgrain run python-coverage
-
-  docs:
-    needs: check-tag
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
-        with:
-          environments: docs
-      - name: typecheck and build the static Fumadocs site
-        run: pixi run --locked -e docs crossgrain run docs:build
-
-  goldens:
-    needs: check-tag
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
-        with:
-          environments: py
-      - name: the runtime golden contract
-        run: pixi run --locked -e py crossgrain run narthex:goldens
-      - name: the tools golden contract
-        run: pixi run --locked -e py crossgrain run narthex-tools:goldens
-
-  python-compatibility:
-    needs: check-tag
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - python-version: "3.11"
-            pixi-environment: py311
-          - python-version: "3.13"
-            pixi-environment: py313
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
-        with:
-          environments: ${{ matrix.pixi-environment }}
-      - name: confirm the matrix interpreter and run compatibility suites
-        env:
-          EXPECTED_PYTHON: ${{ matrix.python-version }}
-        run: pixi run --locked -e ${{ matrix.pixi-environment }} crossgrain run workflow-python-compatibility
+    uses: ./.github/workflows/validate.yml
+    # Coverage stays off here: the tagged tree already passed ci with it,
+    # and a release rehearsal must not depend on cargo-llvm-cov or Codecov.
+    with:
+      coverage: false
 
   release-notes:
-    needs: [gate, docs, goldens, python-compatibility]
+    needs: validate
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -127,7 +71,7 @@ jobs:
           retention-days: 30
 
   build:
-    needs: [gate, docs, goldens, python-compatibility, release-notes]
+    needs: [validate, release-notes]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:

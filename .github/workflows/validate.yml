@@ -1,0 +1,137 @@
+name: validate
+
+# The shared validation suite -- the repository's gate, the docs build, the
+# golden contracts, and the Python compatibility matrix. ci calls it on every
+# pull request and push to main; the release workflow calls the same suite on
+# a tag, after check-tag proves the tag is reachable from the default branch.
+# One copy of the steps: a task added here is added to both callers.
+#
+# `coverage` is the ci-only signal: cargo-llvm-cov installs on first use and
+# Codecov is an upload, so neither may hold up a release rehearsal -- the
+# suites above the coverage steps are the gate in both callers.
+# `docs` lets ci skip the site build on pushes to main, where pages.yml
+# already builds the same site; pull requests always run it, since `docs` is
+# a required check there.
+on:
+  workflow_call:
+    inputs:
+      coverage:
+        description: Run the rust coverage suite and upload both coverage reports
+        type: boolean
+        default: false
+      docs:
+        description: Build the documentation site
+        type: boolean
+        default: true
+    secrets:
+      CODECOV_TOKEN:
+        required: false
+        description: Codecov upload token; only read when coverage is on
+
+# A group of its own, distinct from the callers' `ci-`/`publish-` groups (the
+# GitHub docs warn against sharing a cancel-in-progress group across a caller
+# and its called workflow: the inner run would cancel the outer one).
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+# Read-only at the workflow level, matching ci: nothing here writes.
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
+        with:
+          environments: lint
+      - name: the repository's own gate
+        run: pixi run --locked -e lint crossgrain run check
+      - name: validate the Isolock configuration
+        run: pixi run --locked -e lint crossgrain run isolock-config-check
+      - name: tests, with coverage
+        run: pixi run --locked -e py crossgrain run python-coverage
+
+      # Coverage is a signal for the crates as well: cargo-llvm-cov installs on
+      # first use and lcov lands under coverage/, so an install or crates.io
+      # hiccup must not hold up a merge -- the suites above are the gate.
+      - name: rust, with coverage
+        if: inputs.coverage
+        continue-on-error: true
+        run: pixi run --locked -e py crossgrain run rust-coverage
+
+      # `continue-on-error` and `fail_ci_if_error: false` keep a Codecov outage
+      # from holding up a merge; the report is a signal, and the suite above is the gate.
+      - name: upload coverage
+        if: inputs.coverage
+        continue-on-error: true
+        uses: codecov/codecov-action@e28ff129e5465c2c0dcc6f003fc735cb6ae0c673 # v4.5.0
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: |
+            packages/narthex/coverage.xml
+            packages/narthex-tools/coverage.xml
+          flags: python
+          disable_search: true
+          fail_ci_if_error: false
+
+      - name: upload rust coverage
+        if: inputs.coverage
+        continue-on-error: true
+        uses: codecov/codecov-action@e28ff129e5465c2c0dcc6f003fc735cb6ae0c673 # v4.5.0
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: |
+            coverage/rust/lcov.info
+          flags: rust
+          disable_search: true
+          fail_ci_if_error: false
+
+  docs:
+    if: inputs.docs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
+        with:
+          environments: docs
+      - name: typecheck and build the static Fumadocs site
+        run: pixi run --locked -e docs crossgrain run docs:build
+
+  goldens:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
+        with:
+          environments: py
+      - name: the golden contract
+        run: pixi run --locked -e py crossgrain run narthex:goldens
+      - name: the tools golden contract
+        run: pixi run --locked -e py crossgrain run narthex-tools:goldens
+
+  python-compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python-version: "3.11"
+            pixi-environment: py311
+          - python-version: "3.13"
+            pixi-environment: py313
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: prefix-dev/setup-pixi@ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
+        with:
+          environments: ${{ matrix.pixi-environment }}
+      - name: confirm the matrix interpreter and run compatibility suites
+        env:
+          EXPECTED_PYTHON: ${{ matrix.python-version }}
+        run: pixi run --locked -e ${{ matrix.pixi-environment }} crossgrain run workflow-python-compatibility
