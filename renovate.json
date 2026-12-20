@@ -16,6 +16,12 @@
   "prConcurrentLimit": 5,
   "packageRules": [
     {
+      "description": "Python is owned by the compatibility matrix (py311/py313 envs); automatic updates must never move it",
+      "matchManagers": ["pixi", "pep621"],
+      "matchPackageNames": ["python"],
+      "enabled": false
+    },
+    {
       "description": "Group non-major Pixi dependency updates",
       "matchManagers": ["pixi"],
       "matchUpdateTypes": ["minor", "patch"],
