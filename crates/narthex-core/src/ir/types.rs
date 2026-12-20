@@ -306,7 +306,10 @@ fn parse_member(text: &str, original: &str) -> Result<Value, TypeError> {
         return Ok(Value::from(integer));
     }
     let looks_like_a_float = text.contains('.') || text.contains('e') || text.contains('E');
-    if looks_like_a_float && let Ok(float) = text.parse::<f64>() && float.is_finite() {
+    if looks_like_a_float
+        && let Ok(float) = text.parse::<f64>()
+        && float.is_finite()
+    {
         return Ok(Value::from(float));
     }
     Err(TypeError::parse(original))

@@ -201,8 +201,8 @@ where
 impl Document {
     /// The manifest text: two-space JSON, one final newline, the bytes `narthex manifest` writes.
     pub fn to_manifest(&self) -> String {
-        let mut text = serde_json::to_string_pretty(&self.to_value())
-            .expect("a value is serialisable");
+        let mut text =
+            serde_json::to_string_pretty(&self.to_value()).expect("a value is serialisable");
         text.push('\n');
         text
     }

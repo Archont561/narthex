@@ -352,11 +352,7 @@ fn setting(value: Value, at: &JsonPath) -> Result<Setting, ReadError> {
 }
 
 /// A key every shape refuses when it is not one of its own, in the document's order.
-fn unknown_keys(
-    map: &Map<String, Value>,
-    at: &JsonPath,
-    known: &[&str],
-) -> Result<(), ReadError> {
+fn unknown_keys(map: &Map<String, Value>, at: &JsonPath, known: &[&str]) -> Result<(), ReadError> {
     for key in map.keys() {
         if !known.contains(&key.as_str()) {
             return Err(ReadError::unknown_key(key, at));
@@ -415,8 +411,7 @@ fn integer(value: Value, at: &JsonPath) -> Result<i64, ReadError> {
             if let Some(value) = number.as_i64() {
                 Ok(value)
             } else if let Some(value) = number.as_u64() {
-                i64::try_from(value)
-                    .map_err(|_| ReadError::expected("integer", at, found))
+                i64::try_from(value).map_err(|_| ReadError::expected("integer", at, found))
             } else {
                 Err(ReadError::expected("integer", at, found))
             }
