@@ -1,0 +1,163 @@
+{
+  "cases": [
+    {
+      "text": "bool",
+      "valid": [true, false],
+      "invalid": [
+        { "value": 1, "error": "expected bool, found integer" },
+        { "value": "true", "error": "expected bool, found string" },
+        { "value": null, "error": "expected bool, found null" }
+      ]
+    },
+    {
+      "text": "int",
+      "valid": [0, -2, 42],
+      "invalid": [
+        { "value": 1.5, "error": "expected int, found number" },
+        { "value": true, "error": "expected int, found boolean" },
+        { "value": "1", "error": "expected int, found string" },
+        { "value": null, "error": "expected int, found null" }
+      ]
+    },
+    {
+      "text": "float",
+      "valid": [1, 2.5, -0.5],
+      "invalid": [
+        { "value": "1.5", "error": "expected float, found string" },
+        { "value": true, "error": "expected float, found boolean" },
+        { "value": null, "error": "expected float, found null" }
+      ]
+    },
+    {
+      "text": "Decimal",
+      "valid": [1, 2.5],
+      "invalid": [
+        { "value": "2.5", "error": "expected Decimal, found string" },
+        { "value": null, "error": "expected Decimal, found null" }
+      ]
+    },
+    {
+      "text": "str",
+      "valid": ["", "a value"],
+      "invalid": [
+        { "value": 1, "error": "expected str, found integer" },
+        { "value": true, "error": "expected str, found boolean" },
+        { "value": null, "error": "expected str, found null" }
+      ]
+    },
+    {
+      "text": "Path",
+      "valid": ["a/b.txt"],
+      "invalid": [
+        { "value": 1, "error": "expected Path, found integer" },
+        { "value": null, "error": "expected Path, found null" }
+      ]
+    },
+    {
+      "text": "PurePath",
+      "valid": ["a/b"],
+      "invalid": [
+        { "value": [], "error": "expected PurePath, found array" },
+        { "value": null, "error": "expected PurePath, found null" }
+      ]
+    },
+    {
+      "text": "None",
+      "valid": [null],
+      "invalid": [
+        { "value": 0, "error": "expected None, found integer" },
+        { "value": "", "error": "expected None, found string" },
+        { "value": false, "error": "expected None, found boolean" }
+      ]
+    },
+    {
+      "text": "str | None",
+      "valid": ["x", null],
+      "invalid": [
+        { "value": 3, "error": "expected str | None, found integer" },
+        { "value": true, "error": "expected str | None, found boolean" },
+        { "value": [], "error": "expected str | None, found array" }
+      ]
+    },
+    {
+      "text": "list[str]",
+      "valid": [[], ["a", "b"]],
+      "invalid": [
+        { "value": "a", "error": "expected list[str], found string" },
+        { "value": null, "error": "expected list[str], found null" },
+        { "value": [1], "error": "expected str, found integer" },
+        { "value": ["a", null], "error": "expected str, found null" }
+      ]
+    },
+    {
+      "text": "Sequence[int]",
+      "valid": [[], [1, 2]],
+      "invalid": [
+        { "value": "1", "error": "expected Sequence[int], found string" },
+        { "value": [true], "error": "expected int, found boolean" },
+        { "value": ["1"], "error": "expected int, found string" }
+      ]
+    },
+    {
+      "text": "dict[str, int]",
+      "valid": [{}, { "a": 1 }],
+      "invalid": [
+        { "value": [], "error": "expected dict[str, int], found array" },
+        { "value": "x", "error": "expected dict[str, int], found string" },
+        { "value": { "a": "b" }, "error": "expected int, found string" }
+      ]
+    },
+    {
+      "text": "tuple[Line, ...]",
+      "valid": [[], ["a"], [1, "b"]],
+      "invalid": [
+        { "value": "x", "error": "expected tuple[Line, ...], found string" },
+        { "value": null, "error": "expected tuple[Line, ...], found null" }
+      ]
+    },
+    {
+      "text": "Literal['a', 'b']",
+      "valid": ["a", "b"],
+      "invalid": [
+        { "value": "c", "error": "expected one of ['a', 'b'], found string" },
+        { "value": 1, "error": "expected one of ['a', 'b'], found integer" }
+      ]
+    },
+    {
+      "text": "Literal[1, 2]",
+      "valid": [1, 2],
+      "invalid": [
+        { "value": 3, "error": "expected one of [1, 2], found integer" },
+        { "value": "1", "error": "expected one of [1, 2], found string" },
+        { "value": true, "error": "expected one of [1, 2], found boolean" }
+      ]
+    },
+    {
+      "text": "Literal[None, 1]",
+      "valid": [null, 1],
+      "invalid": [
+        { "value": 0, "error": "expected one of [None, 1], found integer" },
+        { "value": "None", "error": "expected one of [None, 1], found string" }
+      ]
+    },
+    {
+      "text": "Invoice",
+      "valid": [1, "x", null, [], {}],
+      "invalid": []
+    },
+    {
+      "text": "list[str | None]",
+      "valid": [[], ["a", null]],
+      "invalid": [
+        { "value": [1], "error": "expected str | None, found integer" },
+        { "value": "a", "error": "expected list[str | None], found string" }
+      ]
+    },
+    {
+      "text": "AsyncIterator[str]",
+      "valid": [1, null, "x"],
+      "invalid": []
+    }
+  ],
+  "unparseable": ["", "list[", "str|", "123", "Literal[a]", "list[]", "str ]"]
+}

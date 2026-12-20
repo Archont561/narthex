@@ -1,0 +1,17 @@
+{
+  "ir": 1,
+  "kind": "app",
+  "name": "broken",
+  "problems": [
+    {
+      "kind": "problem",
+      "path": [
+        "broken",
+        "bad"
+      ],
+      "message": "a handler may not take *args or **kwargs",
+      "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+      "line": 201
+    }
+  ]
+}

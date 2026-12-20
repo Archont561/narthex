@@ -59,3 +59,12 @@ happens, this task is where the need shows up rather than where it is guessed at
 Reopened 2026-12-18 under decision-28: the port exists again, so the trigger -- a
 port author saying which of the five they need -- can fire. Unstarted by design,
 as above; the subjects keep their machine-checkable authorities.
+
+# Trigger fired
+
+2026-12-18, task-30: the validate stage needed the stage-fixture format and
+defined it there as code the gate checks, not as prose —
+`crates/narthex-core/tests/fixtures/{documents,refusals,types}`, the generator
+`ir_documents.py`, the runner `tests/stage.rs`, and the freshness test
+`tools/tests/test_ir_fixtures.py`. That subject is answered where it matters;
+the other four remain unstarted.

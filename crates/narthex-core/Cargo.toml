@@ -11,6 +11,10 @@ repository.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+# The IR document (doc-19, task-30): serde_json reads and writes it with
+# `preserve_order`, so the manifest round-trips byte for byte -- keys in the
+# order the Python writer puts them, two-space JSON, one final newline.
+serde_json = { workspace = true }
 # Settings files (doc-31 §3, doc-32 §2): parse-only toml_edit names the
 # line the error was written on, the way tomllib names the key.
 toml_edit = { workspace = true }

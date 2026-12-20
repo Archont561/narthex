@@ -1,0 +1,56 @@
+{
+  "ir": 1,
+  "kind": "group",
+  "name": "tools",
+  "help": "Things to do.",
+  "mcp": null,
+  "hooks": [],
+  "renderers": [],
+  "command": null,
+  "commands": [
+    {
+      "kind": "command",
+      "name": "hello",
+      "command": {
+        "kind": "command",
+        "name": "hello",
+        "summary": "Say hello.",
+        "description": "",
+        "returns": {
+          "kind": "return",
+          "type": "str",
+          "qualnames": []
+        },
+        "mcp": null,
+        "builtin": false,
+        "context": true,
+        "params": [
+          {
+            "kind": "input",
+            "name": "who",
+            "type": "str",
+            "positional": false,
+            "flag": "--who",
+            "required": false,
+            "default": "world",
+            "choices": null,
+            "help": "Who to greet",
+            "prompt": null,
+            "secret": false,
+            "env": null,
+            "declared": "Field",
+            "variadic": false
+          }
+        ],
+        "depends": [],
+        "module": "ir_documents",
+        "qualname": "plain_group.<locals>.hello",
+        "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+        "line": 212,
+        "problems": []
+      }
+    }
+  ],
+  "apps": [],
+  "problems": []
+}
