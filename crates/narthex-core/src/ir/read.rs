@@ -40,9 +40,7 @@ fn version(root: &Map<String, Value>) -> Result<u32, ReadError> {
         Some(value) => value,
     };
     let supported = match value {
-        Value::Number(number) => {
-            !number.is_f64() && number.as_u64() == Some(u64::from(IR_VERSION))
-        }
+        Value::Number(number) => !number.is_f64() && number.as_u64() == Some(u64::from(IR_VERSION)),
         _ => false,
     };
     if supported {
