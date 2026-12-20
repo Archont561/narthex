@@ -3,7 +3,7 @@ id: doc-1
 title: Design notes index
 type: readme
 created_date: '2026-12-03T22:58:34Z'
-updated_date: '2026-12-10T00:00:00Z'
+updated_date: '2026-12-20T00:00:00Z'
 ---
 
 # Design notes index
@@ -46,6 +46,9 @@ The numbered notes below share one header format: YAML front matter (`id`, `titl
 | [doc-27](doc-27%20-%20Proposed-changes-v3-sharper-boundaries-same-meanings.md) | Proposed changes, v3: sharper boundaries, same meanings | other |
 | [doc-28](doc-28%20-%20What-the-move-found-a-red-gate-that-said-green.md) | What the move found: a red gate that said green | other |
 | [doc-29](doc-29%20-%20Scaffold-state.md) | Scaffold state | status |
+| [doc-30](doc-30%20-%20Rust-authoring-parity-crates-features-and-macros.md) | Rust authoring parity: crates, features, and macros | specification |
+| [doc-31](doc-31%20-%20Deduplication-moving-the-logic-to-the-Rust-core.md) | Deduplication: moving the logic to the Rust core | specification |
+| [doc-32](doc-32%20-%20Rust-crates-what-to-adopt-what-to-build.md) | Rust crates: what to adopt, what to build | guide |
 
 ## Provenance
 

@@ -1,0 +1,138 @@
+---
+id: doc-30
+title: 'Rust authoring parity: crates, features, and macros'
+type: specification
+created_date: '2026-12-20T00:00:00Z'
+updated_date: '2026-12-20T00:00:00Z'
+---
+
+# Rust authoring parity: crates, features, and macros
+
+A Rust author gets the same *experience* as a Python author: one declaration,
+every surface, no drift. The syntax necessarily differs — Rust has no function
+reflection — but the concepts, the names and the guarantees do not. The
+guarantee is mechanical: the macros and the builder emit the same IR
+(TASK-36), and the goldens arbitrate byte for byte (TASK-37, decision-28).
+
+## 1. The parity table
+
+| Python author today | Rust author gets |
+| --- | --- |
+| `from narthex import App, Option, Argument, Depends` | `use narthex::{App, Option, Argument, Depends};` — one crate, same names (doc-21's three-names rule carries) |
+| `@app.cmd def invoice_list(...)` | `#[app]` / `#[commands]` / `#[command]` **or** the builder — both expand to the same IR |
+| console script `narthex` shipped by `narthex-tools` | a `narthex` **binary** shipped by the `narthex-tools` crate |
+| entry point calls into the runtime | `fn main() -> ExitCode { narthex::run::<MyApp>() }` (TASK-35) |
+| `narthex.testing.run(app, *argv)` | `narthex::testing` seam: same pipeline, buffers instead of a terminal |
+| extras (`pip install narthex[agents]`) | cargo features (section 4) |
+
+## 2. Crate responsibilities
+
+| Crate | Kind | Responsible |
+| --- | --- | --- |
+| `narthex-core` | lib, zero dependencies | The portable engine: IR types and validation (doc-19, TASK-30), tokenizer and binder (doc-18, TASK-31), help and errors (TASK-32), renderers (TASK-33), policy/DI/middleware/pipeline and the Host trait (TASK-34) |
+| `narthex-macros` | proc-macro lib | Authoring over *signatures*: `#[app]`, `#[commands]`, `#[command]`, `#[option]`, `#[argument]`, doc comments as summaries, `Schema` derive, trybuild compile-fail fixtures (TASK-36) |
+| `narthex` | lib — the metacrate | The one crate a Rust author depends on: re-exports engine and macros (serde-style), owns the builder and `run()` (TASK-35), the `cli` feature, and the declarative macros (section 6) |
+| `narthex-tools` | binary | The `narthex` command written *as a consumer* of `narthex` — dogfood, living example, automation host (TASK-68) |
+| `narthex-py` | cdylib, `publish = false` | The PyO3 seam: `run(ir, argv, host)`, the Python Host, the Tokio/asyncio bridge (TASK-39); ships as wheels, never a crate (TASK-38) |
+
+## 3. The file tree
+
+```text
+Cargo.toml                    workspace: members = ["crates/*"], workspace.dependencies,
+                              workspace.package, workspace.lints
+deny.toml                     dependency policy; security.yml sweeps it
+crates/
+├── narthex-core/src/
+│   ├── lib.rs                the seam; modules land as tasks land
+│   ├── ir/                   IR types + validation            (TASK-30)
+│   ├── argv/                 tokenizer + binder              (TASK-31)
+│   ├── help/                 help + usage-error rendering    (TASK-32)
+│   ├── output/               table, TSV, JSON, pipe detection (TASK-33)
+│   ├── pipeline/             policy · DI · middleware · executor (TASK-34)
+│   ├── host.rs               Host trait: call / provide / ask, Cx
+│   └── failure.rs            Failure kinds ↔ exit codes      (decision-7)
+├── narthex/src/
+│   ├── lib.rs                pub use narthex_core::*; macro re-exports
+│   ├── macros.rs             the five declarative macros     (TASK-69)
+│   ├── cli.rs                #[cfg(feature = "cli")] run(), ExitCode, argv entry
+│   └── testing.rs            run(app, argv, buffers…) — same pipeline, no process
+├── narthex-macros/src/       #[app] #[commands] … + Schema   (TASK-36)
+│   └── tests/ui/             trybuild compile-fail fixtures
+├── narthex-tools/src/        [[bin]] name = "narthex"         (TASK-68)
+│   ├── main.rs               one line: narthex::run::<ToolsApp>()
+│   ├── app.rs                ToolsApp — exercises the API like a third party
+│   └── commands/             check, clientgen, … (ported from Python cli/ over time)
+└── narthex-py/src/           run(ir, argv, host) + Host + bridge (TASK-39)
+```
+
+The dependency direction points inward only: `narthex-tools → narthex →
+(narthex-core, narthex-macros)`, `narthex-py → narthex-core`. Nothing in
+`narthex-core` ever names a feature of the metacrate.
+
+## 4. The `cli` feature
+
+```toml
+[features]
+default = ["cli", "macros"]   # zero config = the Python-parity experience
+cli = []                      # the executable face: run(), run_with(), ExitCode,
+                              # the argv entry (doc-18), the completions entry
+macros = ["dep:narthex-macros"]
+```
+
+- **Default on.** `narthex = "0.2"` behaves like `pip install narthex`: declare,
+  `fn main`, done. `default-features = false` is the embedder's opt-out — a host
+  that drives the pipeline with its own loop, or an MCP-only consumer, does not
+  pay for process plumbing.
+- **One rule.** `cli` may use the core's parser; the core never depends on the
+  metacrate or its features. The seam stays one-directional, the same way
+  decision-28 keeps Python and Rust apart.
+- The feature boundary is drawn as `run()` is born (TASK-35), not retrofitted
+  afterwards (TASK-67).
+
+## 5. The `narthex-tools` binary
+
+`crates/narthex-tools` mirrors `packages/narthex-tools` exactly: the Python
+package ships the `narthex` console script, the crate ships `[[bin]] name =
+"narthex"`, so `cargo install narthex-tools` claims the same name in the second
+ecosystem (task-45's name-claiming extends here).
+
+Two deliberate choices:
+
+1. **`publish = false` initially.** TASK-38's publish set is exactly
+   `narthex-core`, `narthex-macros`, `narthex`. A published binary adds release
+   work (versioning, install docs, an install smoke test); one line flips it
+   later when the launcher (TASK-42) and the publish story settle.
+2. **Written as a consumer.** The binary depends on `narthex` with `cli` and
+   uses only the public surface — if the authoring API is awkward, the dogfood
+   shows it before anything reaches crates.io. It is also TASK-38's "Rust
+   example app passes the unmodified suite" as a living instance.
+
+## 6. The macro split
+
+Rust has no reflection, so the dividing line is mechanical:
+
+> Anything that reads a function signature, types or `///` comments is a
+> proc-macro. Anything that is sugar over expressions and literal token shapes
+> is `macro_rules!`.
+
+| Where | What |
+| --- | --- |
+| `narthex-macros` (procedural) | `#[app]`, `#[commands]`, `#[command]`, `#[option]`, `#[argument]`, `Schema` derive — TASK-36, with trybuild fixtures whose errors point at the author's code |
+| `narthex` (declarative, `src/macros.rs`) | `cli_main!` (under `cli`), the failure constructors (`usage_error!`, `refused!`, `not_found!`, `conflict!`), the IR data sugar (`ir!`, `option!`, `argument!`), `assert_run!` over the testing seam, and the interim `command!` staging that retires when TASK-36 lands — TASK-69 |
+
+Rules that keep the split honest:
+
+- Every macro is a **thin expansion** over a real function or builder call; the
+  API underneath works without any macros at all (embedder rule).
+- `ir!` emits contract-1 data: a golden test asserts it is byte-identical to
+  the builder's output, exactly as TASK-36 demands of the proc-macros.
+- Declarative macros never attempt signature parsing — that is the
+  proc-macro's job, and a token-munching reimplementation would produce worse
+  errors than the derive path.
+
+## 7. Sources
+
+decision-28 (direction and seam), doc-13 (one runtime, three authoring
+experiences — including the checked `Host` trait sketch), doc-19 (the IR),
+doc-20 (the Python promise this mirrors), doc-12 (clifacet as prior art, not a
+dependency), TASK-34, TASK-35, TASK-36, TASK-38, TASK-39.
