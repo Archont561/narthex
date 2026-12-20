@@ -93,8 +93,8 @@ fn every_v0_type_parses_validates_and_formats() {
             .get("text")
             .and_then(|value| value.as_str())
             .expect("a type spelling");
-        let parsed = types::parse(spelling)
-            .unwrap_or_else(|error| panic!("{spelling} parses: {error}"));
+        let parsed =
+            types::parse(spelling).unwrap_or_else(|error| panic!("{spelling} parses: {error}"));
         assert_eq!(parsed.to_text(), spelling, "{spelling} formats back");
         let valid = case
             .get("valid")
