@@ -1,0 +1,32 @@
+# Dependency policy for the Rust workspace, checked by `crossgrain run rust-deny`
+# in security.yml -- the single place supply-chain checks surface. The gate
+# deliberately carries none of them (see that workflow's header): a pull request
+# never goes red for an upstream change it did not introduce.
+#
+# Advisories are NOT checked here. `rust-audit` sweeps Cargo.lock against the
+# RustSec database; this file is policy -- what may enter the tree at all.
+
+[licenses]
+allow = ["Apache-2.0", "MIT"]
+# An exception is scoped to the reviewed locked crate and named here rather than
+# broadened into the global list: the same shape as the per-CVE accepts in
+# .isolock/conda-audit-accepted.json. unicode-ident carries Unicode-3.0, reached
+# through pyo3 -> syn -> proc-macro2; no workspace crate ships under it.
+exceptions = [
+  { name = "unicode-ident", version = "=1.0.27", allow = ["MIT", "Apache-2.0", "Unicode-3.0"] },
+]
+
+[bans]
+multiple-versions = "warn"
+# A version requirement of `*` says nothing a lock does not already say.
+wildcards = "deny"
+# Workspace members depend on each other by path (`narthex-core = { path = ... }`)
+# with no version requirement; that is the workspace's own seam, not a wildcard
+# pulled from a registry.
+allow-wildcard-paths = true
+
+[sources]
+# Everything enters through the lock; an unpinned registry or a git dependency
+# would be an airlock bypass.
+unknown-registry = "deny"
+unknown-git = "deny"

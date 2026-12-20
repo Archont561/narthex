@@ -227,6 +227,18 @@ tags = ["check", "security", "rust"]
 environment = "py"
 locked = true
 
+# The dependency policy in deny.toml: licenses, bans and sources. Advisories
+# stay with rust-audit above; both run in security.yml and nowhere else, so a
+# pull request never goes red for an upstream change it did not introduce.
+[tasks.rust-deny]
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.rust_gate import main; raise SystemExit(main(['deny']))\""
+cache = false
+tags = ["check", "security", "rust"]
+
+[tasks.rust-deny.pixi]
+environment = "py"
+locked = true
+
 [tasks.gherkin-feature-lint]
 command = "python -c \"print('Package Gherkin checks complete')\""
 depends = ["gherkin-runtime-features", "gherkin-tools-features"]
@@ -260,10 +272,18 @@ tags = ["check", "lint", "gherkin"]
 environment = "gherkin"
 locked = true
 
+# Every workflow, discovered rather than listed: the list used to name four of
+# the seven files, and the three added later were never actionlint'd -- exactly
+# the drift a curated list invites.
 [tasks.repo-actions]
-command = "actionlint .github/workflows/ci.yml .github/workflows/release.yml .github/workflows/pages.yml .github/workflows/isolock.yml"
+command = "python -c \"import subprocess; from narthex_repo._paths import ROOT; files = sorted(str(p.relative_to(ROOT)) for p in (ROOT / '.github' / 'workflows').iterdir() if p.suffix in ('.yml', '.yaml')); raise SystemExit(subprocess.run(['actionlint', *files]).returncode)\""
+env = { PYTHONPATH = "tools/src" }
 cache = false
 tags = ["check", "lint", "actions"]
+
+[tasks.repo-actions.pixi]
+environment = "lint"
+locked = true
 
 [tasks.workflow-run-lint]
 command = "python -m narthex_repo.workflow_run_lint"
