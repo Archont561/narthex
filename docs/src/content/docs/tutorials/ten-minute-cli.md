@@ -6,7 +6,7 @@ description: Build a useful command-line app from an empty directory.
 # Build a CLI in about ten minutes
 
 `todobox` is a to-do list that lives in one JSON file, built from an empty directory.
-Every command in this document was run to write it; every output shown is the real one.
+This document ran every command it shows; every output shown is the real one.
 
 You need Python 3.11 or newer. The `narthex-tools` distribution provides the developer command and depends on the `narthex` runtime, so one install gives you both:
 
@@ -416,7 +416,7 @@ def test_missing_item_exits_4(tmp_path):
 stdout and stderr. `env={}` is **empty by default**, so your own environment does not
 leak into a test; `tty=False` asks for the pipe form. `.record` is the one record and
 raises if there are more; `.records` holds them all, and a command that returns a list
-returns it as *one* record — `[[]]` is "a list, and it is empty".
+returns it as *one* record — `[[]]` means "a list with nothing in it".
 
 ## 9. Where to go next
 
@@ -427,9 +427,9 @@ both suites with `pixi run --locked -e py crossgrain run examples:test`.
   templates, a sub-app.
 - **`examples/wrapper/`** — a thin skin over another command line: argument
   passthrough, the tool's exit status, its streams.
-- **`doc-20 - The-public-API.md`** — the 29 names that are promised.
-- **`doc-18 - The-argv-grammar.md`** — exactly how a line is read.
+- **`doc-20 - The-public-API.md`** — the 29 names the public API promises.
+- **`doc-18 - The-argv-grammar.md`** — exactly how the parser reads a line.
 
 The one rule that explains most of the framework: **declare the shape, and the
 parser, the help, the JSON, the completion and the IR are all derived from it.**
-When two of those disagree, it is a bug in the framework, not a thing to fix twice.
+When two of those disagree, that is a bug in the framework, not a thing to fix twice.
