@@ -69,7 +69,7 @@ settings), which are real commands that need checking like any other.
 
 ## 2. A real command, with a real file (3 minutes)
 
-Replace `cli.py` with this. It is the whole store — two functions — and two commands:
+Replace `cli.py` with this. This is the whole store — two functions — and two commands:
 
 ```python
 """todobox: a to-do list that lives in one file."""
@@ -148,22 +148,22 @@ id	title	done
 2	walk the dog	false
 ```
 
-At a terminal, a single record is laid out as fields and a list is drawn as a table.
+At a terminal, a single record shows as fields and a list shows as a table.
 In a pipe, a record becomes `key<TAB>value` lines and a list of records is TSV with
-a header. The `| cat` above makes that pipe format explicit; it is stable and is the
+a header. The `| cat` before it makes that pipe format explicit; the format is stable and is the
 same format the `cut` command below reads.
 
 What to notice:
 
-- **`Argument` versus `Option`** is the whole of the split: `title` is typed by
-  position (`todobox add "buy milk"`), `path` is typed after a flag
+- **`Argument` versus `Option`** is the whole of the split: `title` comes by
+  position (`todobox add "buy milk"`), `path` comes after a flag
   (`--path list.json`). Declaring a positional as `Option()` is a startup error that
   names `Argument`, and the other way round — the mistake cannot reach a user.
 - **`env="TODOBOX_FILE"`** makes the flag optional: the value comes from the command
   line, else that variable, else the default.
 - **`Path` and `int` just work.** The conversion reads the annotation, so `done 2` takes a
   number and `--path x` a path, without `argparse` in sight.
-- **`list_tasks` becomes `list-tasks`** — and we leave the builtin `list` alone.
+- **`list_tasks` becomes `list-tasks`** — and the builtin `list` stays untouched.
 - **Returning a `dict`** gives a person labeled fields at a terminal and `key<TAB>value`
   lines to a pipe. Returning a *list* draws a table for a person and TSV with a header
   for a pipe:
