@@ -17,8 +17,10 @@ crates = ["narthex-core"]
 may_depend_on = []
 # doc-32 §6's shortlist as it lands: parse-only settings (toml_edit), help
 # width (terminal_size) and the MCP loop behind narthex-core's `mcp` feature
-# (rmcp -- check_optional reads the declaration, feature or not).
-external_allow = ["toml_edit", "terminal_size", "rmcp"]
+# (rmcp -- check_optional reads the declaration, feature or not); serde_json
+# is the IR document's own JSON (task-30, doc-19), key order preserved so the
+# manifest round-trips byte for byte.
+external_allow = ["toml_edit", "terminal_size", "rmcp", "serde_json"]
 
 [[layer]]
 name = "macros"

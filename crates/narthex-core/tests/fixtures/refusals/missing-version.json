@@ -1,0 +1,8 @@
+{
+  "document": {
+    "kind": "group",
+    "name": "x",
+    "problems": []
+  },
+  "error": "missing IR version; expected 1"
+}

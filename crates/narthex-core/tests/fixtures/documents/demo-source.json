@@ -1,0 +1,1415 @@
+{
+  "ir": 1,
+  "kind": "app",
+  "name": "demo",
+  "help": "Demo app.",
+  "mcp": true,
+  "hooks": [
+    {
+      "kind": "hook",
+      "name": "note",
+      "module": "ir_documents",
+      "qualname": "demo.<locals>.note",
+      "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+      "line": 93,
+      "source": "@app.before\ndef note(ctx: Ctx) -> None:\n    \"\"\"Say nothing.\"\"\"\n",
+      "returns": {
+        "kind": "return",
+        "type": null,
+        "qualnames": []
+      },
+      "when": "before"
+    },
+    {
+      "kind": "hook",
+      "name": "done",
+      "module": "ir_documents",
+      "qualname": "demo.<locals>.done",
+      "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+      "line": 97,
+      "source": "@app.after\ndef done(ctx: Ctx, outcome: Outcome) -> None:\n    \"\"\"Say nothing after.\"\"\"\n",
+      "returns": {
+        "kind": "return",
+        "type": null,
+        "qualnames": []
+      },
+      "when": "after"
+    }
+  ],
+  "renderers": [
+    {
+      "kind": "renderer",
+      "name": "Invoice",
+      "module": "ir_documents",
+      "qualname": "demo.<locals>.invoice",
+      "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+      "line": 101,
+      "source": "@app.renderer(Invoice)\ndef invoice(ctx: Ctx, value: Invoice) -> str:\n    \"\"\"Render an invoice.\"\"\"\n    return str(value.number)\n",
+      "returns": {
+        "kind": "return",
+        "type": "str",
+        "qualnames": []
+      }
+    }
+  ],
+  "command": null,
+  "commands": [
+    {
+      "kind": "command",
+      "name": "greet",
+      "command": {
+        "kind": "command",
+        "name": "greet",
+        "summary": "Greet someone.",
+        "description": "A longer description.",
+        "returns": {
+          "kind": "return",
+          "type": "Invoice",
+          "qualnames": [
+            "ir_documents.Invoice"
+          ]
+        },
+        "mcp": null,
+        "builtin": false,
+        "context": true,
+        "params": [
+          {
+            "kind": "input",
+            "name": "who",
+            "type": "str",
+            "positional": false,
+            "flag": "--who",
+            "required": false,
+            "default": "world",
+            "choices": null,
+            "help": "Who to greet",
+            "prompt": null,
+            "secret": false,
+            "env": null,
+            "declared": "Field",
+            "variadic": false
+          },
+          {
+            "kind": "input",
+            "name": "times",
+            "type": "int",
+            "positional": false,
+            "flag": "--times",
+            "required": false,
+            "default": 2,
+            "choices": null,
+            "help": "How many",
+            "prompt": null,
+            "secret": false,
+            "env": null,
+            "declared": "Option",
+            "variadic": false
+          },
+          {
+            "kind": "input",
+            "name": "loud",
+            "type": "bool",
+            "positional": false,
+            "flag": "--loud",
+            "required": false,
+            "default": false,
+            "choices": null,
+            "help": "Shout",
+            "prompt": null,
+            "secret": false,
+            "env": null,
+            "declared": "Option",
+            "variadic": false
+          },
+          {
+            "kind": "input",
+            "name": "mode",
+            "type": "Literal['a', 'b']",
+            "positional": false,
+            "flag": "--mode",
+            "required": false,
+            "default": "a",
+            "choices": [
+              "a",
+              "b"
+            ],
+            "help": "Which mode",
+            "prompt": null,
+            "secret": false,
+            "env": null,
+            "declared": "Option",
+            "variadic": false
+          },
+          {
+            "kind": "input",
+            "name": "month",
+            "type": "str",
+            "positional": true,
+            "flag": null,
+            "required": true,
+            "default": null,
+            "choices": null,
+            "help": "The month",
+            "prompt": null,
+            "secret": false,
+            "env": null,
+            "declared": "Argument",
+            "variadic": false
+          },
+          {
+            "kind": "input",
+            "name": "token",
+            "type": "str",
+            "positional": false,
+            "flag": "--token",
+            "required": false,
+            "default": "",
+            "choices": null,
+            "help": "API token",
+            "prompt": null,
+            "secret": true,
+            "env": null,
+            "declared": "Option",
+            "variadic": false
+          },
+          {
+            "kind": "input",
+            "name": "endpoint",
+            "type": "str",
+            "positional": false,
+            "flag": "--endpoint",
+            "required": false,
+            "default": "https://example.test",
+            "choices": null,
+            "help": null,
+            "prompt": "Endpoint?",
+            "secret": false,
+            "env": "DEMO_URL",
+            "declared": "Option",
+            "variadic": false
+          },
+          {
+            "kind": "input",
+            "name": "step",
+            "type": "int",
+            "positional": false,
+            "flag": "--step",
+            "required": false,
+            "default": 3,
+            "choices": null,
+            "help": null,
+            "prompt": null,
+            "secret": false,
+            "env": null,
+            "declared": "plain",
+            "variadic": false
+          }
+        ],
+        "depends": [
+          {
+            "kind": "dependency",
+            "name": "get_db",
+            "module": "ir_documents",
+            "qualname": "get_db",
+            "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+            "line": 79,
+            "returns": {
+              "kind": "return",
+              "type": "str",
+              "qualnames": []
+            },
+            "use_cache": true
+          },
+          {
+            "kind": "dependency",
+            "name": "get_fresh",
+            "module": "ir_documents",
+            "qualname": "get_fresh",
+            "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+            "line": 84,
+            "returns": {
+              "kind": "return",
+              "type": "str",
+              "qualnames": []
+            },
+            "use_cache": false
+          }
+        ],
+        "module": "ir_documents",
+        "qualname": "demo.<locals>.greet",
+        "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+        "line": 106,
+        "source": "@app.cmd\ndef greet(\n    ctx: Ctx,\n    who: str = Field(\"world\", help=\"Who to greet\"),\n    times: int = Option(2, help=\"How many\"),\n    loud: bool = Option(False, help=\"Shout\"),\n    mode: Literal[\"a\", \"b\"] = Option(\"a\", help=\"Which mode\"),\n    month: str = Argument(help=\"The month\"),\n    token: str = Option(\"\", secret=True, help=\"API token\"),\n    endpoint: str = Option(\"https://example.test\", env=\"DEMO_URL\", prompt=\"Endpoint?\"),\n    step: int = 3,\n    db: str = Depends(get_db),\n    fresh: str = Depends(get_fresh, use_cache=False),\n) -> Invoice:\n    \"\"\"Greet someone.\n\n    A longer description.\n    \"\"\"\n    return Invoice(1, who)\n",
+        "problems": []
+      }
+    },
+    {
+      "kind": "command",
+      "name": "say-hi",
+      "command": {
+        "kind": "command",
+        "name": "say-hi",
+        "summary": "Say hi under a mounted name.",
+        "description": "",
+        "returns": {
+          "kind": "return",
+          "type": "str",
+          "qualnames": []
+        },
+        "mcp": null,
+        "builtin": false,
+        "context": true,
+        "params": [],
+        "depends": [],
+        "module": "ir_documents",
+        "qualname": "demo.<locals>.hi",
+        "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+        "line": 126,
+        "source": "@app.cmd(\"say-hi\")\ndef hi(ctx: Ctx) -> str:\n    \"\"\"Say hi under a mounted name.\"\"\"\n    return \"hi\"\n",
+        "problems": []
+      }
+    },
+    {
+      "kind": "command",
+      "name": "count",
+      "command": {
+        "kind": "command",
+        "name": "count",
+        "summary": "Count.",
+        "description": "",
+        "returns": {
+          "kind": "return",
+          "type": "int",
+          "qualnames": []
+        },
+        "mcp": null,
+        "builtin": false,
+        "context": false,
+        "params": [],
+        "depends": [],
+        "module": "ir_documents",
+        "qualname": "demo.<locals>.count",
+        "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+        "line": 131,
+        "source": "@app.cmd\ndef count() -> int:\n    \"\"\"Count.\"\"\"\n    return 0\n",
+        "problems": []
+      }
+    },
+    {
+      "kind": "command",
+      "name": "nothing",
+      "command": {
+        "kind": "command",
+        "name": "nothing",
+        "summary": "Nothing.",
+        "description": "",
+        "returns": {
+          "kind": "return",
+          "type": null,
+          "qualnames": []
+        },
+        "mcp": null,
+        "builtin": false,
+        "context": false,
+        "params": [],
+        "depends": [],
+        "module": "ir_documents",
+        "qualname": "demo.<locals>.nothing",
+        "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+        "line": 136,
+        "source": "@app.cmd\ndef nothing() -> None:\n    \"\"\"Nothing.\"\"\"\n",
+        "problems": []
+      }
+    },
+    {
+      "kind": "command",
+      "name": "hidden",
+      "command": {
+        "kind": "command",
+        "name": "hidden",
+        "summary": "Not for agents.",
+        "description": "",
+        "returns": {
+          "kind": "return",
+          "type": "str",
+          "qualnames": []
+        },
+        "mcp": false,
+        "builtin": false,
+        "context": true,
+        "params": [],
+        "depends": [],
+        "module": "ir_documents",
+        "qualname": "demo.<locals>.hidden",
+        "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+        "line": 140,
+        "source": "@app.cmd(mcp=False)\ndef hidden(ctx: Ctx) -> str:\n    \"\"\"Not for agents.\"\"\"\n    return \"hidden\"\n",
+        "problems": []
+      }
+    }
+  ],
+  "apps": [
+    {
+      "kind": "group",
+      "name": "util",
+      "help": "Things.",
+      "mcp": null,
+      "hooks": [
+        {
+          "kind": "hook",
+          "name": "note",
+          "module": "ir_documents",
+          "qualname": "demo.<locals>.note",
+          "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+          "line": 93,
+          "source": "@app.before\ndef note(ctx: Ctx) -> None:\n    \"\"\"Say nothing.\"\"\"\n",
+          "returns": {
+            "kind": "return",
+            "type": null,
+            "qualnames": []
+          },
+          "when": "before"
+        },
+        {
+          "kind": "hook",
+          "name": "check",
+          "module": "ir_documents",
+          "qualname": "demo.<locals>.check",
+          "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+          "line": 157,
+          "source": "@tools.before\ndef check(ctx: Ctx) -> None:\n    \"\"\"Check.\"\"\"\n",
+          "returns": {
+            "kind": "return",
+            "type": null,
+            "qualnames": []
+          },
+          "when": "before"
+        },
+        {
+          "kind": "hook",
+          "name": "done",
+          "module": "ir_documents",
+          "qualname": "demo.<locals>.done",
+          "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+          "line": 97,
+          "source": "@app.after\ndef done(ctx: Ctx, outcome: Outcome) -> None:\n    \"\"\"Say nothing after.\"\"\"\n",
+          "returns": {
+            "kind": "return",
+            "type": null,
+            "qualnames": []
+          },
+          "when": "after"
+        }
+      ],
+      "renderers": [
+        {
+          "kind": "renderer",
+          "name": "dict[str, Any]",
+          "module": "ir_documents",
+          "qualname": "demo.<locals>.mapping",
+          "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+          "line": 161,
+          "source": "@tools.renderer(dict[str, Any])\ndef mapping(ctx: Ctx, value: dict[str, Any]) -> str:\n    \"\"\"A mapping as text.\"\"\"\n    return str(value)\n",
+          "returns": {
+            "kind": "return",
+            "type": "str",
+            "qualnames": []
+          }
+        }
+      ],
+      "command": {
+        "kind": "command",
+        "name": "tools",
+        "summary": "The group's own command.",
+        "description": "",
+        "returns": {
+          "kind": "return",
+          "type": "str",
+          "qualnames": []
+        },
+        "mcp": null,
+        "builtin": false,
+        "context": true,
+        "params": [],
+        "depends": [],
+        "module": "ir_documents",
+        "qualname": "demo.<locals>.tools_root",
+        "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+        "line": 152,
+        "source": "@tools.cmd(\"\")\ndef tools_root(ctx: Ctx) -> str:\n    \"\"\"The group's own command.\"\"\"\n    return \"tools\"\n",
+        "problems": []
+      },
+      "commands": [
+        {
+          "kind": "command",
+          "name": "shell",
+          "command": {
+            "kind": "command",
+            "name": "shell",
+            "summary": "Take every word left on the line.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "str",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": false,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "args",
+                "type": "list[str]",
+                "positional": true,
+                "flag": null,
+                "required": false,
+                "default": null,
+                "choices": null,
+                "help": "Words",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Argument",
+                "variadic": true
+              }
+            ],
+            "depends": [],
+            "module": "ir_documents",
+            "qualname": "demo.<locals>.shell",
+            "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+            "line": 147,
+            "source": "@tools.cmd\ndef shell(ctx: Ctx, args: list[str] = Argument(help=\"Words\")) -> str:\n    \"\"\"Take every word left on the line.\"\"\"\n    return \" \".join(args)\n",
+            "problems": []
+          }
+        }
+      ],
+      "apps": [],
+      "problems": []
+    },
+    {
+      "kind": "app",
+      "name": "inner",
+      "help": "A nested app.",
+      "mcp": null,
+      "hooks": [
+        {
+          "kind": "hook",
+          "name": "note",
+          "module": "ir_documents",
+          "qualname": "demo.<locals>.note",
+          "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+          "line": 93,
+          "source": "@app.before\ndef note(ctx: Ctx) -> None:\n    \"\"\"Say nothing.\"\"\"\n",
+          "returns": {
+            "kind": "return",
+            "type": null,
+            "qualnames": []
+          },
+          "when": "before"
+        },
+        {
+          "kind": "hook",
+          "name": "done",
+          "module": "ir_documents",
+          "qualname": "demo.<locals>.done",
+          "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+          "line": 97,
+          "source": "@app.after\ndef done(ctx: Ctx, outcome: Outcome) -> None:\n    \"\"\"Say nothing after.\"\"\"\n",
+          "returns": {
+            "kind": "return",
+            "type": null,
+            "qualnames": []
+          },
+          "when": "after"
+        }
+      ],
+      "renderers": [],
+      "command": null,
+      "commands": [
+        {
+          "kind": "command",
+          "name": "deep",
+          "command": {
+            "kind": "command",
+            "name": "deep",
+            "summary": "Deep.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "str",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": false,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "n",
+                "type": "int",
+                "positional": false,
+                "flag": "--n",
+                "required": false,
+                "default": 1,
+                "choices": null,
+                "help": null,
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Option",
+                "variadic": false
+              }
+            ],
+            "depends": [],
+            "module": "ir_documents",
+            "qualname": "demo.<locals>.deep",
+            "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+            "line": 170,
+            "source": "@inner.cmd\ndef deep(ctx: Ctx, n: int = Option(1)) -> str:\n    \"\"\"Deep.\"\"\"\n    return str(n)\n",
+            "problems": []
+          }
+        }
+      ],
+      "apps": [],
+      "problems": [],
+      "settings": null
+    },
+    {
+      "kind": "group",
+      "name": "config",
+      "help": "Read and write the settings files.",
+      "mcp": false,
+      "hooks": [
+        {
+          "kind": "hook",
+          "name": "note",
+          "module": "ir_documents",
+          "qualname": "demo.<locals>.note",
+          "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+          "line": 93,
+          "source": "@app.before\ndef note(ctx: Ctx) -> None:\n    \"\"\"Say nothing.\"\"\"\n",
+          "returns": {
+            "kind": "return",
+            "type": null,
+            "qualnames": []
+          },
+          "when": "before"
+        },
+        {
+          "kind": "hook",
+          "name": "done",
+          "module": "ir_documents",
+          "qualname": "demo.<locals>.done",
+          "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+          "line": 97,
+          "source": "@app.after\ndef done(ctx: Ctx, outcome: Outcome) -> None:\n    \"\"\"Say nothing after.\"\"\"\n",
+          "returns": {
+            "kind": "return",
+            "type": null,
+            "qualnames": []
+          },
+          "when": "after"
+        }
+      ],
+      "renderers": [],
+      "command": null,
+      "commands": [
+        {
+          "kind": "command",
+          "name": "path",
+          "command": {
+            "kind": "command",
+            "name": "path",
+            "summary": "Show which config files are in use.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "dict[str, Any]",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_settings",
+                "module": "narthex.settings",
+                "qualname": "get_settings",
+                "file": "packages/narthex/src/narthex/settings/__init__.py",
+                "line": 336,
+                "returns": {
+                  "kind": "return",
+                  "type": "Settings[Any]",
+                  "qualnames": []
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.settings.commands",
+            "qualname": "config_group.<locals>.show_path",
+            "file": "packages/narthex/src/narthex/settings/commands.py",
+            "line": 37,
+            "source": "@group.cmd(\"path\")\ndef show_path(ctx: Context, settings: Settings[Any] = Depends(get_settings)) -> dict[str, Any]:\n    \"\"\"Show which config files are in use.\"\"\"\n    local = settings.discover(ctx.cwd, app_name=ctx.app.name)\n    return {\n        \"format\": settings.file_format,\n        \"global\": str(settings.global_path) if settings.global_path is not None else None,\n        \"local\": str(local) if local is not None else None,\n    }\n",
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "list",
+          "command": {
+            "kind": "command",
+            "name": "list",
+            "summary": "List every setting with its value and where it comes from.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "list[dict[str, Any]]",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "reveal",
+                "type": "bool",
+                "positional": false,
+                "flag": "--reveal",
+                "required": false,
+                "default": false,
+                "choices": null,
+                "help": "Show secret values",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Field",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_settings",
+                "module": "narthex.settings",
+                "qualname": "get_settings",
+                "file": "packages/narthex/src/narthex/settings/__init__.py",
+                "line": 336,
+                "returns": {
+                  "kind": "return",
+                  "type": "Settings[Any]",
+                  "qualnames": []
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.settings.commands",
+            "qualname": "config_group.<locals>.list_settings",
+            "file": "packages/narthex/src/narthex/settings/commands.py",
+            "line": 47,
+            "source": "@group.cmd(\"list\")\ndef list_settings(\n    ctx: Context,\n    settings: Settings[Any] = Depends(get_settings),\n    *,\n    reveal: bool = Field(False, help=\"Show secret values\"),\n) -> list[dict[str, Any]]:\n    \"\"\"List every setting with its value and where it comes from.\"\"\"\n    values, sources = settings.merge(app_name=ctx.app.name, env=ctx.env, cwd=ctx.cwd, overrides=ctx.overrides)\n    return [{\"key\": f.name, \"value\": settings.mask(f, values[f.name], reveal=reveal), \"source\": sources[f.name]} for f in settings.declarations()]\n",
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "get",
+          "command": {
+            "kind": "command",
+            "name": "get",
+            "summary": "Print one setting.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "Any",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "key",
+                "type": "str",
+                "positional": true,
+                "flag": null,
+                "required": true,
+                "default": null,
+                "choices": null,
+                "help": null,
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "plain",
+                "variadic": false
+              },
+              {
+                "kind": "input",
+                "name": "reveal",
+                "type": "bool",
+                "positional": false,
+                "flag": "--reveal",
+                "required": false,
+                "default": false,
+                "choices": null,
+                "help": "Show a secret value",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Field",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_settings",
+                "module": "narthex.settings",
+                "qualname": "get_settings",
+                "file": "packages/narthex/src/narthex/settings/__init__.py",
+                "line": 336,
+                "returns": {
+                  "kind": "return",
+                  "type": "Settings[Any]",
+                  "qualnames": []
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.settings.commands",
+            "qualname": "config_group.<locals>.get_setting",
+            "file": "packages/narthex/src/narthex/settings/commands.py",
+            "line": 58,
+            "source": "@group.cmd(\"get\")\ndef get_setting(\n    ctx: Context,\n    key: str,\n    settings: Settings[Any] = Depends(get_settings),\n    *,\n    reveal: bool = Field(False, help=\"Show a secret value\"),\n) -> Any:\n    \"\"\"Print one setting.\"\"\"\n    f = settings.field(key)\n    values, _ = settings.merge(app_name=ctx.app.name, env=ctx.env, cwd=ctx.cwd, overrides=ctx.overrides)\n    return settings.mask(f, values[key], reveal=reveal)\n",
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "set",
+          "command": {
+            "kind": "command",
+            "name": "set",
+            "summary": "Set one setting in a config file.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "dict[str, Any]",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "assignment",
+                "type": "str",
+                "positional": true,
+                "flag": null,
+                "required": true,
+                "default": null,
+                "choices": null,
+                "help": null,
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "plain",
+                "variadic": false
+              },
+              {
+                "kind": "input",
+                "name": "scope",
+                "type": "Literal['local', 'global']",
+                "positional": false,
+                "flag": "--scope",
+                "required": false,
+                "default": "local",
+                "choices": [
+                  "local",
+                  "global"
+                ],
+                "help": "Which file to write",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Field",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_settings",
+                "module": "narthex.settings",
+                "qualname": "get_settings",
+                "file": "packages/narthex/src/narthex/settings/__init__.py",
+                "line": 336,
+                "returns": {
+                  "kind": "return",
+                  "type": "Settings[Any]",
+                  "qualnames": []
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.settings.commands",
+            "qualname": "config_group.<locals>.set_setting",
+            "file": "packages/narthex/src/narthex/settings/commands.py",
+            "line": 71,
+            "source": "@group.cmd(\"set\")\ndef set_setting(\n    ctx: Context,\n    plan: Plan,\n    assignment: str,\n    settings: Settings[Any] = Depends(get_settings),\n    *,\n    scope: Scope = Field(\"local\", help=\"Which file to write\"),\n) -> dict[str, Any]:\n    \"\"\"Set one setting in a config file.\"\"\"\n    key, sep, raw = assignment.partition(\"=\")\n    if not sep or not key:\n        raise UsageError(f\"expected KEY=VALUE, not {assignment!r}\")\n    f = settings.field(key)\n    target = _target(settings, ctx.cwd, ctx.app.name, scope)\n    data = settings.read(target) if target.is_file() else {}\n    data[key] = settings.from_text(f, raw, key)\n    with plan:\n\n        def write() -> None:\n            settings.write(target, {f.name: data[f.name] for f in settings.declarations() if f.name in data})\n\n        plan.step(f\"set {key} in {target}\", write)\n    return {\"key\": key, \"value\": settings.mask(f, data[key]), \"file\": str(target)}\n",
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "init",
+          "command": {
+            "kind": "command",
+            "name": "init",
+            "summary": "Write a config file with the current values; secrets are left empty.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "dict[str, Any]",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "scope",
+                "type": "Literal['local', 'global']",
+                "positional": false,
+                "flag": "--scope",
+                "required": false,
+                "default": "local",
+                "choices": [
+                  "local",
+                  "global"
+                ],
+                "help": "Which file to create",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Field",
+                "variadic": false
+              },
+              {
+                "kind": "input",
+                "name": "force",
+                "type": "bool",
+                "positional": false,
+                "flag": "--force",
+                "required": false,
+                "default": false,
+                "choices": null,
+                "help": "Overwrite an existing file",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Field",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_settings",
+                "module": "narthex.settings",
+                "qualname": "get_settings",
+                "file": "packages/narthex/src/narthex/settings/__init__.py",
+                "line": 336,
+                "returns": {
+                  "kind": "return",
+                  "type": "Settings[Any]",
+                  "qualnames": []
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.settings.commands",
+            "qualname": "config_group.<locals>.init_file",
+            "file": "packages/narthex/src/narthex/settings/commands.py",
+            "line": 96,
+            "source": "@group.cmd(\"init\")\ndef init_file(\n    ctx: Context,\n    plan: Plan,\n    settings: Settings[Any] = Depends(get_settings),\n    *,\n    scope: Scope = Field(\"local\", help=\"Which file to create\"),\n    force: bool = Field(False, help=\"Overwrite an existing file\"),\n) -> dict[str, Any]:\n    \"\"\"Write a config file with the current values; secrets are left empty.\"\"\"\n    target = _target(settings, ctx.cwd, ctx.app.name, scope)\n    if target.exists() and not force:\n        raise Conflict(f\"{target} already exists\", hint=\"pass --force to overwrite it\")\n    values, _ = settings.merge(app_name=ctx.app.name, env=ctx.env, cwd=ctx.cwd, overrides=ctx.overrides)\n    with plan:\n\n        def write() -> None:\n            settings.write(\n                target,\n                {f.name: (\"\" if f.secret and isinstance(values[f.name], str) else values[f.name]) for f in settings.declarations()},\n            )\n\n        plan.step(f\"write {target}\", write)\n    return {\"file\": str(target), \"settings\": len(values)}\n",
+            "problems": []
+          }
+        }
+      ],
+      "apps": [],
+      "problems": []
+    },
+    {
+      "kind": "group",
+      "name": "shell",
+      "help": "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.",
+      "mcp": false,
+      "hooks": [
+        {
+          "kind": "hook",
+          "name": "note",
+          "module": "ir_documents",
+          "qualname": "demo.<locals>.note",
+          "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+          "line": 93,
+          "source": "@app.before\ndef note(ctx: Ctx) -> None:\n    \"\"\"Say nothing.\"\"\"\n",
+          "returns": {
+            "kind": "return",
+            "type": null,
+            "qualnames": []
+          },
+          "when": "before"
+        },
+        {
+          "kind": "hook",
+          "name": "done",
+          "module": "ir_documents",
+          "qualname": "demo.<locals>.done",
+          "file": "crates/narthex-core/tests/fixtures/ir_documents.py",
+          "line": 97,
+          "source": "@app.after\ndef done(ctx: Ctx, outcome: Outcome) -> None:\n    \"\"\"Say nothing after.\"\"\"\n",
+          "returns": {
+            "kind": "return",
+            "type": null,
+            "qualnames": []
+          },
+          "when": "after"
+        }
+      ],
+      "renderers": [],
+      "command": {
+        "kind": "command",
+        "name": "shell",
+        "summary": "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.",
+        "description": "With no sub-command this starts a session: one command line per line,\nwith the same parsing, prompts, hooks and output as on the command\nline. TAB completes from the command tree; ``exit``, ``quit`` or\nCtrl-D leaves it; Ctrl-C drops the line being typed, or stops the\ncommand that is running. Piped lines run as a script, without a\nprompt.",
+        "returns": {
+          "kind": "return",
+          "type": null,
+          "qualnames": []
+        },
+        "mcp": null,
+        "builtin": true,
+        "context": true,
+        "params": [],
+        "depends": [
+          {
+            "kind": "dependency",
+            "name": "get_shell",
+            "module": "narthex.shell.service",
+            "qualname": "get_shell",
+            "file": "packages/narthex/src/narthex/shell/service.py",
+            "line": 84,
+            "returns": {
+              "kind": "return",
+              "type": "ShellPort",
+              "qualnames": [
+                "narthex.shell.ports.ShellPort"
+              ]
+            },
+            "use_cache": true
+          },
+          {
+            "kind": "dependency",
+            "name": "get_host",
+            "module": "narthex.runtime.context",
+            "qualname": "get_host",
+            "file": "packages/narthex/src/narthex/runtime/context.py",
+            "line": 50,
+            "returns": {
+              "kind": "return",
+              "type": "Host",
+              "qualnames": [
+                "narthex.runtime.ports.Host"
+              ]
+            },
+            "use_cache": true
+          }
+        ],
+        "module": "narthex.shell.commands",
+        "qualname": "shell_group.<locals>.repl",
+        "file": "packages/narthex/src/narthex/shell/commands.py",
+        "line": 73,
+        "source": "@group.cmd(\"\")\nasync def repl(ctx: AppContext[Any], service: ShellPort = Depends(get_shell), host: Host = Depends(get_host)) -> None:\n    \"\"\"An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\n\n    With no sub-command this starts a session: one command line per line,\n    with the same parsing, prompts, hooks and output as on the command\n    line. TAB completes from the command tree; ``exit``, ``quit`` or\n    Ctrl-D leaves it; Ctrl-C drops the line being typed, or stops the\n    command that is running. Piped lines run as a script, without a\n    prompt.\n    \"\"\"\n    streams = getattr(host, \"streams\", None)\n    if streams is None:\n        raise NarthexError(\"shell needs the CLI host\")\n    stdin, stdout, stderr = streams\n    await service.session(\n        ctx.app,\n        stdin=stdin,\n        stdout=stdout,\n        stderr=stderr,\n        interactive=host.interactive,\n        env=ctx.env,\n        cwd=ctx.cwd,\n    )\n",
+        "problems": []
+      },
+      "commands": [
+        {
+          "kind": "command",
+          "name": "completion",
+          "command": {
+            "kind": "command",
+            "name": "completion",
+            "summary": "Print the completion script for a shell: bash, zsh, fish or powershell.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "str",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "shell",
+                "type": "ShellKind",
+                "positional": true,
+                "flag": null,
+                "required": true,
+                "default": null,
+                "choices": [
+                  "bash",
+                  "zsh",
+                  "fish",
+                  "powershell"
+                ],
+                "help": null,
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Argument",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_shell",
+                "module": "narthex.shell.service",
+                "qualname": "get_shell",
+                "file": "packages/narthex/src/narthex/shell/service.py",
+                "line": 84,
+                "returns": {
+                  "kind": "return",
+                  "type": "ShellPort",
+                  "qualnames": [
+                    "narthex.shell.ports.ShellPort"
+                  ]
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.shell.commands",
+            "qualname": "_completion_commands.<locals>.completion",
+            "file": "packages/narthex/src/narthex/shell/commands.py",
+            "line": 31,
+            "source": "@group.cmd\ndef completion(\n    ctx: AppContext[Any],\n    shell: Annotated[ShellKind, Argument(convert=ShellKind.convert)],\n    service: ShellPort = Depends(get_shell),\n) -> str:\n    \"\"\"Print the completion script for a shell: bash, zsh, fish or powershell.\"\"\"\n    return service.script(shell, ctx.app.name, overrides=ctx.app.templates)\n",
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "completions",
+          "command": {
+            "kind": "command",
+            "name": "completions",
+            "summary": "Write every shell's completion script and a README to a directory.",
+            "description": "The README says where each shell loads its script from. ``shell\ninstall <shell>`` writes one script there; this is for shipping them.",
+            "returns": {
+              "kind": "return",
+              "type": "dict[str, Any]",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "directory",
+                "type": "str",
+                "positional": true,
+                "flag": null,
+                "required": true,
+                "default": null,
+                "choices": null,
+                "help": null,
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Argument",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_shell",
+                "module": "narthex.shell.service",
+                "qualname": "get_shell",
+                "file": "packages/narthex/src/narthex/shell/service.py",
+                "line": 84,
+                "returns": {
+                  "kind": "return",
+                  "type": "ShellPort",
+                  "qualnames": [
+                    "narthex.shell.ports.ShellPort"
+                  ]
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.shell.commands",
+            "qualname": "_completion_commands.<locals>.completions",
+            "file": "packages/narthex/src/narthex/shell/commands.py",
+            "line": 40,
+            "source": "@group.cmd\ndef completions(\n    ctx: AppContext[Any],\n    directory: Annotated[str, Argument()],\n    plan: Plan,\n    service: ShellPort = Depends(get_shell),\n) -> dict[str, Any]:\n    \"\"\"Write every shell's completion script and a README to a directory.\n\n    The README says where each shell loads its script from. ``shell\n    install <shell>`` writes one script there; this is for shipping them.\n    \"\"\"\n    target = ctx.cwd / directory\n    home = Path(ctx.env[\"HOME\"]) if ctx.env.get(\"HOME\") else Path.home()\n    name = ctx.app.name\n    overrides = ctx.app.templates\n    files = [(target / kind.filename(name), service.script(kind, name, overrides=overrides)) for kind in ShellKind]\n    files.append((target / \"README.md\", readme(name, env=ctx.env, home=home, overrides=overrides)))\n    with plan:\n\n        def write(path: Path, text: str) -> None:\n            path.parent.mkdir(parents=True, exist_ok=True)\n            path.write_text(text, encoding=\"utf-8\")\n\n        for path, text in files:\n            plan.step(f\"write {path}\", write, path, text)\n    return {\"directory\": str(target), \"files\": [str(path) for path, _ in files]}\n",
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "install",
+          "command": {
+            "kind": "command",
+            "name": "install",
+            "summary": "Write the completion script where the shell will find it.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "dict[str, Any]",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "shell",
+                "type": "ShellKind",
+                "positional": false,
+                "flag": "--shell",
+                "required": false,
+                "default": null,
+                "choices": [
+                  "bash",
+                  "zsh",
+                  "fish",
+                  "powershell"
+                ],
+                "help": "bash, zsh, fish or powershell; $SHELL by default",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Option",
+                "variadic": false
+              },
+              {
+                "kind": "input",
+                "name": "path",
+                "type": "str | None",
+                "positional": false,
+                "flag": "--path",
+                "required": false,
+                "default": null,
+                "choices": null,
+                "help": "Where to write the script; the shell's own place by default",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Option",
+                "variadic": false
+              },
+              {
+                "kind": "input",
+                "name": "force",
+                "type": "bool",
+                "positional": false,
+                "flag": "--force",
+                "required": false,
+                "default": false,
+                "choices": null,
+                "help": "Overwrite an existing file",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Option",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_shell",
+                "module": "narthex.shell.service",
+                "qualname": "get_shell",
+                "file": "packages/narthex/src/narthex/shell/service.py",
+                "line": 84,
+                "returns": {
+                  "kind": "return",
+                  "type": "ShellPort",
+                  "qualnames": [
+                    "narthex.shell.ports.ShellPort"
+                  ]
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.shell.commands",
+            "qualname": "shell_group.<locals>.install",
+            "file": "packages/narthex/src/narthex/shell/commands.py",
+            "line": 100,
+            "source": "@group.cmd\ndef install(\n    ctx: AppContext[Any],\n    plan: Plan,\n    service: ShellPort = Depends(get_shell),\n    *,\n    shell: ShellKind = Option(\n        default_factory=ShellKind.detect,\n        convert=ShellKind.convert,\n        help=\"bash, zsh, fish or powershell; $SHELL by default\",\n    ),\n    path: str | None = Option(None, help=\"Where to write the script; the shell's own place by default\"),\n    force: bool = Option(False, help=\"Overwrite an existing file\"),\n) -> dict[str, Any]:\n    \"\"\"Write the completion script where the shell will find it.\"\"\"\n    target = service.target(shell, ctx.app.name, path, cwd=ctx.cwd, env=ctx.env)\n    if target.exists() and not force:\n        raise Conflict(f\"{target} already exists\", hint=\"pass --force to overwrite it\")\n    with plan:\n\n        def write() -> None:\n            target.parent.mkdir(parents=True, exist_ok=True)\n            target.write_text(service.script(shell, ctx.app.name, overrides=ctx.app.templates), encoding=\"utf-8\")\n\n        plan.step(f\"write {target}\", write)\n    if not ctx.dry:\n        for line in shell.next_steps(target):\n            ctx.console.print(line)\n    return {\"shell\": shell.value, \"path\": str(target)}\n",
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "uninstall",
+          "command": {
+            "kind": "command",
+            "name": "uninstall",
+            "summary": "Remove the completion script.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "dict[str, Any]",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "shell",
+                "type": "ShellKind",
+                "positional": false,
+                "flag": "--shell",
+                "required": false,
+                "default": null,
+                "choices": [
+                  "bash",
+                  "zsh",
+                  "fish",
+                  "powershell"
+                ],
+                "help": "bash, zsh, fish or powershell; $SHELL by default",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Option",
+                "variadic": false
+              },
+              {
+                "kind": "input",
+                "name": "path",
+                "type": "str | None",
+                "positional": false,
+                "flag": "--path",
+                "required": false,
+                "default": null,
+                "choices": null,
+                "help": "Where the script is; the shell's own place by default",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Option",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_shell",
+                "module": "narthex.shell.service",
+                "qualname": "get_shell",
+                "file": "packages/narthex/src/narthex/shell/service.py",
+                "line": 84,
+                "returns": {
+                  "kind": "return",
+                  "type": "ShellPort",
+                  "qualnames": [
+                    "narthex.shell.ports.ShellPort"
+                  ]
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.shell.commands",
+            "qualname": "shell_group.<locals>.uninstall",
+            "file": "packages/narthex/src/narthex/shell/commands.py",
+            "line": 130,
+            "source": "@group.cmd\ndef uninstall(\n    ctx: AppContext[Any],\n    plan: Plan,\n    service: ShellPort = Depends(get_shell),\n    *,\n    shell: ShellKind = Option(\n        default_factory=ShellKind.detect,\n        convert=ShellKind.convert,\n        help=\"bash, zsh, fish or powershell; $SHELL by default\",\n    ),\n    path: str | None = Option(None, help=\"Where the script is; the shell's own place by default\"),\n) -> dict[str, Any]:\n    \"\"\"Remove the completion script.\"\"\"\n    target = service.target(shell, ctx.app.name, path, cwd=ctx.cwd, env=ctx.env)\n    if not target.exists():\n        raise NotFound(f\"{target} does not exist\")\n    with plan:\n\n        def remove() -> None:\n            target.unlink()\n\n        plan.step(f\"remove {target}\", remove)\n    return {\"shell\": shell.value, \"path\": str(target)}\n",
+            "problems": []
+          }
+        }
+      ],
+      "apps": [],
+      "problems": []
+    }
+  ],
+  "problems": [],
+  "settings": {
+    "kind": "settings",
+    "name": "Prefs",
+    "format": "toml",
+    "fields": [
+      {
+        "kind": "setting",
+        "name": "debug",
+        "type": "bool",
+        "default": false,
+        "secret": false,
+        "help": "Verbose logging"
+      },
+      {
+        "kind": "setting",
+        "name": "token",
+        "type": "str",
+        "default": "",
+        "secret": true,
+        "help": null
+      }
+    ]
+  },
+  "$defs": {
+    "ir_documents.Invoice": {
+      "type": "object",
+      "properties": {
+        "number": {
+          "type": "integer"
+        },
+        "customer": {
+          "type": "string"
+        },
+        "address": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ir_documents.Address"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "number",
+        "customer"
+      ],
+      "x-narthex-model": "dataclass"
+    },
+    "ir_documents.Address": {
+      "type": "object",
+      "properties": {
+        "street": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "street"
+      ],
+      "x-narthex-model": "dataclass"
+    }
+  }
+}
