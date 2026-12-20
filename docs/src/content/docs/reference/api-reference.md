@@ -478,8 +478,8 @@ in `ps`. Give it `env=` or a `prompt=`, and `narthex check` says so.
 ## converter
 
 `@converter(type)` registers how a token becomes a type the framework does not know.
-`first=True` asks it before the built-ins. It is tried when nothing else converts the
-type, so a `datetime.date` need not be registered twice.
+`first=True` asks it before the built-ins; it runs when nothing else converts the
+type, so the framework needs no second `datetime.date` registration.
 
 ```python
 from datetime import date
@@ -498,7 +498,7 @@ day  2026-01-02
 ```
 
 `converter.schema(type)` is what the framework knows about a type — its kind, its
-choices, its fields — and is what the JSON view and the help are built from.
+choices, its fields — and both the JSON view and the help build from it.
 
 ## codec
 
@@ -561,13 +561,13 @@ def one(ctx: AppContext, name: str = Argument(help="A name.")) -> Origin:
     return ctx.origin("name")
 ```
 
-`Origin` is not a record you usually return; it is a fact `ctx.origins` collects, and
-`ctx.origin("name")` is the lookup. The class is exported so a type annotation can say
+`Origin` is not a record you return; `ctx.origins` collects it as a fact, and
+`ctx.origin("name")` is the lookup. The framework exports the class so an annotation can say
 so.
 
 ## Outcome
 
-`Outcome(exit_code, records, error)` — what an `@app.after` hook is given.
+`Outcome(exit_code, records, error)` — what an `@app.after` hook receives.
 
 ```python
 from narthex import Outcome
