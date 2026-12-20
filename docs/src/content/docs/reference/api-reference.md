@@ -3,7 +3,7 @@ title: The API reference
 description: Every public Narthex name, with runnable Python examples.
 ---
 
-# The API reference
+# The public surface
 
 Every name in [`doc-20 - The-public-API.md`](https://github.com/Archont561/narthex/blob/main/backlog/docs/doc-20%20-%20The-public-API.md),
 with an example. Import from `narthex`; `from narthex.testing import run` for tests.
@@ -144,7 +144,7 @@ Field(   default=UNSET, *,           prompt=None, help=None, secret=False,
 | `--name str = Option("x")` (keyword-only) | an optional flag with a default |
 | `--tag str = Option(...)` on `list[str]` | repeatable: one value per occurrence, `--tag a --tag b` → `["a", "b"]` |
 | `args: list[str] = Argument(), /` | **the rest of the line**: zero or more words, in order, never required |
-| `path: Path = Option(...)` | any annotated type the converter knows: `int`, `float`, `bool`, `Decimal`, `Path`, `date`, `datetime`, `time`, enums, `Literal`; a type of your own gets a conversion with `@converter(...)` |
+| `path: Path = Option(...)` | any annotated type the converter knows: `int`, `float`, `bool`, `Decimal`, `Path`, `date`, `datetime`, `time`, enums, `Literal`; your own type gets a conversion with `@converter(...)` |
 | `token: str = Option(..., env="MYAPP_TOKEN")` | argv, else the variable, else the default |
 | `name: str = Option(..., prompt="Name?")` | asked on a terminal when missing |
 | `password: Secret[str] = Option(..., env="...")` | masked, never in a record or an error |

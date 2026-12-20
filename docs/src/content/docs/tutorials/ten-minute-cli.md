@@ -3,7 +3,7 @@ title: Build a CLI in about ten minutes
 description: Build a useful command-line app from an empty directory.
 ---
 
-# Build a CLI in about ten minutes
+# Build a command-line app in about ten minutes
 
 `todobox` is a to-do list that lives in one JSON file, built from an empty directory.
 This document ran every command it shows; every output shown is the real one.
