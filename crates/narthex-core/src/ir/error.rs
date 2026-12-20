@@ -186,7 +186,7 @@ fn python_float(value: f64) -> String {
     if value.fract() == 0.0 && value.abs() < 1e16 {
         return format!("{value:.1}");
     }
-    if exponent < -4 || exponent >= 16 {
+    if !(-4..16).contains(&exponent) {
         let (mantissa, tail) = scientific
             .split_once('e')
             .expect("format always has an exponent");
