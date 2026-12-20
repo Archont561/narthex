@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 from unittest import mock
 
 from narthex_repo import rust_gate
@@ -46,7 +47,7 @@ def test_a_missing_cargo_says_so() -> None:
 
 def test_deny_checks_policy_and_leaves_advisories_to_audit() -> None:
     with (
-        mock.patch.object(rust_gate.shutil, "which", return_value="/bin/cargo-deny"),
+        mock.patch.object(shutil, "which", return_value="/bin/cargo-deny"),
         mock.patch.object(rust_gate, "_run", return_value=0) as run,
     ):
         assert rust_gate.main(["deny"]) == 0
