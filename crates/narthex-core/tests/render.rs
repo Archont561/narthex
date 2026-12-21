@@ -99,7 +99,6 @@ fn every_value_is_the_reference_bytes() {
 }
 
 #[test]
-#[ignore = "narrowing"]
 fn every_block_is_the_reference_bytes() {
     for case in load("render") {
         let Some(kind) = case.get("kind").and_then(Value::as_str) else {

@@ -262,7 +262,10 @@ impl Plain {
         let span = width.unwrap_or(self.width);
         text.split('\n')
             .map(|line| match where_ {
-                "right" => pad(line, span.saturating_sub(line.chars().count())),
+                "right" => {
+                    let gap = span.saturating_sub(line.chars().count());
+                    format!("{}{line}", " ".repeat(gap))
+                }
                 "center" => {
                     let gap = span.saturating_sub(line.chars().count());
                     let left = gap - gap / 2;
