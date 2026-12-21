@@ -436,7 +436,6 @@ dependencies = [
  "narthex-core",
  "pyo3",
  "pyo3-async-runtimes",
- "serde_json",
  "tokio",
 ]
 
