@@ -167,7 +167,9 @@ fn every_crossing_holds_the_gil_for_the_python_call() {
             // back themselves, or the Python side fails the assertion.
             let outcome = py.detach(|| {
                 run_document(&document, &argv, &HashMap::new(), Some("1.2.3"), &handle)
-                    .unwrap_or_else(|failure| panic!("{name}: the run failed: {failure}"))
+                    .unwrap_or_else(|failure| {
+                        panic!("{name}: the run failed: {}", failure.text_error())
+                    })
             });
             assert_eq!(
                 outcome.exit_code, 0,

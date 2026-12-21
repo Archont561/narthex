@@ -415,7 +415,7 @@ mod narthex_native {
                 version.as_deref(),
                 &handle,
             )
-            .map_err(|failure| failure.to_string())
+            .map_err(|failure| failure.text_error())
         });
         let outcome = outcome.map_err(pyo3::exceptions::PyRuntimeError::new_err)?;
         let dict = PyDict::new(py);
