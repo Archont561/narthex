@@ -54,7 +54,10 @@ impl BufferSink {
 
     /// Everything written so far, as bytes.
     pub fn bytes(&self) -> Vec<u8> {
-        self.bytes.lock().expect("the buffer is not poisoned").clone()
+        self.bytes
+            .lock()
+            .expect("the buffer is not poisoned")
+            .clone()
     }
 }
 

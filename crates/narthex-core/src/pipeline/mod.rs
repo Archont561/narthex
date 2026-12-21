@@ -159,9 +159,7 @@ async fn run_command<H: Host>(
     // Python-shaped model; the IR carries the declarations, not a loaded
     // model, so a document that declares settings is refused here rather
     // than silently run without them.
-    if error.is_none()
-        && matches!(document.node.settings, Some(Some(_)))
-    {
+    if error.is_none() && matches!(document.node.settings, Some(Some(_))) {
         error = Some(Failure::internal(
             "the settings stage runs in Python (doc-31 §4)",
         ));
@@ -321,7 +319,11 @@ fn write_help<H: Host>(
         let node = node_at(&document.node, path);
         let (mut commands, mut apps) = (Vec::new(), Vec::new());
         if let Some(full) = node.and_then(|node| node.full.as_ref()) {
-            commands = full.commands.iter().map(|mount| mount.name.clone()).collect();
+            commands = full
+                .commands
+                .iter()
+                .map(|mount| mount.name.clone())
+                .collect();
             apps = full.apps.iter().map(|node| node.name.clone()).collect();
         }
         commands.sort();
