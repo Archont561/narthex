@@ -41,10 +41,15 @@ def main() -> int:
         if done.returncode != 0:
             failed.append(check)
             if os.environ.get("GITHUB_ACTIONS"):
-                tail = [line for line in out.splitlines() if line.strip()][-15:]
-                print(f"::error title={check}::{check} failed with exit {done.returncode}")
-                for line in tail:
-                    print(f"::error title={check}::{line}")
+                # TEMPORARY diagnostics: one annotation per failing check, built
+                # around the first failure marker so a test panic is not drowned
+                # by the manifest warnings that close cargo's output.
+                lines = [line for line in out.splitlines() if line.strip()]
+                marks = ("panicked at", "assertion", "FAILED", "error[", "error:")
+                idx = next((n for n, line in enumerate(lines) if any(m in line for m in marks)), None)
+                window = lines[idx : idx + 9] if idx is not None else lines[-9:]
+                body = "\n".join([f"{check} failed with exit {done.returncode}", *window])
+                print(f"::error title={check}::{body}")
     summary = f"{len(checks) - len(failed)}/{len(checks)} checks passed"
     if failed:
         summary += f"; failed: {', '.join(failed)}"
