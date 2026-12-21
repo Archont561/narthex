@@ -202,7 +202,7 @@ pub enum Place<'a> {
 /// The place `path` names from `root`: the last word may be an app to step
 /// into or a command to stand on, and anything else is not a place.
 pub fn place_at<'a>(root: &'a Node, path: &[String]) -> Option<Place<'a>> {
-    let (parent_path, last) = path.split_last()?;
+    let (last, parent_path) = path.split_last()?;
     if parent_path.is_empty() && last == &root.name {
         return Some(Place::Node(root));
     }
