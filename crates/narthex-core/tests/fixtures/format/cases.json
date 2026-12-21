@@ -1,0 +1,1156 @@
+{
+  "cases": [
+    {
+      "kind": "float_text",
+      "input": 0.0,
+      "expected": "0.0"
+    },
+    {
+      "kind": "float_json",
+      "input": 0.0,
+      "expected": "0.0"
+    },
+    {
+      "kind": "float_text",
+      "input": -0.0,
+      "expected": "-0.0"
+    },
+    {
+      "kind": "float_json",
+      "input": -0.0,
+      "expected": "-0.0"
+    },
+    {
+      "kind": "float_text",
+      "input": 1.0,
+      "expected": "1.0"
+    },
+    {
+      "kind": "float_json",
+      "input": 1.0,
+      "expected": "1.0"
+    },
+    {
+      "kind": "float_text",
+      "input": -1.0,
+      "expected": "-1.0"
+    },
+    {
+      "kind": "float_json",
+      "input": -1.0,
+      "expected": "-1.0"
+    },
+    {
+      "kind": "float_text",
+      "input": 0.1,
+      "expected": "0.1"
+    },
+    {
+      "kind": "float_json",
+      "input": 0.1,
+      "expected": "0.1"
+    },
+    {
+      "kind": "float_text",
+      "input": 0.0001,
+      "expected": "0.0001"
+    },
+    {
+      "kind": "float_json",
+      "input": 0.0001,
+      "expected": "0.0001"
+    },
+    {
+      "kind": "float_text",
+      "input": 1e-05,
+      "expected": "1e-05"
+    },
+    {
+      "kind": "float_json",
+      "input": 1e-05,
+      "expected": "1e-05"
+    },
+    {
+      "kind": "float_text",
+      "input": 1.2345e-05,
+      "expected": "1.2345e-05"
+    },
+    {
+      "kind": "float_json",
+      "input": 1.2345e-05,
+      "expected": "1.2345e-05"
+    },
+    {
+      "kind": "float_text",
+      "input": 100.0,
+      "expected": "100.0"
+    },
+    {
+      "kind": "float_json",
+      "input": 100.0,
+      "expected": "100.0"
+    },
+    {
+      "kind": "float_text",
+      "input": 1234567890.0,
+      "expected": "1234567890.0"
+    },
+    {
+      "kind": "float_json",
+      "input": 1234567890.0,
+      "expected": "1234567890.0"
+    },
+    {
+      "kind": "float_text",
+      "input": 1000000000000000.0,
+      "expected": "1000000000000000.0"
+    },
+    {
+      "kind": "float_json",
+      "input": 1000000000000000.0,
+      "expected": "1000000000000000.0"
+    },
+    {
+      "kind": "float_text",
+      "input": 1e+16,
+      "expected": "1e+16"
+    },
+    {
+      "kind": "float_json",
+      "input": 1e+16,
+      "expected": "1e+16"
+    },
+    {
+      "kind": "float_text",
+      "input": 1e+17,
+      "expected": "1e+17"
+    },
+    {
+      "kind": "float_json",
+      "input": 1e+17,
+      "expected": "1e+17"
+    },
+    {
+      "kind": "float_text",
+      "input": 1.5e+16,
+      "expected": "1.5e+16"
+    },
+    {
+      "kind": "float_json",
+      "input": 1.5e+16,
+      "expected": "1.5e+16"
+    },
+    {
+      "kind": "float_text",
+      "input": 123456789.123456,
+      "expected": "123456789.123456"
+    },
+    {
+      "kind": "float_json",
+      "input": 123456789.123456,
+      "expected": "123456789.123456"
+    },
+    {
+      "kind": "float_text",
+      "input": 2.5,
+      "expected": "2.5"
+    },
+    {
+      "kind": "float_json",
+      "input": 2.5,
+      "expected": "2.5"
+    },
+    {
+      "kind": "float_text",
+      "input": -2.5e-10,
+      "expected": "-2.5e-10"
+    },
+    {
+      "kind": "float_json",
+      "input": -2.5e-10,
+      "expected": "-2.5e-10"
+    },
+    {
+      "kind": "float_text",
+      "input": 3.141592653589793,
+      "expected": "3.141592653589793"
+    },
+    {
+      "kind": "float_json",
+      "input": 3.141592653589793,
+      "expected": "3.141592653589793"
+    },
+    {
+      "kind": "float_text",
+      "input": 1.7976931348623157e+308,
+      "expected": "1.7976931348623157e+308"
+    },
+    {
+      "kind": "float_json",
+      "input": 1.7976931348623157e+308,
+      "expected": "1.7976931348623157e+308"
+    },
+    {
+      "kind": "float_text",
+      "input": 5e-324,
+      "expected": "5e-324"
+    },
+    {
+      "kind": "float_json",
+      "input": 5e-324,
+      "expected": "5e-324"
+    },
+    {
+      "kind": "float_text",
+      "input": 2.2250738585072014e-308,
+      "expected": "2.2250738585072014e-308"
+    },
+    {
+      "kind": "float_json",
+      "input": 2.2250738585072014e-308,
+      "expected": "2.2250738585072014e-308"
+    },
+    {
+      "kind": "float_text",
+      "input": 9007199254740992.0,
+      "expected": "9007199254740992.0"
+    },
+    {
+      "kind": "float_json",
+      "input": 9007199254740992.0,
+      "expected": "9007199254740992.0"
+    },
+    {
+      "kind": "float_text",
+      "input": 0.5,
+      "expected": "0.5"
+    },
+    {
+      "kind": "float_json",
+      "input": 0.5,
+      "expected": "0.5"
+    },
+    {
+      "kind": "float_text",
+      "input": -1e-06,
+      "expected": "-1e-06"
+    },
+    {
+      "kind": "float_json",
+      "input": -1e-06,
+      "expected": "-1e-06"
+    },
+    {
+      "kind": "float_text",
+      "input": 1e+100,
+      "expected": "1e+100"
+    },
+    {
+      "kind": "float_json",
+      "input": 1e+100,
+      "expected": "1e+100"
+    },
+    {
+      "kind": "float_text",
+      "input": 6.02e+23,
+      "expected": "6.02e+23"
+    },
+    {
+      "kind": "float_json",
+      "input": 6.02e+23,
+      "expected": "6.02e+23"
+    },
+    {
+      "kind": "float_text",
+      "input": 1e-07,
+      "expected": "1e-07"
+    },
+    {
+      "kind": "float_json",
+      "input": 1e-07,
+      "expected": "1e-07"
+    },
+    {
+      "kind": "float_text",
+      "input": 123.456,
+      "expected": "123.456"
+    },
+    {
+      "kind": "float_json",
+      "input": 123.456,
+      "expected": "123.456"
+    },
+    {
+      "kind": "float_text",
+      "input": 1000000.0,
+      "expected": "1000000.0"
+    },
+    {
+      "kind": "float_json",
+      "input": 1000000.0,
+      "expected": "1000000.0"
+    },
+    {
+      "kind": "float_text",
+      "input": 1e+20,
+      "expected": "1e+20"
+    },
+    {
+      "kind": "float_json",
+      "input": 1e+20,
+      "expected": "1e+20"
+    },
+    {
+      "kind": "float_text",
+      "input": 0.30000000000000004,
+      "expected": "0.30000000000000004"
+    },
+    {
+      "kind": "float_json",
+      "input": 0.30000000000000004,
+      "expected": "0.30000000000000004"
+    },
+    {
+      "kind": "float_text",
+      "input": 1.1,
+      "expected": "1.1"
+    },
+    {
+      "kind": "float_json",
+      "input": 1.1,
+      "expected": "1.1"
+    },
+    {
+      "kind": "float_text",
+      "input": 0.0001,
+      "expected": "0.0001"
+    },
+    {
+      "kind": "float_json",
+      "input": 0.0001,
+      "expected": "0.0001"
+    },
+    {
+      "kind": "float_text",
+      "input": 5e-324,
+      "expected": "5e-324"
+    },
+    {
+      "kind": "float_json",
+      "input": 5e-324,
+      "expected": "5e-324"
+    },
+    {
+      "kind": "float_text",
+      "input": 1.2345678901234568e+29,
+      "expected": "1.2345678901234568e+29"
+    },
+    {
+      "kind": "float_json",
+      "input": 1.2345678901234568e+29,
+      "expected": "1.2345678901234568e+29"
+    },
+    {
+      "kind": "float_text",
+      "input": -1e+16,
+      "expected": "-1e+16"
+    },
+    {
+      "kind": "float_json",
+      "input": -1e+16,
+      "expected": "-1e+16"
+    },
+    {
+      "kind": "float_text",
+      "input": 2.0,
+      "expected": "2.0"
+    },
+    {
+      "kind": "float_json",
+      "input": 2.0,
+      "expected": "2.0"
+    },
+    {
+      "kind": "float_text",
+      "input": 9.999999e-05,
+      "expected": "9.999999e-05"
+    },
+    {
+      "kind": "float_json",
+      "input": 9.999999e-05,
+      "expected": "9.999999e-05"
+    },
+    {
+      "kind": "float_text",
+      "input": {
+        "$float": "nan"
+      },
+      "expected": "nan"
+    },
+    {
+      "kind": "float_json",
+      "input": {
+        "$float": "nan"
+      },
+      "error": {
+        "message": "cannot encode nan at $: JSON has no such number"
+      }
+    },
+    {
+      "kind": "float_text",
+      "input": {
+        "$float": "inf"
+      },
+      "expected": "inf"
+    },
+    {
+      "kind": "float_json",
+      "input": {
+        "$float": "inf"
+      },
+      "error": {
+        "message": "cannot encode inf at $: JSON has no such number"
+      }
+    },
+    {
+      "kind": "float_text",
+      "input": {
+        "$float": "-inf"
+      },
+      "expected": "-inf"
+    },
+    {
+      "kind": "float_json",
+      "input": {
+        "$float": "-inf"
+      },
+      "error": {
+        "message": "cannot encode -inf at $: JSON has no such number"
+      }
+    },
+    {
+      "kind": "moment_text",
+      "input": {
+        "$moment": "2026-12-21T14:30:45"
+      },
+      "expected": "2026-12-21T14:30:45"
+    },
+    {
+      "kind": "moment_json",
+      "input": {
+        "$moment": "2026-12-21T14:30:45"
+      },
+      "expected": "\"2026-12-21T14:30:45\""
+    },
+    {
+      "kind": "moment_text",
+      "input": {
+        "$moment": "2026-03-04T05:06:07.123456"
+      },
+      "expected": "2026-03-04T05:06:07.123456"
+    },
+    {
+      "kind": "moment_json",
+      "input": {
+        "$moment": "2026-03-04T05:06:07.123456"
+      },
+      "expected": "\"2026-03-04T05:06:07.123456\""
+    },
+    {
+      "kind": "moment_text",
+      "input": {
+        "$moment": "2026-12-21T00:00:00+00:00"
+      },
+      "expected": "2026-12-21T00:00:00Z"
+    },
+    {
+      "kind": "moment_json",
+      "input": {
+        "$moment": "2026-12-21T00:00:00+00:00"
+      },
+      "expected": "\"2026-12-21T00:00:00Z\""
+    },
+    {
+      "kind": "moment_text",
+      "input": {
+        "$moment": "2026-01-02T03:04:05.123456+00:00"
+      },
+      "expected": "2026-01-02T03:04:05.123456Z"
+    },
+    {
+      "kind": "moment_json",
+      "input": {
+        "$moment": "2026-01-02T03:04:05.123456+00:00"
+      },
+      "expected": "\"2026-01-02T03:04:05.123456Z\""
+    },
+    {
+      "kind": "moment_text",
+      "input": {
+        "$moment": "2026-12-21T14:30:45+02:00"
+      },
+      "expected": "2026-12-21T14:30:45+02:00"
+    },
+    {
+      "kind": "moment_json",
+      "input": {
+        "$moment": "2026-12-21T14:30:45+02:00"
+      },
+      "expected": "\"2026-12-21T14:30:45+02:00\""
+    },
+    {
+      "kind": "moment_text",
+      "input": {
+        "$moment": "2026-12-21T14:30:45-04:30"
+      },
+      "expected": "2026-12-21T14:30:45-04:30"
+    },
+    {
+      "kind": "moment_json",
+      "input": {
+        "$moment": "2026-12-21T14:30:45-04:30"
+      },
+      "expected": "\"2026-12-21T14:30:45-04:30\""
+    },
+    {
+      "kind": "moment_text",
+      "input": {
+        "$moment": "2026-12-21"
+      },
+      "expected": "2026-12-21"
+    },
+    {
+      "kind": "moment_json",
+      "input": {
+        "$moment": "2026-12-21"
+      },
+      "expected": "\"2026-12-21\""
+    },
+    {
+      "kind": "moment_text",
+      "input": {
+        "$moment": "0001-01-01"
+      },
+      "expected": "0001-01-01"
+    },
+    {
+      "kind": "moment_json",
+      "input": {
+        "$moment": "0001-01-01"
+      },
+      "expected": "\"0001-01-01\""
+    },
+    {
+      "kind": "moment_text",
+      "input": {
+        "$moment": "14:30:45"
+      },
+      "expected": "14:30:45"
+    },
+    {
+      "kind": "moment_json",
+      "input": {
+        "$moment": "14:30:45"
+      },
+      "expected": "\"14:30:45\""
+    },
+    {
+      "kind": "moment_text",
+      "input": {
+        "$moment": "09:30:00.500000"
+      },
+      "expected": "09:30:00.500000"
+    },
+    {
+      "kind": "moment_json",
+      "input": {
+        "$moment": "09:30:00.500000"
+      },
+      "expected": "\"09:30:00.500000\""
+    },
+    {
+      "kind": "moment_text",
+      "input": {
+        "$moment": "12:00:00+00:00"
+      },
+      "expected": "12:00:00Z"
+    },
+    {
+      "kind": "moment_json",
+      "input": {
+        "$moment": "12:00:00+00:00"
+      },
+      "expected": "\"12:00:00Z\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 0
+      },
+      "expected": "0s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 0
+      },
+      "expected": "\"0s\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 1
+      },
+      "expected": "1ns"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 1
+      },
+      "expected": "\"1ns\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 15
+      },
+      "expected": "15ns"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 15
+      },
+      "expected": "\"15ns\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 999
+      },
+      "expected": "999ns"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 999
+      },
+      "expected": "\"999ns\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 1000
+      },
+      "expected": "1µs"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 1000
+      },
+      "expected": "\"1µs\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 1500
+      },
+      "expected": ".51µs"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 1500
+      },
+      "expected": "\".51µs\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 999999
+      },
+      "expected": ".999999µs"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 999999
+      },
+      "expected": "\".999999µs\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 1000000
+      },
+      "expected": "1ms"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 1000000
+      },
+      "expected": "\"1ms\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 1500000
+      },
+      "expected": ".51ms"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 1500000
+      },
+      "expected": "\".51ms\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 500000000
+      },
+      "expected": "500ms"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 500000000
+      },
+      "expected": "\"500ms\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 999999999
+      },
+      "expected": ".999999999ms"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 999999999
+      },
+      "expected": "\".999999999ms\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 1000000000
+      },
+      "expected": "1s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 1000000000
+      },
+      "expected": "\"1s\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 1000000000500
+      },
+      "expected": "16m.000000540s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 1000000000500
+      },
+      "expected": "\"16m.000000540s\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 1500000000
+      },
+      "expected": ".51s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 1500000000
+      },
+      "expected": "\".51s\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 10000000000
+      },
+      "expected": "10s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 10000000000
+      },
+      "expected": "\"10s\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 59000000000
+      },
+      "expected": "59s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 59000000000
+      },
+      "expected": "\"59s\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 60000000000
+      },
+      "expected": "1m0s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 60000000000
+      },
+      "expected": "\"1m0s\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 61000000000
+      },
+      "expected": "1m1s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 61000000000
+      },
+      "expected": "\"1m1s\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 90000000000
+      },
+      "expected": "1m30s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 90000000000
+      },
+      "expected": "\"1m30s\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 3599000000000
+      },
+      "expected": "59m59s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 3599000000000
+      },
+      "expected": "\"59m59s\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 3600000000000
+      },
+      "expected": "1h0m0s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 3600000000000
+      },
+      "expected": "\"1h0m0s\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 3600250000000
+      },
+      "expected": "1h0m.250s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 3600250000000
+      },
+      "expected": "\"1h0m.250s\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 3661000000000
+      },
+      "expected": "1h1m1s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 3661000000000
+      },
+      "expected": "\"1h1m1s\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 5400000000000
+      },
+      "expected": "1h30m0s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 5400000000000
+      },
+      "expected": "\"1h30m0s\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 86400000000000
+      },
+      "expected": "24h0m0s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 86400000000000
+      },
+      "expected": "\"24h0m0s\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 90061000000000
+      },
+      "expected": "25h1m1s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 90061000000000
+      },
+      "expected": "\"25h1m1s\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": -90000000000
+      },
+      "expected": "-1m30s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": -90000000000
+      },
+      "expected": "\"-1m30s\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": -1500000000
+      },
+      "expected": "-.51s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": -1500000000
+      },
+      "expected": "\"-.51s\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": -1
+      },
+      "expected": "-1ns"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": -1
+      },
+      "expected": "\"-1ns\""
+    },
+    {
+      "kind": "duration_text",
+      "input": {
+        "$duration": 100000000000000000
+      },
+      "expected": "27777h46m40s"
+    },
+    {
+      "kind": "duration_json",
+      "input": {
+        "$duration": 100000000000000000
+      },
+      "expected": "\"27777h46m40s\""
+    },
+    {
+      "kind": "width",
+      "input": "",
+      "expected": 0
+    },
+    {
+      "kind": "width",
+      "input": "a",
+      "expected": 1
+    },
+    {
+      "kind": "width",
+      "input": "hello world",
+      "expected": 11
+    },
+    {
+      "kind": "width",
+      "input": "界",
+      "expected": 2
+    },
+    {
+      "kind": "width",
+      "input": "日本語",
+      "expected": 6
+    },
+    {
+      "kind": "width",
+      "input": "Ω",
+      "expected": 1
+    },
+    {
+      "kind": "width",
+      "input": "±",
+      "expected": 1
+    },
+    {
+      "kind": "width",
+      "input": "é",
+      "expected": 1
+    },
+    {
+      "kind": "width",
+      "input": "é",
+      "expected": 1
+    },
+    {
+      "kind": "width",
+      "input": "😀",
+      "expected": 2
+    },
+    {
+      "kind": "width",
+      "input": "👨‍👩‍👧",
+      "expected": 6
+    },
+    {
+      "kind": "width",
+      "input": "한글",
+      "expected": 4
+    },
+    {
+      "kind": "width",
+      "input": "─────",
+      "expected": 5
+    },
+    {
+      "kind": "width",
+      "input": "mixed界abc",
+      "expected": 10
+    },
+    {
+      "kind": "width",
+      "input": "µ",
+      "expected": 1
+    },
+    {
+      "kind": "width",
+      "input": " ",
+      "expected": 1
+    },
+    {
+      "kind": "width",
+      "input": "→",
+      "expected": 1
+    },
+    {
+      "kind": "width",
+      "input": "★",
+      "expected": 1
+    },
+    {
+      "kind": "width",
+      "input": "０",
+      "expected": 2
+    },
+    {
+      "kind": "width",
+      "input": "́x",
+      "expected": 1
+    },
+    {
+      "kind": "width",
+      "input": "é́",
+      "expected": 1
+    },
+    {
+      "kind": "width",
+      "input": "ę́",
+      "expected": 1
+    },
+    {
+      "kind": "width",
+      "input": "☕",
+      "expected": 2
+    },
+    {
+      "kind": "width",
+      "input": "⚠️",
+      "expected": 1
+    },
+    {
+      "kind": "width",
+      "input": "🇬🇧",
+      "expected": 2
+    },
+    {
+      "kind": "width",
+      "input": "ᄀᄀ",
+      "expected": 4
+    },
+    {
+      "kind": "width",
+      "input": "ｱ",
+      "expected": 1
+    },
+    {
+      "kind": "width",
+      "input": "①",
+      "expected": 1
+    },
+    {
+      "kind": "width",
+      "input": "█",
+      "expected": 1
+    },
+    {
+      "kind": "width",
+      "input": "│└",
+      "expected": 2
+    }
+  ]
+}

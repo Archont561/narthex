@@ -10,8 +10,11 @@ pub mod ir;
 
 /// Tokenizing and binding: the argv grammar in Rust (task-31).
 pub mod argv;
+
 pub mod failures;
 pub mod help;
+/// Rendering: a value as the bytes an app asked for, with the canonical formatters of decision-10 (task-33).
+pub mod render;
 
 /// The workspace version this crate is built from.
 pub fn core_version() -> &'static str {
