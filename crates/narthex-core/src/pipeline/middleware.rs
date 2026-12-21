@@ -1,13 +1,14 @@
 //! Middleware: the hook chain that wraps every command (task-34 AC#3).
 //!
 //! Python has one wrapping mechanism — `@app.before` and `@app.after` —
-//! and this is it, run to match: before hooks from the root app inwards,
-//! after hooks from the innermost app outwards, a raising before hook
-//! short-circuiting everything after it (the command is refused *before*
-//! anything is asked), and after hooks running whether the command
-//! succeeded, failed or was refused, seeing its outcome. The first failure
-//! wins: a command that failed keeps its error when an after hook fails
-//! too.
+//! and this is it, run to match: the resolved node's own before hooks in
+//! list order, its after hooks in list order (the IR inherits a parent's
+//! hooks into the child's list, so the node carries the whole chain), a
+//! raising before hook short-circuiting everything after it (the command
+//! is refused *before* anything is asked), and after hooks running
+//! whether the command succeeded, failed or was refused, seeing its
+//! outcome. The first failure wins: a command that failed keeps its
+//! error when an after hook fails too.
 //!
 //! Hook bodies cross `call` like any other host-owned function; the chain
 //! itself — which hooks, in what order — is read from the IR here, so the
@@ -21,34 +22,33 @@ use crate::ir::model::{Hook, Node};
 
 /// The hooks that wrap one command, in the order they run.
 pub struct Chain<'a> {
-    /// Root inwards: what runs before any input is asked for.
+    /// What runs before any input is asked for, in list order.
     pub before: Vec<&'a Hook>,
-    /// Innermost outwards: what runs when the command has ended.
+    /// What runs when the command has ended, in list order -- the IR
+    /// already lists them innermost first, the way Python iterates them.
     pub after: Vec<&'a Hook>,
 }
 
-/// The chain of `path`: every node from the root down to the one whose
-/// command runs contributes its own hooks — a mounted command contributes
-/// its parent's, because a mount is a declaration, not an app.
+/// The chain of `path`: the hooks of the node the line resolved to, and
+/// nothing above it -- the IR inherits a parent's hooks into the child's
+/// own list (engine.py reads `node.before` / `node.after` and walks no
+/// further), so a mount contributes the list of the node it hangs under.
 pub fn chain<'a>(root: &'a Node, path: &[String]) -> Chain<'a> {
-    let mut before: Vec<&'a Hook> = Vec::new();
-    let mut after: Vec<&'a Hook> = Vec::new();
     let mut current = root;
-    collect(current, &mut before, &mut after);
     for word in path.iter().skip(1) {
         let Some(full) = &current.full else {
             break;
         };
         let Some(child) = full.apps.iter().find(|node| &node.name == word) else {
             // The last word names a mount (or nothing the walk already
-            // refused): the chain ends at the node it hangs under.
+            // refused): the chain hangs under the node it mounts from.
             break;
         };
         current = child;
-        collect(current, &mut before, &mut after);
     }
-    // After hooks run innermost first: the accumulation above is root first.
-    after.reverse();
+    let mut before: Vec<&'a Hook> = Vec::new();
+    let mut after: Vec<&'a Hook> = Vec::new();
+    collect(current, &mut before, &mut after);
     Chain { before, after }
 }
 
@@ -120,7 +120,7 @@ impl Outcome {
     }
 }
 
-/// Run the before hooks root inwards; the first refusal stops the chain
+/// Run the before hooks in list order; the first refusal stops the chain
 /// and the command with it (nothing is asked, nothing is built).
 pub async fn run_before<H: Host>(hooks: &[&Hook], host: &H, cx: &Cx<'_>) -> Result<(), Failure> {
     for hook in hooks {
@@ -129,7 +129,7 @@ pub async fn run_before<H: Host>(hooks: &[&Hook], host: &H, cx: &Cx<'_>) -> Resu
     Ok(())
 }
 
-/// Run the after hooks innermost outwards, whatever the command did, and
+/// Run the after hooks in list order, whatever the command did, and
 /// answer with the first failure among them: Python's loop keeps the
 /// run's own error and lets only an early hook's failure replace a
 /// successful run's.
