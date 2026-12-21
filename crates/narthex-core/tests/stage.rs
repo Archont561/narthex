@@ -41,21 +41,6 @@ fn fixture_files(kind: &str) -> Vec<PathBuf> {
 
 #[test]
 fn every_document_round_trips_byte_for_byte() {
-    eprintln!("=== stage::every_document_round_trips_byte_for_byte banner 0");
-    eprintln!("=== stage::every_document_round_trips_byte_for_byte banner 1");
-    eprintln!("=== stage::every_document_round_trips_byte_for_byte banner 2");
-    eprintln!("=== stage::every_document_round_trips_byte_for_byte banner 3");
-    eprintln!("=== stage::every_document_round_trips_byte_for_byte banner 4");
-    eprintln!("=== stage::every_document_round_trips_byte_for_byte banner 5");
-    eprintln!("=== stage::every_document_round_trips_byte_for_byte banner 6");
-    eprintln!("=== stage::every_document_round_trips_byte_for_byte banner 7");
-    eprintln!("=== stage::every_document_round_trips_byte_for_byte banner 8");
-    eprintln!("=== stage::every_document_round_trips_byte_for_byte banner 9");
-    eprintln!("=== stage::every_document_round_trips_byte_for_byte banner 10");
-    eprintln!("=== stage::every_document_round_trips_byte_for_byte banner 11");
-    eprintln!("=== stage::every_document_round_trips_byte_for_byte banner 12");
-    eprintln!("=== stage::every_document_round_trips_byte_for_byte banner 13");
-    eprintln!("=== stage::every_document_round_trips_byte_for_byte banner 14");
     let paths = fixture_files("documents");
     assert!(!paths.is_empty(), "the document fixtures are there");
     for path in paths {
@@ -69,21 +54,6 @@ fn every_document_round_trips_byte_for_byte() {
 
 #[test]
 fn every_refusal_is_refused_with_the_message_beside_it() {
-    eprintln!("=== stage::every_refusal_is_refused_with_the_message_beside_it banner 0");
-    eprintln!("=== stage::every_refusal_is_refused_with_the_message_beside_it banner 1");
-    eprintln!("=== stage::every_refusal_is_refused_with_the_message_beside_it banner 2");
-    eprintln!("=== stage::every_refusal_is_refused_with_the_message_beside_it banner 3");
-    eprintln!("=== stage::every_refusal_is_refused_with_the_message_beside_it banner 4");
-    eprintln!("=== stage::every_refusal_is_refused_with_the_message_beside_it banner 5");
-    eprintln!("=== stage::every_refusal_is_refused_with_the_message_beside_it banner 6");
-    eprintln!("=== stage::every_refusal_is_refused_with_the_message_beside_it banner 7");
-    eprintln!("=== stage::every_refusal_is_refused_with_the_message_beside_it banner 8");
-    eprintln!("=== stage::every_refusal_is_refused_with_the_message_beside_it banner 9");
-    eprintln!("=== stage::every_refusal_is_refused_with_the_message_beside_it banner 10");
-    eprintln!("=== stage::every_refusal_is_refused_with_the_message_beside_it banner 11");
-    eprintln!("=== stage::every_refusal_is_refused_with_the_message_beside_it banner 12");
-    eprintln!("=== stage::every_refusal_is_refused_with_the_message_beside_it banner 13");
-    eprintln!("=== stage::every_refusal_is_refused_with_the_message_beside_it banner 14");
     let paths = fixture_files("refusals");
     assert!(!paths.is_empty(), "the refusal fixtures are there");
     for path in paths {
@@ -110,21 +80,6 @@ fn every_refusal_is_refused_with_the_message_beside_it() {
 
 #[test]
 fn every_v0_type_parses_validates_and_formats() {
-    eprintln!("=== stage::every_v0_type_parses_validates_and_formats banner 0");
-    eprintln!("=== stage::every_v0_type_parses_validates_and_formats banner 1");
-    eprintln!("=== stage::every_v0_type_parses_validates_and_formats banner 2");
-    eprintln!("=== stage::every_v0_type_parses_validates_and_formats banner 3");
-    eprintln!("=== stage::every_v0_type_parses_validates_and_formats banner 4");
-    eprintln!("=== stage::every_v0_type_parses_validates_and_formats banner 5");
-    eprintln!("=== stage::every_v0_type_parses_validates_and_formats banner 6");
-    eprintln!("=== stage::every_v0_type_parses_validates_and_formats banner 7");
-    eprintln!("=== stage::every_v0_type_parses_validates_and_formats banner 8");
-    eprintln!("=== stage::every_v0_type_parses_validates_and_formats banner 9");
-    eprintln!("=== stage::every_v0_type_parses_validates_and_formats banner 10");
-    eprintln!("=== stage::every_v0_type_parses_validates_and_formats banner 11");
-    eprintln!("=== stage::every_v0_type_parses_validates_and_formats banner 12");
-    eprintln!("=== stage::every_v0_type_parses_validates_and_formats banner 13");
-    eprintln!("=== stage::every_v0_type_parses_validates_and_formats banner 14");
     let text = fs::read_to_string(fixtures().join("types").join("v0.json"))
         .expect("the type fixtures are there");
     let fixture: Value = serde_json::from_str(&text).expect("the fixture is JSON");
