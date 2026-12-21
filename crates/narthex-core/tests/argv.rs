@@ -56,8 +56,8 @@ fn tree(app: &str) -> Node {
 fn expectation(outcome: &Result<Outcome, argv::Refusal>) -> Value {
     match outcome {
         Ok(Outcome::Version) => serde_json::json!({"outcome": "version"}),
-        Ok(Outcome::Help { path }) => serde_json::json!({"outcome": "help", "path": path}),
-        Ok(Outcome::Prompt { name }) => serde_json::json!({"outcome": "prompt", "name": name}),
+        Ok(Outcome::Help { path, .. }) => serde_json::json!({"outcome": "help", "path": path}),
+        Ok(Outcome::Prompt { name, .. }) => serde_json::json!({"outcome": "prompt", "name": name}),
         Ok(Outcome::Run(bound)) => {
             let mut origins = serde_json::Map::new();
             for origin in &bound.origins {

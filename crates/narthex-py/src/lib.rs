@@ -1,13 +1,433 @@
 //! The PyO3 binding crate for narthex (decision-28).
 //!
-//! The real surface -- `run(ir, argv, host)` and the Host SPI crossings --
-//! is task-39. This module proves the toolchain: a pinned toolchain, the
-//! workspace dependency set, and an abi3 extension the gate builds and
-//! tests from this commit on.
+//! This is the Python host over the core's crossings (task-34): a Python
+//! object with `call`, `provide` and `ask` -- the three crossings of the
+//! Host SPI -- driven by `pipeline::run`. The protocol crosses as JSON
+//! text so neither side owes the other a value model:
+//!
+//! * `call(module, qualname, args_json) -> value_json`
+//! * `provide(module, qualname, "plan", "{}") -> params_json`, then
+//!   `provide(module, qualname, "run", args_json) ->
+//!   {"value": value_json, "disposer": callable | None}`
+//! * `disposer(error_json | None) -> error_json | None`: `None` back
+//!   means the generator resumed cleanly (or swallowed the run's
+//!   failure); an error object means raise that instead -- the same
+//!   contract `host::Disposer` states, in Python's own terms.
+//! * `ask(question_json) -> answer_json`
+//!
+//! Every crossing attaches to the interpreter for the duration of the
+//! Python call (`Python::attach`), and `run` itself detaches while the
+//! pipeline drives, so a crossing that failed to hold the GIL would show
+//! up as a Python-side failure rather than a silent assumption --
+//! `tests/gil.rs` asserts exactly that, from inside the Python methods.
+
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use narthex_core::failures::Failure;
+use narthex_core::host::{
+    BoxFuture, BufferSink, Capabilities, Cx, Disposer, Function, Host, ParamNeed, Provided,
+    Provision, Provisioned, ProviderParam, Question, Sink,
+};
+use narthex_core::ir;
+use narthex_core::pipeline::{self, Config, Executor, Report, ThreadExecutor};
+use pyo3::prelude::*;
+use serde_json::{Value, json};
+
+/// The Python host object: a Python value with `call`, `provide` and
+/// `ask` on it. The core never reaches inside it -- only across.
+#[pyclass]
+pub struct PyHost {
+    inner: Py<PyAny>,
+}
+
+impl PyHost {
+    /// Wrap the Python object that answers the crossings.
+    pub fn new(inner: Py<PyAny>) -> Self {
+        Self { inner }
+    }
+
+    /// The Python object the crossings call into.
+    pub fn inner(&self) -> &Py<PyAny> {
+        &self.inner
+    }
+}
+
+#[pymethods]
+impl PyHost {
+    #[new]
+    fn py_new(inner: Py<PyAny>) -> Self {
+        Self::new(inner)
+    }
+}
+
+/// The host as the pipeline sees it: the Python object plus the terminal
+/// facts the core owns (its sinks and capabilities).
+pub struct PyHandle {
+    host: Py<PyHost>,
+    stdout: BufferSink,
+    stderr: BufferSink,
+    caps: Capabilities,
+    no_input: AtomicBool,
+}
+
+impl PyHandle {
+    /// A handle over `host` with the run's terminal facts.
+    pub fn new(host: Py<PyHost>, caps: Capabilities) -> Self {
+        Self {
+            host,
+            stdout: BufferSink::new(),
+            stderr: BufferSink::new(),
+            caps,
+            no_input: AtomicBool::new(false),
+        }
+    }
+}
+
+/// What one run produced, as plain data (the pyfunction wraps it in a
+/// dict; `tests/gil.rs` reads it directly).
+pub struct RunOutcome {
+    /// The process exit code the failure report asked for.
+    pub exit_code: i32,
+    /// The records, as one JSON array.
+    pub records: String,
+    /// Everything the run wrote to stdout.
+    pub stdout: String,
+    /// Everything the run wrote to stderr.
+    pub stderr: String,
+}
+
+/// Read the document and drive it through the core's pipeline on `host`.
+///
+/// The GIL is *not* held here: callers that come from Python detach
+/// first, and every crossing attaches for its own Python call.
+pub fn run_document(
+    document: &str,
+    argv: &[String],
+    env: &HashMap<String, String>,
+    version: Option<&str>,
+    host: &PyHandle,
+) -> Result<RunOutcome, Failure> {
+    let document = ir::read_document(document)
+        .map_err(|error| Failure::internal(format!("the document does not read: {error}")))?;
+    let config = Config {
+        argv,
+        env,
+        version,
+    };
+    let report: Report = ThreadExecutor.block_on(pipeline::run(&document, &config, host));
+    Ok(RunOutcome {
+        exit_code: report.exit_code,
+        records: serde_json::to_string(&report.records).unwrap_or_else(|_| "[]".to_owned()),
+        stdout: host.stdout.text(),
+        stderr: host.stderr.text(),
+    })
+}
+
+/// One crossing: attach to the interpreter, call the Python method, and
+/// turn what comes back (or what it raised) into the core's shapes.
+fn attached<R>(
+    host: &Py<PyHost>,
+    run: impl FnOnce(Python<'_>, &Py<PyAny>) -> PyResult<R>,
+) -> Result<R, Failure> {
+    Python::attach(|py| run(py, host.inner())).map_err(|error| {
+        Failure::internal(format!("the host's crossing failed: {error}"))
+    })
+}
+
+/// The plan answer: the parameter list the provider's signature asks for,
+/// in the shape `host::ParamNeed` states (`"ctx"`, `"plan"`, or
+/// `[module, qualname, use_cache]`).
+fn plan_of(text: &str) -> Result<Vec<ProviderParam>, Failure> {
+    let value: Value = serde_json::from_str(text)
+        .map_err(|error| Failure::internal(format!("the host's plan is not JSON: {error}")))?;
+    let entries = value
+        .as_array()
+        .ok_or_else(|| Failure::internal("the host's plan is not an array"))?;
+    entries
+        .iter()
+        .map(|entry| {
+            let name = entry
+                .get("name")
+                .and_then(Value::as_str)
+                .ok_or_else(|| Failure::internal("a plan parameter has no name"))?
+                .to_owned();
+            let need = match entry.get("need") {
+                Some(Value::String(kind)) if kind == "ctx" => ParamNeed::Ctx,
+                Some(Value::String(kind)) if kind == "plan" => ParamNeed::Plan,
+                Some(Value::Array(reference)) => {
+                    let module = reference
+                        .first()
+                        .and_then(Value::as_str)
+                        .ok_or_else(|| Failure::internal("a provider reference has no module"))?
+                        .to_owned();
+                    let qualname = reference
+                        .get(1)
+                        .and_then(Value::as_str)
+                        .ok_or_else(|| Failure::internal("a provider reference has no qualname"))?
+                        .to_owned();
+                    let use_cache = reference
+                        .get(2)
+                        .and_then(Value::as_bool)
+                        .unwrap_or(true);
+                    ParamNeed::Value {
+                        function: Function::new(
+                            module,
+                            qualname,
+                            narthex_core::host::FunctionKind::Provider,
+                        ),
+                        use_cache,
+                    }
+                }
+                other => {
+                    return Err(Failure::internal(format!(
+                        "a plan parameter names its need: {other:?}"
+                    )));
+                }
+            };
+            Ok(ProviderParam { name, need })
+        })
+        .collect()
+}
+
+/// The failure a disposer raised instead of the run's: its body, read
+/// back into the core's failure kinds.
+fn failure_of(text: &str) -> Result<Failure, Failure> {
+    let value: Value = serde_json::from_str(text)
+        .map_err(|error| Failure::internal(format!("the host's failure is not JSON: {error}")))?;
+    let message = value
+        .get("message")
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    let mut failure = match value.get("kind").and_then(Value::as_str).unwrap_or("internal") {
+        "usage" => Failure::usage(message),
+        "refused" => Failure::refused(message),
+        "not_found" => Failure::not_found(message),
+        "conflict" => Failure::conflict(message),
+        _ => Failure::internal(message),
+    };
+    if let Some(hint) = value.get("hint").and_then(Value::as_str) {
+        failure = failure.with_hint(hint);
+    }
+    Ok(failure)
+}
+
+/// The question as JSON the Python side reads: the prompt's label, how to
+/// ask it, what the input is named, and the rest of `host::Question`.
+fn question_json(question: &Question) -> String {
+    json!({
+        "label": question.label,
+        "kind": match question.kind {
+            narthex_core::host::PromptKind::Text => "text",
+            narthex_core::host::PromptKind::Password => "password",
+            narthex_core::host::PromptKind::Confirm => "confirm",
+            narthex_core::host::PromptKind::Select => "select",
+            narthex_core::host::PromptKind::Checkbox => "checkbox",
+            narthex_core::host::PromptKind::Lines => "lines",
+        },
+        "what": question.what,
+        "choices": question.choices,
+        "default": question.default,
+        "type": question.r#type,
+        "secret": question.secret,
+    })
+    .to_string()
+}
+
+/// The unwind of a generator provider, over the Python disposer: the
+/// run's failure (if any) crosses as its body, and what comes back is
+/// either nothing (resumed, or swallowed) or the failure to raise.
+fn disposer_of(object: Py<PyAny>) -> Disposer {
+    Box::new(move |error: Option<Failure>| {
+        let object = object.clone();
+        let future: BoxFuture<'static, Result<(), Failure>> = Box::pin(async move {
+            let argument = match &error {
+                None => None,
+                Some(failure) => Some(
+                    serde_json::to_string(&failure.body())
+                        .unwrap_or_else(|_| "{}".to_owned()),
+                ),
+            };
+            // The disposer holds the Python object itself: attach around
+            // its call the same way the crossings do.
+            let raised: PyResult<Option<String>> =
+                Python::attach(|py| object.call1(py, (argument,))?.extract::<Option<String>>(py));
+            let raised = raised.map_err(|error| {
+                Failure::internal(format!("the host's disposer failed: {error}"))
+            })?;
+            match raised {
+                None => Ok(()),
+                Some(text) => failure_of(&text),
+            }
+        });
+        future
+    })
+}
+
+impl Host for PyHandle {
+    fn stdout(&self) -> &dyn Sink {
+        &self.stdout
+    }
+
+    fn stderr(&self) -> &dyn Sink {
+        &self.stderr
+    }
+
+    fn capabilities(&self) -> Capabilities {
+        let mut caps = self.caps;
+        caps.interactive = caps.interactive && !self.no_input.load(Ordering::SeqCst);
+        caps
+    }
+
+    fn configure(&self, no_input: bool, _no_color: bool) {
+        self.no_input.store(no_input, Ordering::SeqCst);
+    }
+
+    fn finish(&self) {}
+
+    fn call(
+        &self,
+        function: &Function,
+        args: serde_json::Map<String, Value>,
+        _cx: &Cx<'_>,
+    ) -> BoxFuture<'_, Result<Value, Failure>> {
+        let host = self.host.clone();
+        let module = function.module.clone();
+        let qualname = function.qualname.clone();
+        let args_json = serde_json::to_string(&Value::Object(args))
+            .unwrap_or_else(|_| "{}".to_owned());
+        Box::pin(async move {
+            let answer: String = attached(&host, |_py, inner| {
+                inner
+                    .call_method1(_py, "call", (&module, &qualname, &args_json))?
+                    .extract(_py)
+            })?;
+            serde_json::from_str(&answer)
+                .map_err(|error| Failure::internal(format!("the host's call answer is not JSON: {error}")))
+        })
+    }
+
+    fn provide(
+        &self,
+        function: &Function,
+        phase: Provision<'_>,
+        _cx: &Cx<'_>,
+    ) -> BoxFuture<'_, Result<Provisioned, Failure>> {
+        let host = self.host.clone();
+        let module = function.module.clone();
+        let qualname = function.qualname.clone();
+        // `phase` borrows the caller's arguments; the future must outlive
+        // this call alone, so the arguments cross into it by value.
+        let run_args = match &phase {
+            Provision::Run(args) => Some(args.clone()),
+            Provision::Plan => None,
+        };
+        Box::pin(async move {
+            let Some(args) = run_args else {
+                let answer: String = attached(&host, |_py, inner| {
+                    inner
+                        .call_method1(_py, "provide", (&module, &qualname, "plan", "{}"))?
+                        .extract(_py)
+                })?;
+                return Ok(Provisioned::Needs(plan_of(&answer)?));
+            };
+            let args_json = serde_json::to_string(&Value::Object(args))
+                .unwrap_or_else(|_| "{}".to_owned());
+            let answer: (String, Option<Py<PyAny>>) = attached(&host, |_py, inner| {
+                inner
+                    .call_method1(_py, "provide", (&module, &qualname, "run", &args_json))?
+                    .extract(_py)
+            })?;
+            let (value_json, disposer) = answer;
+            let value: Value = serde_json::from_str(&value_json).map_err(|error| {
+                Failure::internal(format!("the host's value is not JSON: {error}"))
+            })?;
+            Ok(Provisioned::Ready(Provided {
+                value,
+                disposer: disposer.map(disposer_of),
+            }))
+        })
+    }
+
+    fn ask(
+        &self,
+        question: Question,
+        _cx: &Cx<'_>,
+    ) -> BoxFuture<'_, Result<Value, Failure>> {
+        let host = self.host.clone();
+        let question = question_json(&question);
+        Box::pin(async move {
+            let answer: String = attached(&host, |_py, inner| {
+                inner.call_method1(_py, "ask", (question.as_str(),))?.extract(_py)
+            })?;
+            serde_json::from_str(&answer)
+                .map_err(|error| Failure::internal(format!("the host's answer is not JSON: {error}")))
+        })
+    }
+}
 
 #[pyo3::pymodule]
 mod narthex_native {
+    use std::collections::HashMap;
+
+    use narthex_core::host::Capabilities;
     use pyo3::prelude::*;
+    use pyo3::types::PyDict;
+
+    use super::{PyHandle, PyHost, run_document};
+
+    /// `PyHost` is declared at the crate root so the Rust side can name
+    /// it; the module registers it here, where Python looks for it.
+    #[pymodule_export]
+    fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
+        m.add_class::<PyHost>()?;
+        Ok(())
+    }
+
+    /// Run one document against a Python host, detached from the GIL so
+    /// the crossings take it back for each Python call.
+    #[pyfunction]
+    #[pyo3(signature = (document, argv, *, env = None, version = None, host, width = 80, tty = false, interactive = false))]
+    fn run(
+        py: Python<'_>,
+        document: String,
+        argv: Vec<String>,
+        env: Option<HashMap<String, String>>,
+        version: Option<String>,
+        host: Bound<'_, PyHost>,
+        width: usize,
+        tty: bool,
+        interactive: bool,
+    ) -> PyResult<Py<PyAny>> {
+        let handle = PyHandle::new(
+            host.unbind(),
+            Capabilities {
+                width,
+                color: false,
+                tty,
+                unicode: true,
+                interactive,
+                cancelled: false,
+            },
+        );
+        let outcome = py.detach(|| {
+            run_document(
+                &document,
+                &argv,
+                &env.unwrap_or_default(),
+                version.as_deref(),
+                &handle,
+            )
+            .map_err(|failure| failure.to_string())
+        });
+        let outcome = outcome.map_err(pyo3::exceptions::PyRuntimeError::new_err)?;
+        let dict = PyDict::new(py);
+        dict.set_item("exit_code", outcome.exit_code)?;
+        dict.set_item("records", outcome.records)?;
+        dict.set_item("stdout", outcome.stdout)?;
+        dict.set_item("stderr", outcome.stderr)?;
+        Ok(dict.unbind().into_any())
+    }
 
     /// The extension's own version, read through the engine crate.
     #[pyfunction]

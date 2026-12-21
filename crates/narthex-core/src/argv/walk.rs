@@ -9,6 +9,9 @@
 
 use crate::ir::model::{Descriptor, Mount, Node};
 
+use serde_json::{Map, Value};
+
+use super::bind::Options;
 use super::token::{is_option, partition};
 use super::vocab::{self, END_OF_OPTIONS};
 
@@ -190,4 +193,50 @@ pub fn wants_help(tokens: &[String]) -> bool {
         }
     }
     false
+}
+
+/// The root flags among `tokens`, without parsing: what the error report
+/// needs when parsing failed (Python's `options_in`).
+///
+/// A switch is recognized wherever it stands; `--set key=value` collects
+/// the overrides the settings stage would later refuse or apply; `--` ends
+/// the region, and after it a word is a word.
+pub fn options_in(tokens: &[String]) -> Options {
+    let mut switches: Vec<&str> = Vec::new();
+    let mut overrides = Map::new();
+    let mut index = 0;
+    while index < tokens.len() {
+        let token = &tokens[index];
+        if token == END_OF_OPTIONS {
+            break;
+        }
+        let (name, had_equals, value) = partition(token);
+        let flag = vocab::canonical(name);
+        if vocab::GLOBAL_SWITCHES.contains(&flag) {
+            if !switches.contains(&flag) {
+                switches.push(flag);
+            }
+        } else if vocab::GLOBAL_VALUE_FLAGS.contains(&flag) {
+            let mut value = value;
+            if !had_equals && index + 1 < tokens.len() {
+                index += 1;
+                value = &tokens[index];
+            }
+            let (key, has_value, text) = partition(value);
+            if has_value && !key.is_empty() {
+                overrides.insert(key.to_string(), Value::String(text.to_string()));
+            }
+        }
+        index += 1;
+    }
+    Options {
+        json: switches.contains(&"--json"),
+        table: switches.contains(&"--table"),
+        dry_run: switches.contains(&"--dry-run"),
+        no_input: switches.contains(&"--no-input"),
+        yes: switches.contains(&"--yes"),
+        debug: switches.contains(&"--debug"),
+        no_color: switches.contains(&"--no-color"),
+        overrides,
+    }
 }

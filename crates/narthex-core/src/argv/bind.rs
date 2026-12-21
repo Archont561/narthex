@@ -15,7 +15,7 @@ use std::collections::HashMap;
 
 use serde_json::{Map, Value};
 
-use crate::ir::model::{Descriptor, Node};
+use crate::ir::model::{Descriptor, Input, Node};
 
 use super::parsing::{self, Collected, Raw};
 use super::token::is_option;
@@ -29,6 +29,8 @@ pub enum Source {
     Argv,
     Env,
     Default,
+    /// A prompt: the engine asked its host, and the host answered.
+    Prompt,
 }
 
 impl Source {
@@ -38,6 +40,7 @@ impl Source {
             Source::Argv => "argv",
             Source::Env => "env",
             Source::Default => "default",
+            Source::Prompt => "prompt",
         }
     }
 }
@@ -78,12 +81,73 @@ pub enum Outcome {
     Version,
     Help {
         path: Vec<String>,
+        /// True when a help flag asked for it; false when the line named a
+        /// group that has no command of its own to run (§11.2) — both are
+        /// help, but they answer different questions (`help_asked`).
+        asked: bool,
     },
     /// A required parameter nothing supplies: the engine asks its host.
+    ///
+    /// The partial `bound` is what the loop had assembled when it stopped —
+    /// the values and provenances of the parameters before this one, and
+    /// the root flags — so the pipeline can ask, record the answer, and
+    /// continue the loop from `name` onwards exactly as Python's `_complete`
+    /// does, interleaving prompts with the environment in declaration order.
     Prompt {
         name: String,
+        bound: Box<Bound>,
     },
     Run(Bound),
+}
+
+/// What one parameter needs from the line, the environment or the prompt.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Supply {
+    /// The value is in place — argv, environment or default — with its provenance recorded.
+    Done,
+    /// A required parameter nothing supplies: the engine asks its host.
+    Prompt,
+}
+
+/// Give one parameter its value under the precedence of doc-18 §6: the
+/// line, then a non-empty environment variable, then the declared default
+/// — or say that a prompt is what is left. The pipeline continues the
+/// loop the binder stopped at with this same function, so both halves of
+/// the precedence live in one place.
+pub(crate) fn supply(
+    param: &Input,
+    values: &mut Map<String, Value>,
+    origins: &mut Vec<Origin>,
+    env: &HashMap<String, String>,
+) -> Result<Supply, Refusal> {
+    if values.contains_key(&param.name) {
+        origins.push(Origin {
+            name: param.name.clone(),
+            source: Source::Argv,
+        });
+        return Ok(Supply::Done);
+    }
+    if let Some(variable) = &param.env
+        && let Some(text) = env.get(variable)
+        && !text.is_empty()
+    {
+        let value = convert::for_param(param, text, variable)?;
+        values.insert(param.name.clone(), value);
+        origins.push(Origin {
+            name: param.name.clone(),
+            source: Source::Env,
+        });
+        return Ok(Supply::Done);
+    }
+    if param.required {
+        return Ok(Supply::Prompt);
+    }
+    values.insert(param.name.clone(), param.default.clone());
+    origins.push(Origin {
+        name: param.name.clone(),
+        source: Source::Default,
+    });
+    Ok(Supply::Done)
 }
 
 /// What `tokens` resolved to: the node, the tokens left for its own command,
@@ -165,6 +229,7 @@ pub fn bind(
     if resolved.help {
         return Ok(Outcome::Help {
             path: resolved.node.path().to_vec(),
+            asked: true,
         });
     }
     let Some(desc) = resolved.node.command() else {
@@ -172,6 +237,7 @@ pub fn bind(
         // (§11.2): the empty line and `inner` both land here.
         return Ok(Outcome::Help {
             path: resolved.node.path().to_vec(),
+            asked: false,
         });
     };
     let collected = parsing::collect(desc, &resolved.tokens)?;
@@ -184,35 +250,26 @@ pub fn bind(
     let mut values = convert_all(desc, &collected)?;
     let mut origins: Vec<Origin> = Vec::new();
     for param in &desc.params {
-        if values.contains_key(&param.name) {
-            origins.push(Origin {
-                name: param.name.clone(),
-                source: Source::Argv,
-            });
-            continue;
+        // The precedence of doc-18 §6, in the one function the pipeline
+        // continues with: line, environment, default — or a prompt.
+        match supply(param, &mut values, &mut origins, env) {
+            Ok(Supply::Done) => {}
+            Ok(Supply::Prompt) => {
+                // The partial state is what the loop had assembled: the
+                // parameters before this one, and the root flags, so the
+                // pipeline can ask and carry on from `name` onwards.
+                return Ok(Outcome::Prompt {
+                    name: param.name.clone(),
+                    bound: Box::new(Bound {
+                        path: resolved.node.path().to_vec(),
+                        values,
+                        origins,
+                        options: collected.options,
+                    }),
+                });
+            }
+            Err(refusal) => return Err(refusal),
         }
-        if let Some(variable) = &param.env
-            && let Some(text) = env.get(variable)
-            && !text.is_empty()
-        {
-            let value = convert::for_param(param, text, variable)?;
-            values.insert(param.name.clone(), value);
-            origins.push(Origin {
-                name: param.name.clone(),
-                source: Source::Env,
-            });
-            continue;
-        }
-        if param.required {
-            return Ok(Outcome::Prompt {
-                name: param.name.clone(),
-            });
-        }
-        values.insert(param.name.clone(), param.default.clone());
-        origins.push(Origin {
-            name: param.name.clone(),
-            source: Source::Default,
-        });
     }
     Ok(Outcome::Run(Bound {
         path: resolved.node.path().to_vec(),

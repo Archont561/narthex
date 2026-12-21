@@ -1,0 +1,467 @@
+//! The pipeline: policy, DI, middleware and the executor seam (task-34).
+//!
+//! The core owns the run from the line to the exit code — doc-13 §2.3's
+//! table, stage for stage: the argv stage finds the command (task-31),
+//! policy admits the inputs, the hook chain wraps the command, the graph
+//! builds the dependencies, the handler crosses, the value is written
+//! through the renderers (task-33), and the failure — if there is one —
+//! is reported with the taxonomy of decision-7 (task-32). Python touches
+//! nothing except through the three crossings of [`Host`](crate::host::Host).
+//!
+//! The entry is [`run`]: one document, one line, one host, a [`Report`].
+//! It is an `async fn` and drives nothing itself — a pluggable
+//! [`Executor`] does, and the deterministic [`ThreadExecutor`] is the one
+//! the fixture suite runs on. The Python host is one host among those the
+//! core accepts; `narthex-py` drives this same `run` from its own loop.
+
+mod di;
+mod executor;
+mod middleware;
+mod policy;
+
+pub use di::Resolver;
+pub use executor::{Executor, ThreadExecutor};
+pub use middleware::{Chain, Outcome, chain, run_after, run_before};
+pub use policy::{complete, known_arguments};
+
+use std::collections::HashMap;
+
+use serde_json::Value;
+
+use crate::argv::{self, Bound, Options, Outcome as Line};
+use crate::failures::Failure;
+use crate::help;
+use crate::host::{Cx, Function, FunctionKind, Host};
+use crate::ir::model::{Descriptor, Document, Node};
+use crate::render::json::json_line;
+use crate::render::plain::Plain;
+use crate::render::tsv;
+use crate::render::value::Cell;
+
+/// What one command line produced: its exit code and its records — what
+/// Python's `drive` answers with.
+pub struct Report {
+    /// The status the process would exit with.
+    pub exit_code: i32,
+    /// Every value the command wrote, in write order.
+    pub records: Vec<Value>,
+}
+
+/// The configuration of one run: the line, the environment it may read
+/// values from, and the version `--version` prints — the app's release,
+/// which the IR does not carry (doc-19 §9.8: declarations, not runs).
+pub struct Config<'a> {
+    /// The command line, as the user typed it.
+    pub argv: &'a [String],
+    /// The environment: only non-empty variables count (doc-18 §6).
+    pub env: &'a HashMap<String, String>,
+    /// What `--version` prints; empty or absent is `unknown`.
+    pub version: Option<&'a str>,
+}
+
+/// Run one command line against one document, on one host: resolve the
+/// line, admit the inputs, wrap the command in its hooks, build its
+/// dependencies, call it, write what came back, and report a failure on
+/// the way out. Never raises for a failure: it returns the exit code.
+pub async fn run<H: Host>(document: &Document, config: &Config<'_>, host: &H) -> Report {
+    // The root flags the error report needs, read the way Python's
+    // `invoke` reads them — before anything can refuse the line.
+    let options = argv::options_in(config.argv);
+    host.configure(options.no_input, options.no_color);
+
+    let line = match argv::bind(&document.node, config.argv, config.env) {
+        Ok(line) => line,
+        Err(refusal) => {
+            let failure = Failure::usage(refusal.message());
+            let code = failure_report(document, &options, Some(&failure), host);
+            host.finish();
+            return Report {
+                exit_code: code,
+                records: Vec::new(),
+            };
+        }
+    };
+    match line {
+        // Answered before anything is built, and before anything is asked
+        // of the host: a launcher can answer it from the manifest alone.
+        Line::Version => {
+            let version = config
+                .version
+                .filter(|text| !text.is_empty())
+                .unwrap_or("unknown");
+            host.stdout()
+                .write(format!("{} {version}\n", document.node.name).as_bytes());
+            host.finish();
+            Report {
+                exit_code: 0,
+                records: Vec::new(),
+            }
+        }
+        // Help dominates everything the line got wrong (§11.2), and a
+        // group with no command answers with its own.
+        Line::Help { path, asked } => {
+            write_help(document, &path, asked, &options, host);
+            host.finish();
+            Report {
+                exit_code: 0,
+                records: Vec::new(),
+            }
+        }
+        Line::Prompt { name, bound } => {
+            run_command(document, *bound, Some(name), config, host).await
+        }
+        Line::Run(bound) => run_command(document, bound, None, config, host).await,
+    }
+}
+
+/// Run one command with its inputs already bound: policy, hooks, graph,
+/// handler, unwind, after hooks — the engine's own order (engine.py),
+/// with every body crossing the host.
+async fn run_command<H: Host>(
+    document: &Document,
+    bound: Bound,
+    missing: Option<String>,
+    config: &Config<'_>,
+    host: &H,
+) -> Report {
+    let path = bound.path;
+    let options = bound.options;
+    // The command the line named: the binder found it, and this finds it
+    // again under the same words.
+    let Some(desc) = command_at(&document.node, &path) else {
+        // The binder only answers `Run` for a line that names a command;
+        // a document that changed under it would land here.
+        let failure = Failure::internal(format!("{} is not a command", path.join(" ")));
+        return Report {
+            exit_code: failure_report(document, &options, Some(&failure), host),
+            records: Vec::new(),
+        };
+    };
+    host.configure(options.no_input, options.no_color);
+    let caps = host.capabilities();
+    let cx = Cx {
+        dry_run: options.dry_run,
+        path: &path,
+        caps,
+    };
+
+    let mut values = bound.values;
+    let mut origins = bound.origins;
+    let mut error: Option<Failure> = None;
+    let mut records: Vec<Value> = Vec::new();
+
+    // An argument the command does not declare never reaches the handler.
+    if let Err(failure) = known_arguments(desc, &values) {
+        error = Some(failure);
+    }
+
+    // The settings stage (doc-31 §4) splits a portable config half from a
+    // Python-shaped model; the IR carries the declarations, not a loaded
+    // model, so a document that declares settings is refused here rather
+    // than silently run without them.
+    if error.is_none()
+        && matches!(document.node.settings, Some(Some(_)))
+    {
+        error = Some(Failure::internal(
+            "the settings stage runs in Python (doc-31 §4)",
+        ));
+    }
+
+    // The hooks that wrap this command: root inwards, then the graph.
+    let hooks = chain(&document.node, &path);
+    if error.is_none()
+        && let Err(failure) = run_before(&hooks.before, host, &cx).await
+    {
+        error = Some(failure);
+    }
+
+    // The inputs: what the binder left to ask for, asked in declaration
+    // order with the environment behind each prompt.
+    if error.is_none()
+        && let Err(failure) = complete(
+            desc,
+            missing.as_deref(),
+            &mut values,
+            &mut origins,
+            config.env,
+            host,
+            &cx,
+        )
+        .await
+    {
+        error = Some(failure);
+    }
+
+    // The graph: dependencies resolve as the slots ask for them, cached
+    // once per invocation, fresh when the slot says so. The IR names a
+    // dependency by its provider, not by the handler's parameter, so its
+    // value rides into the crossing under the provider's own key and the
+    // host maps it onto the signature it holds.
+    let mut resolver = Resolver::new(host, cx);
+    if error.is_none() {
+        for dependency in &desc.depends {
+            let function = Function::new(
+                dependency.module.clone().unwrap_or_default(),
+                dependency.qualname.clone().unwrap_or_default(),
+                FunctionKind::Provider,
+            );
+            match resolver.resolve(&function, dependency.use_cache).await {
+                Ok(value) => {
+                    values.insert(function.key(), value);
+                }
+                Err(failure) => {
+                    error = Some(failure);
+                    break;
+                }
+            }
+        }
+    }
+
+    // The handler: the values are ours, the body is the host's.
+    if error.is_none() {
+        let function = Function::new(
+            desc.module.clone().unwrap_or_default(),
+            desc.qualname.clone().unwrap_or_default(),
+            FunctionKind::Handler,
+        );
+        match host.call(&function, values, &cx).await {
+            Ok(value) => {
+                // `None` is not a record, the way Python's `_write_result`
+                // writes nothing for a handler that returned nothing.
+                if !value.is_null()
+                    && let Err(failure) = emit(&mut records, value, &options, caps, host)
+                {
+                    error = Some(failure);
+                }
+            }
+            Err(failure) => error = Some(failure),
+        }
+    }
+
+    // The unwind: every generator closes in reverse order, the run's
+    // failure thrown in, an unwind failure replacing it.
+    error = resolver.aclose(error).await;
+
+    // After hooks see the outcome whether the command succeeded, failed
+    // or was refused — and the first failure wins: a hook's failure only
+    // lands on a run that had not failed already.
+    let outcome = Outcome {
+        exit_code: error.as_ref().map(|failure| failure.exit_code).unwrap_or(0),
+        records: records.clone(),
+        error: error.clone(),
+    };
+    let after_failure = run_after(&hooks.after, &outcome, host, &cx).await;
+    if error.is_none()
+        && let Some(failure) = after_failure
+    {
+        error = Some(failure);
+    }
+
+    let code = failure_report(document, &options, error.as_ref(), host);
+    host.finish();
+    Report {
+        exit_code: code,
+        records,
+    }
+}
+
+/// Write one record: one JSON line under `--json`, else the built-in view
+/// — the tab-separated records of a pipe, the plain view of a terminal or
+/// `--table`. `None` never reaches here; the caller filtered it.
+fn emit<H: Host>(
+    records: &mut Vec<Value>,
+    value: Value,
+    options: &Options,
+    caps: crate::host::Capabilities,
+    host: &H,
+) -> Result<(), Failure> {
+    records.push(value.clone());
+    let cell = Cell::decode(&value);
+    let out = host.stdout();
+    if options.json {
+        let line = json_line(&cell).map_err(|error| Failure::internal(error.message))?;
+        out.write(format!("{line}\n").as_bytes());
+    } else {
+        let plain = Plain {
+            width: caps.width.max(1),
+        };
+        // The reference's `_draws`: a terminal or `--table` gets the view;
+        // a pipe gets the records a program can cut, when they exist.
+        let text = if options.table || caps.tty {
+            plain.view(&cell)
+        } else {
+            match tsv::records(&cell, true, None) {
+                Some(records) => records,
+                None => plain.view(&cell),
+            }
+        };
+        if !text.is_empty() {
+            let mut bytes = text;
+            if !bytes.ends_with('\n') {
+                bytes.push('\n');
+            }
+            out.write(bytes.as_bytes());
+        }
+    }
+    out.flush();
+    Ok(())
+}
+
+/// The help of one node: the rendered text, or the JSON document of the
+/// help tree under `--json` — both written to stdout, both an exit 0.
+fn write_help<H: Host>(
+    document: &Document,
+    path: &[String],
+    asked: bool,
+    options: &Options,
+    host: &H,
+) {
+    let out = host.stdout();
+    if options.json {
+        let node = node_at(&document.node, path);
+        let (mut commands, mut apps) = (Vec::new(), Vec::new());
+        if let Some(full) = node.and_then(|node| node.full.as_ref()) {
+            commands = full.commands.iter().map(|mount| mount.name.clone()).collect();
+            apps = full.apps.iter().map(|node| node.name.clone()).collect();
+        }
+        commands.sort();
+        apps.sort();
+        // A help flag and a group with no command answer different
+        // questions, and `asked` is what tells them apart (`_help_tree`).
+        let is_app = !commands.is_empty() || !apps.is_empty();
+        let usage = format!(
+            "{}{}",
+            path.join(" "),
+            if is_app {
+                " [<command>] [options]"
+            } else {
+                " [options]"
+            }
+        );
+        let tree = serde_json::json!({
+            "help": {
+                "app": document.node.name,
+                "node": path,
+                "asked": asked,
+                "usage": usage,
+                "commands": commands,
+                "apps": apps,
+            }
+        });
+        out.write(format!("{}\n", py_dumps(&tree)).as_bytes());
+    } else {
+        let context = help::context(&document.node, path);
+        let text = help::render(&context);
+        let text = if text.ends_with('\n') {
+            text
+        } else {
+            format!("{text}\n")
+        };
+        out.write(text.as_bytes());
+    }
+    out.flush();
+}
+
+/// Report `error` on stderr and answer with its exit code: the JSON
+/// object under `--json`, the tree under the program's name otherwise —
+/// Python's `report`, over decision-7's taxonomy. A run that succeeded
+/// reports nothing and answers 0.
+fn failure_report<H: Host>(
+    document: &Document,
+    options: &Options,
+    error: Option<&Failure>,
+    host: &H,
+) -> i32 {
+    let Some(failure) = error else {
+        return 0;
+    };
+    let out = host.stderr();
+    if options.json {
+        let body = serde_json::json!({ "error": failure.body() });
+        out.write(format!("{}\n", py_dumps(&body)).as_bytes());
+    } else {
+        // The tree of `error`, `hint` and `caused by` under the program's
+        // name — `output.tree` of the plain output the fixtures run on.
+        let mut tree = serde_json::Map::new();
+        tree.insert(document.node.name.clone(), failure.nodes());
+        let plain = Plain {
+            width: host.capabilities().width.max(1),
+        };
+        let text = plain.tree(&Cell::decode(&Value::Object(tree)));
+        out.write(format!("{text}\n").as_bytes());
+    }
+    out.flush();
+    failure.exit_code
+}
+
+/// The command under `path`: descend the apps the way the walk did, and
+/// answer with the descriptor the last word names — a mount's, or the
+/// node's own.
+fn command_at<'a>(root: &'a Node, path: &[String]) -> Option<&'a Descriptor> {
+    let mut current = root;
+    for word in path.iter().skip(1) {
+        let full = current.full.as_ref()?;
+        if let Some(child) = full.apps.iter().find(|node| &node.name == word) {
+            current = child;
+            continue;
+        }
+        return full
+            .commands
+            .iter()
+            .find(|mount| &mount.name == word)
+            .map(|mount| &mount.command);
+    }
+    current.full.as_ref()?.command.as_ref()
+}
+
+/// The node under `path`, when it is an app or a group — a mount hangs
+/// under its parent and has no node of its own in the document.
+fn node_at<'a>(root: &'a Node, path: &[String]) -> Option<&'a Node> {
+    let mut current = root;
+    for word in path.iter().skip(1) {
+        let full = current.full.as_ref()?;
+        current = full.apps.iter().find(|node| &node.name == word)?;
+    }
+    Some(current)
+}
+
+/// `json.dumps`' own spelling: `, ` and `: ` between members, the
+/// reference's escapes, no ASCII escaping — what the help document and
+/// the failure report are written with.
+fn py_dumps(value: &Value) -> String {
+    let mut out = String::new();
+    write_py(&mut out, value);
+    out
+}
+
+fn write_py(out: &mut String, value: &Value) {
+    match value {
+        Value::Null => out.push_str("null"),
+        Value::Bool(true) => out.push_str("true"),
+        Value::Bool(false) => out.push_str("false"),
+        Value::Number(number) => out.push_str(&number.to_string()),
+        Value::String(text) => out.push_str(&serde_json::to_string(text).expect("a string encodes")),
+        Value::Array(items) => {
+            out.push('[');
+            for (index, item) in items.iter().enumerate() {
+                if index > 0 {
+                    out.push_str(", ");
+                }
+                write_py(out, item);
+            }
+            out.push(']');
+        }
+        Value::Object(map) => {
+            out.push('{');
+            for (index, (key, item)) in map.iter().enumerate() {
+                if index > 0 {
+                    out.push_str(", ");
+                }
+                out.push_str(&serde_json::to_string(key).expect("a key encodes"));
+                out.push_str(": ");
+                write_py(out, item);
+            }
+            out.push('}');
+        }
+    }
+}

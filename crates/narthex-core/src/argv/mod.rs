@@ -23,7 +23,12 @@ use std::fmt;
 
 pub use bind::{Bound, Options, Origin, Outcome, Source, bind};
 pub use token::{is_option, partition};
-pub use walk::{Nav, Walk, walk};
+pub use walk::{Nav, Walk, options_in, walk};
+
+// The pipeline continues the binder's loop and spells a prompt label the
+// way the reference does; both halves live in this module.
+pub(crate) use bind::{Supply, supply};
+pub(crate) use vocab::humanize;
 
 /// A line the grammar refuses, with the message it refuses with.
 #[derive(Debug, Clone, PartialEq, Eq)]

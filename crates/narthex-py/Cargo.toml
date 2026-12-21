@@ -30,4 +30,11 @@ pyo3 = { workspace = true, features = ["abi3-py311"] }
 # future_into_py with every future drained before exit. `tokio-runtime` is
 # the feature that names tokio on this edge.
 pyo3-async-runtimes = { workspace = true, features = ["tokio-runtime"] }
+serde_json = { workspace = true }
 tokio = { workspace = true }
+
+[dev-dependencies]
+# The GIL test (task-34 AC#1, `tests/gil.rs`) runs the crossings against
+# a real interpreter: `auto-initialize` links libpython for `cargo test`,
+# which maturin builds never see -- pyo3's documented split.
+pyo3 = { workspace = true, features = ["abi3-py311", "auto-initialize"] }
