@@ -79,6 +79,7 @@ fn assert_json(value: &Cell, case: &Value, label: &str) {
 
 #[test]
 fn every_value_is_the_reference_bytes() {
+    eprintln!("=== render::every_value_is_the_reference_bytes start");
     for case in load("render") {
         if case.get("kind").is_some() {
             continue;
@@ -100,6 +101,7 @@ fn every_value_is_the_reference_bytes() {
 
 #[test]
 fn every_block_is_the_reference_bytes() {
+    eprintln!("=== render::every_block_is_the_reference_bytes start");
     for case in load("render") {
         let Some(kind) = case.get("kind").and_then(Value::as_str) else {
             continue;
@@ -198,6 +200,7 @@ fn decode_float(input: &Value) -> f64 {
 
 #[test]
 fn every_canonical_format_is_the_reference_bytes() {
+    eprintln!("=== render::every_canonical_format_is_the_reference_bytes start");
     for case in load("format") {
         let kind = case["kind"].as_str().expect("a kind");
         let label = format!("{kind} {}", case["input"]);

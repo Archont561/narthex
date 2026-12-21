@@ -94,6 +94,7 @@ fn expectation(outcome: &Result<Outcome, argv::Refusal>) -> Value {
 
 #[test]
 fn the_grammar_document_round_trips_byte_for_byte() {
+    eprintln!("=== argv::the_grammar_document_round_trips_byte_for_byte start");
     let text = fs::read_to_string(fixtures().join("argv").join("grammar.json"))
         .expect("the grammar fixture is there");
     let document = ir::read_document(&text).expect("the grammar document reads");
@@ -102,6 +103,7 @@ fn the_grammar_document_round_trips_byte_for_byte() {
 
 #[test]
 fn every_line_binds_to_the_outcome_beside_it() {
+    eprintln!("=== argv::every_line_binds_to_the_outcome_beside_it start");
     let text = fs::read_to_string(fixtures().join("argv").join("cases.json"))
         .expect("the case fixtures are there");
     let fixture: Value = serde_json::from_str(&text).expect("the fixture is JSON");
@@ -155,6 +157,7 @@ fn every_line_binds_to_the_outcome_beside_it() {
 
 #[test]
 fn every_token_splits_the_way_the_tokenizer_splits_it() {
+    eprintln!("=== argv::every_token_splits_the_way_the_tokenizer_splits_it start");
     let text = fs::read_to_string(fixtures().join("argv").join("tokens.json"))
         .expect("the token fixtures are there");
     let fixture: Value = serde_json::from_str(&text).expect("the fixture is JSON");
@@ -201,6 +204,7 @@ fn every_token_splits_the_way_the_tokenizer_splits_it() {
 
 #[test]
 fn every_grammar_shape_is_in_the_grammar_document() {
+    eprintln!("=== argv::every_grammar_shape_is_in_the_grammar_document start");
     // The grammar document is the binder's own lab bench: one command with
     // every shape the grammar bends around. If it stops carrying them, the
     // cases would still pass while testing less than they did.

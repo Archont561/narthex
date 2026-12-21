@@ -41,6 +41,7 @@ fn fixture_files(kind: &str) -> Vec<PathBuf> {
 
 #[test]
 fn every_document_round_trips_byte_for_byte() {
+    eprintln!("=== stage::every_document_round_trips_byte_for_byte start");
     let paths = fixture_files("documents");
     assert!(!paths.is_empty(), "the document fixtures are there");
     for path in paths {
@@ -54,6 +55,7 @@ fn every_document_round_trips_byte_for_byte() {
 
 #[test]
 fn every_refusal_is_refused_with_the_message_beside_it() {
+    eprintln!("=== stage::every_refusal_is_refused_with_the_message_beside_it start");
     let paths = fixture_files("refusals");
     assert!(!paths.is_empty(), "the refusal fixtures are there");
     for path in paths {
@@ -80,6 +82,7 @@ fn every_refusal_is_refused_with_the_message_beside_it() {
 
 #[test]
 fn every_v0_type_parses_validates_and_formats() {
+    eprintln!("=== stage::every_v0_type_parses_validates_and_formats start");
     let text = fs::read_to_string(fixtures().join("types").join("v0.json"))
         .expect("the type fixtures are there");
     let fixture: Value = serde_json::from_str(&text).expect("the fixture is JSON");

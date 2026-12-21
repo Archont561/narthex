@@ -58,6 +58,7 @@ fn trees(documents: &Value) -> HashMap<String, Node> {
 
 #[test]
 fn every_node_renders_the_help_the_reference_renders() {
+    eprintln!("=== help::every_node_renders_the_help_the_reference_renders start");
     let fixture = load("help");
     let trees = trees(&fixture["documents"]);
     let cases = fixture["cases"].as_array().expect("a list of cases");
@@ -154,6 +155,7 @@ fn failure(spec: &Value) -> Result<Failure, narthex_core::failures::DeclaredStat
 
 #[test]
 fn every_failure_kind_carries_the_status_and_body_of_the_reference() {
+    eprintln!("=== help::every_failure_kind_carries_the_status_and_body_of_the_reference start");
     let fixture = load("errors");
     let cases = fixture["cases"].as_array().expect("a list of cases");
     assert!(!cases.is_empty(), "the fixtures have failure cases");
