@@ -32,7 +32,7 @@ use narthex_core::host::{
 use narthex_core::ir;
 use narthex_core::pipeline::{self, Config, Executor, Report, ThreadExecutor};
 use pyo3::prelude::*;
-use serde_json::{Value, json};
+use narthex_core::serde_json::{self, Value, json};
 
 /// The Python host object: a Python value with `call`, `provide` and
 /// `ask` on it. The core never reaches inside it -- only across.
@@ -302,8 +302,9 @@ impl Host for PyHandle {
                     .call_method1(_py, "call", (&module, &qualname, &args_json))?
                     .extract(_py)
             })?;
-            serde_json::from_str(&answer)
-                .map_err(|error| Failure::internal(format!("the host's call answer is not JSON: {error}")))
+            serde_json::from_str(&answer).map_err(|error| {
+                Failure::internal(format!("the host's call answer is not JSON: {error}"))
+            })
         })
     }
 
@@ -360,8 +361,9 @@ impl Host for PyHandle {
             let answer: String = attached(&host, |_py, inner| {
                 inner.call_method1(_py, "ask", (question.as_str(),))?.extract(_py)
             })?;
-            serde_json::from_str(&answer)
-                .map_err(|error| Failure::internal(format!("the host's answer is not JSON: {error}")))
+            serde_json::from_str(&answer).map_err(|error| {
+                Failure::internal(format!("the host's answer is not JSON: {error}"))
+            })
         })
     }
 }

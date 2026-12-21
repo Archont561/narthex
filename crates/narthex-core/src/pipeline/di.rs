@@ -60,7 +60,11 @@ impl<'a, H: Host> Resolver<'a, H> {
     /// The value `function` provides: resolved once and cached, or fresh
     /// when `use_cache` is false. The body crosses `provide`; everything
     /// about *when* it is called stays here.
-    pub async fn resolve(&mut self, function: &Function, use_cache: bool) -> Result<Value, Failure> {
+    pub async fn resolve(
+        &mut self,
+        function: &Function,
+        use_cache: bool,
+    ) -> Result<Value, Failure> {
         let key = function.key();
         if use_cache
             && let Some(value) = self.cache.get(&key)

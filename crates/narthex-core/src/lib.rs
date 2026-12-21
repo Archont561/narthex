@@ -20,6 +20,11 @@ pub mod pipeline;
 /// Rendering: a value as the bytes an app asked for, with the canonical formatters of decision-10 (task-33).
 pub mod render;
 
+/// JSON, as the IR and the crossings spell it (strata: the `python`
+/// layer takes no registry crates of its own, so it reaches the IR's
+/// JSON through here).
+pub use serde_json;
+
 /// The workspace version this crate is built from.
 pub fn core_version() -> &'static str {
     env!("CARGO_PKG_VERSION")
