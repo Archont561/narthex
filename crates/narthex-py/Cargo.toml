@@ -16,7 +16,10 @@ publish = false
 
 [lib]
 name = "narthex_native"
-crate-type = ["cdylib"]
+# The rlib half: `tests/gil.rs` links against this crate to drive the
+# crossings from Rust, while maturin ships only the cdylib in the wheel
+# (pyo3's documented split, beside the feature below).
+crate-type = ["cdylib", "rlib"]
 
 [features]
 # maturin enables this for wheels; `cargo test` builds without it so the
