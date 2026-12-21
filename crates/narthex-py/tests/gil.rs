@@ -186,6 +186,12 @@ fn every_crossing_holds_the_gil_for_the_python_call() {
                         panic!("{name}: the run failed: {}", failure.text_error())
                     })
             });
+            // Diagnostic: the annotation window only shows the tail of
+            // the test output, so print the outcome before asserting.
+            eprintln!(
+                "=== {name}: exit={} records={:?} stderr={:?}",
+                outcome.exit_code, outcome.records, outcome.stderr
+            );
             assert_eq!(
                 outcome.exit_code, 0,
                 "{name}: exit code\n{}",
@@ -198,6 +204,7 @@ fn every_crossing_holds_the_gil_for_the_python_call() {
                 .lock()
                 .expect("the probe is not poisoned")
                 .clone();
+            eprintln!("=== {name}: crossings={crossings:?}");
             assert_eq!(crossings, crossings_of(name), "{name}: crossings, in order");
         });
     }
