@@ -459,15 +459,30 @@ fn every_pipeline_case_matches_the_reference() {
             })
             .unwrap_or_default();
         // Diagnostic: the annotation window keeps only the tail of the
-        // output, so one line per case -- outcome, trace and all -- is
-        // what carries a failure into it.
-        eprintln!(
-            "=== {name}: exit={} rec={:?} out={:?} err={:?} trace={trace:?} want={expected_trace:?}",
-            report.exit_code,
-            report.records,
-            host.stdout.text(),
-            host.stderr.text()
-        );
+        // output, so a passing case stays silent and the failing one
+        // prints its whole outcome -- trace included -- beside the
+        // assert's own message.
+        let want_exit = expected
+            .get("exit_code")
+            .and_then(Value::as_i64)
+            .unwrap_or(-1);
+        let want_records = expected.get("records").cloned().unwrap_or(Value::Null);
+        let want_stdout = expected.get("stdout").and_then(Value::as_str).unwrap_or("");
+        let want_stderr = expected.get("stderr").and_then(Value::as_str).unwrap_or("");
+        if i64::from(report.exit_code) != want_exit
+            || serde_json::to_value(&report.records).expect("records serialize") != want_records
+            || host.stdout.text() != want_stdout
+            || host.stderr.text() != want_stderr
+            || trace != expected_trace
+        {
+            eprintln!(
+                "=== {name}: exit={} rec={:?} out={:?} err={:?} trace={trace:?} want={expected_trace:?}",
+                report.exit_code,
+                report.records,
+                host.stdout.text(),
+                host.stderr.text()
+            );
+        }
         assert_eq!(
             i64::from(report.exit_code),
             expected
