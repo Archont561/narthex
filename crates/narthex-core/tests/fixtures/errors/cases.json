@@ -1,0 +1,298 @@
+{
+  "cases": [
+    {
+      "label": "usage",
+      "type": "usage",
+      "spec": {
+        "label": "usage",
+        "type": "usage",
+        "message": "unknown option --nope"
+      },
+      "exit_code": 2,
+      "body": {
+        "kind": "usage",
+        "code": "UsageError",
+        "message": "unknown option --nope",
+        "exit_code": 2
+      },
+      "nodes": {
+        "error": "unknown option --nope"
+      }
+    },
+    {
+      "label": "usage-hint",
+      "type": "usage",
+      "spec": {
+        "label": "usage-hint",
+        "type": "usage",
+        "message": "--times needs a value",
+        "hint": "put a number after it"
+      },
+      "exit_code": 2,
+      "body": {
+        "kind": "usage",
+        "code": "UsageError",
+        "message": "--times needs a value",
+        "exit_code": 2,
+        "hint": "put a number after it"
+      },
+      "nodes": {
+        "error": "--times needs a value",
+        "hint": "put a number after it"
+      }
+    },
+    {
+      "label": "refused",
+      "type": "refused",
+      "spec": {
+        "label": "refused",
+        "type": "refused",
+        "message": "the gate said no"
+      },
+      "exit_code": 3,
+      "body": {
+        "kind": "refused",
+        "code": "Refused",
+        "message": "the gate said no",
+        "exit_code": 3
+      },
+      "nodes": {
+        "error": "the gate said no"
+      }
+    },
+    {
+      "label": "not-found",
+      "type": "not_found",
+      "spec": {
+        "label": "not-found",
+        "type": "not_found",
+        "message": "no such invoice"
+      },
+      "exit_code": 4,
+      "body": {
+        "kind": "not_found",
+        "code": "NotFound",
+        "message": "no such invoice",
+        "exit_code": 4
+      },
+      "nodes": {
+        "error": "no such invoice"
+      }
+    },
+    {
+      "label": "conflict",
+      "type": "conflict",
+      "spec": {
+        "label": "conflict",
+        "type": "conflict",
+        "message": "already sent"
+      },
+      "exit_code": 5,
+      "body": {
+        "kind": "conflict",
+        "code": "Conflict",
+        "message": "already sent",
+        "exit_code": 5
+      },
+      "nodes": {
+        "error": "already sent"
+      }
+    },
+    {
+      "label": "internal",
+      "type": "error",
+      "spec": {
+        "label": "internal",
+        "type": "error",
+        "message": "something broke"
+      },
+      "exit_code": 1,
+      "body": {
+        "kind": "internal",
+        "code": "NarthexError",
+        "message": "something broke",
+        "exit_code": 1
+      },
+      "nodes": {
+        "error": "something broke"
+      }
+    },
+    {
+      "label": "internal-hint",
+      "type": "error",
+      "spec": {
+        "label": "internal-hint",
+        "type": "error",
+        "message": "something broke",
+        "hint": "try again"
+      },
+      "exit_code": 1,
+      "body": {
+        "kind": "internal",
+        "code": "NarthexError",
+        "message": "something broke",
+        "exit_code": 1,
+        "hint": "try again"
+      },
+      "nodes": {
+        "error": "something broke",
+        "hint": "try again"
+      }
+    },
+    {
+      "label": "startup",
+      "type": "startup",
+      "spec": {
+        "label": "startup",
+        "type": "startup",
+        "errors": [
+          "a handler may not take *args",
+          "second problem"
+        ]
+      },
+      "exit_code": 1,
+      "body": {
+        "kind": "internal",
+        "code": "StartupError",
+        "message": "startup failed:\n  - a handler may not take *args\n  - second problem",
+        "exit_code": 1
+      },
+      "nodes": {
+        "error": {
+          "startup failed": [
+            "a handler may not take *args",
+            "second problem"
+          ]
+        }
+      }
+    },
+    {
+      "label": "interrupted",
+      "type": "interrupt",
+      "spec": {
+        "label": "interrupted",
+        "type": "interrupt"
+      },
+      "exit_code": 130,
+      "body": {
+        "kind": "interrupted",
+        "code": "KeyboardInterrupt",
+        "message": "interrupted",
+        "exit_code": 130
+      },
+      "nodes": [
+        "interrupted"
+      ]
+    },
+    {
+      "label": "closed-pipe",
+      "type": "pipe",
+      "spec": {
+        "label": "closed-pipe",
+        "type": "pipe",
+        "message": "Broken pipe"
+      },
+      "exit_code": 141
+    },
+    {
+      "label": "system-exit-code",
+      "type": "system_exit",
+      "spec": {
+        "label": "system-exit-code",
+        "type": "system_exit",
+        "code": 3
+      },
+      "exit_code": 3
+    },
+    {
+      "label": "system-exit-none",
+      "type": "system_exit",
+      "spec": {
+        "label": "system-exit-none",
+        "type": "system_exit",
+        "code": null
+      },
+      "exit_code": 0
+    },
+    {
+      "label": "custom-status",
+      "type": "custom",
+      "spec": {
+        "label": "custom-status",
+        "type": "custom",
+        "code_name": "E7",
+        "exit": 7,
+        "message": "a timed out wait"
+      },
+      "exit_code": 7,
+      "body": {
+        "kind": "internal",
+        "code": "E7",
+        "message": "a timed out wait",
+        "exit_code": 7
+      },
+      "nodes": {
+        "error": "a timed out wait"
+      }
+    },
+    {
+      "label": "foreign",
+      "type": "foreign",
+      "spec": {
+        "label": "foreign",
+        "type": "foreign",
+        "code_name": "ValueError",
+        "message": "boom"
+      },
+      "exit_code": 1,
+      "body": {
+        "kind": "internal",
+        "code": "ValueError",
+        "message": "boom",
+        "exit_code": 1
+      },
+      "nodes": {
+        "error": "ValueError: boom"
+      }
+    },
+    {
+      "label": "caused",
+      "type": "caused",
+      "spec": {
+        "label": "caused",
+        "type": "caused",
+        "leaf": {
+          "type": "usage",
+          "message": "the outer refusal"
+        },
+        "cause": {
+          "type": "foreign",
+          "code_name": "KeyError",
+          "message": "'x'"
+        }
+      },
+      "exit_code": 2,
+      "body": {
+        "kind": "usage",
+        "code": "UsageError",
+        "message": "the outer refusal",
+        "exit_code": 2
+      },
+      "nodes": {
+        "error": "the outer refusal",
+        "caused by": "KeyError: 'x'"
+      }
+    },
+    {
+      "label": "owed-status",
+      "type": "owed",
+      "spec": {
+        "label": "owed-status",
+        "type": "owed",
+        "code_name": "E2",
+        "exit": 2
+      },
+      "refusal": "E2.exit_code is 2, which is what the framework exits with for a usage error; choose another code, or 1 for a failure the framework has no category for"
+    }
+  ]
+}
