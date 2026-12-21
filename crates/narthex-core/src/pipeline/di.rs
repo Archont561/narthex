@@ -104,7 +104,10 @@ impl<'a, H: Host> Resolver<'a, H> {
                     function: dependency,
                     use_cache,
                 } => {
-                    let value = self.resolve(&dependency, use_cache).await?;
+                    // Boxed: an async fn that calls itself must hand back
+                    // a sized future, and the graph walks inwards through
+                    // this same recursion.
+                    let value = Box::pin(self.resolve(&dependency, use_cache)).await?;
                     args.insert(parameter.name, value);
                 }
                 // The context and the plan cross as nulls: they are the
