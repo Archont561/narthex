@@ -53,13 +53,14 @@ const NEAR: [&str; 12] = [
 /// (Python's `humanize` — first letter up, the rest down, underscores and
 /// dashes as spaces).
 pub fn humanize(name: &str) -> String {
-    let words = name.replace('_', " ").replace('-', " ");
+    let words = name.replace(['_', '-'], " ");
     let mut characters = words.chars();
     match characters.next() {
         None => String::new(),
         Some(first) => {
-            let rest: String = characters.as_str().to_lowercase();
-            first.to_uppercase().to_string() + &rest
+            let mut result = first.to_uppercase().to_string();
+            result.push_str(&characters.as_str().to_lowercase());
+            result
         }
     }
 }
