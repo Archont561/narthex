@@ -76,9 +76,8 @@ def _run(leg: str, cmd: list[str]) -> int:
     out = f"{done.stdout or ''}{done.stderr or ''}"
     print(out, end="")
     if done.returncode != 0:
-        # TEMPORARY diagnostics: check_gate carries the signal now; stay quiet
-        # so the annotation budget is not spent on tails.
-        pass
+        tail = [line for line in out.splitlines() if line.strip()][-15:]
+        _annotate(leg, leg, [f"{' '.join(cmd)} failed with exit {done.returncode}", *tail])
     return done.returncode
 
 
