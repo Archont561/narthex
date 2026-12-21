@@ -151,7 +151,7 @@ fn every_crossing_holds_the_gil_for_the_python_call() {
         let (document, argv) = fixture_case(name);
         Python::attach(|py| {
             let probe = Py::new(py, Probe::default()).expect("the probe");
-            let host = Py::new(py, PyHost::new(probe.clone().into_any())).expect("the host");
+            let host = Py::new(py, PyHost::new(probe.clone_ref(py).into_any())).expect("the host");
             let handle = PyHandle::new(
                 host,
                 Capabilities {
