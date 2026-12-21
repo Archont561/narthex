@@ -105,7 +105,7 @@ pub fn unknown_option_here(flags: &[String], name: &str) -> String {
 /// what it nearly was. Commands and sub-apps alike are suggested.
 pub fn unknown_command(path: &[String], name: &str, under: &[String]) -> String {
     let hint = match near(name, under, 0.75) {
-        Some(close) => format!("; did you mean {close}?"),
+        Some(close) => format!("; did you mean {}?", py_str(&close)),
         None => String::new(),
     };
     format!(
