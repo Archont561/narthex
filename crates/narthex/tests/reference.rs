@@ -12,7 +12,7 @@
 mod support;
 
 use std::collections::HashMap;
-use std::env::EXE_SUFFIX;
+use std::env::consts::EXE_SUFFIX;
 use std::path::MAIN_SEPARATOR;
 
 use narthex::failures::Failure;
