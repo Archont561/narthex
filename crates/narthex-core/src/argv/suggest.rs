@@ -96,9 +96,10 @@ fn find_longest_match(
     let (mut besti, mut bestj, mut bestsize) = (alo, blo, 0);
     // j2len[j]: the length of the longest match ending at a[i - 1] and b[j].
     let mut j2len: HashMap<usize, usize> = HashMap::new();
-    for i in alo..ahi {
+    for (offset, &letter) in a[alo..ahi].iter().enumerate() {
+        let i = alo + offset;
         let mut newj2len: HashMap<usize, usize> = HashMap::new();
-        if let Some(js) = b2j.get(&a[i]) {
+        if let Some(js) = b2j.get(&letter) {
             for &j in js {
                 if j < blo {
                     continue;
