@@ -235,27 +235,30 @@ fn question_json(question: &Question) -> String {
 /// run's failure (if any) crosses as its body, and what comes back is
 /// either nothing (resumed, or swallowed) or the failure to raise.
 fn disposer_of(object: Py<PyAny>) -> Disposer {
-    Box::new(move |error: Option<Failure>| {
-        Box::pin(async move {
-            let argument = match &error {
-                None => None,
-                Some(failure) => {
-                    Some(serde_json::to_string(&failure.body()).unwrap_or_else(|_| "{}".to_owned()))
+    Box::new(
+        move |error: Option<Failure>| -> BoxFuture<'static, Result<(), Failure>> {
+            Box::pin(async move {
+                let argument = match &error {
+                    None => None,
+                    Some(failure) => Some(
+                        serde_json::to_string(&failure.body()).unwrap_or_else(|_| "{}".to_owned()),
+                    ),
+                };
+                // The disposer holds the Python object itself: attach around
+                // its call the same way the crossings do.
+                let raised: PyResult<Option<String>> = Python::attach(|py| {
+                    object.call1(py, (argument,))?.extract::<Option<String>>(py)
+                });
+                let raised = raised.map_err(|error| {
+                    Failure::internal(format!("the host's disposer failed: {error}"))
+                })?;
+                match raised {
+                    None => Ok(()),
+                    Some(text) => failure_of(&text),
                 }
-            };
-            // The disposer holds the Python object itself: attach around
-            // its call the same way the crossings do.
-            let raised: PyResult<Option<String>> =
-                Python::attach(|py| object.call1(py, (argument,))?.extract::<Option<String>>(py));
-            let raised = raised.map_err(|error| {
-                Failure::internal(format!("the host's disposer failed: {error}"))
-            })?;
-            match raised {
-                None => Ok(()),
-                Some(text) => failure_of(&text),
-            }
-        })
-    })
+            })
+        },
+    )
 }
 
 impl Host for PyHandle {

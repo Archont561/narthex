@@ -240,47 +240,49 @@ impl MockHost {
 /// The unwind of one scripted generator, over the branch the run's own
 /// failure selects (the `Disposer` contract in `host.rs`).
 fn disposer_of(exit: ExitScript, trace: Trace) -> Disposer {
-    Box::new(move |error: Option<Failure>| {
-        Box::pin(async move {
-            let push = |line: &str| {
-                trace
-                    .lock()
-                    .expect("the trace is not poisoned")
-                    .push(line.to_owned());
-            };
-            match error {
-                // A clean run resumes the generator once; the fixtures
-                // never model a generator that yields again afterwards.
-                None => {
-                    if let Some(log) = exit
-                        .on_clean
-                        .as_ref()
-                        .and_then(|branch| branch.log.as_ref())
-                    {
-                        push(log);
-                    }
-                    Ok(())
-                }
-                Some(failure) => match exit.on_error {
-                    // No branch: the throw propagates out of the
-                    // generator, and the run ends with the failure it
-                    // had -- the same failure, re-raised.
-                    None => Err(failure),
-                    Some(branch) => {
-                        if let Some(log) = branch.log.as_ref() {
+    Box::new(
+        move |error: Option<Failure>| -> BoxFuture<'static, Result<(), Failure>> {
+            Box::pin(async move {
+                let push = |line: &str| {
+                    trace
+                        .lock()
+                        .expect("the trace is not poisoned")
+                        .push(line.to_owned());
+                };
+                match error {
+                    // A clean run resumes the generator once; the fixtures
+                    // never model a generator that yields again afterwards.
+                    None => {
+                        if let Some(log) = exit
+                            .on_clean
+                            .as_ref()
+                            .and_then(|branch| branch.log.as_ref())
+                        {
                             push(log);
                         }
-                        match branch.error {
-                            Some(replacement) => Err(replacement),
-                            // The generator swallowed the failure (or
-                            // ended after the log): the run's stands.
-                            None => Ok(()),
-                        }
+                        Ok(())
                     }
-                },
-            }
-        })
-    })
+                    Some(failure) => match exit.on_error {
+                        // No branch: the throw propagates out of the
+                        // generator, and the run ends with the failure it
+                        // had -- the same failure, re-raised.
+                        None => Err(failure),
+                        Some(branch) => {
+                            if let Some(log) = branch.log.as_ref() {
+                                push(log);
+                            }
+                            match branch.error {
+                                Some(replacement) => Err(replacement),
+                                // The generator swallowed the failure (or
+                                // ended after the log): the run's stands.
+                                None => Ok(()),
+                            }
+                        }
+                    },
+                }
+            })
+        },
+    )
 }
 
 impl Host for MockHost {
