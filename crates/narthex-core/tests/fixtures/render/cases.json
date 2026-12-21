@@ -1,0 +1,655 @@
+{
+  "cases": [
+    {
+      "label": "null",
+      "value": null,
+      "json": "null",
+      "tsv": null,
+      "view": ""
+    },
+    {
+      "label": "true",
+      "value": true,
+      "json": "true",
+      "tsv": null,
+      "view": "true"
+    },
+    {
+      "label": "false",
+      "value": false,
+      "json": "false",
+      "tsv": null,
+      "view": "false"
+    },
+    {
+      "label": "int",
+      "value": 42,
+      "json": "42",
+      "tsv": null,
+      "view": "42"
+    },
+    {
+      "label": "negative-int",
+      "value": -7,
+      "json": "-7",
+      "tsv": null,
+      "view": "-7"
+    },
+    {
+      "label": "zero",
+      "value": 0,
+      "json": "0",
+      "tsv": null,
+      "view": "0"
+    },
+    {
+      "label": "str",
+      "value": "text",
+      "json": "\"text\"",
+      "tsv": null,
+      "view": "text"
+    },
+    {
+      "label": "empty-str",
+      "value": "",
+      "json": "\"\"",
+      "tsv": null,
+      "view": ""
+    },
+    {
+      "label": "tab-str",
+      "value": "with\ttab",
+      "json": "\"with\\ttab\"",
+      "tsv": null,
+      "view": "with\ttab"
+    },
+    {
+      "label": "newline-str",
+      "value": "line\nbreak",
+      "json": "\"line\\nbreak\"",
+      "tsv": null,
+      "view": "line\nbreak"
+    },
+    {
+      "label": "control-str",
+      "value": "\u001f",
+      "json": "\"\\u001f\"",
+      "tsv": null,
+      "view": "\u001f"
+    },
+    {
+      "label": "unicode-str",
+      "value": "界 unicode",
+      "json": "\"界 unicode\"",
+      "tsv": null,
+      "view": "界 unicode"
+    },
+    {
+      "label": "float",
+      "value": 1.5,
+      "json": "1.5",
+      "tsv": null,
+      "view": "1.5"
+    },
+    {
+      "label": "float-scientific",
+      "value": 1e+16,
+      "json": "1e+16",
+      "tsv": null,
+      "view": "1e+16"
+    },
+    {
+      "label": "float-small",
+      "value": 1e-05,
+      "json": "1e-05",
+      "tsv": null,
+      "view": "1e-05"
+    },
+    {
+      "label": "float-nan",
+      "value": {
+        "$float": "nan"
+      },
+      "json_error": {
+        "message": "cannot encode nan at $: JSON has no such number"
+      },
+      "tsv": null,
+      "view": "nan"
+    },
+    {
+      "label": "float-inf",
+      "value": {
+        "$float": "inf"
+      },
+      "json_error": {
+        "message": "cannot encode inf at $: JSON has no such number"
+      },
+      "tsv": null,
+      "view": "inf"
+    },
+    {
+      "label": "decimal",
+      "value": {
+        "$decimal": "1.50"
+      },
+      "json": "\"1.50\"",
+      "tsv": null,
+      "view": "1.50"
+    },
+    {
+      "label": "decimal-negative",
+      "value": {
+        "$decimal": "-0.001"
+      },
+      "json": "\"-0.001\"",
+      "tsv": null,
+      "view": "-0.001"
+    },
+    {
+      "label": "moment-naive",
+      "value": {
+        "$moment": "2026-12-21T14:30:45"
+      },
+      "json": "\"2026-12-21T14:30:45\"",
+      "tsv": null,
+      "view": "2026-12-21T14:30:45"
+    },
+    {
+      "label": "moment-utc",
+      "value": {
+        "$moment": "2026-12-21T00:00:00+00:00"
+      },
+      "json": "\"2026-12-21T00:00:00Z\"",
+      "tsv": null,
+      "view": "2026-12-21T00:00:00Z"
+    },
+    {
+      "label": "moment-offset",
+      "value": {
+        "$moment": "2026-12-21T14:30:45+02:00"
+      },
+      "json": "\"2026-12-21T14:30:45+02:00\"",
+      "tsv": null,
+      "view": "2026-12-21T14:30:45+02:00"
+    },
+    {
+      "label": "moment-date",
+      "value": {
+        "$moment": "2026-12-21"
+      },
+      "json": "\"2026-12-21\"",
+      "tsv": null,
+      "view": "2026-12-21"
+    },
+    {
+      "label": "bytes",
+      "value": {
+        "$bytes": [
+          104,
+          105
+        ]
+      },
+      "json_error": {
+        "message": "cannot encode bytes at $: no JSON codec is registered for bytes",
+        "hint": "register one with @codec.json(bytes)"
+      },
+      "tsv": null,
+      "view": "hi"
+    },
+    {
+      "label": "bytes-utf8",
+      "value": {
+        "$bytes": [
+          104,
+          195,
+          169,
+          108,
+          108,
+          111
+        ]
+      },
+      "json_error": {
+        "message": "cannot encode bytes at $: no JSON codec is registered for bytes",
+        "hint": "register one with @codec.json(bytes)"
+      },
+      "tsv": null,
+      "view": "héllo"
+    },
+    {
+      "label": "bytes-invalid",
+      "value": {
+        "$bytes": [
+          255,
+          65
+        ]
+      },
+      "json_error": {
+        "message": "cannot encode bytes at $: no JSON codec is registered for bytes",
+        "hint": "register one with @codec.json(bytes)"
+      },
+      "tsv": null,
+      "view": "�A"
+    },
+    {
+      "label": "empty-list",
+      "value": [],
+      "json": "[]",
+      "tsv": "",
+      "view": ""
+    },
+    {
+      "label": "list-scalars",
+      "value": [
+        1,
+        "a",
+        null,
+        true
+      ],
+      "json": "[1,\"a\",null,true]",
+      "tsv": "1\na\n\ntrue",
+      "view": "1\na\n\ntrue"
+    },
+    {
+      "label": "list-lists",
+      "value": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "json": "[[1,2],[3,4]]",
+      "tsv": "1\t2\n3\t4",
+      "view": "1\n2\n3\n4"
+    },
+    {
+      "label": "list-mixed",
+      "value": [
+        1,
+        "a"
+      ],
+      "json": "[1,\"a\"]",
+      "tsv": "1\na",
+      "view": "1\na"
+    },
+    {
+      "label": "empty-record",
+      "value": {},
+      "json": "{}",
+      "tsv": "",
+      "view": ""
+    },
+    {
+      "label": "record-fields",
+      "value": {
+        "id": 1,
+        "amount": 10,
+        "total": 12
+      },
+      "json": "{\"id\":1,\"amount\":10,\"total\":12}",
+      "tsv": "id\t1\namount\t10\ntotal\t12",
+      "view": "id      1\namount  10\ntotal   12"
+    },
+    {
+      "label": "record-nested",
+      "value": {
+        "name": "a",
+        "tags": [
+          "x",
+          "y"
+        ],
+        "meta": {
+          "k": 1
+        }
+      },
+      "json": "{\"name\":\"a\",\"tags\":[\"x\",\"y\"],\"meta\":{\"k\":1}}",
+      "tsv": "name\ta\ntags\tx, y\nmeta\tk=1",
+      "view": "name  a\ntags  x, y\nmeta  k=1"
+    },
+    {
+      "label": "record-uniform-keys",
+      "value": {
+        "a": 1,
+        "b": {
+          "c": 2
+        }
+      },
+      "json": "{\"a\":1,\"b\":{\"c\":2}}",
+      "tsv": "a\t1\nb\tc=2",
+      "view": "a  1\nb  c=2"
+    },
+    {
+      "label": "rows",
+      "value": [
+        {
+          "id": 1,
+          "name": "alpha",
+          "state": "open"
+        },
+        {
+          "id": 2,
+          "name": "be,ta",
+          "state": ""
+        },
+        {
+          "id": 3,
+          "name": "gam\tma",
+          "state": "closed"
+        }
+      ],
+      "json": "[{\"id\":1,\"name\":\"alpha\",\"state\":\"open\"},{\"id\":2,\"name\":\"be,ta\",\"state\":\"\"},{\"id\":3,\"name\":\"gam\\tma\",\"state\":\"closed\"}]",
+      "tsv": "id\tname\tstate\n1\talpha\topen\n2\tbe,ta\t\n3\tgam\\tma\tclosed",
+      "view": "id  name    state\n--  ------  ------\n1   alpha   open\n2   be,ta\n3   gam\tma  closed"
+    },
+    {
+      "label": "rows-scalar-first",
+      "value": [
+        {
+          "id": 1
+        },
+        "plain"
+      ],
+      "json": "[{\"id\":1},\"plain\"]",
+      "tsv": "id=1\nplain",
+      "view": "id  1\nplain"
+    },
+    {
+      "label": "records-different-keys",
+      "value": [
+        {
+          "a": 1
+        },
+        {
+          "b": 2
+        }
+      ],
+      "json": "[{\"a\":1},{\"b\":2}]",
+      "tsv": "a\n1\n",
+      "view": "a  1\nb  2"
+    },
+    {
+      "label": "list-of-records-with-list",
+      "value": [
+        {
+          "id": 1,
+          "tags": [
+            "x"
+          ]
+        },
+        {
+          "id": 2,
+          "tags": [
+            "y"
+          ]
+        }
+      ],
+      "json": "[{\"id\":1,\"tags\":[\"x\"]},{\"id\":2,\"tags\":[\"y\"]}]",
+      "tsv": "id\ttags\n1\tx\n2\ty",
+      "view": "id  tags\n--  ----\n1   x\n2   y"
+    },
+    {
+      "label": "list-with-record-and-scalar",
+      "value": [
+        {
+          "a": 1
+        },
+        "s"
+      ],
+      "json": "[{\"a\":1},\"s\"]",
+      "tsv": "a=1\ns",
+      "view": "a  1\ns"
+    },
+    {
+      "label": "list-empty-strings",
+      "value": [
+        "",
+        "x"
+      ],
+      "json": "[\"\",\"x\"]",
+      "tsv": "\nx",
+      "view": "\nx"
+    },
+    {
+      "label": "single-record",
+      "value": {
+        "name": "value",
+        "count": 2
+      },
+      "json": "{\"name\":\"value\",\"count\":2}",
+      "tsv": "name\tvalue\ncount\t2",
+      "view": "name   value\ncount  2"
+    },
+    {
+      "label": "table-rows",
+      "kind": "table",
+      "columns": [
+        "id",
+        "name",
+        "state"
+      ],
+      "rows": [
+        [
+          1,
+          "alpha",
+          "open"
+        ],
+        [
+          2,
+          "be,ta",
+          ""
+        ],
+        [
+          3,
+          "gam\tma",
+          "closed"
+        ]
+      ],
+      "expected": "id  name    state\n--  ------  ------\n1   alpha   open\n2   be,ta\n3   gam\tma  closed"
+    },
+    {
+      "label": "table-title-caption",
+      "kind": "table",
+      "columns": [
+        "a",
+        "longer column"
+      ],
+      "rows": [
+        [
+          1,
+          "x"
+        ],
+        [
+          22,
+          "yy"
+        ]
+      ],
+      "title": "A title",
+      "caption": "A caption",
+      "expected": "A title\n\na   longer column\n--  -------------\nA caption\n--  -------------\n1   x\n22  yy"
+    },
+    {
+      "label": "table-uneven-row",
+      "kind": "table",
+      "columns": [
+        "a",
+        "b"
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          2,
+          "x"
+        ]
+      ],
+      "expected": "a  b\n-  -\n1\n2  x"
+    },
+    {
+      "label": "tree-record",
+      "kind": "tree",
+      "value": {
+        "name": "a",
+        "nested": {
+          "k": 1
+        },
+        "items": [
+          "x",
+          "y"
+        ],
+        "scalar": 2
+      },
+      "expected": "name: a\nnested\n  k: 1\nitems\n  x\n  y\nscalar: 2"
+    },
+    {
+      "label": "tree-list",
+      "kind": "tree",
+      "value": [
+        {
+          "id": 1
+        },
+        {
+          "id": 2
+        }
+      ],
+      "expected": "id=1\nid=2"
+    },
+    {
+      "label": "tree-scalar",
+      "kind": "tree",
+      "value": "text",
+      "expected": "text"
+    },
+    {
+      "label": "tree-empty",
+      "kind": "tree",
+      "value": {},
+      "expected": ""
+    },
+    {
+      "label": "rule",
+      "kind": "rule",
+      "title": "",
+      "width": 40,
+      "expected": "----------------------------------------"
+    },
+    {
+      "label": "rule-title",
+      "kind": "rule",
+      "title": "Title",
+      "width": 40,
+      "expected": "Title ----------------------------------"
+    },
+    {
+      "label": "panel",
+      "kind": "panel",
+      "text": "one\ntwo line",
+      "title": "Box",
+      "expected": "+-Box------+\n| one      |\n| two line |\n+----------+"
+    },
+    {
+      "label": "panel-notitle",
+      "kind": "panel",
+      "text": "body",
+      "title": null,
+      "expected": "+------+\n| body |\n+------+"
+    },
+    {
+      "label": "columns",
+      "kind": "columns",
+      "items": [
+        "aa",
+        "bbbb",
+        "c"
+      ],
+      "width": 40,
+      "expected": "aa    bbbb  c"
+    },
+    {
+      "label": "columns-empty",
+      "kind": "columns",
+      "items": [],
+      "width": 40,
+      "expected": ""
+    },
+    {
+      "label": "padding",
+      "kind": "padding",
+      "text": "x\ny",
+      "size": 1,
+      "expected": "\n x\n y\n"
+    },
+    {
+      "label": "padding-2",
+      "kind": "padding",
+      "text": "x",
+      "size": 2,
+      "expected": "\n\n  x\n\n"
+    },
+    {
+      "label": "align-left",
+      "kind": "align",
+      "text": "ab\ncd",
+      "where": "left",
+      "width": 6,
+      "expected": "ab\ncd"
+    },
+    {
+      "label": "align-right",
+      "kind": "align",
+      "text": "ab\ncd",
+      "where": "right",
+      "width": 6,
+      "expected": "    ab\n    cd"
+    },
+    {
+      "label": "align-center",
+      "kind": "align",
+      "text": "ab\ncd",
+      "where": "center",
+      "width": 6,
+      "expected": "  ab\n  cd"
+    },
+    {
+      "label": "syntax",
+      "kind": "syntax",
+      "code": "one\ntwo",
+      "line_numbers": true,
+      "expected": "   1  one\n   2  two"
+    },
+    {
+      "label": "syntax-plain",
+      "kind": "syntax",
+      "code": "one\ntwo",
+      "line_numbers": false,
+      "expected": "one\ntwo"
+    },
+    {
+      "label": "markdown",
+      "kind": "markdown",
+      "text": "# Title\n",
+      "expected": "# Title\n"
+    },
+    {
+      "label": "style",
+      "kind": "style",
+      "text": "plain",
+      "expected": "plain"
+    },
+    {
+      "label": "help-newline",
+      "kind": "help",
+      "text": "usage: x\n",
+      "expected": "usage: x\n"
+    },
+    {
+      "label": "help-adds-newline",
+      "kind": "help",
+      "text": "usage: x",
+      "expected": "usage: x\n"
+    }
+  ]
+}

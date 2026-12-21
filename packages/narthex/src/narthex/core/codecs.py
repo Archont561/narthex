@@ -51,7 +51,7 @@ import json
 import math
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from pathlib import PurePath
 from typing import Any, TypeVar, cast
@@ -270,10 +270,19 @@ def str_text(value: str) -> str:
     return value
 
 
+def _iso(value: datetime | date | time) -> str:
+    """The ISO 8601 form of a moment: RFC 3339, with ``Z`` for UTC (decision-10)."""
+    text = value.isoformat()
+    offset = value.utcoffset() if isinstance(value, (datetime, time)) else None
+    if offset == timedelta(0) and text.endswith("+00:00"):
+        return text[:-6] + "Z"
+    return text
+
+
 @codec(datetime, date, time)
 def moment_text(value: datetime | date | time) -> str:
-    """A date, a time or a datetime: ISO 8601."""
-    return value.isoformat()
+    """A date, a time or a datetime: ISO 8601, RFC 3339 with ``Z`` for UTC."""
+    return _iso(value)
 
 
 @codec(PurePath, UUID)
@@ -337,8 +346,8 @@ def str_json(value: str) -> Any:
 
 @codec.json(datetime, date, time)
 def moment_json(value: datetime | date | time) -> Any:
-    """A date, a time or a datetime: ISO 8601."""
-    return value.isoformat()
+    """A date, a time or a datetime: ISO 8601, RFC 3339 with ``Z`` for UTC."""
+    return _iso(value)
 
 
 @codec.json(PurePath, UUID)
@@ -387,8 +396,8 @@ def str_toml(value: str) -> str:
 
 @codec.toml(datetime, date, time)
 def moment_toml(value: datetime | date | time) -> str:
-    """A date, a time or a datetime: ISO 8601, quoted, which is what the conversion of the type takes."""
-    return _quoted(value.isoformat())
+    """A date, a time or a datetime: ISO 8601 with ``Z`` for UTC, quoted, which is what the conversion of the type takes."""
+    return _quoted(_iso(value))
 
 
 @codec.toml(PurePath, UUID)
