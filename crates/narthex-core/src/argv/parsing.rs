@@ -309,7 +309,10 @@ fn parse(desc: &Descriptor, prepared: &Prepared) -> Result<Scratch, Refusal> {
             continue;
         }
         let after_end = prepared.end.is_some_and(|end| end < index);
-        if !after_end && is_option(token) {
+        // A lone `-` is a value to argparse (`_parse_optional` refuses the
+        // one-character form), so it reaches the positional stream, not the
+        // option dispatch -- `greet -` binds `-` as the argument's word.
+        if !after_end && is_option(token) && token != "-" {
             let (name, had_equals, value) = partition(token);
             if let Some((param, positive)) = own_switch(desc, name) {
                 // A switch: the rewrite has already spelled its `=`-forms.
