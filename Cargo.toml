@@ -42,6 +42,14 @@ pyo3-async-runtimes = { version = "0.30" }
 # tokio enters with defaults off and `rt` only -- the pluggable-executor
 # pattern (doc-32 §2).
 tokio = { version = "1", default-features = false, features = ["rt"] }
+# The attribute macros parse signatures and write expansions (task-36):
+# syn reads the syntax tree, quote writes it, proc-macro2 is the token
+# currency the two share. All three are already in the lock as
+# serde_derive's own tools, so entering them here adds edges, not
+# packages (doc-32 §6's airlock).
+proc-macro2 = { version = "1" }
+quote = { version = "1" }
+syn = { version = "3", features = ["full"] }
 # Test-only, one per crate: compile-fail fixtures (task-36 AC#3), the
 # narthex binary's tests (task-68), grammar properties (task-31, doc-18) --
 # doc-32 §2 records the evidence per crate.

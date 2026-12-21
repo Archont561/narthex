@@ -1,0 +1,5 @@
+error: a `#[command]` function belongs inside a `#[commands] impl` block
+ --> tests/ui/command-outside-impl.rs:6:10
+  |
+6 | async fn show() -> Result<(), ()> {
+  |          ^^^^

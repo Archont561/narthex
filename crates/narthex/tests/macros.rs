@@ -1,0 +1,208 @@
+//! The attribute macros produce the builder's IR (task-36): the same
+//! app declared twice — once with `#[app]` + `#[commands]`, once with
+//! the builder by hand — must serialise to the same bytes, doc
+//! comments and custom types included (AC#1, AC#2, AC#4), and the
+//! macro-declared command must run through the same seam the builder's
+//! own tests run through.
+
+// A `Failure` travels by value through every Result a body answers with
+// — the same reason narthex allows it crate-wide.
+#![allow(clippy::result_large_err)]
+
+use std::collections::HashMap;
+
+use narthex::failures::Failure;
+use narthex::host::BufferSink;
+use narthex::serde_json::{Value, json, to_string};
+use narthex::{
+    App, Command, Line, Native, Param, Schema, app, argument, command, commands, option,
+};
+use narthex::{Application, run_with};
+
+/// One line of failure detail straight to the Actions annotation
+/// channel, and the runway that shifts it into the gate's visible
+/// window — the same seam `reference.rs` carries its detail through.
+fn announce(message: &str) {
+    if std::env::var_os("GITHUB_ACTIONS").is_some() {
+        let encoded = message
+            .replace('%', "%25")
+            .replace('\r', "%0D")
+            .replace('\n', "%0A");
+        println!("::error title=task-36 macros::{encoded}");
+    }
+    eprintln!("{message}");
+}
+
+/// Run one test body and, if it panics, carry the payload where the
+/// gate's annotation window can still see it.
+fn guarded(context: &str, body: impl FnOnce()) {
+    let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(body));
+    if let Err(payload) = outcome {
+        let detail = payload
+            .downcast_ref::<String>()
+            .cloned()
+            .or_else(|| payload.downcast_ref::<&str>().map(|text| text.to_string()))
+            .unwrap_or_else(|| "a non-string panic".to_string());
+        announce(&format!("task-36 {context}: {detail}"));
+        for runway in 0..6 {
+            eprintln!("task-36 {context}: runway {runway}");
+        }
+        panic!("task-36 {context}: {detail}");
+    }
+}
+
+/// The document as the comparison spells it: compact JSON, byte for
+/// byte, the way `ir!`'s goldens compare (doc-30 §6).
+fn document_json(app: &App) -> String {
+    to_string(&app.document().to_value()).expect("the document serialises")
+}
+
+/// A custom type in a signature: its IR name comes from the derive
+/// (AC#4), its value from the same derive's `FromValue`.
+#[derive(Schema)]
+struct Filter {
+    tag: String,
+}
+
+/// The app declared with the macros: one command with an option, an
+/// argument and an `Option`, a doc comment as summary and description,
+/// a second command carrying the custom parameter type.
+#[app(name = "demo", version = "0.1.0", help = "A demo.", commands)]
+struct MacroDemo;
+
+/// List the things.
+///
+/// The long description: what the summary leaves out.
+#[commands]
+impl MacroDemo {
+    #[command(returns = "str")]
+    async fn show(
+        &self,
+        #[option(long, default = 20, help = "How many to list.")] limit: u32,
+        #[argument] name: String,
+        #[option] when: Option<String>,
+    ) -> Result<Value, Failure> {
+        Ok(json!({ "limit": limit, "name": name, "when": when }))
+    }
+
+    #[command]
+    async fn search(&self, #[option] filter: Filter) -> Result<Value, Failure> {
+        Ok(json!({ "tag": filter.tag }))
+    }
+}
+
+/// The same app, spelled with the builder: what `#[app]` must have
+/// expanded to, down to the strings the doc comment became.
+fn builder_demo() -> App {
+    App::builder("demo")
+        .version("0.1.0")
+        .help("A demo.")
+        .command(
+            Command::new("show")
+                .summary("List the things.")
+                .description("The long description: what the summary leaves out.")
+                .returns("str", &[])
+                .param(
+                    Param::option("limit")
+                        .r#type("int")
+                        .default(20)
+                        .help("How many to list."),
+                )
+                .param(Param::argument("name").r#type("str"))
+                .param(Param::option("when").r#type("str | None"))
+                .handler(module_path!(), "show", |_| async { Ok(Value::Null) }),
+        )
+        .command(
+            Command::new("search")
+                .param(Param::option("filter").r#type("Filter"))
+                .handler(module_path!(), "search", |_| async { Ok(Value::Null) }),
+        )
+        .build()
+}
+
+/// AC#1 and AC#2: the macro-declared app and the builder's own spell
+/// one document — same bytes, and the doc comment's two halves are in
+/// them.
+#[test]
+fn the_macros_produce_the_builders_ir() {
+    guarded("parity", || {
+        let from_macros = <MacroDemo as Application>::app();
+        let from_builder = builder_demo();
+        let macros_json = document_json(&from_macros);
+        let builder_json = document_json(&from_builder);
+        if macros_json != builder_json {
+            announce(&format!(
+                "the documents differ:\nmacro: {macros_json}\nbuilder: {builder_json}"
+            ));
+        }
+        assert_eq!(macros_json, builder_json, "one document, two spellings");
+        assert!(
+            macros_json.contains("\"summary\":\"List the things.\""),
+            "the doc comment's first line is the summary"
+        );
+        assert!(
+            macros_json
+                .contains("\"description\":\"The long description: what the summary leaves out.\""),
+            "the doc comment beyond its first line is the description"
+        );
+        assert!(
+            macros_json.contains("\"type\":\"Filter\""),
+            "a custom parameter type is spelled by its Schema"
+        );
+    });
+}
+
+/// An app without a commands block: `#[app]` alone is the builder
+/// alone.
+#[test]
+fn an_app_without_commands_is_the_bare_builder() {
+    guarded("bare", || {
+        let from_macros = <Bare as Application>::app();
+        let from_builder = App::builder("bare").build();
+        assert_eq!(
+            document_json(&from_macros),
+            document_json(&from_builder),
+            "a marker struct and an empty builder spell one document"
+        );
+    });
+}
+
+/// The app with no `commands` flag (AC#1's other half).
+#[app(name = "bare")]
+struct Bare;
+
+/// AC#3's runtime half: the macro-declared command runs — its option,
+/// its argument and its absent `Option` all through the binder and the
+/// body the expansion filed.
+#[test]
+fn the_macro_app_runs_its_command() {
+    guarded("run", || {
+        let app = <MacroDemo as Application>::app();
+        let out = BufferSink::new();
+        let err = BufferSink::new();
+        let host = Native::new(&app, &out, &err);
+        let argv: Vec<String> = ["show", "--limit", "5", "things"]
+            .into_iter()
+            .map(String::from)
+            .collect();
+        let report = run_with(
+            &host,
+            &Line {
+                argv: &argv,
+                env: &HashMap::new(),
+            },
+        );
+        let expected = vec![json!({ "limit": 5, "name": "things", "when": null })];
+        if i64::from(report.exit_code) != 0 || report.records != expected {
+            announce(&format!(
+                "the run: exit={} records={:?} stdout={:?} stderr={:?}",
+                report.exit_code,
+                report.records,
+                out.text(),
+                err.text(),
+            ));
+        }
+        assert_eq!(i64::from(report.exit_code), 0, "the command exits 0");
+        assert_eq!(report.records, expected, "the body answered the run");
+    });
+}

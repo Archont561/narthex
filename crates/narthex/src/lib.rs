@@ -16,17 +16,17 @@
 pub use narthex_core::*;
 
 #[cfg(feature = "macros")]
-// Empty until task-36 puts the macros there: a glob that brings in
-// nothing trips `unused_imports` under `-D warnings`, so the facade's
-// half of the contract carries an explicit allow until then.
-#[allow(unused_imports)]
 pub use narthex_macros::*;
 
 mod app;
 #[cfg(feature = "cli")]
 mod cli;
+mod schema;
 
-pub use crate::app::{App, Application, Body, Builder, Command, Depend, Param, Produces, Provider};
+pub use crate::app::{
+    App, Application, Body, Builder, Command, Commands, Depend, Param, Produces, Provider,
+};
+pub use crate::schema::{FromValue, Schema, arg};
 #[cfg(feature = "cli")]
 pub use cli::{Line, Native, run, run_with};
 pub use narthex_core::pipeline::Report;

@@ -1,0 +1,5 @@
+error: unknown argument `effects`
+ --> tests/ui/unknown-command-argument.rs:9:15
+  |
+9 |     #[command(effects = "read")]
+  |               ^^^^^^^
