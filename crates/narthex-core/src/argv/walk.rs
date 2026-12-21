@@ -7,7 +7,7 @@
 //! neither a root flag nor one the command under the node declares ends it,
 //! and `resolve` refuses it by name.
 
-use crate::ir::{Descriptor, Mount, Node};
+use crate::ir::model::{Descriptor, Mount, Node};
 
 use super::token::{is_option, partition};
 use super::vocab::{self, END_OF_OPTIONS};
