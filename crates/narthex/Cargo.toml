@@ -1,7 +1,6 @@
 # The metacrate: what a Rust author names `narthex`. It re-exports the engine
 # and the attribute macros as one dependency -- the way `serde` is serde_core
-# plus serde_derive -- and the facade of task-35 (`App::builder`, `run`)
-# lands here as its task lands.
+# plus serde_derive -- and owns the facade of task-35 (`App::builder`, `run`).
 [package]
 name = "narthex"
 version.workspace = true
@@ -12,9 +11,20 @@ rust-version.workspace = true
 
 [dependencies]
 narthex-core = { workspace = true }
-narthex-macros = { workspace = true }
+narthex-macros = { workspace = true, optional = true }
 
 [dev-dependencies]
 # Binary-level tests for the `narthex` [[bin]] (task-68; clifacet-proven,
 # doc-32 §2).
 assert_cmd = { workspace = true }
+
+# The feature boundary is drawn as `run()` is born (task-35, doc-30 §4):
+# `cli` is the executable face -- `run`, `run_with`, `ExitCode`, the argv
+# entry -- and `macros` the attribute macros re-export. Default on, so a
+# plain `narthex = "0.2"` is the Python-parity experience; an embedder
+# with `default-features = false` gets the library surface (IR, builder,
+# Host) with no runner in it.
+[features]
+default = ["cli", "macros"]
+cli = []
+macros = ["dep:narthex-macros"]
