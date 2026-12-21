@@ -505,7 +505,6 @@ fn wrap_line(source: &str, width: usize) -> Vec<String> {
             // the rest onto the next, and keep folding until it is spent.
             if current_width > 0 {
                 lines.push(std::mem::take(&mut current));
-                current_width = 0;
             }
             let mut rest: Vec<char> = bare.chars().collect();
             while rest.len() > width {
