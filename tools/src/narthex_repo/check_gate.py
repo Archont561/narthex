@@ -41,18 +41,10 @@ def main() -> int:
         if done.returncode != 0:
             failed.append(check)
             if os.environ.get("GITHUB_ACTIONS"):
-                # TEMPORARY diagnostics: one annotation per failing check, built
-                # around the first failure marker so a test panic is not drowned
-                # by the manifest warnings that close cargo's output.
-                lines = [line for line in out.splitlines() if line.strip()]
-                idx = None
-                for mark in ("panicked at", "failures:", "error[", "error:", "test result"):
-                    idx = next((n for n, line in enumerate(lines) if mark in line), None)
-                    if idx is not None:
-                        break
-                window = lines[idx : idx + 12] if idx is not None else lines[-12:]
-                body = "%0A".join([f"GATE-DIAG {check} failed with exit {done.returncode}", *window])
-                print(f"::error title=GATE-DIAG::{body}")
+                tail = [line for line in out.splitlines() if line.strip()][-15:]
+                print(f"::error title={check}::{check} failed with exit {done.returncode}")
+                for line in tail:
+                    print(f"::error title={check}::{line}")
     summary = f"{len(checks) - len(failed)}/{len(checks)} checks passed"
     if failed:
         summary += f"; failed: {', '.join(failed)}"
