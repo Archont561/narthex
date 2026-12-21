@@ -64,22 +64,22 @@ fn assert_json(value: &Cell, case: &Value, label: &str) {
         .unwrap_or_else(|| panic!("{label} is refused"));
     assert_eq!(
         error.message,
-        expected["message"].as_str().expect("a message"),
+        expected
+            .get("message")
+            .and_then(Value::as_str)
+            .expect("a message"),
         "message {label}"
     );
     assert_eq!(
         error.hint.as_deref(),
-        expected["hint"].as_str(),
+        expected.get("hint").and_then(Value::as_str),
         "hint {label}"
     );
 }
 
 #[test]
 fn every_value_is_the_reference_bytes() {
-    for (index, case) in load("render").into_iter().enumerate() {
-        if index >= 16 {
-            break;
-        }
+    for case in load("render") {
         if case.get("kind").is_some() {
             continue;
         }
@@ -99,7 +99,6 @@ fn every_value_is_the_reference_bytes() {
 }
 
 #[test]
-#[ignore = "narrowing: which test fails in CI"]
 fn every_block_is_the_reference_bytes() {
     for case in load("render") {
         let Some(kind) = case.get("kind").and_then(Value::as_str) else {
@@ -198,7 +197,6 @@ fn decode_float(input: &Value) -> f64 {
 }
 
 #[test]
-#[ignore = "narrowing: which test fails in CI"]
 fn every_canonical_format_is_the_reference_bytes() {
     for case in load("format") {
         let kind = case["kind"].as_str().expect("a kind");
@@ -223,7 +221,10 @@ fn every_canonical_format_is_the_reference_bytes() {
                         .unwrap_or_else(|| panic!("{label} pins an error"));
                     assert_eq!(
                         message,
-                        expected["message"].as_str().expect("a message"),
+                        expected
+                            .get("message")
+                            .and_then(Value::as_str)
+                            .expect("a message"),
                         "{label}"
                     );
                 }
