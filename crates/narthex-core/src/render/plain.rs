@@ -205,7 +205,10 @@ impl Plain {
             .map(|line| format!("| {} |", pad(line, inner - line.chars().count())))
             .collect();
         let bottom = format!("+-{}-+", "-".repeat(inner));
-        [vec![top], body, vec![bottom]].join("\n")
+        let mut lines = vec![top];
+        lines.extend(body);
+        lines.push(bottom);
+        lines.join("\n")
     }
 
     /// Texts side by side, as many to a line as the width takes (the
