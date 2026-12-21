@@ -385,15 +385,13 @@ mod narthex_native {
     use pyo3::prelude::*;
     use pyo3::types::PyDict;
 
-    use super::{PyHandle, PyHost, run_document};
+    use super::{PyHandle, run_document};
 
     /// `PyHost` is declared at the crate root so the Rust side can name
-    /// it; the module registers it here, where Python looks for it.
+    /// it; re-exporting it here is what registers the class with the
+    /// module, where Python looks for it.
     #[pymodule_export]
-    fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
-        m.add_class::<PyHost>()?;
-        Ok(())
-    }
+    use super::PyHost;
 
     /// Run one document against a Python host, detached from the GIL so
     /// the crossings take it back for each Python call.
