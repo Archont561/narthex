@@ -222,10 +222,22 @@ fn run_answers_with_the_process_exit_status() {
         std::process::Command::new(&binary)
             .args(args)
             .output()
-            .expect("the smoke example runs")
+            .unwrap_or_else(|error| panic!("the smoke example at {binary:?} runs: {error}"))
     };
 
     let greeted = smoke(&["greet"]);
+    if greeted.status.code() != Some(0)
+        || String::from_utf8_lossy(&greeted.stdout) != "hi\n"
+        || !greeted.stderr.is_empty()
+    {
+        eprintln!(
+            "=== smoke greet: code={:?} stdout={:?} stderr={:?} at {:?}",
+            greeted.status.code(),
+            String::from_utf8_lossy(&greeted.stdout),
+            String::from_utf8_lossy(&greeted.stderr),
+            binary,
+        );
+    }
     assert_eq!(greeted.status.code(), Some(0), "smoke greet exits 0");
     assert_eq!(
         String::from_utf8_lossy(&greeted.stdout),
@@ -238,9 +250,18 @@ fn run_answers_with_the_process_exit_status() {
     );
 
     let refused = smoke(&["fly"]);
+    if refused.status.code() != Some(2)
+        || !String::from_utf8_lossy(&refused.stderr).contains("unknown command 'fly'")
+    {
+        eprintln!(
+            "=== smoke fly: code={:?} stderr={:?}",
+            refused.status.code(),
+            String::from_utf8_lossy(&refused.stderr),
+        );
+    }
     assert_eq!(refused.status.code(), Some(2), "an unknown line exits 2");
     assert!(
-        String::from_utf8_lossy(&refused.stderr).contains("unknown command fly"),
+        String::from_utf8_lossy(&refused.stderr).contains("unknown command 'fly'"),
         "the refusal names the command: {:?}",
         String::from_utf8_lossy(&refused.stderr)
     );
@@ -298,11 +319,17 @@ mod expanded {
 #[test]
 fn the_builder_is_what_the_macros_expand_to() {
     let direct = app_for("help-asked", &trace());
+    let expanded_app = <expanded::HelpApp as Application>::app();
+    if direct.document().to_value() != expanded_app.document().to_value() {
+        eprintln!(
+            "=== expansion differs:\n--- got\n{}\n--- want\n{}",
+            to_string_pretty(&direct.document().to_value()).expect("the document serialises"),
+            to_string_pretty(&expanded_app.document().to_value()).expect("the document serialises"),
+        );
+    }
     assert_eq!(
         direct.document().to_value(),
-        <expanded::HelpApp as Application>::app()
-            .document()
-            .to_value(),
+        expanded_app.document().to_value(),
         "the expansion and the chain declare one document"
     );
 
