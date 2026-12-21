@@ -58,7 +58,21 @@ fn trees(documents: &Value) -> HashMap<String, Node> {
 
 #[test]
 fn every_node_renders_the_help_the_reference_renders() {
-    eprintln!("=== help::every_node_renders_the_help_the_reference_renders start");
+    eprintln!("=== help::every_node_renders_the_help_the_reference_renders banner 0");
+    eprintln!("=== help::every_node_renders_the_help_the_reference_renders banner 1");
+    eprintln!("=== help::every_node_renders_the_help_the_reference_renders banner 2");
+    eprintln!("=== help::every_node_renders_the_help_the_reference_renders banner 3");
+    eprintln!("=== help::every_node_renders_the_help_the_reference_renders banner 4");
+    eprintln!("=== help::every_node_renders_the_help_the_reference_renders banner 5");
+    eprintln!("=== help::every_node_renders_the_help_the_reference_renders banner 6");
+    eprintln!("=== help::every_node_renders_the_help_the_reference_renders banner 7");
+    eprintln!("=== help::every_node_renders_the_help_the_reference_renders banner 8");
+    eprintln!("=== help::every_node_renders_the_help_the_reference_renders banner 9");
+    eprintln!("=== help::every_node_renders_the_help_the_reference_renders banner 10");
+    eprintln!("=== help::every_node_renders_the_help_the_reference_renders banner 11");
+    eprintln!("=== help::every_node_renders_the_help_the_reference_renders banner 12");
+    eprintln!("=== help::every_node_renders_the_help_the_reference_renders banner 13");
+    eprintln!("=== help::every_node_renders_the_help_the_reference_renders banner 14");
     let fixture = load("help");
     let trees = trees(&fixture["documents"]);
     let cases = fixture["cases"].as_array().expect("a list of cases");
@@ -155,7 +169,31 @@ fn failure(spec: &Value) -> Result<Failure, narthex_core::failures::DeclaredStat
 
 #[test]
 fn every_failure_kind_carries_the_status_and_body_of_the_reference() {
-    eprintln!("=== help::every_failure_kind_carries_the_status_and_body_of_the_reference start");
+    eprintln!("=== help::every_failure_kind_carries_the_status_and_body_of_the_reference banner 0");
+    eprintln!("=== help::every_failure_kind_carries_the_status_and_body_of_the_reference banner 1");
+    eprintln!("=== help::every_failure_kind_carries_the_status_and_body_of_the_reference banner 2");
+    eprintln!("=== help::every_failure_kind_carries_the_status_and_body_of_the_reference banner 3");
+    eprintln!("=== help::every_failure_kind_carries_the_status_and_body_of_the_reference banner 4");
+    eprintln!("=== help::every_failure_kind_carries_the_status_and_body_of_the_reference banner 5");
+    eprintln!("=== help::every_failure_kind_carries_the_status_and_body_of_the_reference banner 6");
+    eprintln!("=== help::every_failure_kind_carries_the_status_and_body_of_the_reference banner 7");
+    eprintln!("=== help::every_failure_kind_carries_the_status_and_body_of_the_reference banner 8");
+    eprintln!("=== help::every_failure_kind_carries_the_status_and_body_of_the_reference banner 9");
+    eprintln!(
+        "=== help::every_failure_kind_carries_the_status_and_body_of_the_reference banner 10"
+    );
+    eprintln!(
+        "=== help::every_failure_kind_carries_the_status_and_body_of_the_reference banner 11"
+    );
+    eprintln!(
+        "=== help::every_failure_kind_carries_the_status_and_body_of_the_reference banner 12"
+    );
+    eprintln!(
+        "=== help::every_failure_kind_carries_the_status_and_body_of_the_reference banner 13"
+    );
+    eprintln!(
+        "=== help::every_failure_kind_carries_the_status_and_body_of_the_reference banner 14"
+    );
     let fixture = load("errors");
     let cases = fixture["cases"].as_array().expect("a list of cases");
     assert!(!cases.is_empty(), "the fixtures have failure cases");
