@@ -113,32 +113,45 @@ fn exit_of(value: Option<&Value>) -> Option<ExitScript> {
     })
 }
 
+/// One provider reference, the way the fixtures spell it: the array
+/// `[module, qualname, use_cache]`, cache on when the flag is absent.
+fn reference_need(reference: &Value) -> ParamNeed {
+    let reference = reference
+        .as_array()
+        .expect("a provider reference is an array");
+    let module = reference
+        .first()
+        .and_then(Value::as_str)
+        .expect("the provider's module")
+        .to_owned();
+    let qualname = reference
+        .get(1)
+        .and_then(Value::as_str)
+        .expect("the provider's qualname")
+        .to_owned();
+    let use_cache = reference.get(2).and_then(Value::as_bool).unwrap_or(true);
+    ParamNeed::Value {
+        function: Function::new(module, qualname, FunctionKind::Provider),
+        use_cache,
+    }
+}
+
 fn param_of(value: &Value) -> ProviderParam {
     let name = value
         .get("name")
         .and_then(Value::as_str)
         .expect("the parameter's name")
         .to_owned();
+    // The reference spells a value need `{"value": [module, qualname,
+    // use_cache]}`; a bare array and the two non-value kinds ride along
+    // for hosts that answer with the plainer spellings.
     let need = match value.get("need") {
         Some(Value::String(kind)) if kind == "ctx" => ParamNeed::Ctx,
         Some(Value::String(kind)) if kind == "plan" => ParamNeed::Plan,
-        Some(Value::Array(reference)) => {
-            let module = reference
-                .first()
-                .and_then(Value::as_str)
-                .expect("the provider's module")
-                .to_owned();
-            let qualname = reference
-                .get(1)
-                .and_then(Value::as_str)
-                .expect("the provider's qualname")
-                .to_owned();
-            let use_cache = reference.get(2).and_then(Value::as_bool).unwrap_or(true);
-            ParamNeed::Value {
-                function: Function::new(module, qualname, FunctionKind::Provider),
-                use_cache,
-            }
+        Some(Value::Object(object)) if object.contains_key("value") => {
+            reference_need(object.get("value").expect("the value need"))
         }
+        Some(reference @ Value::Array(_)) => reference_need(reference),
         other => panic!("a plan parameter names its need: {other:?}"),
     };
     ProviderParam { name, need }
