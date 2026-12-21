@@ -42,6 +42,21 @@ fn strip(value: &Value) -> Value {
     }
 }
 
+/// One line of failure detail straight to the Actions annotation
+/// channel: the gate's tail window keeps only the lines around the
+/// command's own summary, so a workflow command is the one place a
+/// panic's message is guaranteed to surface.
+fn announce(message: &str) {
+    if std::env::var_os("GITHUB_ACTIONS").is_some() {
+        let encoded = message
+            .replace('%', "%25")
+            .replace('\r', "%0D")
+            .replace('\n', "%0A");
+        println!("::error title=task-35 reference::{encoded}");
+    }
+    eprintln!("{message}");
+}
+
 /// Every case the reference produced, replayed over the app the builder
 /// declares for it: one loop, five assertions, and a diagnostic that
 /// prints the whole outcome when a byte disagrees.
@@ -186,6 +201,24 @@ fn the_reference_suite_passes_over_the_builder() {
             || trace != want_trace
             || got_document != want_document
         {
+            announce(&format!(
+                "{name}: exit={} want {want_exit}; stdout={:?} want {want_stdout:?}; \
+                 stderr={:?} want {want_stderr:?}; trace={trace:?} want {want_trace:?}; \
+                 records {} want {want_records:?}; document {}",
+                report.exit_code,
+                out.text(),
+                err.text(),
+                if got_records == want_records {
+                    "ok"
+                } else {
+                    "DIFFERS"
+                },
+                if got_document == want_document {
+                    "ok"
+                } else {
+                    "DIFFERS"
+                },
+            ));
             eprintln!(
                 "=== {name}: exit={} records={:?} stdout={:?} stderr={:?} trace={trace:?}",
                 report.exit_code,
@@ -230,13 +263,13 @@ fn run_answers_with_the_process_exit_status() {
         || String::from_utf8_lossy(&greeted.stdout) != "hi\n"
         || !greeted.stderr.is_empty()
     {
-        eprintln!(
-            "=== smoke greet: code={:?} stdout={:?} stderr={:?} at {:?}",
+        announce(&format!(
+            "smoke greet: code={:?} stdout={:?} stderr={:?} at {:?}",
             greeted.status.code(),
             String::from_utf8_lossy(&greeted.stdout),
             String::from_utf8_lossy(&greeted.stderr),
             binary,
-        );
+        ));
     }
     assert_eq!(greeted.status.code(), Some(0), "smoke greet exits 0");
     assert_eq!(
@@ -253,11 +286,11 @@ fn run_answers_with_the_process_exit_status() {
     if refused.status.code() != Some(2)
         || !String::from_utf8_lossy(&refused.stderr).contains("unknown command 'fly'")
     {
-        eprintln!(
-            "=== smoke fly: code={:?} stderr={:?}",
+        announce(&format!(
+            "smoke fly: code={:?} stderr={:?}",
             refused.status.code(),
             String::from_utf8_lossy(&refused.stderr),
-        );
+        ));
     }
     assert_eq!(refused.status.code(), Some(2), "an unknown line exits 2");
     assert!(
@@ -321,11 +354,15 @@ fn the_builder_is_what_the_macros_expand_to() {
     let direct = app_for("help-asked", &trace());
     let expanded_app = <expanded::HelpApp as Application>::app();
     if direct.document().to_value() != expanded_app.document().to_value() {
-        eprintln!(
-            "=== expansion differs:\n--- got\n{}\n--- want\n{}",
-            to_string_pretty(&direct.document().to_value()).expect("the document serialises"),
-            to_string_pretty(&expanded_app.document().to_value()).expect("the document serialises"),
-        );
+        let got = to_string_pretty(&direct.document().to_value()).expect("the document serialises");
+        let want =
+            to_string_pretty(&expanded_app.document().to_value()).expect("the document serialises");
+        let clip = |text: &str| text.lines().take(40).collect::<Vec<_>>().join("\n");
+        announce(&format!(
+            "expansion differs: got {} want {}",
+            clip(&got),
+            clip(&want),
+        ));
     }
     assert_eq!(
         direct.document().to_value(),
