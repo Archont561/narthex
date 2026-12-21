@@ -11,7 +11,7 @@
 
 use serde_json::Value;
 
-use crate::ir::Input;
+use crate::ir::model::Input;
 use crate::ir::types::{self, TypeExpr};
 
 use super::Refusal;

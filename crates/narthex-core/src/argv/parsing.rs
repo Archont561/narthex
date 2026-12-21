@@ -22,7 +22,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use serde_json::{Map, Value};
 
-use crate::ir::{Descriptor, Input};
+use crate::ir::model::{Descriptor, Input};
 
 use super::Refusal;
 use super::bind::Options;
@@ -97,6 +97,13 @@ pub(crate) fn repeatable(param: &Input) -> bool {
     }
 }
 
+/// True for a switch Python declares negatable: a plain `bool` that is not a
+/// sequence -- the declaration's `negatable = item is bool and not repeatable`,
+/// read back from the IR's type name (the IR itself carries no such field).
+pub(crate) fn negatable(param: &Input) -> bool {
+    param.r#type == "bool" && !repeatable(param)
+}
+
 /// What a refusal about this input calls it: its flag, or `<name>` for a
 /// positional (Python's `Input.what`).
 pub(crate) fn what(param: &Input) -> String {
@@ -110,7 +117,7 @@ pub(crate) fn what(param: &Input) -> String {
 /// spelling of a switch, and whether that was the positive one.
 pub(crate) fn own_switch<'a>(desc: &'a Descriptor, name: &str) -> Option<(&'a Input, bool)> {
     for param in options_of(desc) {
-        if !param.negatable {
+        if !negatable(param) {
             continue;
         }
         let Some(flag) = param.flag.as_deref() else {
@@ -131,7 +138,7 @@ pub(crate) fn own_switch<'a>(desc: &'a Descriptor, name: &str) -> Option<(&'a In
 fn own_valued<'a>(desc: &'a Descriptor, name: &str) -> Option<&'a Input> {
     options_of(desc)
         .into_iter()
-        .find(|param| !param.negatable && param.flag.as_deref() == Some(name))
+        .find(|param| !negatable(param) && param.flag.as_deref() == Some(name))
 }
 
 /// The flags of the command's options, in declaration order: what a
@@ -181,7 +188,7 @@ fn negative_number(token: &str) -> bool {
 pub(crate) fn rewrite(desc: &Descriptor, tokens: &[String]) -> Prepared {
     let mut switches: HashMap<String, &Input> = HashMap::new();
     for param in options_of(desc) {
-        if param.negatable {
+        if negatable(param) {
             let flag = param.flag.as_deref().expect("an option has a flag");
             switches.insert(flag.to_string(), param);
             switches.insert(format!("--no-{}", &flag[2..]), param);
@@ -194,7 +201,7 @@ pub(crate) fn rewrite(desc: &Descriptor, tokens: &[String]) -> Prepared {
     // rewrite does not merge it.
     let valued: HashSet<&str> = options_of(desc)
         .iter()
-        .filter(|param| !param.negatable && !repeatable(param))
+        .filter(|param| !negatable(param) && !repeatable(param))
         .filter_map(|param| param.flag.as_deref())
         .collect();
 

@@ -15,7 +15,7 @@ use std::collections::HashMap;
 
 use serde_json::{Map, Value};
 
-use crate::ir::{Descriptor, Node};
+use crate::ir::model::{Descriptor, Node};
 
 use super::parsing::{self, Collected, Raw};
 use super::token::is_option;
@@ -252,7 +252,7 @@ fn convert_all(desc: &Descriptor, collected: &Collected) -> Result<Map<String, V
             values.insert(param.name.clone(), value);
             continue;
         }
-        if param.negatable {
+        if parsing::negatable(param) {
             // A switch whose `=`-value was not a boolean is reported now --
             // not when it was written, so it cannot jump the queue (§5).
             let value = match collected.invalid.get(&param.name) {
