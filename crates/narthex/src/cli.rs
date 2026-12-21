@@ -20,7 +20,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use narthex_core::failures::Failure;
 use narthex_core::host::{
-    BoxFuture, Capabilities, Cx, Function, Host, Provided, Provision, Provisioned, Question, Sink,
+    BoxFuture, Capabilities, Cx, Function, Host, Provision, Provisioned, Question, Sink,
 };
 use narthex_core::pipeline::{self, Config, Executor, Report, ThreadExecutor};
 use narthex_core::serde_json::{Map, Value};
