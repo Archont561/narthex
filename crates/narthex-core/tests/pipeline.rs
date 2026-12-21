@@ -459,10 +459,10 @@ fn every_pipeline_case_matches_the_reference() {
             })
             .unwrap_or_default();
         // Diagnostic: the annotation window keeps only the tail of the
-        // output, so carry the whole outcome -- trace included -- into it
-        // before asserting.
+        // output, so one line per case -- outcome, trace and all -- is
+        // what carries a failure into it.
         eprintln!(
-            "=== {name}: exit={} records={:?} stdout={:?} stderr={:?}\n    trace={trace:?}\n    want={expected_trace:?}",
+            "=== {name}: exit={} rec={:?} out={:?} err={:?} trace={trace:?} want={expected_trace:?}",
             report.exit_code,
             report.records,
             host.stdout.text(),
