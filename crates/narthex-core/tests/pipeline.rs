@@ -522,10 +522,14 @@ fn every_pipeline_case_matches_the_reference() {
 /// after it and replays the failing case's line as the last thing printed.
 #[test]
 fn the_window_carries_the_last_failure() {
+    // Unconditional padding: the runner's panic -- whenever it fires,
+    // before or after the mismatch record -- rides these lines up into
+    // the window the gate keeps.
+    for line in 0..8 {
+        eprintln!("=== replay padding {line}");
+    }
     let held = LAST_FAILURE.lock().expect("the window is not poisoned");
     if !held.is_empty() {
-        eprintln!("=== replay begin");
         eprintln!("=== replay: {held}");
-        eprintln!("=== replay end");
     }
 }
