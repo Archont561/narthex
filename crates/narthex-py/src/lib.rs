@@ -396,7 +396,6 @@ mod narthex_native {
     /// Run one document against a Python host, detached from the GIL so
     /// the crossings take it back for each Python call.
     #[pyfunction]
-    #[pyo3(signature = (document, argv, *, env = None, version = None, host, width = 80, tty = false, interactive = false))]
     fn run(
         py: Python<'_>,
         document: String,
