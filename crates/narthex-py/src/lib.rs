@@ -24,9 +24,6 @@
 // The crossings answer in `Failure` by value, as the core does (see the
 // same allow there).
 #![allow(clippy::result_large_err)]
-// Diagnostic: the minimal `run` keeps these in scope while its error --
-// if it has one -- lands in the annotation window.
-#![allow(unused_imports)]
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -396,8 +393,46 @@ mod narthex_native {
     /// Run one document against a Python host, detached from the GIL so
     /// the crossings take it back for each Python call.
     #[pyfunction]
-    fn run(py: Python<'_>) -> PyResult<Py<PyAny>> {
-        Ok(py.None())
+    #[pyo3(signature = (document, argv, *, env = None, version = None, host, width = 80, tty = false, interactive = false))]
+    fn run(
+        py: Python<'_>,
+        document: String,
+        argv: Vec<String>,
+        env: Option<HashMap<String, String>>,
+        version: Option<String>,
+        host: Bound<'_, PyHost>,
+        width: usize,
+        tty: bool,
+        interactive: bool,
+    ) -> PyResult<Py<PyAny>> {
+        let handle = PyHandle::new(
+            host.unbind(),
+            Capabilities {
+                width,
+                color: false,
+                tty,
+                unicode: true,
+                interactive,
+                cancelled: false,
+            },
+        );
+        let outcome = py.detach(|| {
+            run_document(
+                &document,
+                &argv,
+                &env.unwrap_or_default(),
+                version.as_deref(),
+                &handle,
+            )
+            .map_err(|failure| failure.text_error())
+        });
+        let outcome = outcome.map_err(pyo3::exceptions::PyRuntimeError::new_err)?;
+        let dict = PyDict::new(py);
+        dict.set_item("exit_code", outcome.exit_code)?;
+        dict.set_item("records", outcome.records)?;
+        dict.set_item("stdout", outcome.stdout)?;
+        dict.set_item("stderr", outcome.stderr)?;
+        Ok(dict.unbind().into_any())
     }
 
     /// The extension's own version, read through the engine crate.
