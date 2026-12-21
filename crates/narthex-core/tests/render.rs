@@ -198,7 +198,6 @@ fn decode_float(input: &Value) -> f64 {
 }
 
 #[test]
-#[ignore = "narrowing"]
 fn every_canonical_format_is_the_reference_bytes() {
     for case in load("format") {
         let kind = case["kind"].as_str().expect("a kind");
