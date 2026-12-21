@@ -101,6 +101,13 @@ impl Failure {
         Self::of("internal", "BrokenPipeError", "Broken pipe", 141)
     }
 
+    /// A plain `SystemExit`: the status it carries, and no words of its own
+    /// -- the report returns before it writes, as Python's does, so only the
+    /// status is the answer here (the fixtures pin just that).
+    pub fn exiting(exit_code: i32) -> Self {
+        Self::of("internal", "SystemExit", "", exit_code)
+    }
+
     /// An app's own failure: any status the engine does not own. A status it
     /// does own is refused the way the declaration-time check refuses it.
     pub fn custom(

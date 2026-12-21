@@ -120,6 +120,10 @@ fn failure(spec: &Value) -> Result<Failure, narthex_core::failures::DeclaredStat
         }
         "interrupt" => Ok(Failure::interrupted()),
         "pipe" => Ok(Failure::closed_pipe()),
+        // `SystemExit(None)` is exit 0, the way the reference reads it.
+        "system_exit" => Ok(Failure::exiting(
+            spec["code"].as_i64().map_or(0, |code| code as i32),
+        )),
         "custom" => Failure::custom(
             spec["code_name"].as_str().expect("a type name"),
             spec["exit"].as_i64().expect("a status") as i32,
