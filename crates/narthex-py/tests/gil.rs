@@ -75,13 +75,15 @@ impl Probe {
             .push(format!("provide {phase} {key}"));
         match phase {
             "plan" => {
+                // The plans the fixture scripts give each provider:
+                // only get_chained takes a dependency, on the shared one.
                 let plan = match key.as_str() {
-                    "pipeline_fixtures:get_shared" => "[]",
-                    "pipeline_fixtures:get_chained"
-                    | "pipeline_fixtures:get_one"
-                    | "pipeline_fixtures:get_two" => {
+                    "pipeline_fixtures:get_chained" => {
                         r#"[{"name":"shared","need":["pipeline_fixtures","get_shared",true]}]"#
                     }
+                    "pipeline_fixtures:get_shared"
+                    | "pipeline_fixtures:get_one"
+                    | "pipeline_fixtures:get_two" => "[]",
                     other => panic!("an unexpected plan for {other}"),
                 };
                 Ok(PyString::new(py, plan).unbind().into_any())
@@ -141,7 +143,7 @@ fn crossings_of(name: &str) -> Vec<String> {
     match name {
         "prompt-answered" => vec![
             "ask".to_owned(),
-            "call pipeline_fixtures:prompt_handler".to_owned(),
+            "call pipeline_fixtures:needs_name".to_owned(),
         ],
         "di-cache-chain-lifo" => vec![
             "provide plan pipeline_fixtures:get_shared".to_owned(),
