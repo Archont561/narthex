@@ -288,7 +288,7 @@ impl Host for PyHandle {
         args: serde_json::Map<String, Value>,
         _cx: &Cx<'_>,
     ) -> BoxFuture<'_, Result<Value, Failure>> {
-        let host = self.host.clone();
+        let host = &self.host;
         let module = function.module.clone();
         let qualname = function.qualname.clone();
         let args_json =
@@ -311,7 +311,7 @@ impl Host for PyHandle {
         phase: Provision<'_>,
         _cx: &Cx<'_>,
     ) -> BoxFuture<'_, Result<Provisioned, Failure>> {
-        let host = self.host.clone();
+        let host = &self.host;
         let module = function.module.clone();
         let qualname = function.qualname.clone();
         // `phase` borrows the caller's arguments; the future must outlive
@@ -358,7 +358,7 @@ impl Host for PyHandle {
     }
 
     fn ask(&self, question: Question, _cx: &Cx<'_>) -> BoxFuture<'_, Result<Value, Failure>> {
-        let host = self.host.clone();
+        let host = &self.host;
         let question = question_json(&question);
         Box::pin(async move {
             let answer: String = attached(&host, |_py, inner| {
