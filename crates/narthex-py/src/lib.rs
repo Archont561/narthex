@@ -37,6 +37,7 @@ use narthex_core::ir;
 use narthex_core::pipeline::{self, Config, Executor, Report, ThreadExecutor};
 use narthex_core::serde_json::{self, Value, json};
 use pyo3::prelude::*;
+use pyo3::types::PyModule;
 
 /// The Python host object: a Python value with `call`, `provide` and
 /// `ask` on it. The core never reaches inside it -- only across.
@@ -343,6 +344,8 @@ impl Host for PyHandle {
                 serde_json::to_string(&Value::Object(args)).unwrap_or_else(|_| "{}".to_owned());
             // The run answer is a dict — `{"value": ..., "disposer": ...}`
             // — so its fields come off the mapping, not out of a tuple.
+            // The value is Python's object, not JSON text: serialize it
+            // with the reference's own `json.dumps` before it crosses.
             let (value_json, disposer): (String, Option<Py<PyAny>>) =
                 attached(host, |_py, inner| {
                     let answer = inner.call_method1(
@@ -351,7 +354,8 @@ impl Host for PyHandle {
                         (&module, &qualname, "run", &args_json),
                     )?;
                     let answer = answer.bind(_py);
-                    let value = answer.get_item("value")?.extract::<String>()?;
+                    let dumps = PyModule::import(_py, "json")?.getattr("dumps")?;
+                    let value: String = dumps.call1((answer.get_item("value")?,))?.extract()?;
                     let disposer = answer
                         .get_item("disposer")?
                         .extract::<Option<Py<PyAny>>>()?;
