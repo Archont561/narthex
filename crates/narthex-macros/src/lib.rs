@@ -194,7 +194,7 @@ pub fn app(attribute: TokenStream, item: TokenStream) -> TokenStream {
 /// summary and description, its marked parameters as inputs, and its
 /// body filed under `module_path!():name` the way the builder files
 /// every handler.
-fn command(function: &ItemFn, attribute: &Attribute) -> Result<TokenStream, Error> {
+fn declare_command(function: &ItemFn, attribute: &Attribute) -> Result<TokenStream, Error> {
     let signature = &function.sig;
 
     let mut returns: Option<LitStr> = None;
@@ -642,7 +642,7 @@ pub fn commands(_attribute: TokenStream, item: TokenStream) -> TokenStream {
             marks.push(mark);
         }
         if let Some(mark) = marks.first() {
-            match command(function, mark) {
+            match declare_command(function, mark) {
                 Ok(declaration) => declarations.push(declaration),
                 Err(error) => return error.to_compile_error().into(),
             }
