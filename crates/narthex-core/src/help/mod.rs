@@ -8,7 +8,7 @@
 //! judged against Python's output rather than against a re-reading of the
 //! template.
 
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::ir::model::{Descriptor, Input as IrInput, Node};
 
@@ -18,14 +18,14 @@ use super::argv::parsing::{negatable, positionals, repeatable};
 const COLUMN: usize = 22;
 
 /// One row under `commands:` or `sub-apps:`: the name and its one line.
-#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct NamedRow {
     pub name: String,
     pub summary: String,
 }
 
 /// One row under `global options:`: the spellings and their help.
-#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct FlagRow {
     pub flags: String,
     pub help: String,
@@ -33,7 +33,7 @@ pub struct FlagRow {
 
 /// One input as the template is given it: its spelling, its notes, and the
 /// default it shows (redacted by the IR before it ever got here).
-#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct HelpInput {
     pub name: String,
     pub flag: String,
@@ -51,7 +51,7 @@ pub struct HelpInput {
 
 /// What a help template is rendered with for one node of the tree: its usage,
 /// what it does, and what is under it (Python's `help_context`).
-#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Context {
     pub path: String,
     pub usage: String,
@@ -63,6 +63,50 @@ pub struct Context {
     pub arguments: Vec<HelpInput>,
     pub options: Vec<HelpInput>,
     pub globals: Vec<FlagRow>,
+}
+
+fn row_value(name: &str, summary: &str) -> Value {
+    json!({"name": name, "summary": summary})
+}
+
+fn input_value(item: &HelpInput) -> Value {
+    json!({
+        "name": item.name,
+        "flag": item.flag,
+        "metavar": item.metavar,
+        "positional": item.positional,
+        "repeatable": item.repeatable,
+        "negatable": item.negatable,
+        "help": item.help,
+        "choices": item.choices,
+        "secret": item.secret,
+        "variadic": item.variadic,
+        "required": item.required,
+        "default": item.default,
+    })
+}
+
+fn flag_value(item: &FlagRow) -> Value {
+    json!({"flags": item.flags, "help": item.help})
+}
+
+impl Context {
+    /// The context as the fixtures hold it: an object in the field order the
+    /// reference's `help_context` builds, so a byte-equal string compares.
+    pub fn to_value(&self) -> Value {
+        json!({
+            "path": self.path,
+            "usage": self.usage,
+            "summary": self.summary,
+            "description": self.description,
+            "app_help": self.app_help,
+            "commands": self.commands.iter().map(|item| row_value(&item.name, &item.summary)).collect::<Vec<_>>(),
+            "apps": self.apps.iter().map(|item| row_value(&item.name, &item.summary)).collect::<Vec<_>>(),
+            "arguments": self.arguments.iter().map(input_value).collect::<Vec<_>>(),
+            "options": self.options.iter().map(input_value).collect::<Vec<_>>(),
+            "globals": self.globals.iter().map(flag_value).collect::<Vec<_>>(),
+        })
+    }
 }
 
 /// The root flags as help shows them: spellings and descriptions, in the
