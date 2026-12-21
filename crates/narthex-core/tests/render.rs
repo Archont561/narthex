@@ -75,7 +75,6 @@ fn assert_json(value: &Cell, case: &Value, label: &str) {
 }
 
 #[test]
-#[ignore = "narrowing: which test fails in CI"]
 fn every_value_is_the_reference_bytes() {
     for case in load("render") {
         if case.get("kind").is_some() {
