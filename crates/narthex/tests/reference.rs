@@ -9,6 +9,10 @@
 //! what `#[app]` will generate declares the same document the builder
 //! declares (AC#4).
 
+// A `Failure` travels by value through every Result these bodies answer
+// with — the same reason narthex-core and the facade allow it crate-wide.
+#![allow(clippy::result_large_err)]
+
 mod support;
 
 use std::collections::HashMap;
