@@ -79,7 +79,21 @@ fn assert_json(value: &Cell, case: &Value, label: &str) {
 
 #[test]
 fn every_value_is_the_reference_bytes() {
-    eprintln!("=== render::every_value_is_the_reference_bytes start");
+    eprintln!("=== render::every_value_is_the_reference_bytes banner 0");
+    eprintln!("=== render::every_value_is_the_reference_bytes banner 1");
+    eprintln!("=== render::every_value_is_the_reference_bytes banner 2");
+    eprintln!("=== render::every_value_is_the_reference_bytes banner 3");
+    eprintln!("=== render::every_value_is_the_reference_bytes banner 4");
+    eprintln!("=== render::every_value_is_the_reference_bytes banner 5");
+    eprintln!("=== render::every_value_is_the_reference_bytes banner 6");
+    eprintln!("=== render::every_value_is_the_reference_bytes banner 7");
+    eprintln!("=== render::every_value_is_the_reference_bytes banner 8");
+    eprintln!("=== render::every_value_is_the_reference_bytes banner 9");
+    eprintln!("=== render::every_value_is_the_reference_bytes banner 10");
+    eprintln!("=== render::every_value_is_the_reference_bytes banner 11");
+    eprintln!("=== render::every_value_is_the_reference_bytes banner 12");
+    eprintln!("=== render::every_value_is_the_reference_bytes banner 13");
+    eprintln!("=== render::every_value_is_the_reference_bytes banner 14");
     for case in load("render") {
         if case.get("kind").is_some() {
             continue;
@@ -101,7 +115,21 @@ fn every_value_is_the_reference_bytes() {
 
 #[test]
 fn every_block_is_the_reference_bytes() {
-    eprintln!("=== render::every_block_is_the_reference_bytes start");
+    eprintln!("=== render::every_block_is_the_reference_bytes banner 0");
+    eprintln!("=== render::every_block_is_the_reference_bytes banner 1");
+    eprintln!("=== render::every_block_is_the_reference_bytes banner 2");
+    eprintln!("=== render::every_block_is_the_reference_bytes banner 3");
+    eprintln!("=== render::every_block_is_the_reference_bytes banner 4");
+    eprintln!("=== render::every_block_is_the_reference_bytes banner 5");
+    eprintln!("=== render::every_block_is_the_reference_bytes banner 6");
+    eprintln!("=== render::every_block_is_the_reference_bytes banner 7");
+    eprintln!("=== render::every_block_is_the_reference_bytes banner 8");
+    eprintln!("=== render::every_block_is_the_reference_bytes banner 9");
+    eprintln!("=== render::every_block_is_the_reference_bytes banner 10");
+    eprintln!("=== render::every_block_is_the_reference_bytes banner 11");
+    eprintln!("=== render::every_block_is_the_reference_bytes banner 12");
+    eprintln!("=== render::every_block_is_the_reference_bytes banner 13");
+    eprintln!("=== render::every_block_is_the_reference_bytes banner 14");
     for case in load("render") {
         let Some(kind) = case.get("kind").and_then(Value::as_str) else {
             continue;
@@ -200,7 +228,21 @@ fn decode_float(input: &Value) -> f64 {
 
 #[test]
 fn every_canonical_format_is_the_reference_bytes() {
-    eprintln!("=== render::every_canonical_format_is_the_reference_bytes start");
+    eprintln!("=== render::every_canonical_format_is_the_reference_bytes banner 0");
+    eprintln!("=== render::every_canonical_format_is_the_reference_bytes banner 1");
+    eprintln!("=== render::every_canonical_format_is_the_reference_bytes banner 2");
+    eprintln!("=== render::every_canonical_format_is_the_reference_bytes banner 3");
+    eprintln!("=== render::every_canonical_format_is_the_reference_bytes banner 4");
+    eprintln!("=== render::every_canonical_format_is_the_reference_bytes banner 5");
+    eprintln!("=== render::every_canonical_format_is_the_reference_bytes banner 6");
+    eprintln!("=== render::every_canonical_format_is_the_reference_bytes banner 7");
+    eprintln!("=== render::every_canonical_format_is_the_reference_bytes banner 8");
+    eprintln!("=== render::every_canonical_format_is_the_reference_bytes banner 9");
+    eprintln!("=== render::every_canonical_format_is_the_reference_bytes banner 10");
+    eprintln!("=== render::every_canonical_format_is_the_reference_bytes banner 11");
+    eprintln!("=== render::every_canonical_format_is_the_reference_bytes banner 12");
+    eprintln!("=== render::every_canonical_format_is_the_reference_bytes banner 13");
+    eprintln!("=== render::every_canonical_format_is_the_reference_bytes banner 14");
     for case in load("format") {
         let kind = case["kind"].as_str().expect("a kind");
         let label = format!("{kind} {}", case["input"]);
