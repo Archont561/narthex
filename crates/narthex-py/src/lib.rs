@@ -130,7 +130,7 @@ fn attached<R>(
     host: &Py<PyHost>,
     run: impl FnOnce(Python<'_>, &Py<PyAny>) -> PyResult<R>,
 ) -> Result<R, Failure> {
-    Python::attach(|py| run(py, host.inner()))
+    Python::attach(|py| run(py, host.borrow(py).inner()))
         .map_err(|error| Failure::internal(format!("the host's crossing failed: {error}")))
 }
 
@@ -317,7 +317,7 @@ impl Host for PyHandle {
         // `phase` borrows the caller's arguments; the future must outlive
         // this call alone, so the arguments cross into it by value.
         let run_args = match &phase {
-            Provision::Run(args) => Some(args.clone()),
+            Provision::Run(args) => Some((*args).clone()),
             Provision::Plan => None,
         };
         Box::pin(async move {
@@ -331,12 +331,22 @@ impl Host for PyHandle {
             };
             let args_json =
                 serde_json::to_string(&Value::Object(args)).unwrap_or_else(|_| "{}".to_owned());
-            let answer: (String, Option<Py<PyAny>>) = attached(&host, |_py, inner| {
-                inner
-                    .call_method1(_py, "provide", (&module, &qualname, "run", &args_json))?
-                    .extract(_py)
-            })?;
-            let (value_json, disposer) = answer;
+            // The run answer is a dict — `{"value": ..., "disposer": ...}`
+            // — so its fields come off the mapping, not out of a tuple.
+            let (value_json, disposer): (String, Option<Py<PyAny>>) =
+                attached(&host, |_py, inner| {
+                    let answer = inner.call_method1(
+                        _py,
+                        "provide",
+                        (&module, &qualname, "run", &args_json),
+                    )?;
+                    let answer = answer.bind(_py);
+                    let value = answer.get_item("value")?.extract::<String>()?;
+                    let disposer = answer
+                        .get_item("disposer")?
+                        .extract::<Option<Py<PyAny>>>()?;
+                    Ok((value, disposer))
+                })?;
             let value: Value = serde_json::from_str(&value_json).map_err(|error| {
                 Failure::internal(format!("the host's value is not JSON: {error}"))
             })?;
