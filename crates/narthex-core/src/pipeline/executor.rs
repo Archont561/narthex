@@ -11,6 +11,7 @@
 use std::future::Future;
 use std::sync::Arc;
 use std::task::{Context, Poll, Wake, Waker};
+use std::thread::Thread;
 
 /// What runs a future: the pipeline's own pluggable executor (AC#4).
 ///
