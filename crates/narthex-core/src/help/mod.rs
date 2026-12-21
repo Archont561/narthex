@@ -285,7 +285,12 @@ pub fn context(root: &Node, path: &[String]) -> Context {
             .map(|full| full.apps.iter().map(app_row).collect())
             .unwrap_or_default(),
         arguments: command
-            .map(|command| positionals(command).iter().map(help_input).collect())
+            .map(|command| {
+                positionals(command)
+                    .iter()
+                    .map(|param| help_input(param))
+                    .collect()
+            })
             .unwrap_or_default(),
         options: command
             .map(|command| {
