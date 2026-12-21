@@ -241,8 +241,7 @@ impl MockHost {
 /// failure selects (the `Disposer` contract in `host.rs`).
 fn disposer_of(exit: ExitScript, trace: Trace) -> Disposer {
     Box::new(move |error: Option<Failure>| {
-        let trace = trace.clone();
-        let future: BoxFuture<'static, Result<(), Failure>> = Box::pin(async move {
+        Box::pin(async move {
             let push = |line: &str| {
                 trace
                     .lock()
@@ -280,8 +279,7 @@ fn disposer_of(exit: ExitScript, trace: Trace) -> Disposer {
                     }
                 },
             }
-        });
-        future
+        })
     })
 }
 
