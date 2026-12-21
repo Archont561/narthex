@@ -20,7 +20,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use narthex_core::failures::Failure;
 use narthex_core::host::{
     BoxFuture, BufferSink, Capabilities, Cx, Disposer, Function, FunctionKind, Host, ParamNeed,
-    Provided, Provision, Provisioned, ProviderParam, Question, Sink,
+    Provided, ProviderParam, Provision, Provisioned, Question, Sink,
 };
 use narthex_core::ir;
 use narthex_core::pipeline::{self, Config, Executor, Report, ThreadExecutor};
@@ -68,7 +68,11 @@ struct ExitBranch {
 
 fn failure_of(value: &Value) -> Failure {
     let message = value.get("message").and_then(Value::as_str).unwrap_or("");
-    let mut failure = match value.get("kind").and_then(Value::as_str).unwrap_or("internal") {
+    let mut failure = match value
+        .get("kind")
+        .and_then(Value::as_str)
+        .unwrap_or("internal")
+    {
         "refused" => Failure::refused(message),
         "usage" => Failure::usage(message),
         "not_found" => Failure::not_found(message),
@@ -357,11 +361,7 @@ impl Host for MockHost {
         })
     }
 
-    fn ask(
-        &self,
-        question: Question,
-        _cx: &Cx<'_>,
-    ) -> BoxFuture<'_, Result<Value, Failure>> {
+    fn ask(&self, question: Question, _cx: &Cx<'_>) -> BoxFuture<'_, Result<Value, Failure>> {
         let interactive = self.caps.interactive && !self.no_input.load(Ordering::SeqCst);
         let answers = self.answers.clone();
         let trace = self.trace.clone();

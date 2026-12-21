@@ -66,9 +66,7 @@ impl<'a, H: Host> Resolver<'a, H> {
         use_cache: bool,
     ) -> Result<Value, Failure> {
         let key = function.key();
-        if use_cache
-            && let Some(value) = self.cache.get(&key)
-        {
+        if use_cache && let Some(value) = self.cache.get(&key) {
             return Ok(value.clone());
         }
         if self.resolving.contains(&key) {
@@ -126,9 +124,7 @@ impl<'a, H: Host> Resolver<'a, H> {
         {
             Provisioned::Ready(provided) => provided,
             Provisioned::Needs(_) => {
-                return Err(Failure::internal(
-                    "a provider asked for its plan twice",
-                ));
+                return Err(Failure::internal("a provider asked for its plan twice"));
             }
         };
         self.resolving.pop();

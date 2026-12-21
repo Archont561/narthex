@@ -27,12 +27,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use narthex_core::failures::Failure;
 use narthex_core::host::{
     BoxFuture, BufferSink, Capabilities, Cx, Disposer, Function, Host, ParamNeed, Provided,
-    Provision, Provisioned, ProviderParam, Question, Sink,
+    ProviderParam, Provision, Provisioned, Question, Sink,
 };
 use narthex_core::ir;
 use narthex_core::pipeline::{self, Config, Executor, Report, ThreadExecutor};
-use pyo3::prelude::*;
 use narthex_core::serde_json::{self, Value, json};
+use pyo3::prelude::*;
 
 /// The Python host object: a Python value with `call`, `provide` and
 /// `ask` on it. The core never reaches inside it -- only across.
@@ -110,11 +110,7 @@ pub fn run_document(
 ) -> Result<RunOutcome, Failure> {
     let document = ir::read_document(document)
         .map_err(|error| Failure::internal(format!("the document does not read: {error}")))?;
-    let config = Config {
-        argv,
-        env,
-        version,
-    };
+    let config = Config { argv, env, version };
     let report: Report = ThreadExecutor.block_on(pipeline::run(&document, &config, host));
     Ok(RunOutcome {
         exit_code: report.exit_code,
@@ -130,9 +126,8 @@ fn attached<R>(
     host: &Py<PyHost>,
     run: impl FnOnce(Python<'_>, &Py<PyAny>) -> PyResult<R>,
 ) -> Result<R, Failure> {
-    Python::attach(|py| run(py, host.inner())).map_err(|error| {
-        Failure::internal(format!("the host's crossing failed: {error}"))
-    })
+    Python::attach(|py| run(py, host.inner()))
+        .map_err(|error| Failure::internal(format!("the host's crossing failed: {error}")))
 }
 
 /// The plan answer: the parameter list the provider's signature asks for,
@@ -166,10 +161,7 @@ fn plan_of(text: &str) -> Result<Vec<ProviderParam>, Failure> {
                         .and_then(Value::as_str)
                         .ok_or_else(|| Failure::internal("a provider reference has no qualname"))?
                         .to_owned();
-                    let use_cache = reference
-                        .get(2)
-                        .and_then(Value::as_bool)
-                        .unwrap_or(true);
+                    let use_cache = reference.get(2).and_then(Value::as_bool).unwrap_or(true);
                     ParamNeed::Value {
                         function: Function::new(
                             module,
@@ -195,11 +187,12 @@ fn plan_of(text: &str) -> Result<Vec<ProviderParam>, Failure> {
 fn failure_of(text: &str) -> Result<Failure, Failure> {
     let value: Value = serde_json::from_str(text)
         .map_err(|error| Failure::internal(format!("the host's failure is not JSON: {error}")))?;
-    let message = value
-        .get("message")
+    let message = value.get("message").and_then(Value::as_str).unwrap_or("");
+    let mut failure = match value
+        .get("kind")
         .and_then(Value::as_str)
-        .unwrap_or("");
-    let mut failure = match value.get("kind").and_then(Value::as_str).unwrap_or("internal") {
+        .unwrap_or("internal")
+    {
         "usage" => Failure::usage(message),
         "refused" => Failure::refused(message),
         "not_found" => Failure::not_found(message),
@@ -243,10 +236,9 @@ fn disposer_of(object: Py<PyAny>) -> Disposer {
         let future: BoxFuture<'static, Result<(), Failure>> = Box::pin(async move {
             let argument = match &error {
                 None => None,
-                Some(failure) => Some(
-                    serde_json::to_string(&failure.body())
-                        .unwrap_or_else(|_| "{}".to_owned()),
-                ),
+                Some(failure) => {
+                    Some(serde_json::to_string(&failure.body()).unwrap_or_else(|_| "{}".to_owned()))
+                }
             };
             // The disposer holds the Python object itself: attach around
             // its call the same way the crossings do.
@@ -294,8 +286,8 @@ impl Host for PyHandle {
         let host = self.host.clone();
         let module = function.module.clone();
         let qualname = function.qualname.clone();
-        let args_json = serde_json::to_string(&Value::Object(args))
-            .unwrap_or_else(|_| "{}".to_owned());
+        let args_json =
+            serde_json::to_string(&Value::Object(args)).unwrap_or_else(|_| "{}".to_owned());
         Box::pin(async move {
             let answer: String = attached(&host, |_py, inner| {
                 inner
@@ -332,8 +324,8 @@ impl Host for PyHandle {
                 })?;
                 return Ok(Provisioned::Needs(plan_of(&answer)?));
             };
-            let args_json = serde_json::to_string(&Value::Object(args))
-                .unwrap_or_else(|_| "{}".to_owned());
+            let args_json =
+                serde_json::to_string(&Value::Object(args)).unwrap_or_else(|_| "{}".to_owned());
             let answer: (String, Option<Py<PyAny>>) = attached(&host, |_py, inner| {
                 inner
                     .call_method1(_py, "provide", (&module, &qualname, "run", &args_json))?
@@ -350,16 +342,14 @@ impl Host for PyHandle {
         })
     }
 
-    fn ask(
-        &self,
-        question: Question,
-        _cx: &Cx<'_>,
-    ) -> BoxFuture<'_, Result<Value, Failure>> {
+    fn ask(&self, question: Question, _cx: &Cx<'_>) -> BoxFuture<'_, Result<Value, Failure>> {
         let host = self.host.clone();
         let question = question_json(&question);
         Box::pin(async move {
             let answer: String = attached(&host, |_py, inner| {
-                inner.call_method1(_py, "ask", (question.as_str(),))?.extract(_py)
+                inner
+                    .call_method1(_py, "ask", (question.as_str(),))?
+                    .extract(_py)
             })?;
             serde_json::from_str(&answer).map_err(|error| {
                 Failure::internal(format!("the host's answer is not JSON: {error}"))

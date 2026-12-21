@@ -141,7 +141,9 @@ pub async fn run_after<H: Host>(
 ) -> Option<Failure> {
     let mut first: Option<Failure> = None;
     for hook in hooks {
-        if let Err(failure) = host.call(&function(hook), arguments(Some(outcome)), cx).await
+        if let Err(failure) = host
+            .call(&function(hook), arguments(Some(outcome)), cx)
+            .await
             && first.is_none()
         {
             first = Some(failure);

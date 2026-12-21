@@ -162,7 +162,9 @@ fn shape(param: &Input) -> (bool, bool) {
 fn base(expr: &TypeExpr) -> &TypeExpr {
     if let TypeExpr::Union(members) = expr
         && members.len() == 2
-        && let Some(only) = members.iter().find(|member| !matches!(member, TypeExpr::NoneType))
+        && let Some(only) = members
+            .iter()
+            .find(|member| !matches!(member, TypeExpr::NoneType))
     {
         return only;
     }
