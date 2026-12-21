@@ -524,6 +524,8 @@ fn every_pipeline_case_matches_the_reference() {
 fn the_window_carries_the_last_failure() {
     let held = LAST_FAILURE.lock().expect("the window is not poisoned");
     if !held.is_empty() {
+        eprintln!("=== replay begin");
         eprintln!("=== replay: {held}");
+        eprintln!("=== replay end");
     }
 }
