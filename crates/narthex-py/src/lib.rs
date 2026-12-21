@@ -245,12 +245,9 @@ fn disposer_of(object: Py<PyAny>) -> Disposer {
     Box::new(
         move |error: Option<Failure>| -> BoxFuture<'static, Result<(), Failure>> {
             Box::pin(async move {
-                let argument = match &error {
-                    None => None,
-                    Some(failure) => Some(
-                        serde_json::to_string(&failure.body()).unwrap_or_else(|_| "{}".to_owned()),
-                    ),
-                };
+                let argument = error.as_ref().map(|failure| {
+                    serde_json::to_string(&failure.body()).unwrap_or_else(|_| "{}".to_owned())
+                });
                 // The disposer holds the Python object itself: attach around
                 // its call the same way the crossings do.
                 let raised: PyResult<Option<String>> = Python::attach(|py| {
