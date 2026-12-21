@@ -309,10 +309,12 @@ fn parse(desc: &Descriptor, prepared: &Prepared) -> Result<Scratch, Refusal> {
             continue;
         }
         let after_end = prepared.end.is_some_and(|end| end < index);
-        // A lone `-` is a value to argparse (`_parse_optional` refuses the
-        // one-character form), so it reaches the positional stream, not the
-        // option dispatch -- `greet -` binds `-` as the argument's word.
-        if !after_end && is_option(token) && token != "-" {
+        // Argparse's own option reader decides here, not the tokenizer: a
+        // lone `-` is a value to it (`_parse_optional` declines the one-
+        // character form), while `-3.0e9` is an option-looking word it does
+        // not know (`^-\d+$|^-\d*\.\d+$` never matches an exponent), so the
+        // two land on opposite sides of this line from the tokenizer's call.
+        if !after_end && optional_looking(token) {
             let (name, had_equals, value) = partition(token);
             if let Some((param, positive)) = own_switch(desc, name) {
                 // A switch: the rewrite has already spelled its `=`-forms.
