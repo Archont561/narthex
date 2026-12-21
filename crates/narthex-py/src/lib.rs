@@ -21,6 +21,10 @@
 //! up as a Python-side failure rather than a silent assumption --
 //! `tests/gil.rs` asserts exactly that, from inside the Python methods.
 
+// The crossings answer in `Failure` by value, as the core does (see the
+// same allow there).
+#![allow(clippy::result_large_err)]
+
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 
