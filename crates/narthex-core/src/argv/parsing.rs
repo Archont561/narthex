@@ -18,7 +18,7 @@
 //! list the rewrite produced, one index per line word, which is why an index
 //! of a leftover and an index of an `off` flag are the same space.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use serde_json::{Map, Value};
 
@@ -52,7 +52,7 @@ pub(crate) enum Raw {
 
 /// What the parser made of the rewritten tokens.
 pub(crate) struct Scratch {
-    pub raw: Map<String, Raw>,
+    pub raw: BTreeMap<String, Raw>,
     pub switches: HashSet<String>,
     pub set_entries: Vec<String>,
     pub extras: Vec<(usize, String)>,
@@ -61,7 +61,7 @@ pub(crate) struct Scratch {
 /// What `_collect` hands the conversion: every given input's raw value, the
 /// kept-aside `=`-values of switches, and the root flags.
 pub(crate) struct Collected {
-    pub raw: Map<String, Raw>,
+    pub raw: BTreeMap<String, Raw>,
     pub invalid: Map<String, Value>,
     pub options: Options,
 }
@@ -286,7 +286,7 @@ pub(crate) fn rewrite(desc: &Descriptor, tokens: &[String]) -> Prepared {
 /// positionals, and leaving the rest over for `_collect` to word.
 fn parse(desc: &Descriptor, prepared: &Prepared) -> Result<Scratch, Refusal> {
     let mut scratch = Scratch {
-        raw: Map::new(),
+        raw: BTreeMap::new(),
         switches: HashSet::new(),
         set_entries: Vec::new(),
         extras: Vec::new(),
