@@ -50,7 +50,7 @@ impl<'a> Nav<'a> {
     pub fn command(&self) -> Option<&'a Descriptor> {
         match self {
             Nav::Node(node, _) => {
-                let node: &'a Node = *node;
+                let node: &'a Node = node;
                 node.full.as_ref().and_then(|full| full.command.as_ref())
             }
             Nav::Mount(mount, _) => Some(&mount.command),
@@ -62,7 +62,7 @@ impl<'a> Nav<'a> {
     fn child(&self, word: &str) -> Option<Nav<'a>> {
         match self {
             Nav::Node(node, path) => {
-                let node: &'a Node = *node;
+                let node: &'a Node = node;
                 let full = node.full.as_ref()?;
                 if let Some(app) = full.apps.iter().find(|app| app.name == word) {
                     let mut child_path = path.clone();
