@@ -22,10 +22,10 @@ use narthex_native::{PyHandle, PyHost, run_document};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyString};
 
-/// CPython's GIL probe, declared here because pyo3's `ffi` keeps it in
-/// the `cpython` module that `not(Py_LIMITED_API)` gates -- and this
-/// crate builds with abi3. The symbol itself is on the stable ABI, and
-/// `auto-initialize` links the interpreter the test runs against.
+// CPython's GIL probe, declared here because pyo3's `ffi` keeps it in
+// the `cpython` module that `not(Py_LIMITED_API)` gates -- and this
+// crate builds with abi3. The symbol itself is on the stable ABI, and
+// `auto-initialize` links the interpreter the test runs against.
 unsafe extern "C" {
     fn PyGILState_Check() -> std::os::raw::c_int;
 }
