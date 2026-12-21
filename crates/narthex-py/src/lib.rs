@@ -137,6 +137,29 @@ fn attached<R>(
 /// The plan answer: the parameter list the provider's signature asks for,
 /// in the shape `host::ParamNeed` states (`"ctx"`, `"plan"`, or
 /// `[module, qualname, use_cache]`).
+/// One provider reference: `[module, qualname, use_cache]`, cache on
+/// when the flag is absent.
+fn provider_need(reference: &Value) -> Result<ParamNeed, Failure> {
+    let reference = reference
+        .as_array()
+        .ok_or_else(|| Failure::internal("a provider reference is an array"))?;
+    let module = reference
+        .first()
+        .and_then(Value::as_str)
+        .ok_or_else(|| Failure::internal("a provider reference has no module"))?
+        .to_owned();
+    let qualname = reference
+        .get(1)
+        .and_then(Value::as_str)
+        .ok_or_else(|| Failure::internal("a provider reference has no qualname"))?
+        .to_owned();
+    let use_cache = reference.get(2).and_then(Value::as_bool).unwrap_or(true);
+    Ok(ParamNeed::Value {
+        function: Function::new(module, qualname, narthex_core::host::FunctionKind::Provider),
+        use_cache,
+    })
+}
+
 fn plan_of(text: &str) -> Result<Vec<ProviderParam>, Failure> {
     let value: Value = serde_json::from_str(text)
         .map_err(|error| Failure::internal(format!("the host's plan is not JSON: {error}")))?;
@@ -151,30 +174,16 @@ fn plan_of(text: &str) -> Result<Vec<ProviderParam>, Failure> {
                 .and_then(Value::as_str)
                 .ok_or_else(|| Failure::internal("a plan parameter has no name"))?
                 .to_owned();
+            // The reference spells a value need `{"value": [module,
+            // qualname, use_cache]}`; a bare array and the two non-value
+            // kinds ride along for plainer spellings.
             let need = match entry.get("need") {
                 Some(Value::String(kind)) if kind == "ctx" => ParamNeed::Ctx,
                 Some(Value::String(kind)) if kind == "plan" => ParamNeed::Plan,
-                Some(Value::Array(reference)) => {
-                    let module = reference
-                        .first()
-                        .and_then(Value::as_str)
-                        .ok_or_else(|| Failure::internal("a provider reference has no module"))?
-                        .to_owned();
-                    let qualname = reference
-                        .get(1)
-                        .and_then(Value::as_str)
-                        .ok_or_else(|| Failure::internal("a provider reference has no qualname"))?
-                        .to_owned();
-                    let use_cache = reference.get(2).and_then(Value::as_bool).unwrap_or(true);
-                    ParamNeed::Value {
-                        function: Function::new(
-                            module,
-                            qualname,
-                            narthex_core::host::FunctionKind::Provider,
-                        ),
-                        use_cache,
-                    }
+                Some(Value::Object(object)) if object.contains_key("value") => {
+                    provider_need(object.get("value").expect("the value need"))?
                 }
+                Some(reference @ Value::Array(_)) => provider_need(reference)?,
                 other => {
                     return Err(Failure::internal(format!(
                         "a plan parameter names its need: {other:?}"
