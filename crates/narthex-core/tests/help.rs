@@ -73,7 +73,7 @@ fn every_node_renders_the_help_the_reference_renders() {
         let label = format!("{app} {}", path.join(" "));
 
         let context = help::context(&trees[app], &path);
-        let got = serde_json::to_value(&context).expect("the context serializes");
+        let got = context.to_value();
         assert_eq!(
             got.to_string(),
             case["context"].to_string(),
