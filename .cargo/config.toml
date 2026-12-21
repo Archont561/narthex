@@ -1,6 +1,8 @@
 # The gate's annotation window only carries the tail of `cargo test`'s
 # output, and libtest's per-test capture would keep every failure detail
 # on the captured side. Uncaptured, the harness writes each failure to
-# the stream the window reads.
+# the stream the window reads. One thread runs the tests in declaration
+# order, so the pipeline runner's replay marker follows its panic.
 [env]
 RUST_TEST_NOCAPTURE = "1"
+RUST_TEST_THREADS = "1"
