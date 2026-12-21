@@ -168,7 +168,7 @@ fn the_reference_suite_passes_over_the_builder() {
             })
             .unwrap_or_default();
         let got_records = to_value(&report.records).expect("records serialize");
-        let got_document = strip(&Value::Object(app.document().to_value()));
+        let got_document = strip(&app.document().to_value());
         let want_document = strip(expected.get("document").expect("the document"));
 
         // Diagnostic: the annotation window keeps only the tail of the
