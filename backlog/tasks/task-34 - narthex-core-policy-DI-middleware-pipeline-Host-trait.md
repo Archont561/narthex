@@ -1,7 +1,7 @@
 ---
 id: TASK-34
 title: 'narthex-core: policy, DI, middleware, pipeline, Host trait'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-03T22:58:50Z'
 updated_date: '2026-12-18T00:00:00Z'
@@ -27,10 +27,10 @@ The remaining stages need the Host SPI, and in 0.2 that SPI is the PyO3 seam its
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The Host trait covers call, provide and ask, and each crossing holds the GIL for the duration of the Python call
-- [ ] #2 The DI graph resolves, caches and cleans up in the same order as Python
-- [ ] #3 Middleware order and short-circuiting match
-- [ ] #4 The pipeline is core-owned with a pluggable executor, and the Python host is one executor among those the core accepts
+- [x] #1 The Host trait covers call, provide and ask, and each crossing holds the GIL for the duration of the Python call
+- [x] #2 The DI graph resolves, caches and cleans up in the same order as Python
+- [x] #3 Middleware order and short-circuiting match
+- [x] #4 The pipeline is core-owned with a pluggable executor, and the Python host is one executor among those the core accepts
 <!-- AC:END -->
 
 # Reconciliation
