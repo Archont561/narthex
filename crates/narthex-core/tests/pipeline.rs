@@ -10,6 +10,10 @@
 //! Python's own `engine.drive`; the freshness test is
 //! `tools/tests/test_pipeline_fixtures.py`.
 
+// The crossings answer in `Failure` by value, as the core does (see the
+// same allow there).
+#![allow(clippy::result_large_err)]
+
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};

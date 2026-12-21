@@ -5,6 +5,11 @@
 //! crate is the seam itself — a workspace member the gate builds and tests,
 //! reached through `{ workspace = true }` and never a relative path.
 
+// A `Failure` travels by value through every Result the engine answers
+// with — decision-7's taxonomy is the value, and boxing it would trade
+// that for a pointer at every call site.
+#![allow(clippy::result_large_err)]
+
 /// The IR document: its shapes, its strict reader, its writer, its v0 types (task-30).
 pub mod ir;
 
