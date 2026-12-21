@@ -148,7 +148,10 @@ mod tests {
     fn difflib_examples() {
         let among = words(&["ape", "apple", "peach", "puppy"]);
         assert_eq!(near("appel", &among, 0.6), Some("apple".to_string()));
-        assert_eq!(near("wheel", &words(&["while"]), 0.6), Some("while".to_string()));
+        assert_eq!(
+            near("wheel", &words(&["while"]), 0.6),
+            Some("while".to_string())
+        );
         assert_eq!(near("Apple", &words(&["while"]), 0.6), None);
         assert_eq!(
             near("accept", &words(&["except"]), 0.6),

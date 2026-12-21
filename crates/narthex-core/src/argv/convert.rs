@@ -31,7 +31,12 @@ pub fn for_param(param: &Input, raw: &str, what: &str) -> Result<Value, Refusal>
 /// One word of a sequence input through its item's conversion: the field's
 /// `choices` are the item's, as Python's `choices_of(item)` reads them.
 pub fn for_item(param: &Input, raw: &str, what: &str) -> Result<Value, Refusal> {
-    scalar(&item_type(&param.r#type), param.choices.as_deref(), raw, what)
+    scalar(
+        &item_type(&param.r#type),
+        param.choices.as_deref(),
+        raw,
+        what,
+    )
 }
 
 /// The element type of a sequence annotation, `str` when it has none --
@@ -168,11 +173,7 @@ fn python_int(raw: &str) -> Option<Value> {
     // Wider than any integer JSON holds exactly: the same digits as a
     // float, which is what the engine's own JSON writer would round to.
     let magnitude = clean.parse::<f64>().ok()?;
-    Some(Value::from(if negative {
-        -magnitude
-    } else {
-        magnitude
-    }))
+    Some(Value::from(if negative { -magnitude } else { magnitude }))
 }
 
 /// Digits with underscores only between digits -- `5_5` yes, `_5`, `5_` and
@@ -211,9 +212,7 @@ fn python_float(raw: &str) -> Option<f64> {
     // The `inf`/`infinity`/`nan` spellings, as `float()` reads them: words,
     // checked before the numeric spelling below ever sees them.
     let lowered = text.to_lowercase();
-    let unsigned = lowered
-        .strip_prefix(['-', '+'])
-        .unwrap_or(&lowered);
+    let unsigned = lowered.strip_prefix(['-', '+']).unwrap_or(&lowered);
     if unsigned == "inf" || unsigned == "infinity" {
         return Some(if lowered.starts_with('-') {
             f64::NEG_INFINITY

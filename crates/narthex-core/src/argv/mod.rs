@@ -21,9 +21,9 @@ mod walk;
 
 use std::fmt;
 
-pub use bind::{bind, Bound, Options, Origin, Outcome, Source};
+pub use bind::{Bound, Options, Origin, Outcome, Source, bind};
 pub use token::{is_option, partition};
-pub use walk::{walk, Nav, Walk};
+pub use walk::{Nav, Walk, walk};
 
 /// A line the grammar refuses, with the message it refuses with.
 #[derive(Debug, Clone, PartialEq, Eq)]
