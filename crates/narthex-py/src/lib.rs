@@ -394,8 +394,21 @@ mod narthex_native {
     /// the crossings take it back for each Python call.
     #[pyfunction]
     #[pyo3(signature = (document, argv, *, env = None, version = None, host, width = 80, tty = false, interactive = false))]
-    #[rustfmt::skip]
-    fn run(py: Python<'_>, document: String, argv: Vec<String>, env: Option<HashMap<String, String>>, version: Option<String>, host: Bound<'_, PyHost>, width: usize, tty: bool, interactive: bool) -> PyResult<Py<PyAny>> {
+    // The Python entry takes the run's whole configuration: document and
+    // line, environment, version, host, terminal. The count is the API's
+    // to have -- doc-13's `run(ir, argv, host)` with its keywords.
+    #[allow(clippy::too_many_arguments)]
+    fn run(
+        py: Python<'_>,
+        document: String,
+        argv: Vec<String>,
+        env: Option<HashMap<String, String>>,
+        version: Option<String>,
+        host: Bound<'_, PyHost>,
+        width: usize,
+        tty: bool,
+        interactive: bool,
+    ) -> PyResult<Py<PyAny>> {
         let handle = PyHandle::new(
             host.unbind(),
             Capabilities {
