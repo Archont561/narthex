@@ -33,11 +33,6 @@ use serde_json::Value;
 /// The trace both sides compare: what the crossed functions logged, in order.
 type Trace = Arc<Mutex<Vec<String>>>;
 
-/// Diagnostic: the last failing case's whole outcome. The annotation
-/// window keeps only the tail of the output, so the marker test below
-/// replays it after everything else has printed.
-static LAST_FAILURE: Mutex<String> = Mutex::new(String::new());
-
 fn fixtures() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests")
@@ -493,15 +488,13 @@ fn every_pipeline_case_matches_the_reference() {
             || host.stderr.text() != want_stderr
             || trace != expected_trace
         {
-            let line = format!(
+            eprintln!(
                 "=== {name}: exit={} rec={:?} out={:?} err={:?} trace={trace:?} want={expected_trace:?}",
                 report.exit_code,
                 report.records,
                 host.stdout.text(),
                 host.stderr.text()
             );
-            *LAST_FAILURE.lock().expect("the window is not poisoned") = line.clone();
-            eprintln!("{line}");
         }
         assert_eq!(
             i64::from(report.exit_code),
@@ -527,22 +520,5 @@ fn every_pipeline_case_matches_the_reference() {
             "{name}: stderr"
         );
         assert_eq!(trace, expected_trace, "{name}: trace");
-    }
-}
-
-/// Diagnostic: the window reads only the output's tail, and the runner's
-/// own panic lands there; with one test thread this marker runs straight
-/// after it and replays the failing case's line as the last thing printed.
-#[test]
-fn the_window_carries_the_last_failure() {
-    // Unconditional padding: the runner's panic -- whenever it fires,
-    // before or after the mismatch record -- rides these lines up into
-    // the window the gate keeps.
-    for line in 0..8 {
-        eprintln!("=== replay padding {line}");
-    }
-    let held = LAST_FAILURE.lock().expect("the window is not poisoned");
-    if !held.is_empty() {
-        eprintln!("=== replay: {held}");
     }
 }
