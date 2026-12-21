@@ -394,17 +394,8 @@ mod narthex_native {
     /// the crossings take it back for each Python call.
     #[pyfunction]
     #[pyo3(signature = (document, argv, *, env = None, version = None, host, width = 80, tty = false, interactive = false))]
-    fn run(
-        py: Python<'_>,
-        document: String,
-        argv: Vec<String>,
-        env: Option<HashMap<String, String>>,
-        version: Option<String>,
-        host: Bound<'_, PyHost>,
-        width: usize,
-        tty: bool,
-        interactive: bool,
-    ) -> PyResult<Py<PyAny>> {
+    #[rustfmt::skip]
+    fn run(py: Python<'_>, document: String, argv: Vec<String>, env: Option<HashMap<String, String>>, version: Option<String>, host: Bound<'_, PyHost>, width: usize, tty: bool, interactive: bool) -> PyResult<Py<PyAny>> {
         let handle = PyHandle::new(
             host.unbind(),
             Capabilities {
