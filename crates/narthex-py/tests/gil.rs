@@ -11,10 +11,10 @@
 //! the second provider resolved twice -- the cache hit must not cross a
 //! second time.
 
-use std::cell::RefCell;
 use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
+use std::sync::Mutex;
 
 use narthex_core::host::Capabilities;
 use narthex_core::serde_json::{self, Value};
@@ -37,7 +37,7 @@ fn holds_the_gil() {
 #[pyclass]
 #[derive(Default)]
 struct Probe {
-    crossings: RefCell<Vec<String>>,
+    crossings: Mutex<Vec<String>>,
 }
 
 #[pymethods]
@@ -45,7 +45,8 @@ impl Probe {
     fn call(&self, module: &str, qualname: &str, _args: &str) -> PyResult<String> {
         holds_the_gil();
         self.crossings
-            .borrow_mut()
+            .lock()
+            .expect("the probe is not poisoned")
             .push(format!("call {module}:{qualname}"));
         Ok("\"ok\"".to_owned())
     }
@@ -61,7 +62,8 @@ impl Probe {
         holds_the_gil();
         let key = format!("{module}:{qualname}");
         self.crossings
-            .borrow_mut()
+            .lock()
+            .expect("the probe is not poisoned")
             .push(format!("provide {phase} {key}"));
         match phase {
             "plan" => {
@@ -88,7 +90,10 @@ impl Probe {
 
     fn ask(&self, _question: &str) -> PyResult<String> {
         holds_the_gil();
-        self.crossings.borrow_mut().push("ask".to_owned());
+        self.crossings
+            .lock()
+            .expect("the probe is not poisoned")
+            .push("ask".to_owned());
         Ok("\"acme\"".to_owned())
     }
 }
@@ -177,7 +182,12 @@ fn every_crossing_holds_the_gil_for_the_python_call() {
                 outcome.stderr
             );
             assert_eq!(outcome.records, "[\"ok\"]", "{name}: records");
-            let crossings = probe.borrow(py).crossings.borrow().clone();
+            let crossings = probe
+                .borrow(py)
+                .crossings
+                .lock()
+                .expect("the probe is not poisoned")
+                .clone();
             assert_eq!(crossings, crossings_of(name), "{name}: crossings, in order");
         });
     }
