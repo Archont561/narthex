@@ -221,7 +221,7 @@ fn the_reference_suite_passes_over_the_builder() {
                 .unwrap_or_default();
             let got_records = to_value(&report.records).expect("records serialize");
             let got_document = strip(&app.document().to_value());
-            let want_document = strip(expected.get("document").expect("the document"));
+            let want_document = strip(case.get("document").expect("the document"));
 
             // Diagnostic: the annotation window keeps only the tail of the
             // output, so a passing case stays silent and the failing one
