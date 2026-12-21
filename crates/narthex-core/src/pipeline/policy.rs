@@ -60,7 +60,9 @@ pub async fn complete<H: Host>(
     ask(&desc.params[start], values, origins, host, cx).await?;
     // The rest of the declaration, in order.
     for param in &desc.params[start + 1..] {
-        match supply(param, values, origins, env).map_err(|refusal| Failure::usage(refusal.message()))? {
+        match supply(param, values, origins, env)
+            .map_err(|refusal| Failure::usage(refusal.message()))?
+        {
             Supply::Done => {}
             Supply::Prompt => ask(param, values, origins, host, cx).await?,
         }

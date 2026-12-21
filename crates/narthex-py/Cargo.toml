@@ -30,7 +30,6 @@ pyo3 = { workspace = true, features = ["abi3-py311"] }
 # future_into_py with every future drained before exit. `tokio-runtime` is
 # the feature that names tokio on this edge.
 pyo3-async-runtimes = { workspace = true, features = ["tokio-runtime"] }
-serde_json = { workspace = true }
 tokio = { workspace = true }
 
 [dev-dependencies]

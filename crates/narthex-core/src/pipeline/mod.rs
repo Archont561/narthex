@@ -440,7 +440,9 @@ fn write_py(out: &mut String, value: &Value) {
         Value::Bool(true) => out.push_str("true"),
         Value::Bool(false) => out.push_str("false"),
         Value::Number(number) => out.push_str(&number.to_string()),
-        Value::String(text) => out.push_str(&serde_json::to_string(text).expect("a string encodes")),
+        Value::String(text) => {
+            out.push_str(&serde_json::to_string(text).expect("a string encodes"))
+        }
         Value::Array(items) => {
             out.push('[');
             for (index, item) in items.iter().enumerate() {

@@ -245,7 +245,11 @@ fn disposer_of(exit: ExitScript, trace: Trace) -> Disposer {
                 // A clean run resumes the generator once; the fixtures
                 // never model a generator that yields again afterwards.
                 None => {
-                    if let Some(log) = exit.on_clean.as_ref().and_then(|branch| branch.log.as_ref()) {
+                    if let Some(log) = exit
+                        .on_clean
+                        .as_ref()
+                        .and_then(|branch| branch.log.as_ref())
+                    {
                         push(log);
                     }
                     Ok(())

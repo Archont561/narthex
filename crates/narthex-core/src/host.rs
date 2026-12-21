@@ -48,7 +48,8 @@ impl BufferSink {
 
     /// Everything written so far, as lossy UTF-8 (the fixtures' streams are text).
     pub fn text(&self) -> String {
-        String::from_utf8_lossy(&self.bytes.lock().expect("the buffer is not poisoned")).into_owned()
+        String::from_utf8_lossy(&self.bytes.lock().expect("the buffer is not poisoned"))
+            .into_owned()
     }
 
     /// Everything written so far, as bytes.
@@ -240,7 +241,8 @@ pub struct Provided {
 /// finish; a generator that yields again is the host's to refuse with
 /// `dependency <name> yielded more than once`, which replaces whatever the
 /// run was ending with, exactly as Python's `RuntimeError` does.
-pub type Disposer = Box<dyn FnOnce(Option<Failure>) -> BoxFuture<'static, Result<(), Failure>> + Send + Sync>;
+pub type Disposer =
+    Box<dyn FnOnce(Option<Failure>) -> BoxFuture<'static, Result<(), Failure>> + Send + Sync>;
 
 /// What a provider's body asks for, before it runs: the shape Python's
 /// `_arguments` reads off the signature. The core resolves every `Value`

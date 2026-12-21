@@ -20,7 +20,7 @@ use narthex_core::host::Capabilities;
 use narthex_native::{PyHandle, PyHost, run_document};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyString};
-use serde_json::Value;
+use narthex_core::serde_json::Value;
 
 /// The assertion every Python method in this test makes: the GIL is held
 /// for the duration of the call.
