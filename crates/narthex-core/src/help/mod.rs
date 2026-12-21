@@ -167,13 +167,12 @@ fn default_of(param: &IrInput) -> Option<String> {
         return None;
     }
     let shown = show(&param.default);
-    if param.r#type.starts_with("Secret[") {
-        if let Some(inner) = shown
+    if param.r#type.starts_with("Secret[")
+        && let Some(inner) = shown
             .strip_prefix("Secret(")
             .and_then(|rest| rest.strip_suffix(')'))
-        {
-            return Some(inner.to_string());
-        }
+    {
+        return Some(inner.to_string());
     }
     Some(shown)
 }
@@ -297,7 +296,7 @@ pub fn context(root: &Node, path: &[String]) -> Context {
     }
     usage.push("[options]".to_string());
     if let Some(command) = command {
-        usage.extend(positionals(command).iter().map(|param| metavar(param)));
+        usage.extend(positionals(command).into_iter().map(metavar));
     }
 
     let app_help = if command.is_none() {
@@ -329,12 +328,7 @@ pub fn context(root: &Node, path: &[String]) -> Context {
             .map(|full| full.apps.iter().map(app_row).collect())
             .unwrap_or_default(),
         arguments: command
-            .map(|command| {
-                positionals(command)
-                    .iter()
-                    .map(|param| help_input(param))
-                    .collect()
-            })
+            .map(|command| positionals(command).into_iter().map(help_input).collect())
             .unwrap_or_default(),
         options: command
             .map(|command| {
