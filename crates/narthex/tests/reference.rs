@@ -12,6 +12,7 @@
 mod support;
 
 use std::collections::HashMap;
+use std::env::EXE_SUFFIX;
 use std::path::MAIN_SEPARATOR;
 
 use narthex::failures::Failure;
@@ -211,10 +212,7 @@ fn run_answers_with_the_process_exit_status() {
     let target = std::env::var("CARGO_TARGET_DIR").unwrap_or_else(|_| "../../target".to_string());
     let mut binary = std::path::PathBuf::from(target);
     binary.push("debug");
-    binary.push(format!(
-        "examples{MAIN_SEPARATOR}smoke{}",
-        std::env::EXE_SUFFIX
-    ));
+    binary.push(format!("examples{MAIN_SEPARATOR}smoke{EXE_SUFFIX}"));
 
     let smoke = |args: &[&str]| {
         std::process::Command::new(&binary)
