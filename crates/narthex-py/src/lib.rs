@@ -379,6 +379,10 @@ impl Host for PyHandle {
 
 #[pyo3::pymodule]
 mod narthex_native {
+    // Diagnostic: the full run fn fails to compile with its message out
+    // of the annotation window; the minimal body isolates the cause.
+    #![allow(unused)]
+
     use std::collections::HashMap;
 
     use narthex_core::host::Capabilities;
@@ -396,45 +400,8 @@ mod narthex_native {
     /// Run one document against a Python host, detached from the GIL so
     /// the crossings take it back for each Python call.
     #[pyfunction]
-    fn run(
-        py: Python<'_>,
-        document: String,
-        argv: Vec<String>,
-        env: Option<HashMap<String, String>>,
-        version: Option<String>,
-        host: Bound<'_, PyHost>,
-        width: usize,
-        tty: bool,
-        interactive: bool,
-    ) -> PyResult<Py<PyAny>> {
-        let handle = PyHandle::new(
-            host.unbind(),
-            Capabilities {
-                width,
-                color: false,
-                tty,
-                unicode: true,
-                interactive,
-                cancelled: false,
-            },
-        );
-        let outcome = py.detach(|| {
-            run_document(
-                &document,
-                &argv,
-                &env.unwrap_or_default(),
-                version.as_deref(),
-                &handle,
-            )
-            .map_err(|failure| failure.text_error())
-        });
-        let outcome = outcome.map_err(pyo3::exceptions::PyRuntimeError::new_err)?;
-        let dict = PyDict::new(py);
-        dict.set_item("exit_code", outcome.exit_code)?;
-        dict.set_item("records", outcome.records)?;
-        dict.set_item("stdout", outcome.stdout)?;
-        dict.set_item("stderr", outcome.stderr)?;
-        Ok(dict.unbind().into_any())
+    fn run(py: Python<'_>) -> PyResult<Py<PyAny>> {
+        Ok(py.None())
     }
 
     /// The extension's own version, read through the engine crate.
