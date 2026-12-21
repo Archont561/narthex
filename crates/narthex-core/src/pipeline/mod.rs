@@ -165,7 +165,7 @@ async fn run_command<H: Host>(
         ));
     }
 
-    // The hooks that wrap this command: root inwards, then the graph.
+    // The hooks that wrap this command: the resolved node's own list.
     let hooks = chain(&document.node, &path);
     if error.is_none()
         && let Err(failure) = run_before(&hooks.before, host, &cx).await
