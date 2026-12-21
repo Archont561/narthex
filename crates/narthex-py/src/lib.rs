@@ -24,6 +24,9 @@
 // The crossings answer in `Failure` by value, as the core does (see the
 // same allow there).
 #![allow(clippy::result_large_err)]
+// Diagnostic: the minimal `run` keeps these in scope while its error --
+// if it has one -- lands in the annotation window.
+#![allow(unused_imports)]
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -379,10 +382,6 @@ impl Host for PyHandle {
 
 #[pyo3::pymodule]
 mod narthex_native {
-    // Diagnostic: the full run fn fails to compile with its message out
-    // of the annotation window; the minimal body isolates the cause.
-    #![allow(unused)]
-
     use std::collections::HashMap;
 
     use narthex_core::host::Capabilities;
