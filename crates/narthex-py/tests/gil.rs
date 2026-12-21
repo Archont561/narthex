@@ -17,7 +17,7 @@ use std::fs;
 use std::path::Path;
 
 use narthex_core::host::Capabilities;
-use narthex_core::serde_json::Value;
+use narthex_core::serde_json::{self, Value};
 use narthex_native::{PyHandle, PyHost, run_document};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyString};
@@ -175,12 +175,7 @@ fn every_crossing_holds_the_gil_for_the_python_call() {
                 outcome.stderr
             );
             assert_eq!(outcome.records, "[\"ok\"]", "{name}: records");
-            let crossings = probe
-                .borrow(py)
-                .expect("the probe is alive")
-                .crossings
-                .borrow()
-                .clone();
+            let crossings = probe.borrow(py).crossings.borrow().clone();
             assert_eq!(crossings, crossings_of(name), "{name}: crossings, in order");
         });
     }
