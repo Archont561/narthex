@@ -1,0 +1,936 @@
+//! The builder: how a Rust author assembles an app, and what the macros
+//! expand to (task-35).
+//!
+//! Python declares an app by decorating functions; Rust has no reflection,
+//! so the same app is *assembled*: [`App::builder`] collects commands,
+//! providers and middleware, [`Builder::build`] turns them into the IR
+//! document the pipeline runs and the body registry the Host crossings
+//! reach. The attribute macros of task-36 are a thin expansion over these
+//! very calls — [`Application`] is the trait their expansion implements —
+//! so the builder is the one authoring surface every Rust spelling shares
+//! (doc-30 §6's embedder rule: the API works without any macros at all).
+//!
+//! ```
+//! use narthex::{App, Command};
+//!
+//! let app = App::builder("demo")
+//!     .command(
+//!         Command::new("greet")
+//!             .summary("Say hello.")
+//!             .handler("demo", "greet", |_| async { Ok(narthex::serde_json::json!("hi")) }),
+//!     )
+//!     .build();
+//! assert_eq!(app.document().node.name, "demo");
+//! ```
+
+use std::collections::HashMap;
+
+use narthex_core::failures::Failure;
+use narthex_core::host::{BoxFuture, Function, FunctionKind, ParamNeed, Provided, ProviderParam};
+use narthex_core::ir::model::{
+    self, Dependency, Descriptor, Document, Full, Hook, Input, Mount, Node, Return,
+};
+use narthex_core::serde_json::{Map, Value};
+
+/// A handler or hook body: what a `call` crossing runs. The arguments are
+/// the ones the pipeline built — inputs under their parameter names,
+/// dependency values under the provider's `module:qualname` — and the
+/// value that comes back is the record the run writes, `null` for none.
+pub type Body =
+    Box<dyn Fn(Map<String, Value>) -> BoxFuture<'static, Result<Value, Failure>> + Send + Sync>;
+
+/// A provider's `Run` phase: the value it produced and, for a generator,
+/// how to unwind it. The `Plan` phase is the signature [`Provider`] holds.
+pub type Produces =
+    Box<dyn Fn(Map<String, Value>) -> BoxFuture<'static, Result<Provided, Failure>> + Send + Sync>;
+
+/// One registered body: a `call` body, or a provider's plan plus run.
+pub(crate) enum Entry {
+    /// A handler or hook, reached through `call`.
+    Function(Body),
+    /// A provider: what its signature asks for, and what its body makes.
+    Provider {
+        needs: Vec<ProviderParam>,
+        run: Produces,
+    },
+}
+
+/// What a macro's expansion implements: the app, assembled with the
+/// builder. `#[app]` (task-36) generates this impl, its body the builder
+/// calls spelled out — the builder is the target of the macro expansion
+/// (task-35 AC#4) — and `narthex::run::<T>()` is what consumes it.
+pub trait Application {
+    /// The app this application is, assembled with [`App::builder`].
+    fn app() -> App;
+}
+
+/// An assembled application: the IR document the pipeline runs, the bodies
+/// its crossings reach, and the version `--version` prints (which the IR
+/// does not carry — declarations, not runs; doc-19 §9.8).
+pub struct App {
+    document: Document,
+    bodies: HashMap<String, Entry>,
+    version: Option<String>,
+}
+
+impl App {
+    /// The builder of an app called `name`: the root of the tree, the
+    /// declarations go on, [`Builder::build`] finishes.
+    pub fn builder(name: impl Into<String>) -> Builder {
+        Builder {
+            kind: "app",
+            name: name.into(),
+            help: String::new(),
+            version: None,
+            hooks: Vec::new(),
+            commands: Vec::new(),
+            default_command: None,
+            apps: Vec::new(),
+            providers: Vec::new(),
+        }
+    }
+
+    /// The document of this app: the manifest `--help` answers from and
+    /// the tree the binder walks.
+    pub fn document(&self) -> &Document {
+        &self.document
+    }
+
+    /// What `--version` prints; empty or absent is `unknown`.
+    pub fn version(&self) -> Option<&str> {
+        self.version.as_deref()
+    }
+
+    /// The body a crossing looks up under `module:qualname`.
+    pub(crate) fn entry(&self, key: &str) -> Option<&Entry> {
+        self.bodies.get(key)
+    }
+}
+
+/// One hook as declared: the IR it becomes, and the body behind it.
+struct Hooked {
+    hook: Hook,
+    body: Body,
+}
+
+/// One provider as declared: where it is filed, and what it is.
+struct Providered {
+    module: String,
+    qualname: String,
+    provider: Provider,
+}
+
+/// The builder of one node: declarations in, [`App`] out.
+///
+/// Every method consumes and returns `self`, so a declaration reads in
+/// the order it runs: `.before(...)`, `.command(...)`, `.include(...)`.
+/// [`Builder::build`] composes the hook chain the way Python's document
+/// builder does — a parent's hooks inherited into every child, before
+/// hooks root inwards, after hooks innermost outwards — and mounts the
+/// `shell` service group every app has, so the document this assembles
+/// is the document `App(...).document()` writes.
+pub struct Builder {
+    /// `app` for what an author declares, `group` for a service's own
+    /// node (the reference spells the two apart; so does this).
+    kind: &'static str,
+    name: String,
+    help: String,
+    version: Option<String>,
+    hooks: Vec<Hooked>,
+    commands: Vec<Command>,
+    default_command: Option<Command>,
+    apps: Vec<Builder>,
+    providers: Vec<Providered>,
+}
+
+impl Builder {
+    /// What `--version` prints for this app.
+    pub fn version(mut self, version: impl Into<String>) -> Self {
+        self.version = Some(version.into());
+        self
+    }
+
+    /// The node's help: the line under its name in the parent's list.
+    pub fn help(mut self, help: impl Into<String>) -> Self {
+        self.help = help.into();
+        self
+    }
+
+    /// A before hook: from the root app inwards, before any input is
+    /// asked for. The body is filed under `module:qualname` — the names
+    /// the IR carries and the crossing looks the body up by.
+    pub fn before<F, Fut>(mut self, module: &str, qualname: &str, body: F) -> Self
+    where
+        F: Fn(Map<String, Value>) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
+    {
+        self.hooks.push(Hooked {
+            hook: hook(module, qualname, "before"),
+            body: Box::new(
+                move |args: Map<String, Value>| -> BoxFuture<'static, Result<Value, Failure>> {
+                    Box::pin(body(args))
+                },
+            ),
+        });
+        self
+    }
+
+    /// An after hook: from the innermost app outwards, when the command
+    /// has ended — handed the outcome, whether it succeeded or failed.
+    pub fn after<F, Fut>(mut self, module: &str, qualname: &str, body: F) -> Self
+    where
+        F: Fn(Map<String, Value>) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
+    {
+        self.hooks.push(Hooked {
+            hook: hook(module, qualname, "after"),
+            body: Box::new(
+                move |args: Map<String, Value>| -> BoxFuture<'static, Result<Value, Failure>> {
+                    Box::pin(body(args))
+                },
+            ),
+        });
+        self
+    }
+
+    /// A command under this node, in declaration order.
+    pub fn command(mut self, command: Command) -> Self {
+        self.commands.push(command);
+        self
+    }
+
+    /// The command this node itself answers with — the line that stops
+    /// at the node runs it (`shell` runs `repl` this way).
+    pub fn default_command(mut self, command: Command) -> Self {
+        self.default_command = Some(command);
+        self
+    }
+
+    /// A sub-app, mounted under this one. The child builder is taken
+    /// unbuilt: only the root of a tree carries the `shell` group, the
+    /// way only the root's `document()` mounts the services.
+    pub fn include(mut self, child: Builder) -> Self {
+        self.apps.push(child);
+        self
+    }
+
+    /// A provider the graph may ask for: filed under `module:qualname`,
+    /// its signature answered in the plan phase, its body in the run.
+    pub fn provider(
+        mut self,
+        module: impl Into<String>,
+        qualname: impl Into<String>,
+        provider: Provider,
+    ) -> Self {
+        self.providers.push(Providered {
+            module: module.into(),
+            qualname: qualname.into(),
+            provider,
+        });
+        self
+    }
+
+    /// Finish: the document with the hook chain composed and the `shell`
+    /// service group mounted, and every body filed for the crossings.
+    pub fn build(mut self) -> App {
+        // Every app has shell (task-35): the service group Python mounts
+        // on every root, appended after the author's own sub-apps. Its
+        // bodies belong to the host that owns the session — the group's
+        // IR is here so the document and the help it renders match.
+        self.apps.push(shell());
+        let version = self.version.take();
+        let mut bodies = HashMap::new();
+        let node = self.node(&[], &[], &mut bodies);
+        App {
+            document: Document {
+                ir: model::IR_VERSION,
+                node,
+                defs: None,
+            },
+            bodies,
+            version,
+        }
+    }
+
+    /// This node's IR, with the hooks of `inherited` composed into its
+    /// own the way Python's `to_ir` does: before = parent's then own,
+    /// after = own then parent's, the array listing before then after.
+    fn node(
+        self,
+        inherited_before: &[Hook],
+        inherited_after: &[Hook],
+        bodies: &mut HashMap<String, Entry>,
+    ) -> Node {
+        let Builder {
+            kind,
+            name,
+            help,
+            version: _,
+            hooks,
+            commands,
+            default_command,
+            apps,
+            providers,
+        } = self;
+
+        let mut own_before: Vec<Hook> = Vec::new();
+        let mut own_after: Vec<Hook> = Vec::new();
+        for hooked in hooks {
+            let key = format!(
+                "{}:{}",
+                hooked.hook.module.as_deref().unwrap_or_default(),
+                hooked.hook.qualname.as_deref().unwrap_or_default()
+            );
+            bodies.insert(key, Entry::Function(hooked.body));
+            if hooked.hook.when == "before" {
+                own_before.push(hooked.hook);
+            } else {
+                own_after.push(hooked.hook);
+            }
+        }
+
+        // The composed list: the parent's before hooks, this node's own
+        // before, its own after, the parent's after — which is exactly
+        // (before ++ after) with each side in the order it runs.
+        let split = inherited_before.len() + own_before.len();
+        let hooks: Vec<Hook> = inherited_before
+            .iter()
+            .cloned()
+            .chain(own_before)
+            .chain(own_after)
+            .chain(inherited_after.iter().cloned())
+            .collect();
+
+        for provider in providers {
+            let run = provider
+                .provider
+                .run
+                .expect("a provider is registered with its body");
+            bodies.insert(
+                format!("{}:{}", provider.module, provider.qualname),
+                Entry::Provider {
+                    needs: provider.provider.needs,
+                    run,
+                },
+            );
+        }
+
+        let mut mounts = Vec::with_capacity(commands.len());
+        for command in commands {
+            let mount = command.name.clone();
+            mounts.push(Mount {
+                kind: "command".to_string(),
+                name: mount,
+                command: descriptor(command, bodies),
+            });
+        }
+        let own = default_command.map(|command| descriptor(command, bodies));
+
+        let mut children = Vec::with_capacity(apps.len());
+        for child in apps {
+            children.push(child.node(&hooks[..split], &hooks[split..], bodies));
+        }
+
+        // A service's node is a `group` with `mcp: false` and no settings
+        // key; an author's app is an `app` with `mcp: null` and the null
+        // settings body — the two shapes the reference writes.
+        let group = kind == "group";
+        Node {
+            kind: kind.to_string(),
+            name,
+            full: Some(Full {
+                help,
+                mcp: if group { Some(false) } else { None },
+                hooks,
+                renderers: Vec::new(),
+                command: own,
+                commands: mounts,
+                apps: children,
+            }),
+            problems: Vec::new(),
+            settings: if group { None } else { Some(None) },
+        }
+    }
+}
+
+/// One command's IR, its body filed under the names it carries.
+fn descriptor(command: Command, bodies: &mut HashMap<String, Entry>) -> Descriptor {
+    let module = command.module;
+    let qualname = command.qualname;
+    if let Some(body) = command.body {
+        let key = format!(
+            "{}:{}",
+            module.as_deref().unwrap_or_default(),
+            qualname.as_deref().unwrap_or_default()
+        );
+        bodies.insert(key, Entry::Function(body));
+    }
+    Descriptor {
+        kind: "command".to_string(),
+        name: command.name,
+        summary: command.summary,
+        description: command.description,
+        returns: command.returns.unwrap_or(Return {
+            kind: "return".to_string(),
+            r#type: None,
+            qualnames: Vec::new(),
+        }),
+        mcp: None,
+        builtin: command.builtin,
+        context: command.context,
+        params: command.params.into_iter().map(input).collect(),
+        depends: command.depends.into_iter().map(dependency).collect(),
+        module,
+        qualname,
+        file: None,
+        line: None,
+        source: None,
+        problems: Vec::new(),
+    }
+}
+
+/// One input's IR: the shape every declared parameter takes.
+fn input(param: Param) -> Input {
+    Input {
+        kind: "input".to_string(),
+        name: param.name,
+        r#type: param.r#type,
+        positional: param.positional,
+        flag: param.flag,
+        required: param.required,
+        default: param.default,
+        choices: param.choices,
+        help: param.help,
+        prompt: param.prompt,
+        secret: param.secret,
+        env: param.env,
+        declared: param.declared,
+        variadic: param.variadic,
+    }
+}
+
+/// One dependency's IR: the provider, named by the provider.
+fn dependency(depend: Depend) -> Dependency {
+    Dependency {
+        kind: "dependency".to_string(),
+        name: depend.name,
+        module: Some(depend.module),
+        qualname: Some(depend.qualname),
+        file: None,
+        line: None,
+        returns: depend.returns.unwrap_or(Return {
+            kind: "return".to_string(),
+            r#type: None,
+            qualnames: Vec::new(),
+        }),
+        use_cache: depend.use_cache,
+    }
+}
+
+/// One hook's IR: the names the crossing looks the body up by.
+fn hook(module: &str, qualname: &str, when: &str) -> Hook {
+    Hook {
+        kind: "hook".to_string(),
+        name: qualname.to_string(),
+        module: Some(module.to_string()),
+        qualname: Some(qualname.to_string()),
+        file: None,
+        line: None,
+        source: None,
+        returns: Return {
+            kind: "return".to_string(),
+            r#type: None,
+            qualnames: Vec::new(),
+        },
+        when: when.to_string(),
+    }
+}
+
+/// One command: its description, its inputs, and the body that runs.
+///
+/// A command without a body is declared the same way — `.located` names
+/// where the body lives for a host that owns it elsewhere (the built-in
+/// `shell` commands cross to the Python service).
+#[derive(Default)]
+pub struct Command {
+    name: String,
+    summary: String,
+    description: String,
+    returns: Option<Return>,
+    builtin: bool,
+    context: bool,
+    params: Vec<Param>,
+    depends: Vec<Depend>,
+    module: Option<String>,
+    qualname: Option<String>,
+    body: Option<Body>,
+}
+
+impl Command {
+    /// A command the user types as `name`.
+    pub fn new(name: impl Into<String>) -> Self {
+        Command {
+            name: name.into(),
+            ..Command::default()
+        }
+    }
+
+    /// The one line under the command's name in help.
+    pub fn summary(mut self, summary: impl Into<String>) -> Self {
+        self.summary = summary.into();
+        self
+    }
+
+    /// The paragraph under the summary: help's detail, the doc comment
+    /// beyond its first line.
+    pub fn description(mut self, description: impl Into<String>) -> Self {
+        self.description = description.into();
+        self
+    }
+
+    /// What the handler returns, as the IR spells it: the type name and
+    /// the models it names. Absent is a handler that returns nothing.
+    pub fn returns(mut self, r#type: impl Into<String>, qualnames: &[&str]) -> Self {
+        self.returns = Some(Return {
+            kind: "return".to_string(),
+            r#type: Some(r#type.into()),
+            qualnames: qualnames.iter().map(|name| (*name).to_string()).collect(),
+        });
+        self
+    }
+
+    /// A framework-owned command: the built-ins the services declare.
+    pub fn builtin(mut self) -> Self {
+        self.builtin = true;
+        self
+    }
+
+    /// The handler takes the run's context as its first parameter — the
+    /// `ctx` Python's reflector sees in the signature.
+    pub fn context(mut self) -> Self {
+        self.context = true;
+        self
+    }
+
+    /// One input: an option, a positional, or a prompted field.
+    pub fn param(mut self, param: Param) -> Self {
+        self.params.push(param);
+        self
+    }
+
+    /// One dependency: a provider the handler asks the container to
+    /// build, named the way the IR names it — by the provider, not by
+    /// the handler's parameter.
+    pub fn depend(mut self, depend: Depend) -> Self {
+        self.depends.push(depend);
+        self
+    }
+
+    /// The body: filed under `module:qualname`, which is also what the
+    /// IR records as where the command is defined.
+    pub fn handler<F, Fut>(mut self, module: &str, qualname: &str, body: F) -> Self
+    where
+        F: Fn(Map<String, Value>) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
+    {
+        self.module = Some(module.to_string());
+        self.qualname = Some(qualname.to_string());
+        self.body = Some(Box::new(
+            move |args: Map<String, Value>| -> BoxFuture<'static, Result<Value, Failure>> {
+                Box::pin(body(args))
+            },
+        ));
+        self
+    }
+
+    /// Where a body lives without filing one here: the IR names it, the
+    /// host that owns the callable answers the crossing.
+    pub fn located(mut self, module: &str, qualname: &str) -> Self {
+        self.module = Some(module.to_string());
+        self.qualname = Some(qualname.to_string());
+        self
+    }
+}
+
+/// One input of a command: a flag, a positional, or a prompted field —
+/// the three Python spells `Option`, `Argument` and `Field`.
+pub struct Param {
+    name: String,
+    positional: bool,
+    flag: Option<String>,
+    required: bool,
+    default: Value,
+    choices: Option<Vec<Value>>,
+    help: Option<String>,
+    prompt: Option<String>,
+    secret: bool,
+    env: Option<String>,
+    declared: String,
+    r#type: String,
+    variadic: bool,
+}
+
+impl Param {
+    /// An option: `--name` on the line, a default when nothing says
+    /// otherwise, the environment consulted before the default.
+    pub fn option(name: impl Into<String>) -> Self {
+        let name = name.into();
+        Param {
+            flag: Some(format!("--{name}")),
+            name,
+            positional: false,
+            required: false,
+            default: Value::Null,
+            choices: None,
+            help: None,
+            prompt: None,
+            secret: false,
+            env: None,
+            declared: "Option".to_string(),
+            r#type: "str".to_string(),
+            variadic: false,
+        }
+    }
+
+    /// A positional: `<name>` in the order it is written, required
+    /// unless a default says otherwise.
+    pub fn argument(name: impl Into<String>) -> Self {
+        Param {
+            name: name.into(),
+            positional: true,
+            flag: None,
+            required: true,
+            default: Value::Null,
+            choices: None,
+            help: None,
+            prompt: None,
+            secret: false,
+            env: None,
+            declared: "Argument".to_string(),
+            r#type: "str".to_string(),
+            variadic: false,
+        }
+    }
+
+    /// A prompted field: required like a positional but written as a
+    /// flag, asked for when the line does not supply it.
+    pub fn field(name: impl Into<String>) -> Self {
+        let name = name.into();
+        Param {
+            flag: Some(format!("--{name}")),
+            name,
+            positional: false,
+            required: true,
+            default: Value::Null,
+            choices: None,
+            help: None,
+            prompt: None,
+            secret: false,
+            env: None,
+            declared: "Field".to_string(),
+            r#type: "str".to_string(),
+            variadic: false,
+        }
+    }
+
+    /// The flag this input is written as; the default is `--name`.
+    pub fn flag(mut self, flag: impl Into<String>) -> Self {
+        self.flag = Some(flag.into());
+        self
+    }
+
+    /// The type name as the IR spells it: `str`, `int`, `bool`,
+    /// `str | None`, an enum's name.
+    pub fn r#type(mut self, r#type: impl Into<String>) -> Self {
+        self.r#type = r#type.into();
+        self
+    }
+
+    /// The value used when the line and the environment say nothing.
+    pub fn default(mut self, default: impl Into<Value>) -> Self {
+        self.default = default.into();
+        self
+    }
+
+    /// The answers this input accepts, shown in help and enforced by
+    /// the binder.
+    pub fn choices(mut self, choices: impl IntoIterator<Item = impl Into<Value>>) -> Self {
+        self.choices = Some(choices.into_iter().map(Into::into).collect());
+        self
+    }
+
+    /// The line under the input in help.
+    pub fn help(mut self, help: impl Into<String>) -> Self {
+        self.help = Some(help.into());
+        self
+    }
+
+    /// The prompt asked when the line supplies nothing.
+    pub fn prompt(mut self, prompt: impl Into<String>) -> Self {
+        self.prompt = Some(prompt.into());
+        self
+    }
+
+    /// Never echo the answer, and never write the value anywhere.
+    pub fn secret(mut self) -> Self {
+        self.secret = true;
+        self
+    }
+
+    /// The environment variable consulted before the default.
+    pub fn env(mut self, env: impl Into<String>) -> Self {
+        self.env = Some(env.into());
+        self
+    }
+
+    /// Whether the input must be supplied: an option defaults to no, a
+    /// positional and a field to yes.
+    pub fn required(mut self, required: bool) -> Self {
+        self.required = required;
+        self
+    }
+
+    /// Every word left on the line is this input's, as Python's
+    /// `list[str]` positional takes them.
+    pub fn variadic(mut self) -> Self {
+        self.variadic = true;
+        self
+    }
+
+    /// The declaration the value was written with — `Option`, `Argument`
+    /// or `Field` — as the reference's IR records it.
+    pub fn declared(mut self, declared: impl Into<String>) -> Self {
+        self.declared = declared.into();
+        self
+    }
+}
+
+/// One dependency of a command: a provider, named by the provider, with
+/// the cache the slot asks for and the type the provider answers with.
+#[derive(Default)]
+pub struct Depend {
+    name: String,
+    module: String,
+    qualname: String,
+    returns: Option<Return>,
+    use_cache: bool,
+}
+
+impl Depend {
+    /// A dependency on `module:qualname`, cached per invocation the way
+    /// Python's `Depends(fn)` is.
+    pub fn new(
+        name: impl Into<String>,
+        module: impl Into<String>,
+        qualname: impl Into<String>,
+    ) -> Self {
+        Depend {
+            name: name.into(),
+            module: module.into(),
+            qualname: qualname.into(),
+            returns: None,
+            use_cache: true,
+        }
+    }
+
+    /// What the provider answers with: its type name and the models it
+    /// names, as the IR records beside the reference.
+    pub fn returns(mut self, r#type: impl Into<String>, qualnames: &[&str]) -> Self {
+        self.returns = Some(Return {
+            kind: "return".to_string(),
+            r#type: Some(r#type.into()),
+            qualnames: qualnames.iter().map(|name| (*name).to_string()).collect(),
+        });
+        self
+    }
+
+    /// A fresh instance every time the slot asks, as Python's
+    /// `Depends(..., use_cache=False)`.
+    pub fn fresh(mut self) -> Self {
+        self.use_cache = false;
+        self
+    }
+}
+
+/// One provider: what its signature asks for (answered in the plan
+/// phase), and the body that makes the value (the run phase).
+#[derive(Default)]
+pub struct Provider {
+    needs: Vec<ProviderParam>,
+    run: Option<Produces>,
+}
+
+impl Provider {
+    /// A provider whose body answers `run`.
+    pub fn new<F, Fut>(run: F) -> Self
+    where
+        F: Fn(Map<String, Value>) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<Provided, Failure>> + Send + 'static,
+    {
+        Provider {
+            needs: Vec::new(),
+            run: Some(Box::new(
+                move |args: Map<String, Value>| -> BoxFuture<'static, Result<Provided, Failure>> {
+                    Box::pin(run(args))
+                },
+            )),
+        }
+    }
+
+    /// A parameter that is another provider, resolved through the graph
+    /// before this body runs — `use_cache` as the caller asked.
+    pub fn need(mut self, name: &str, module: &str, qualname: &str) -> Self {
+        self.needs.push(ProviderParam {
+            name: name.to_string(),
+            need: ParamNeed::Value {
+                function: Function::new(module, qualname, FunctionKind::Provider),
+                use_cache: true,
+            },
+        });
+        self
+    }
+
+    /// A parameter that is a fresh instance of another provider every
+    /// time, as `Depends(..., use_cache=False)` on the parameter.
+    pub fn need_fresh(mut self, name: &str, module: &str, qualname: &str) -> Self {
+        self.needs.push(ProviderParam {
+            name: name.to_string(),
+            need: ParamNeed::Value {
+                function: Function::new(module, qualname, FunctionKind::Provider),
+                use_cache: false,
+            },
+        });
+        self
+    }
+
+    /// A parameter the run's context fills in — `ctx`, crossing as
+    /// `null` for the host to substitute.
+    pub fn need_ctx(mut self, name: &str) -> Self {
+        self.needs.push(ProviderParam {
+            name: name.to_string(),
+            need: ParamNeed::Ctx,
+        });
+        self
+    }
+
+    /// A parameter the run's plan fills in — `plan`, crossing as
+    /// `null` for the host to substitute.
+    pub fn need_plan(mut self, name: &str) -> Self {
+        self.needs.push(ProviderParam {
+            name: name.to_string(),
+            need: ParamNeed::Plan,
+        });
+        self
+    }
+}
+
+/// The `shell` service group every app has: the interactive session and
+/// the completion scripts, declared as the reference declares them and
+/// mounted on every root the way Python mounts the service. Its bodies
+/// belong to the host that owns the session — this is the group's IR, so
+/// the document and the help it renders match.
+fn shell() -> Builder {
+    let get_shell = || {
+        Depend::new("get_shell", "narthex.shell.service", "get_shell")
+            .returns("ShellPort", &["narthex.shell.ports.ShellPort"])
+    };
+    let get_host = || {
+        Depend::new("get_host", "narthex.runtime.context", "get_host")
+            .returns("Host", &["narthex.runtime.ports.Host"])
+    };
+    let shell_kind = || {
+        Param::argument("shell")
+            .r#type("ShellKind")
+            .choices(["bash", "zsh", "fish", "powershell"])
+    };
+    let shell_flag = || {
+        Param::option("shell")
+            .r#type("ShellKind")
+            .choices(["bash", "zsh", "fish", "powershell"])
+            .help("bash, zsh, fish or powershell; $SHELL by default")
+    };
+
+    Builder {
+        kind: "group",
+        name: "shell".to_string(),
+        help: "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell."
+            .to_string(),
+        version: None,
+        hooks: Vec::new(),
+        commands: vec![
+            Command::new("completion")
+                .summary("Print the completion script for a shell: bash, zsh, fish or powershell.")
+                .returns("str", &[])
+                .builtin()
+                .context()
+                .param(shell_kind())
+                .depend(get_shell())
+                .located("narthex.shell.commands", "_completion_commands.<locals>.completion"),
+            Command::new("completions")
+                .summary("Write every shell's completion script and a README to a directory.")
+                .description(
+                    "The README says where each shell loads its script from. ``shell\n\
+                     install <shell>`` writes one script there; this is for shipping them.",
+                )
+                .returns("dict[str, Any]", &[])
+                .builtin()
+                .context()
+                .param(Param::argument("directory"))
+                .depend(get_shell())
+                .located("narthex.shell.commands", "_completion_commands.<locals>.completions"),
+            Command::new("install")
+                .summary("Write the completion script where the shell will find it.")
+                .returns("dict[str, Any]", &[])
+                .builtin()
+                .context()
+                .param(shell_flag())
+                .param(
+                    Param::option("path")
+                        .r#type("str | None")
+                        .help("Where to write the script; the shell's own place by default"),
+                )
+                .param(
+                    Param::option("force")
+                        .r#type("bool")
+                        .default(false)
+                        .help("Overwrite an existing file"),
+                )
+                .depend(get_shell())
+                .located("narthex.shell.commands", "shell_group.<locals>.install"),
+            Command::new("uninstall")
+                .summary("Remove the completion script.")
+                .returns("dict[str, Any]", &[])
+                .builtin()
+                .context()
+                .param(shell_flag())
+                .param(
+                    Param::option("path")
+                        .r#type("str | None")
+                        .help("Where the script is; the shell's own place by default"),
+                )
+                .depend(get_shell())
+                .located("narthex.shell.commands", "shell_group.<locals>.uninstall"),
+        ],
+        default_command: Some(
+            Command::new("shell")
+                .summary(
+                    "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.",
+                )
+                .description(
+                    "With no sub-command this starts a session: one command line per line,\n\
+                     with the same parsing, prompts, hooks and output as on the command\n\
+                     line. TAB completes from the command tree; ``exit``, ``quit`` or\n\
+                     Ctrl-D leaves it; Ctrl-C drops the line being typed, or stops the\n\
+                     command that is running. Piped lines run as a script, without a\n\
+                     prompt.",
+                )
+                .builtin()
+                .context()
+                .depend(get_shell())
+                .depend(get_host())
+                .located("narthex.shell.commands", "shell_group.<locals>.repl"),
+        ),
+        apps: Vec::new(),
+        providers: Vec::new(),
+    }
+}
