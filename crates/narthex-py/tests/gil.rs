@@ -186,19 +186,29 @@ fn every_crossing_holds_the_gil_for_the_python_call() {
                         panic!("{name}: the run failed: {}", failure.text_error())
                     })
             });
-            assert_eq!(
-                outcome.exit_code, 0,
-                "{name}: exit code\n{}",
-                outcome.stderr
-            );
-            assert_eq!(outcome.records, "[\"ok\"]", "{name}: records");
             let crossings = probe
                 .borrow(py)
                 .crossings
                 .lock()
                 .expect("the probe is not poisoned")
                 .clone();
-            assert_eq!(crossings, crossings_of(name), "{name}: crossings, in order");
+            let want = crossings_of(name);
+            // Diagnostic: a passing case stays silent and the failing one
+            // prints its whole state before the assert's panic, where the
+            // annotation window can still see it.
+            if outcome.exit_code != 0 || outcome.records != "[\"ok\"]" || crossings != want {
+                eprintln!(
+                    "=== {name}: exit={} records={:?} stderr={:?} trace={crossings:?} want={want:?}",
+                    outcome.exit_code, outcome.records, outcome.stderr
+                );
+            }
+            assert_eq!(
+                outcome.exit_code, 0,
+                "{name}: exit code\n{}",
+                outcome.stderr
+            );
+            assert_eq!(outcome.records, "[\"ok\"]", "{name}: records");
+            assert_eq!(crossings, want, "{name}: crossings, in order");
         });
     }
 }
