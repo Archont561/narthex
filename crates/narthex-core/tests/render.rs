@@ -77,7 +77,7 @@ fn assert_json(value: &Cell, case: &Value, label: &str) {
 #[test]
 fn every_value_is_the_reference_bytes() {
     for (index, case) in load("render").into_iter().enumerate() {
-        if index >= 15 {
+        if index >= 16 {
             break;
         }
         if case.get("kind").is_some() {
