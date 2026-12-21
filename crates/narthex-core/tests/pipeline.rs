@@ -447,10 +447,22 @@ fn every_pipeline_case_matches_the_reference() {
             &host,
         ));
         let expected = case.get("expected").expect("the expectations");
+        let trace = host.take_trace();
+        let expected_trace: Vec<String> = expected
+            .get("trace")
+            .and_then(Value::as_array)
+            .map(|lines| {
+                lines
+                    .iter()
+                    .map(|line| line.as_str().expect("a trace line").to_owned())
+                    .collect()
+            })
+            .unwrap_or_default();
         // Diagnostic: the annotation window keeps only the tail of the
-        // output, so carry the outcome into it before asserting.
+        // output, so carry the whole outcome -- trace included -- into it
+        // before asserting.
         eprintln!(
-            "=== {name}: exit={} records={:?} stdout={:?} stderr={:?}",
+            "=== {name}: exit={} records={:?} stdout={:?} stderr={:?}\n    trace={trace:?}\n    want={expected_trace:?}",
             report.exit_code,
             report.records,
             host.stdout.text(),
@@ -479,17 +491,6 @@ fn every_pipeline_case_matches_the_reference() {
             expected.get("stderr").and_then(Value::as_str).unwrap_or(""),
             "{name}: stderr"
         );
-        let trace = host.take_trace();
-        let expected_trace: Vec<String> = expected
-            .get("trace")
-            .and_then(Value::as_array)
-            .map(|lines| {
-                lines
-                    .iter()
-                    .map(|line| line.as_str().expect("a trace line").to_owned())
-                    .collect()
-            })
-            .unwrap_or_default();
         assert_eq!(trace, expected_trace, "{name}: trace");
     }
 }
