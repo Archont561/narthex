@@ -68,14 +68,14 @@ pub(crate) struct Collected {
 
 /// The inputs of a command in its declaration order, as Python's
 /// `command.positionals` and `command.options` split them.
-pub(crate) fn positionals<'a>(desc: &'a Descriptor) -> Vec<&'a Input> {
+pub(crate) fn positionals(desc: &Descriptor) -> Vec<&Input> {
     desc.params
         .iter()
         .filter(|param| param.positional)
         .collect()
 }
 
-pub(crate) fn options_of<'a>(desc: &'a Descriptor) -> Vec<&'a Input> {
+pub(crate) fn options_of(desc: &Descriptor) -> Vec<&Input> {
     desc.params
         .iter()
         .filter(|param| !param.positional)
