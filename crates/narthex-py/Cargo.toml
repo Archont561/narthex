@@ -26,11 +26,9 @@ extension-module = ["pyo3/extension-module"]
 [dependencies]
 narthex-core = { workspace = true }
 pyo3 = { workspace = true, features = ["abi3-py311"] }
-# The Tokio ↔ asyncio bridge (task-39, doc-13, doc-32 §2): into_future and
-# future_into_py with every future drained before exit. `tokio-runtime` is
-# the feature that names tokio on this edge.
-pyo3-async-runtimes = { workspace = true, features = ["tokio-runtime"] }
-tokio = { workspace = true }
+# The Tokio ↔ asyncio bridge (task-39, doc-13, doc-32 §2) lands with it:
+# `pyo3-async-runtimes` and `tokio` join these dependencies when the
+# crossing can await, so nothing carries them unused until then.
 
 [dev-dependencies]
 # The GIL test (task-34 AC#1, `tests/gil.rs`) runs the crossings against

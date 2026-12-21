@@ -236,8 +236,7 @@ fn question_json(question: &Question) -> String {
 /// either nothing (resumed, or swallowed) or the failure to raise.
 fn disposer_of(object: Py<PyAny>) -> Disposer {
     Box::new(move |error: Option<Failure>| {
-        let object = object.clone();
-        let future: BoxFuture<'static, Result<(), Failure>> = Box::pin(async move {
+        Box::pin(async move {
             let argument = match &error {
                 None => None,
                 Some(failure) => {
@@ -255,8 +254,7 @@ fn disposer_of(object: Py<PyAny>) -> Disposer {
                 None => Ok(()),
                 Some(text) => failure_of(&text),
             }
-        });
-        future
+        })
     })
 }
 
