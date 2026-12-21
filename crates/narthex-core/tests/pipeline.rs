@@ -447,6 +447,15 @@ fn every_pipeline_case_matches_the_reference() {
             &host,
         ));
         let expected = case.get("expected").expect("the expectations");
+        // Diagnostic: the annotation window keeps only the tail of the
+        // output, so carry the outcome into it before asserting.
+        eprintln!(
+            "=== {name}: exit={} records={:?} stdout={:?} stderr={:?}",
+            report.exit_code,
+            report.records,
+            host.stdout.text(),
+            host.stderr.text()
+        );
         assert_eq!(
             i64::from(report.exit_code),
             expected
