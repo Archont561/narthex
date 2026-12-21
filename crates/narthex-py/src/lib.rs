@@ -188,9 +188,13 @@ fn plan_of(text: &str) -> Result<Vec<ProviderParam>, Failure> {
 
 /// The failure a disposer raised instead of the run's: its body, read
 /// back into the core's failure kinds.
-fn failure_of(text: &str) -> Result<Failure, Failure> {
-    let value: Value = serde_json::from_str(text)
-        .map_err(|error| Failure::internal(format!("the host's failure is not JSON: {error}")))?;
+fn failure_of(text: &str) -> Failure {
+    let value: Value = match serde_json::from_str(text) {
+        Ok(value) => value,
+        Err(error) => {
+            return Failure::internal(format!("the host's failure is not JSON: {error}"));
+        }
+    };
     let message = value.get("message").and_then(Value::as_str).unwrap_or("");
     let mut failure = match value
         .get("kind")
@@ -206,7 +210,7 @@ fn failure_of(text: &str) -> Result<Failure, Failure> {
     if let Some(hint) = value.get("hint").and_then(Value::as_str) {
         failure = failure.with_hint(hint);
     }
-    Ok(failure)
+    failure
 }
 
 /// The question as JSON the Python side reads: the prompt's label, how to
@@ -254,7 +258,7 @@ fn disposer_of(object: Py<PyAny>) -> Disposer {
                 })?;
                 match raised {
                     None => Ok(()),
-                    Some(text) => failure_of(&text),
+                    Some(text) => Err(failure_of(&text)),
                 }
             })
         },
