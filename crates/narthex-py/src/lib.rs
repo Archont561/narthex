@@ -301,7 +301,7 @@ impl Host for PyHandle {
         let args_json =
             serde_json::to_string(&Value::Object(args)).unwrap_or_else(|_| "{}".to_owned());
         Box::pin(async move {
-            let answer: String = attached(&host, |_py, inner| {
+            let answer: String = attached(host, |_py, inner| {
                 inner
                     .call_method1(_py, "call", (&module, &qualname, &args_json))?
                     .extract(_py)
@@ -329,7 +329,7 @@ impl Host for PyHandle {
         };
         Box::pin(async move {
             let Some(args) = run_args else {
-                let answer: String = attached(&host, |_py, inner| {
+                let answer: String = attached(host, |_py, inner| {
                     inner
                         .call_method1(_py, "provide", (&module, &qualname, "plan", "{}"))?
                         .extract(_py)
@@ -341,7 +341,7 @@ impl Host for PyHandle {
             // The run answer is a dict — `{"value": ..., "disposer": ...}`
             // — so its fields come off the mapping, not out of a tuple.
             let (value_json, disposer): (String, Option<Py<PyAny>>) =
-                attached(&host, |_py, inner| {
+                attached(host, |_py, inner| {
                     let answer = inner.call_method1(
                         _py,
                         "provide",
@@ -368,7 +368,7 @@ impl Host for PyHandle {
         let host = &self.host;
         let question = question_json(&question);
         Box::pin(async move {
-            let answer: String = attached(&host, |_py, inner| {
+            let answer: String = attached(host, |_py, inner| {
                 inner
                     .call_method1(_py, "ask", (question.as_str(),))?
                     .extract(_py)
