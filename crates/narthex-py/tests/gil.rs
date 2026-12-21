@@ -164,13 +164,6 @@ fn crossings_of(name: &str) -> Vec<String> {
 fn every_crossing_holds_the_gil_for_the_python_call() {
     for name in ["prompt-answered", "di-cache-chain-lifo"] {
         let (document, argv) = fixture_case(name);
-        // Diagnostic: a long preamble pushes the failure detail into the
-        // annotation window, which keeps only the tail of the output.
-        let pretty = serde_json::from_str::<Value>(&document)
-            .ok()
-            .and_then(|value| serde_json::to_string_pretty(&value).ok())
-            .unwrap_or_else(|| document.clone());
-        eprintln!("=== gil {name}: argv={argv:?}\ndocument={pretty}");
         Python::attach(|py| {
             let probe = Py::new(py, Probe::default()).expect("the probe");
             let host = Py::new(py, PyHost::new(probe.clone_ref(py).into_any())).expect("the host");
@@ -193,12 +186,6 @@ fn every_crossing_holds_the_gil_for_the_python_call() {
                         panic!("{name}: the run failed: {}", failure.text_error())
                     })
             });
-            // Diagnostic: the annotation window only shows the tail of
-            // the test output, so print the outcome before asserting.
-            eprintln!(
-                "=== {name}: exit={} records={:?} stderr={:?}",
-                outcome.exit_code, outcome.records, outcome.stderr
-            );
             assert_eq!(
                 outcome.exit_code, 0,
                 "{name}: exit code\n{}",
@@ -211,7 +198,6 @@ fn every_crossing_holds_the_gil_for_the_python_call() {
                 .lock()
                 .expect("the probe is not poisoned")
                 .clone();
-            eprintln!("=== {name}: crossings={crossings:?}");
             assert_eq!(crossings, crossings_of(name), "{name}: crossings, in order");
         });
     }

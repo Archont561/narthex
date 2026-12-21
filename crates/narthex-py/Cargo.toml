@@ -20,22 +20,11 @@ name = "narthex_native"
 # crossings from Rust, while maturin ships only the cdylib in the wheel
 # (pyo3's documented split, beside the feature below).
 crate-type = ["cdylib", "rlib"]
-# Diagnostic: hold the lib's unit tests out of `cargo test` while the
-# gate's annotation window cannot show which test binary fails.
-test = false
-
-# Diagnostic: same hold for the gil integration test, gated behind an
-# off-by-default feature so the workspace run skips it.
-[[test]]
-name = "gil"
-path = "tests/gil.rs"
-required-features = ["gil-tests"]
 
 [features]
 # maturin enables this for wheels; `cargo test` builds without it so the
 # harness links against libpython (pyo3's documented split).
 extension-module = ["pyo3/extension-module"]
-gil-tests = []
 
 [dependencies]
 narthex-core = { workspace = true }
