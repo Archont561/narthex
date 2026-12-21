@@ -61,7 +61,10 @@ fn expectation(outcome: &Result<Outcome, argv::Refusal>) -> Value {
         Ok(Outcome::Run(bound)) => {
             let mut origins = serde_json::Map::new();
             for origin in &bound.origins {
-                origins.insert(origin.name.clone(), Value::String(origin.source.as_str().into()));
+                origins.insert(
+                    origin.name.clone(),
+                    Value::String(origin.source.as_str().into()),
+                );
             }
             let mut options = serde_json::Map::new();
             options.insert("json".into(), Value::Bool(bound.options.json));
@@ -110,7 +113,10 @@ fn every_line_binds_to_the_outcome_beside_it() {
 
     let mut trees: HashMap<&str, Node> = HashMap::new();
     for case in cases {
-        let app = case.get("app").and_then(|value| value.as_str()).expect("an app");
+        let app = case
+            .get("app")
+            .and_then(|value| value.as_str())
+            .expect("an app");
         if !trees.contains_key(app) {
             trees.insert(app, tree(app));
         }
@@ -129,7 +135,10 @@ fn every_line_binds_to_the_outcome_beside_it() {
                 entries
                     .iter()
                     .map(|(key, value)| {
-                        (key.clone(), value.as_str().expect("an env value").to_string())
+                        (
+                            key.clone(),
+                            value.as_str().expect("an env value").to_string(),
+                        )
                     })
                     .collect()
             })
@@ -204,7 +213,13 @@ fn every_grammar_shape_is_in_the_grammar_document() {
         .and_then(|value| value.as_array())
         .expect("the command's params");
     assert_eq!(params.len(), 6, "one command, six inputs");
-    assert!(root.full.as_ref().expect("the root builds").command.is_none());
+    assert!(
+        root.full
+            .as_ref()
+            .expect("the root builds")
+            .command
+            .is_none()
+    );
     let pick = root
         .full
         .as_ref()
@@ -220,12 +235,21 @@ fn every_grammar_shape_is_in_the_grammar_document() {
         .map(|param| param.name.as_str())
         .collect();
     assert_eq!(names, ["n", "tag", "force", "level", "when", "step"]);
-    assert!(pick.command.params[0].positional, "n is the typed positional");
-    assert!(pick.command.params[2].required, "force is the required switch");
+    assert!(
+        pick.command.params[0].positional,
+        "n is the typed positional"
+    );
+    assert!(
+        pick.command.params[2].required,
+        "force is the required switch"
+    );
     assert_eq!(
         pick.command.params[2].flag.as_deref(),
         Some("--force"),
         "force is a switch",
     );
-    assert!(pick.command.params[4].env.is_some(), "when carries an env var");
+    assert!(
+        pick.command.params[4].env.is_some(),
+        "when carries an env var"
+    );
 }

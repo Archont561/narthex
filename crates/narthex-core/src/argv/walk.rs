@@ -122,7 +122,9 @@ pub fn walk<'a>(root: &'a Node, tokens: &[String]) -> Walk<'a> {
         if is_option(token) {
             let (name, had_equals, _) = partition(token);
             let is_switch = vocab::GLOBAL_SWITCHES.contains(&name)
-                || vocab::GLOBAL_ALIASES.iter().any(|(alias, _)| *alias == name);
+                || vocab::GLOBAL_ALIASES
+                    .iter()
+                    .any(|(alias, _)| *alias == name);
             if is_switch {
                 flags.push(token.clone());
                 index += 1;

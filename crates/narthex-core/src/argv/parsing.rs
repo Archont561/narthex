@@ -28,7 +28,7 @@ use super::Refusal;
 use super::bind::Options;
 use super::convert;
 use super::token::{is_option, partition};
-use super::vocab::{self, py_str, END_OF_OPTIONS};
+use super::vocab::{self, END_OF_OPTIONS, py_str};
 
 /// What the line is after the rewrite: the tokens a parser takes, and what
 /// the framework must still say about them.
@@ -69,11 +69,17 @@ pub(crate) struct Collected {
 /// The inputs of a command in its declaration order, as Python's
 /// `command.positionals` and `command.options` split them.
 pub(crate) fn positionals<'a>(desc: &'a Descriptor) -> Vec<&'a Input> {
-    desc.params.iter().filter(|param| param.positional).collect()
+    desc.params
+        .iter()
+        .filter(|param| param.positional)
+        .collect()
 }
 
 pub(crate) fn options_of<'a>(desc: &'a Descriptor) -> Vec<&'a Input> {
-    desc.params.iter().filter(|param| !param.positional).collect()
+    desc.params
+        .iter()
+        .filter(|param| !param.positional)
+        .collect()
 }
 
 /// True for an input that takes every word left -- `list[…]` and friends,
@@ -259,10 +265,7 @@ pub(crate) fn rewrite(desc: &Descriptor, tokens: &[String]) -> Prepared {
         // The bottom of the loop: a word of the rest of the line is recorded
         // where it stands, and every token reaches the parser exactly once.
         let after_end = end.is_some_and(|end| end < index);
-        if variadic
-            && (token != END_OF_OPTIONS || after_end)
-            && (!is_option(token) || after_end)
-        {
+        if variadic && (token != END_OF_OPTIONS || after_end) && (!is_option(token) || after_end) {
             started = true;
             words.push((argv.len(), index));
         }
@@ -303,7 +306,9 @@ fn parse(desc: &Descriptor, prepared: &Prepared) -> Result<Scratch, Refusal> {
             let (name, had_equals, value) = partition(token);
             if let Some((param, positive)) = own_switch(desc, name) {
                 // A switch: the rewrite has already spelled its `=`-forms.
-                scratch.raw.insert(param.name.clone(), Raw::Flag(Some(positive)));
+                scratch
+                    .raw
+                    .insert(param.name.clone(), Raw::Flag(Some(positive)));
                 index += 1;
                 continue;
             }
@@ -326,7 +331,9 @@ fn parse(desc: &Descriptor, prepared: &Prepared) -> Result<Scratch, Refusal> {
                 }
             }
             if vocab::GLOBAL_SWITCHES.contains(&name)
-                || vocab::GLOBAL_ALIASES.iter().any(|(alias, _)| *alias == name)
+                || vocab::GLOBAL_ALIASES
+                    .iter()
+                    .any(|(alias, _)| *alias == name)
             {
                 if had_equals {
                     if name.starts_with("--") {
@@ -373,7 +380,9 @@ fn parse(desc: &Descriptor, prepared: &Prepared) -> Result<Scratch, Refusal> {
             let param = slots[slot];
             if param.variadic {
                 if !matches!(scratch.raw.get(&param.name), Some(Raw::Many(_))) {
-                    scratch.raw.insert(param.name.clone(), Raw::Many(Vec::new()));
+                    scratch
+                        .raw
+                        .insert(param.name.clone(), Raw::Many(Vec::new()));
                 }
                 if let Some(Raw::Many(words)) = scratch.raw.get_mut(&param.name) {
                     words.push(token.clone());
@@ -397,7 +406,9 @@ fn parse(desc: &Descriptor, prepared: &Prepared) -> Result<Scratch, Refusal> {
 fn give(scratch: &mut Scratch, param: &Input, value: &str) {
     if repeatable(param) {
         if !matches!(scratch.raw.get(&param.name), Some(Raw::Many(_))) {
-            scratch.raw.insert(param.name.clone(), Raw::Many(Vec::new()));
+            scratch
+                .raw
+                .insert(param.name.clone(), Raw::Many(Vec::new()));
         }
         if let Some(Raw::Many(words)) = scratch.raw.get_mut(&param.name) {
             words.push(value.to_string());

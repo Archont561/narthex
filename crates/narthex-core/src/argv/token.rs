@@ -15,9 +15,7 @@ pub fn is_option(token: &str) -> bool {
     }
     // `-.?\d`: the dash, then optionally a dot, then a digit -- a value.
     let negative = match bytes.get(1) {
-        Some(b'.') => bytes
-            .get(2)
-            .is_some_and(|digit| digit.is_ascii_digit()),
+        Some(b'.') => bytes.get(2).is_some_and(|digit| digit.is_ascii_digit()),
         Some(digit) => digit.is_ascii_digit(),
         None => false,
     };
@@ -54,7 +52,10 @@ mod tests {
     #[test]
     fn splits_at_the_first_equals_only() {
         assert_eq!(partition("--times=3"), ("--times", true, "3"));
-        assert_eq!(partition("--name=value=more"), ("--name", true, "value=more"));
+        assert_eq!(
+            partition("--name=value=more"),
+            ("--name", true, "value=more")
+        );
         assert_eq!(partition("--times"), ("--times", false, ""));
         assert_eq!(partition("--="), ("--", true, ""));
     }

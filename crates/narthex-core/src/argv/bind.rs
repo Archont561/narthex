@@ -21,7 +21,7 @@ use super::parsing::{self, Collected, Raw};
 use super::token::is_option;
 use super::vocab;
 use super::walk::{self, Nav};
-use super::{convert, Refusal};
+use super::{Refusal, convert};
 
 /// Where a value came from, in the stage's words.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -101,7 +101,12 @@ struct Resolved<'a> {
 /// stood under.
 fn resolve<'a>(root: &'a Node, tokens: &[String]) -> Result<Resolved<'a>, Refusal> {
     let walked = walk::walk(root, tokens);
-    let walk::Walk { node, tokens: handoff, help, stuck } = walked;
+    let walk::Walk {
+        node,
+        tokens: handoff,
+        help,
+        stuck,
+    } = walked;
     if let Some(stuck) = stuck {
         // A help flag before `--` is a request, whether the walk found it or
         // the word it could not place came first (§11.2).
