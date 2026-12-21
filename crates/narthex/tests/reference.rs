@@ -160,13 +160,24 @@ fn the_reference_suite_passes_over_the_builder() {
                 )))
             });
 
-        let report = run_with(
-            &host,
-            &Line {
-                argv: &argv,
-                env: &env,
-            },
-        );
+        let report = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            run_with(
+                &host,
+                &Line {
+                    argv: &argv,
+                    env: &env,
+                },
+            )
+        }))
+        .unwrap_or_else(|panic| {
+            let detail = panic
+                .downcast_ref::<String>()
+                .cloned()
+                .or_else(|| panic.downcast_ref::<&str>().map(|text| text.to_string()))
+                .unwrap_or_else(|| "a non-string panic".to_string());
+            announce(&format!("{name}: the run panicked: {detail}"));
+            panic!("the run for {name} panicked: {detail}");
+        });
         let trace = std::mem::take(&mut *trace.lock().expect("the trace is not poisoned"));
 
         let expected = case.get("expected").expect("the expectations");
@@ -255,7 +266,10 @@ fn run_answers_with_the_process_exit_status() {
         std::process::Command::new(&binary)
             .args(args)
             .output()
-            .unwrap_or_else(|error| panic!("the smoke example at {binary:?} runs: {error}"))
+            .unwrap_or_else(|error| {
+                announce(&format!("smoke cannot run {binary:?}: {error}"));
+                panic!("the smoke example at {binary:?} runs: {error}");
+            })
     };
 
     let greeted = smoke(&["greet"]);
@@ -380,6 +394,17 @@ fn the_builder_is_what_the_macros_expand_to() {
             env: &HashMap::new(),
         },
     );
+    if help.exit_code != 0
+        || !out.text().starts_with("usage: demo <command> [options]")
+        || !err.text().is_empty()
+    {
+        announce(&format!(
+            "help: exit={} stdout={:?} stderr={:?}",
+            help.exit_code,
+            out.text(),
+            err.text(),
+        ));
+    }
     assert_eq!(help.exit_code, 0, "--help exits 0");
     assert!(
         out.text().starts_with("usage: demo <command> [options]"),
