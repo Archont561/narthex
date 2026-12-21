@@ -13,7 +13,7 @@
 
 mod bind;
 mod convert;
-mod parsing;
+pub(crate) mod parsing;
 mod suggest;
 mod token;
 mod vocab;
