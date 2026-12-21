@@ -78,8 +78,9 @@ cargo add → Cargo.lock → deny.toml (license/source) → security.yml sweep
 
 The shortlist for the first implementation PRs: `toml_edit`, `terminal_size`,
 `pyo3-async-runtimes` + `tokio(rt)`, `rmcp` behind `mcp`, `trybuild`,
-`assert_cmd`, `proptest` — plus `lexopt` read while porting `runtime/argv/`,
-not depended on.
+`assert_cmd`, `proptest`, `syn` + `quote` + `proc-macro2` for task-36's
+macros (already in the lock through serde_derive) — plus `lexopt` read while
+porting `runtime/argv/`, not depended on.
 
 ## 7. Sources
 

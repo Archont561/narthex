@@ -12,6 +12,18 @@ rust-version.workspace = true
 [lib]
 proc-macro = true
 
+[dependencies]
+# The expansion's two halves (task-36): syn reads the signature and the
+# doc comments, quote writes the builder calls. proc-macro2 is the token
+# currency the two share -- all three already in the lock through
+# serde_derive (doc-32 §6's airlock, strata's macros layer).
+proc-macro2 = { workspace = true }
+quote = { workspace = true }
+syn = { workspace = true }
+
 [dev-dependencies]
 # Compile-fail fixtures for the attribute macros (task-36 AC#3, doc-32 §2).
+# Every fixture is refused before the expansion names `narthex`, so the
+# crate under test answers alone -- no dev-dependency cycle back to the
+# facade that would block task-38's publish.
 trybuild = { workspace = true }

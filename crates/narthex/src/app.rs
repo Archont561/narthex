@@ -64,6 +64,21 @@ pub trait Application {
     fn app() -> App;
 }
 
+/// What a `#[commands] impl` block expands to (task-36): the commands a
+/// type contributes, as builder calls. `#[app(..., commands)]` chains
+/// this onto its own declarations, so the macros stay a thin expansion
+/// over the builder (doc-30 §6's embedder rule) — and an app that asks
+/// for `commands` without the impl is the compiler's own error, worded
+/// here.
+#[diagnostic::on_unimplemented(
+    message = "`#[app(..., commands)]` needs a `#[commands] impl` block declaring commands for `{Self}`",
+    label = "no `#[commands] impl` for this type"
+)]
+pub trait Commands {
+    /// The commands this type declares, appended to the builder.
+    fn commands(builder: Builder) -> Builder;
+}
+
 /// An assembled application: the IR document the pipeline runs, the bodies
 /// its crossings reach, and the version `--version` prints (which the IR
 /// does not carry — declarations, not runs; doc-19 §9.8).
