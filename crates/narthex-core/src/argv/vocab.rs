@@ -49,6 +49,21 @@ const NEAR: [&str; 12] = [
     "--set",
 ];
 
+/// `invoice_id` -> `Invoice id`: the last resort for a prompt label
+/// (Python's `humanize` — first letter up, the rest down, underscores and
+/// dashes as spaces).
+pub fn humanize(name: &str) -> String {
+    let words = name.replace('_', " ").replace('-', " ");
+    let mut characters = words.chars();
+    match characters.next() {
+        None => String::new(),
+        Some(first) => {
+            let rest: String = characters.as_str().to_lowercase();
+            first.to_uppercase().to_string() + &rest
+        }
+    }
+}
+
 /// True for a flag of the framework itself, name or alias: a switch, the
 /// version word, or a root flag that takes a value.
 pub fn is_global_name(name: &str) -> bool {

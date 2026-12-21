@@ -13,6 +13,10 @@ pub mod argv;
 
 pub mod failures;
 pub mod help;
+/// The Host SPI: `call`, `provide` and `ask` — the three crossings a run makes (task-34).
+pub mod host;
+/// The pipeline: policy, DI, middleware and the pluggable executor, core-owned (task-34).
+pub mod pipeline;
 /// Rendering: a value as the bytes an app asked for, with the canonical formatters of decision-10 (task-33).
 pub mod render;
 
