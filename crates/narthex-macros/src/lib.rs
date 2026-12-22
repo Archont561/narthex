@@ -194,7 +194,10 @@ pub fn app(attribute: TokenStream, item: TokenStream) -> TokenStream {
 /// summary and description, its marked parameters as inputs, and its
 /// body filed under `module_path!():name` the way the builder files
 /// every handler.
-fn declare_command(function: &ItemFn, attribute: &Attribute) -> Result<TokenStream, Error> {
+fn declare_command(
+    function: &ItemFn,
+    attribute: &Attribute,
+) -> Result<proc_macro2::TokenStream, Error> {
     let signature = &function.sig;
 
     let mut returns: Option<LitStr> = None;
@@ -400,7 +403,7 @@ struct ParamSpec {
     name: LitStr,
     ty: Type,
     kind: Kind,
-    ty_expr: TokenStream,
+    ty_expr: proc_macro2::TokenStream,
     flag: Option<LitStr>,
     default: Option<Expr>,
     help: Option<LitStr>,
@@ -450,7 +453,7 @@ impl ParamSpec {
             name,
             ty: (*parameter.ty).clone(),
             kind,
-            ty_expr: TokenStream::new(),
+            ty_expr: proc_macro2::TokenStream::new(),
             flag: None,
             default: None,
             help: None,
@@ -512,7 +515,7 @@ impl ParamSpec {
     }
 
     /// The `Param::option` / `Param::argument` call this parameter is.
-    fn expression(&self) -> TokenStream {
+    fn expression(&self) -> proc_macro2::TokenStream {
         let name = &self.name;
         let mut expression = match self.kind {
             Kind::Option => quote!(::narthex::Param::option(#name)),
@@ -554,7 +557,7 @@ impl ParamSpec {
 /// The IR spelling of a parameter's type: the built-ins by name, an
 /// `Option` / `Vec` around one, and a custom type through its `Schema`
 /// (AC#4).
-fn ir_type(ty: &Type) -> Result<TokenStream, Error> {
+fn ir_type(ty: &Type) -> Result<proc_macro2::TokenStream, Error> {
     match ty {
         Type::Path(path) if path.qself.is_none() => {
             let Some(segment) = path.path.segments.last() else {
@@ -631,7 +634,7 @@ pub fn commands(_attribute: TokenStream, item: TokenStream) -> TokenStream {
     }
     let self_ty = (*implementation.self_ty).clone();
 
-    let mut declarations: Vec<TokenStream> = Vec::new();
+    let mut declarations: Vec<proc_macro2::TokenStream> = Vec::new();
     let mut items = std::mem::take(&mut implementation.items);
     for item in &mut items {
         let ImplItem::Fn(function) = item else {
