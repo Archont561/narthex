@@ -59,7 +59,7 @@ fn take_attr(attributes: &mut Vec<Attribute>, name: &str) -> Option<Attribute> {
             .path()
             .segments
             .last()
-            .is_some_and(|segment| segment.ident.to_string() == name)
+            .is_some_and(|segment| segment.ident == name)
     })?;
     Some(attributes.remove(position))
 }
