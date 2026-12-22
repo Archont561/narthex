@@ -195,7 +195,7 @@ pub fn app(attribute: TokenStream, item: TokenStream) -> TokenStream {
 /// body filed under `module_path!():name` the way the builder files
 /// every handler.
 fn declare_command(
-    function: &ItemFn,
+    function: &syn::ImplItemFn,
     attribute: &Attribute,
 ) -> Result<proc_macro2::TokenStream, Error> {
     let signature = &function.sig;
@@ -680,7 +680,7 @@ pub fn commands(_attribute: TokenStream, item: TokenStream) -> TokenStream {
 
 /// The parameter marks, taken out of a re-emitted function: the
 /// compiler must never see them, only the macro that read them.
-fn strip_marks(function: &mut ItemFn) {
+fn strip_marks(function: &mut syn::ImplItemFn) {
     for input in &mut function.sig.inputs {
         if let FnArg::Typed(parameter) = input {
             let _ = take_attr(&mut parameter.attrs, "option");
@@ -695,7 +695,7 @@ fn strip_marks(function: &mut ItemFn) {
 
 /// The first parameter mark on a function that has no `#[command]`:
 /// the span the "needs #[command]" error points at.
-fn first_marked_parameter(function: &ItemFn) -> Option<Span> {
+fn first_marked_parameter(function: &syn::ImplItemFn) -> Option<Span> {
     for input in &function.sig.inputs {
         let FnArg::Typed(parameter) = input else {
             continue;
