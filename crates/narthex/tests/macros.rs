@@ -68,11 +68,11 @@ struct Filter {
 #[app(name = "demo", version = "0.1.0", help = "A demo.", commands)]
 struct MacroDemo;
 
-/// List the things.
-///
-/// The long description: what the summary leaves out.
 #[commands]
 impl MacroDemo {
+    /// List the things.
+    ///
+    /// The long description: what the summary leaves out.
     #[command(returns = "str")]
     async fn show(
         &self,
