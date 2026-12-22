@@ -11,3 +11,5 @@ impl Demo {
         Ok(())
     }
 }
+
+fn main() {}

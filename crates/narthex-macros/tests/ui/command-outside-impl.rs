@@ -6,3 +6,5 @@ use narthex_macros::command;
 async fn show() -> Result<(), ()> {
     Ok(())
 }
+
+fn main() {}
