@@ -14,9 +14,7 @@ use std::collections::HashMap;
 use narthex::failures::Failure;
 use narthex::host::BufferSink;
 use narthex::serde_json::{Value, json, to_string};
-use narthex::{
-    App, Command, Line, Native, Param, Schema, app, argument, command, commands, option,
-};
+use narthex::{App, Command, Line, Native, Param, Schema, app, commands};
 use narthex::{Application, run_with};
 
 /// One line of failure detail straight to the Actions annotation
