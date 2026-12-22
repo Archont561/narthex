@@ -97,9 +97,20 @@ struct AppArguments {
     with_commands: bool,
 }
 
+/// The raw `#[app(...)]` argument list as `syn::parse` can read it:
+/// `Punctuated` parses itself through `parse_terminated`, so it needs
+/// a `Parse` wrapper to be a parser's output type.
+struct AppAttribute(Punctuated<Meta, Token![,]>);
+
+impl syn::parse::Parse for AppAttribute {
+    fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
+        Punctuated::<Meta, Token![,]>::parse_terminated(input).map(AppAttribute)
+    }
+}
+
 impl AppArguments {
     fn parse(attribute: TokenStream) -> Result<Self, Error> {
-        let arguments = syn::parse::<Punctuated<Meta, Token![,]>>(attribute)?;
+        let arguments = syn::parse::<AppAttribute>(attribute)?.0;
         let mut parsed = AppArguments {
             name: None,
             version: None,
