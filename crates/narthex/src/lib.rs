@@ -8,6 +8,90 @@
 //! answers with its [`std::process::ExitCode`]. The feature boundary is
 //! drawn where `run` is born (doc-30 §4): `default-features = false`
 //! carries the library surface (IR, builder, Host) with no runner in it.
+//!
+//! # The builder
+//!
+//! [`App::builder`] takes the app's name and answers a [`Builder`]: a
+//! [`Command`] per sub-command, a [`Param`] per input (`Param::argument`
+//! for a positional, `Param::option` for a flag), a [`Depend`] per
+//! dependency a [`Provider`] satisfies, and `.build()` for the [`App`] the
+//! run then works from. Nothing here is a macro: the builder is the
+//! surface, and the macros expand to it (doc-30 §6's embedder rule).
+//!
+//! ```
+//! use std::collections::HashMap;
+//!
+//! use narthex::failures::Failure;
+//! use narthex::host::BufferSink;
+//! use narthex::serde_json::{Value, json};
+//! use narthex::{App, Command, Line, Native, Param, run_with};
+//!
+//! let app = App::builder("greet")
+//!     .version("1.0.0")
+//!     .command(
+//!         Command::new("hello")
+//!             .summary("Say hello.")
+//!             .param(Param::argument("name").r#type("str"))
+//!             .handler(module_path!(), "hello", |_args| async {
+//!                 Ok::<Value, Failure>(json!({ "greeting": "hello" }))
+//!             }),
+//!     )
+//!     .build();
+//!
+//! let out = BufferSink::new();
+//! let err = BufferSink::new();
+//! let host = Native::new(&app, &out, &err);
+//! let argv = vec!["hello".to_string(), "Ada".to_string()];
+//! let env = HashMap::new();
+//! let report = run_with(&host, &Line { argv: &argv, env: &env });
+//!
+//! assert_eq!(report.exit_code, 0, "{}", err.text());
+//! assert_eq!(report.records, vec![json!({ "greeting": "hello" })]);
+//! ```
+//!
+//! # The macros
+//!
+//! Behind the `macros` feature, `#[app]` + `#[commands]` + `#[command]`
+//! read the same declarations off a function's signature: `#[argument]`
+//! and `#[option]` mark the inputs, the doc comment becomes the summary
+//! (its first line) and the description (the rest), and the [`Schema`]
+//! derive gives a custom parameter type its name in the IR. An expansion
+//! is builder calls, which is why the two spellings of one app serialise
+//! to the same bytes — the crate's own tests assert exactly that.
+//!
+//! ```
+//! use narthex::failures::Failure;
+//! use narthex::serde_json::{Value, json};
+//! use narthex::{Application, app, commands};
+//!
+//! #[app(name = "demo", version = "0.1.0", help = "A demo.", commands)]
+//! struct Demo;
+//!
+//! #[commands]
+//! impl Demo {
+//!     /// Say hello.
+//!     #[command]
+//!     async fn hello(&self, #[argument] name: String) -> Result<Value, Failure> {
+//!         Ok(json!({ "greeting": name }))
+//!     }
+//! }
+//!
+//! let document = <Demo as Application>::app().document().to_value();
+//! assert_eq!(document["commands"][0]["name"], "hello");
+//! assert_eq!(document["commands"][0]["params"][0]["name"], "name");
+//! ```
+//!
+//! # The Host trait
+//!
+//! The core owns the pipeline; the host owns the bodies. Every piece of
+//! work a run hands out crosses the [`host::Host`] trait — [`host::Host::call`] for a
+//! handler or a hook, [`host::Host::provide`] for a provider, [`host::Host::ask`] for
+//! a prompt — and nothing else reaches out of the engine. [`Native`] is
+//! the host this crate runs with: the bodies an [`App`] registered,
+//! behind those three crossings, over the streams a caller gives it, and
+//! [`run_with`] is the seam that drives one line through it. `narthex-py`
+//! implements the same trait over Python callables, which is how the two
+//! authoring languages run one engine.
 
 // A `Failure` travels by value through every Result a body answers with
 // — the same reason narthex-core allows it crate-wide.
