@@ -1,0 +1,41 @@
+[project]
+name = "invoice-rs"
+description = "The invoices app in Rust: the same ledger, written with the Rust authoring API"
+kind = "application"
+languages = ["rust"]
+tags = ["examples", "invoices"]
+sources = ["src/**/*", "tests/**/*", "Cargo.toml", "README.md"]
+dependencies = ["narthex"]
+
+# The Rust half of the worked example (task-38) is a member of the repository's
+# Cargo workspace, so the gate's `cargo test --workspace` already runs these
+# tests; this task is the one a reader runs from here, and the one the examples
+# project's `test` reaches through `invoice-rs:test`.
+[tasks.test]
+command = "cargo test --locked -p invoice-rs"
+inputs = [
+  "src/**/*",
+  "tests/**/*",
+  "Cargo.toml",
+  "../../Cargo.lock",
+  "../../crates/narthex/src/**/*",
+  "../../crates/narthex/Cargo.toml",
+]
+cache = false
+tags = ["test", "rust", "examples", "invoices"]
+
+[tasks.test.pixi]
+environment = "py"
+locked = true
+
+# The binary itself. Everything after `crossgrain run run --` is the app's own
+# command line, the same one the README shows.
+[tasks.run]
+command = "cargo run --quiet --locked -p invoice-rs --"
+inputs = ["src/**/*", "Cargo.toml", "../../Cargo.lock"]
+cache = false
+tags = ["run", "rust", "examples", "invoices"]
+
+[tasks.run.pixi]
+environment = "py"
+locked = true

@@ -4,33 +4,19 @@ description = "Runnable Narthex example applications"
 kind = "application"
 languages = ["python", "rust"]
 tags = ["examples"]
-sources = ["invoice-py/**/*", "invoice-rs/**/*", "wrapper/**/*"]
+sources = ["wrapper/**/*", "conformance/**/*"]
 dependencies = ["narthex"]
 
-# Each example has its own test root and local conftest. Keep their tasks separate
-# for direct invocation, then expose one task for repository-wide orchestration.
+# Each example carries its own crossgrain.toml, so the two invoice apps answer to
+# `crossgrain run test` in their own directories; this project keeps one task that
+# reaches all of them for repository-wide orchestration.
 [tasks.test]
 command = "python -c \"print('Example application tests complete')\""
-depends = ["invoice-py-test", "wrapper-test", "conformance-run"]
+depends = ["invoice-py:test", "invoice-rs:test", "wrapper-test", "conformance-run"]
 cache = false
 tags = ["test", "python", "examples"]
 
 [tasks.test.pixi]
-environment = "py"
-locked = true
-
-[tasks.invoice-py-test]
-command = "python -m pytest invoice-py"
-inputs = [
-  "invoice-py/**/*",
-  "../packages/narthex/src/**/*",
-  "../packages/narthex/pyproject.toml",
-  "../pyproject.toml",
-]
-cache = false
-tags = ["test", "python", "examples", "invoices"]
-
-[tasks.invoice-py-test.pixi]
 environment = "py"
 locked = true
 

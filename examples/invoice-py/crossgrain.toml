@@ -1,0 +1,41 @@
+[project]
+name = "invoice-py"
+description = "The invoices app in Python: the reference half of the worked example"
+kind = "application"
+languages = ["python"]
+tags = ["examples", "invoices"]
+sources = ["invoice/**/*", "tests/**/*", "conftest.py", "pyproject.toml", "README.md"]
+dependencies = ["narthex"]
+
+# The reference app (task-38): nine commands, a renderer, a template, hooks, a
+# secret, a plan. Its tests run in process, against the app the README imports,
+# so this task is the one a reader runs after changing anything here.
+[tasks.test]
+command = "python -m pytest"
+inputs = [
+  "invoice/**/*",
+  "tests/**/*",
+  "conftest.py",
+  "pyproject.toml",
+  "../../packages/narthex/src/**/*",
+  "../../packages/narthex/pyproject.toml",
+  "../../pyproject.toml",
+]
+cache = false
+tags = ["test", "python", "examples", "invoices"]
+
+[tasks.test.pixi]
+environment = "py"
+locked = true
+
+# The app itself, run the way `python -m invoice` runs it; the ledger lands in
+# this directory unless INVOICE_FILE says otherwise.
+[tasks.run]
+command = "python -m invoice"
+inputs = ["invoice/**/*", "pyproject.toml"]
+cache = false
+tags = ["run", "python", "examples", "invoices"]
+
+[tasks.run.pixi]
+environment = "py"
+locked = true
