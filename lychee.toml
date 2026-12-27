@@ -14,7 +14,15 @@ fallback_extensions = ["md"]
 # so `blob/main/backlog/...` cannot answer until that merge -- and pinning the link
 # to a branch or a commit would trade this temporary 404 for a link that dies or
 # drifts later. Skip that one pattern; every other URL stays checked.
-exclude = ['^https://github\.com/Archont561/narthex/blob/main/backlog/']
+#
+# The napi-rs WebAssembly page answers a 301 pointing at itself, and the check
+# stops after ten redirects: the destination exists, the site's redirect rule
+# does not terminate. Excluded until upstream answers -- the claim in doc-8 is
+# not what is broken, the link to it is.
+exclude = [
+  '^https://github\.com/Archont561/narthex/blob/main/backlog/',
+  '^https://napi\.rs/docs/concepts/webassembly$',
+]
 
 # The static export writes host-root URLs that cannot be resolved from a local file,
 # and installed package READMEs are not repository docs. Keep the check on source.
