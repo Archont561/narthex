@@ -120,9 +120,8 @@ fn write(path: &Path, invoices: &[Invoice]) -> Result<(), Failure> {
     let records: Vec<Value> = invoices.iter().map(Invoice::record).collect();
     let text = to_string_pretty(&records)
         .map_err(|error| Failure::internal(format!("cannot write the ledger: {error}")))?;
-    fs::write(path, format!("{text}\n")).map_err(|error| {
-        Failure::internal(format!("cannot write {}: {error}", path.display()))
-    })
+    fs::write(path, format!("{text}\n"))
+        .map_err(|error| Failure::internal(format!("cannot write {}: {error}", path.display())))
 }
 
 /// One invoice, or a `NotFound` that names it — exit 4, as in the other app.
