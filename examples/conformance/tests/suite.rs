@@ -59,7 +59,8 @@ fn a_recorded_answer_that_changes_is_caught() {
         Value::from("the suite says something else\n"),
     );
 
-    let verdicts = run(&to_string(&suite).expect("the suite serialises")).expect("the suite parses");
+    let text = to_string(&suite).expect("the suite serialises");
+    let verdicts = run(&text).expect("the suite parses");
     let changed = verdicts
         .iter()
         .find(|verdict| verdict.name == name)

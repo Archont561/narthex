@@ -25,7 +25,10 @@ pub const DEFAULT_FILE: &str = "invoices.json";
 /// The ledger this run reads and writes: the environment's file, or the
 /// default in the working directory.
 pub fn ledger() -> PathBuf {
-    PathBuf::from(std::env::var("INVOICE_FILE").unwrap_or_else(|_| DEFAULT_FILE.to_string()))
+    let named = std::env::var("INVOICE_FILE");
+    named
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| PathBuf::from(DEFAULT_FILE))
 }
 
 /// One invoice, as this app stores it.
@@ -55,19 +58,18 @@ impl Invoice {
 
     fn read(value: &Value) -> Result<Invoice, Failure> {
         let number = |key: &str| {
-            value
-                .get(key)
-                .cloned()
-                .ok_or_else(|| Failure::internal(format!("the ledger's invoice has no {key}")))
+            let missing = || Failure::internal(format!("the ledger's invoice has no {key}"));
+            value.get(key).cloned().ok_or_else(missing)
         };
+        let id = number("id")?.as_i64().unwrap_or_default();
+        let customer = number("customer")?;
+        let amount = number("amount")?.as_f64().unwrap_or_default();
+        let state = number("state")?;
         Ok(Invoice {
-            id: number("id")?.as_i64().unwrap_or_default(),
-            customer: number("customer")?
-                .as_str()
-                .unwrap_or_default()
-                .to_string(),
-            amount: number("amount")?.as_f64().unwrap_or_default(),
-            state: number("state")?.as_str().unwrap_or_default().to_string(),
+            id,
+            customer: customer.as_str().unwrap_or_default().to_string(),
+            amount,
+            state: state.as_str().unwrap_or_default().to_string(),
         })
     }
 }
@@ -137,7 +139,8 @@ pub fn get(path: &Path, number: i64) -> Result<Invoice, Failure> {
 /// A new invoice in `draft`: the number is one past the highest.
 pub fn add(path: &Path, customer: &str, amount: f64) -> Result<Invoice, Failure> {
     let mut invoices = all(path, None)?;
-    let id = invoices.iter().map(|invoice| invoice.id).max().unwrap_or(0) + 1;
+    let numbers = invoices.iter().map(|invoice| invoice.id);
+    let id = numbers.max().unwrap_or(0) + 1;
     let invoice = Invoice {
         id,
         customer: customer.to_string(),
@@ -151,7 +154,8 @@ pub fn add(path: &Path, customer: &str, amount: f64) -> Result<Invoice, Failure>
 
 /// How far along `STATES` a state is.
 pub fn depth(state: &str) -> usize {
-    STATES.iter().position(|known| *known == state).unwrap_or(0)
+    let found = STATES.iter().position(|known| *known == state);
+    found.unwrap_or(0)
 }
 
 /// Move one invoice to `state`; a move backwards, or one it is already in,

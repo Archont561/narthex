@@ -55,12 +55,10 @@ pub fn app() -> App {
         .after(MODULE, "summarise", |args: Map<String, Value>| async move {
             // The Python twin's after hook: a command that wrote nothing says
             // so, so that a silent success is never a mystery.
-            let outcome = args.get("outcome").cloned().unwrap_or(Value::Null);
-            let failed = outcome
-                .get("exit_code")
-                .and_then(Value::as_i64)
-                .unwrap_or(0)
-                != 0;
+            let outcome = args.get("outcome").cloned();
+            let outcome = outcome.unwrap_or(Value::Null);
+            let code = outcome.get("exit_code").and_then(Value::as_i64);
+            let failed = code.unwrap_or(0) != 0;
             let empty = outcome
                 .get("records")
                 .and_then(Value::as_array)
@@ -88,8 +86,10 @@ pub fn app() -> App {
 /// can carry — the Python twin's `Store` object is one call away from it.
 fn store_provider() -> Provider {
     Provider::new(|_: Map<String, Value>| async {
+        let path = store::ledger();
+        let ledger = path.display().to_string();
         Ok(Provided {
-            value: json!(store::ledger().display().to_string()),
+            value: json!(ledger),
             disposer: None,
         })
     })
@@ -119,12 +119,14 @@ fn text(args: &Map<String, Value>, key: &str) -> String {
 
 /// One input, as the number it was declared to be.
 fn amount(args: &Map<String, Value>, key: &str) -> f64 {
-    args.get(key).and_then(Value::as_f64).unwrap_or_default()
+    let value = args.get(key).and_then(Value::as_f64);
+    value.unwrap_or_default()
 }
 
 /// One argument, as the invoice number it was declared to be.
 fn invoice_number(args: &Map<String, Value>, key: &str) -> i64 {
-    args.get(key).and_then(Value::as_i64).unwrap_or_default()
+    let value = args.get(key).and_then(Value::as_i64);
+    value.unwrap_or_default()
 }
 
 /// `new`: add an invoice, `open` unless `--as-draft`.
@@ -151,10 +153,8 @@ fn new_command() -> Command {
             let path = ledger(&args);
             let customer = text(&args, "customer");
             let total = amount(&args, "amount");
-            let draft = args
-                .get("as_draft")
-                .and_then(Value::as_bool)
-                .unwrap_or(false);
+            let draft = args.get("as_draft").and_then(Value::as_bool);
+            let draft = draft.unwrap_or(false);
             let invoice = store::add(&path, &customer, total)?;
             let invoice = if draft {
                 invoice
@@ -179,7 +179,8 @@ fn list_command() -> Command {
         .depend(store_depend())
         .handler(MODULE, "list", |args: Map<String, Value>| async move {
             let path = ledger(&args);
-            let state = args.get("state").and_then(Value::as_str).map(str::to_string);
+            let state = args.get("state").and_then(Value::as_str);
+            let state = state.map(str::to_string);
             let invoices = store::all(&path, state.as_deref())?;
             let records: Vec<Value> = invoices.iter().map(Invoice::record).collect();
             Ok(json!(records))
