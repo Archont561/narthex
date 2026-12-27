@@ -1,0 +1,89 @@
+{
+  "schema-version": 1,
+  "artifacts": [
+    {
+      "registry": "conda",
+      "name": "_openmp_mutex",
+      "version": "4.5",
+      "sha256": "1dd3fffd892081df9726d7eb7e0dea6198962ba775bd88842135a4ddb4deb3c9",
+      "filename": "_openmp_mutex-4.5-20_gnu.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "_python_abi3_support",
+      "version": "1.0",
+      "sha256": "2a7204314663eeda5dec482a956f0e2eaf289bd5b9953eaaaad0e81aa64638f2",
+      "filename": "_python_abi3_support-1.0-hd8ed1ab_3.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "annotated-doc",
+      "version": "0.0.7",
+      "sha256": "65a864053fd0af87af651bef89d9be310642917d348a51cedb059021e7e60cbd",
+      "filename": "annotated-doc-0.0.7-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/annotated-doc-0.0.7-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "sha256": "b8fcb994134d3918d1c64a9d62f4168ff85d5bfb89e698102fe4ed679fe0df24",
+      "filename": "annotated-types-0.8.0-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "anyio",
+      "version": "4.16.0",
+      "sha256": "7a5d6533f3b9a59a19a7492865ff4492c1c170396c0c04b2f9c5820f603610d9",
+      "filename": "anyio-4.16.0-pyh5ded981_1.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/anyio-4.16.0-pyh5ded981_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "ast-serialize",
+      "version": "0.13.1",
+      "sha256": "4ad7663308296e177d07ff2c3441e70541c71054fd950677a610cd199d5f7721",
+      "filename": "ast-serialize-0.13.1-py311hf77984d_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/ast-serialize-0.13.1-py311hf77984d_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    }
+  ]
+}
