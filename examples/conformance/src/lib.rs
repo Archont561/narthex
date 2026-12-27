@@ -59,8 +59,7 @@ impl Verdict {
 
 /// Run every case the suite carries, in the order it carries them.
 pub fn run(text: &str) -> Result<Vec<Verdict>, String> {
-    let suite: Value =
-        from_str(text).map_err(|error| format!("the suite is not JSON: {error}"))?;
+    let suite: Value = from_str(text).map_err(|error| format!("the suite is not JSON: {error}"))?;
     let cases = suite
         .get("cases")
         .and_then(Value::as_array)
@@ -94,12 +93,7 @@ fn run_case(case: &Value) -> Result<Verdict, String> {
         .and_then(Value::as_object)
         .map(|env| {
             env.iter()
-                .map(|(key, value)| {
-                    (
-                        key.clone(),
-                        value.as_str().unwrap_or_default().to_string(),
-                    )
-                })
+                .map(|(key, value)| (key.clone(), value.as_str().unwrap_or_default().to_string()))
                 .collect()
         })
         .unwrap_or_default();
@@ -162,10 +156,7 @@ fn run_case(case: &Value) -> Result<Verdict, String> {
             env: &env,
         },
     );
-    let crossed = trace
-        .lock()
-        .map(|lines| lines.clone())
-        .unwrap_or_default();
+    let crossed = trace.lock().map(|lines| lines.clone()).unwrap_or_default();
     let got = json!({
         "exit_code": report.exit_code,
         "records": report.records,
