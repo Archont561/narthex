@@ -127,3 +127,23 @@ def test_a_dry_run_says_what_it_would_do_and_writes_nothing(a_ledger: Path) -> N
     assert "dry run" in result.err
     assert "would add an invoice for Ada (1200.00), open" in result.out
     assert not a_ledger.exists()
+
+
+def test_the_ledger_is_written_the_way_the_other_app_writes_it(a_ledger: Path) -> None:
+    """One file, two apps: `examples/invoice-rs` asserts these exact bytes too.
+
+    The differential run compares the ledgers as one of its four channels, so
+    the format is a contract between the two examples and not an accident of
+    whichever one wrote last.
+    """
+    run(app, "--json", "new", "Ada", "1200")
+    assert a_ledger.read_text(encoding="utf-8") == (
+        '[\n  {\n    "id": 1,\n    "customer": "Ada",\n    "amount": 1200.0,\n    "state": "open"\n  }\n]\n'
+    )
+
+
+def test_report_on_a_pipe_is_the_tsv_the_other_app_writes() -> None:
+    """The framework's own layout, byte for byte -- the channel the harness compares."""
+    run(app, "new", "Ada", "1200")
+    run(app, "new", "Grace", "300.5", "--as-draft")
+    assert run(app, "report", tty=False).out == "customer\tcount\tamount\nAda\t1\t1200.0\nGrace\t1\t300.5\n"

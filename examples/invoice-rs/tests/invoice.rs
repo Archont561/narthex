@@ -124,3 +124,34 @@ fn a_missing_token_is_a_usage_error_and_the_run_exits_2() {
     assert_eq!(asked.status.code(), Some(2));
     assert!(err(&asked).contains("missing --token"), "{}", err(&asked));
 }
+
+#[test]
+fn an_empty_ledger_counts_nothing_as_an_integer() {
+    // Python's `sum([])` is the integer 0 and prints `0`, not `0.0`; the record
+    // is the framework's to write, so the two apps have to agree on the spelling.
+    let dir = scratch("empty-total");
+    let total = invoice(&dir, &["total"]);
+    assert!(total.status.success(), "{}", err(&total));
+    assert_eq!(
+        out(&total),
+        "invoices\t0\ntotal_draft\t0\ntotal_open\t0\ntotal_paid\t0\n"
+    );
+    let json = invoice(&dir, &["--json", "total"]);
+    assert_eq!(
+        out(&json),
+        "{\"invoices\":0,\"total_draft\":0,\"total_open\":0,\"total_paid\":0}\n"
+    );
+}
+
+#[test]
+fn the_ledger_is_the_file_the_other_app_writes() {
+    // `examples/invoice-py` asserts these same bytes; the harness compares the
+    // two ledgers as one of its channels.
+    let dir = scratch("ledger-shape");
+    assert!(invoice(&dir, &["--json", "new", "Ada", "1200"]).status.success());
+    let text = std::fs::read_to_string(dir.join("invoices.json")).expect("the ledger is written");
+    assert_eq!(
+        text,
+        "[\n  {\n    \"id\": 1,\n    \"customer\": \"Ada\",\n    \"amount\": 1200.0,\n    \"state\": \"open\"\n  }\n]\n"
+    );
+}

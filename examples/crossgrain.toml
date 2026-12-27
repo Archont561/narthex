@@ -11,7 +11,7 @@ dependencies = ["narthex"]
 # for direct invocation, then expose one task for repository-wide orchestration.
 [tasks.test]
 command = "python -c \"print('Example application tests complete')\""
-depends = ["invoice-py-test", "wrapper-test"]
+depends = ["invoice-py-test", "wrapper-test", "conformance-run"]
 cache = false
 tags = ["test", "python", "examples"]
 
@@ -54,3 +54,18 @@ locked = true
 # tests and `cargo clippy --workspace --all-targets` lints it. What compares
 # it against the Python app is the repository-level differential run:
 # `crossgrain run invoices-parity`, over conformance/invoices/script.json.
+#
+# The conformance runner is a member for the same reason, and `cargo test`
+# runs its own tests; the task below runs the binary itself, because the
+# point of that example is the command a reader types, not the assertion a
+# test makes.
+[tasks.conformance-run]
+command = "cargo run --quiet --locked -p conformance"
+inputs = [
+  "conformance/**/*",
+  "../crates/narthex/tests/support/**/*",
+  "../crates/narthex-core/tests/fixtures/**/*",
+  "../Cargo.lock",
+]
+cache = false
+tags = ["test", "rust", "examples", "conformance"]
