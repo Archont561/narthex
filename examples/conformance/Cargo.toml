@@ -1,0 +1,24 @@
+# The conformance runner, as an example (task-38): the suite is a file, and
+# running it is a program -- the third member of the `examples/` family, after
+# `invoice-py` and `invoice-rs`.
+#
+# It is a member of the Cargo workspace, not a second one: its lock, its lints
+# and its tests are the reviewed ones. Never published: an example is
+# documentation.
+[package]
+name = "conformance"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "conformance"
+path = "src/main.rs"
+
+[dependencies]
+# The public facade and nothing else from the workspace -- the run, the host,
+# the JSON the suite is written in.
+narthex = { workspace = true }

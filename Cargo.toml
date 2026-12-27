@@ -4,7 +4,7 @@
 [workspace]
 # The worked example is a member, not a second workspace: its lock, its
 # lints and its tests are the reviewed ones (task-38).
-members = ["crates/*", "examples/invoice-rs"]
+members = ["crates/*", "examples/conformance", "examples/invoice-rs"]
 resolver = "3"
 
 [workspace.package]
