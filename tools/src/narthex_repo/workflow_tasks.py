@@ -26,6 +26,9 @@ PUBLISHED_CRATES = ("narthex-core", "narthex-macros", "narthex")
 #: not fail on its own earlier success.
 CRATES_IO = "https://crates.io"
 
+#: crates.io asks every client to identify itself.
+USER_AGENT = "narthex-release (https://github.com/Archont561/narthex)"
+
 #: How long the index may lag behind a publish. Each attempt is a fresh
 #: `cargo publish`; the pause is index replication, which no retry can hurry.
 PUBLISH_ATTEMPTS = 6
@@ -169,10 +172,8 @@ def _workspace_version() -> str:
 
 def _crates_io_status(path: str) -> int:
     """GET one crates.io path and answer its status code (the URL is a constant here)."""
-    request = urllib.request.Request(  # noqa: S310 -- a fixed https host, never a caller's string
-        f"{CRATES_IO}{path}",
-        headers={"User-Agent": "narthex-release (https://github.com/Archont561/narthex)"},
-    )
+    url = f"{CRATES_IO}{path}"  # a fixed https host, never a caller's string
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310
     try:
         with urllib.request.urlopen(request, timeout=20) as answer:  # noqa: S310
             return int(answer.status)
