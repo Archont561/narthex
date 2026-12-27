@@ -28,6 +28,7 @@ use narthex_core::host::{
 };
 use narthex_core::ir;
 use narthex_core::pipeline::{self, Config, Executor, Report, ThreadExecutor};
+use narthex_core::render::Layout;
 use serde_json::Value;
 
 /// The trace both sides compare: what the crossed functions logged, in order.
@@ -458,7 +459,7 @@ fn every_pipeline_case_matches_the_reference() {
                 version,
                 // These fixtures were recorded on the reference's
                 // `PlainOutput` (task-74): the layout is part of the case.
-                layout: narthex_core::render::Layout::Plain,
+                layout: Layout::Plain,
             },
             &host,
         ));
