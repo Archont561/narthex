@@ -96,12 +96,16 @@ pub fn app() -> App {
         // The Python twin's `announce`: what every command of this app says
         // before it runs, in a dry run only. `plan.dry_run()` is its
         // `ctx.dry`.
-        .before_plan(MODULE, "announce", |plan: Plan, _args: Map<String, Value>| async move {
-            if plan.dry_run() {
-                eprintln!("(dry run: nothing will be written)");
-            }
-            Ok(Value::Null)
-        })
+        .before_plan(
+            MODULE,
+            "announce",
+            |plan: Plan, _args: Map<String, Value>| async move {
+                if plan.dry_run() {
+                    eprintln!("(dry run: nothing will be written)");
+                }
+                Ok(Value::Null)
+            },
+        )
         .after(MODULE, "summarise", |args: Map<String, Value>| async move {
             // The Python twin's after hook: a command that wrote nothing says
             // so, so that a silent success is never a mystery.
@@ -219,27 +223,32 @@ fn new_command() -> Command {
                 .help("Leave it in draft instead of opening it."),
         )
         .depend(store_depend())
-        .handler_plan(MODULE, "new", |plan: Plan, args: Map<String, Value>| async move {
-            let path = ledger(&args);
-            let customer = text(&args, "customer");
-            let total = amount(&args, "amount");
-            let draft = args.get("as_draft").and_then(Value::as_bool);
-            let draft = draft.unwrap_or(false);
-            let state = if draft { "draft" } else { "open" };
-            let step = format!("add an invoice for {customer} ({total:.2}), {state}");
-            // One step for the whole action, which is also the truth: an
-            // invoice is written once, in the state it was asked for.
-            let write = || -> Result<Invoice, Failure> {
-                let invoice = store::add(&path, &customer, total)?;
-                if draft {
-                    return Ok(invoice);
-                }
-                store::move_to(&path, invoice.id, "open")
-            };
-            // `None` in a dry run: the step was recorded, nothing was written.
-            let added = plan.step(step, write).transpose()?;
-            Ok(record(added))
-        })
+        .handler_plan(
+            MODULE,
+            "new",
+            |plan: Plan, args: Map<String, Value>| async move {
+                let path = ledger(&args);
+                let customer = text(&args, "customer");
+                let total = amount(&args, "amount");
+                let draft = args.get("as_draft").and_then(Value::as_bool);
+                let draft = draft.unwrap_or(false);
+                let state = if draft { "draft" } else { "open" };
+                let step = format!("add an invoice for {customer} ({total:.2}), {state}");
+                // One step for the whole action, which is also the truth: an
+                // invoice is written once, in the state it was asked for.
+                let write = || -> Result<Invoice, Failure> {
+                    let invoice = store::add(&path, &customer, total)?;
+                    if draft {
+                        return Ok(invoice);
+                    }
+                    store::move_to(&path, invoice.id, "open")
+                };
+                // `None` in a dry run: the step was recorded, nothing was
+                // written.
+                let added = plan.step(step, write).transpose()?;
+                Ok(record(added))
+            },
+        )
 }
 
 /// `list`: every invoice, or every invoice of one state.
@@ -285,14 +294,18 @@ fn send_command() -> Command {
         .returns("Invoice | None", &["invoice.Invoice"])
         .param(Param::argument("number").r#type("int"))
         .depend(store_depend())
-        .handler_plan(MODULE, "send", |plan: Plan, args: Map<String, Value>| async move {
-            let path = ledger(&args);
-            let number = invoice_number(&args, "number");
-            let step = format!("send invoice {number}");
-            let write = || store::move_to(&path, number, "open");
-            let sent = plan.step(step, write).transpose()?;
-            Ok(record(sent))
-        })
+        .handler_plan(
+            MODULE,
+            "send",
+            |plan: Plan, args: Map<String, Value>| async move {
+                let path = ledger(&args);
+                let number = invoice_number(&args, "number");
+                let step = format!("send invoice {number}");
+                let write = || store::move_to(&path, number, "open");
+                let sent = plan.step(step, write).transpose()?;
+                Ok(record(sent))
+            },
+        )
 }
 
 /// `pay`: open to paid.
@@ -302,14 +315,18 @@ fn pay_command() -> Command {
         .returns("Invoice | None", &["invoice.Invoice"])
         .param(Param::argument("number").r#type("int"))
         .depend(store_depend())
-        .handler_plan(MODULE, "pay", |plan: Plan, args: Map<String, Value>| async move {
-            let path = ledger(&args);
-            let number = invoice_number(&args, "number");
-            let step = format!("mark invoice {number} paid");
-            let write = || store::move_to(&path, number, "paid");
-            let settled = plan.step(step, write).transpose()?;
-            Ok(record(settled))
-        })
+        .handler_plan(
+            MODULE,
+            "pay",
+            |plan: Plan, args: Map<String, Value>| async move {
+                let path = ledger(&args);
+                let number = invoice_number(&args, "number");
+                let step = format!("mark invoice {number} paid");
+                let write = || store::move_to(&path, number, "paid");
+                let settled = plan.step(step, write).transpose()?;
+                Ok(record(settled))
+            },
+        )
 }
 
 /// `total`: what the ledger adds up to, by state.
