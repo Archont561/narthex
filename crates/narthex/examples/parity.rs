@@ -15,6 +15,11 @@
 //! the four channels task-37's acceptance criteria name, read from the
 //! run itself instead of from the fixture's recorded copy.
 
+// A `Failure` travels by value through the host's answer closure, as it does
+// through every crossing the core and the reference suite carry -- the same
+// allow, for the same reason.
+#![allow(clippy::result_large_err)]
+
 // Every declaration in `tests/support` is reached by at least one case or
 // by the suite's assertions; this runner reaches a subset of them, and a
 // lint that called the rest unused would be asking for them deleted.
