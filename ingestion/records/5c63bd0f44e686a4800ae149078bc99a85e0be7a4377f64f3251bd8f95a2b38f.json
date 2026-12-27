@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "libev",
+  "version": "4.33",
+  "sha256": "e4418f68d01a6307c4431b585c71b584f40189877364e542ee87deb777f5e85b",
+  "filename": "libev-4.33-h280c20c_3.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/libev-4.33-h280c20c_3.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "mypy",
+  "version": "2.5.0",
+  "sha256": "26166d44d860a35a2f227987f6d4e0aa5c4c4be4f5f4e81316c54abe8134683d",
+  "filename": "mypy-2.5.0-py312h1b36aeb_0.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/mypy-2.5.0-py312h1b36aeb_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

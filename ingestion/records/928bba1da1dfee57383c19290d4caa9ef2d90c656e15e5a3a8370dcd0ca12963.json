@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "typescript",
+  "version": "7.0.2",
+  "sha256": "50fe0f3bac9d870af1cae6935773415e70dc34f67bbbaff50f33103e1c4f1ca0",
+  "filename": "typescript-7.0.2-hfc2019e_0.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/typescript-7.0.2-hfc2019e_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1919,6 +1919,228 @@
       "version": "2.4.0",
       "registry": "Pypi",
       "digest": "d1506a9032d6f94fb3b7adaf00cd63315e7c73e7c19a43bbb1f22634daf48c7d"
+    },
+    {
+      "name": "c-ares",
+      "version": "1.34.9",
+      "registry": "Conda",
+      "digest": "bd95dd25b80b5c4faf5349542377bf89b2794e23d0f7aa7f1c431e4f3b633f3c"
+    },
+    {
+      "name": "fastapi",
+      "version": "0.168.3",
+      "registry": "Conda",
+      "digest": "c2d805c0b756353bd700eac0008710ddd14434632ebcc242d3c1ff5036499ab9"
+    },
+    {
+      "name": "fastapi-core",
+      "version": "0.168.3",
+      "registry": "Conda",
+      "digest": "f99fd7f89347b56e94fe5ceb0e5aa9b4d3fc25365fa15fe9a51abdffc2e8b911"
+    },
+    {
+      "name": "filelock",
+      "version": "4.7.0",
+      "registry": "Conda",
+      "digest": "6b08d417306f0fccd766702cc6eb6e4ca9a28b44e113dbe03f491c392eb0086e"
+    },
+    {
+      "name": "gherkin-official",
+      "version": "43.1.2",
+      "registry": "Conda",
+      "digest": "4c58e7f5c2b7786c5a43f8e897a0ac484a0ce01524077a0797e3839854b0d091"
+    },
+    {
+      "name": "hypothesis",
+      "version": "6.177.1",
+      "registry": "Conda",
+      "digest": "8dff7df2b7e3971197956745f40291efce21e1e86515cceffd4bd52837f045ef"
+    },
+    {
+      "name": "libbrotlicommon",
+      "version": "1.2.1",
+      "registry": "Conda",
+      "digest": "c8e66e6987a9c604e4677cb044331039296b4824b0bab566d3ad0b6932eb613e"
+    },
+    {
+      "name": "libbrotlidec",
+      "version": "1.2.1",
+      "registry": "Conda",
+      "digest": "1c405e036e77b5ebdb5aec61cc3b36741fee0c96fe4d12509df255302d3d5c68"
+    },
+    {
+      "name": "libbrotlienc",
+      "version": "1.2.1",
+      "registry": "Conda",
+      "digest": "f4546e1adc9edd339edf19c602ea6e1fdad7b6e9317e891c3db69fdbdbf2c7d0"
+    },
+    {
+      "name": "libev",
+      "version": "4.33",
+      "registry": "Conda",
+      "digest": "e4418f68d01a6307c4431b585c71b584f40189877364e542ee87deb777f5e85b"
+    },
+    {
+      "name": "libnghttp2",
+      "version": "1.71.0",
+      "registry": "Conda",
+      "digest": "cbb356cce0fad6599de5aca00f1830c0a695e905c32ee6ae5c76af0df0eee152"
+    },
+    {
+      "name": "libxcrypt",
+      "version": "4.5.2",
+      "registry": "Conda",
+      "digest": "2f4cd67c89df1bb793a8c93a295426bffd105fe1381332dbf125b90a6ac2e107"
+    },
+    {
+      "name": "mypy",
+      "version": "2.5.0",
+      "registry": "Conda",
+      "digest": "26166d44d860a35a2f227987f6d4e0aa5c4c4be4f5f4e81316c54abe8134683d"
+    },
+    {
+      "name": "nodejs",
+      "version": "26.15.1",
+      "registry": "Conda",
+      "digest": "ce35ba7b9b2eb526444a79cc4736b3ab107d1a0c087b9ba02957b6f7c0829a30"
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.46.2",
+      "registry": "Conda",
+      "digest": "113e58d48aa8450b3ecc298ff44fef3c24e8e4e27f891cf71223aa01dd233b50"
+    },
+    {
+      "name": "opentelemetry-exporter-http-transport",
+      "version": "0.67b2",
+      "registry": "Conda",
+      "digest": "6af6affa87f75a96041d6c2e1d834ce2901a258445c05e4a65a59eabb1c30c43"
+    },
+    {
+      "name": "opentelemetry-exporter-otlp-common",
+      "version": "0.67b2",
+      "registry": "Conda",
+      "digest": "13f3d6b03dd3ce99bdc46bc0730f69c46f531598d8bf13c07b318fbd7be5ba16"
+    },
+    {
+      "name": "opentelemetry-exporter-otlp-proto-common",
+      "version": "1.46.2",
+      "registry": "Conda",
+      "digest": "3125fd2624a50a502966c2c4797c401ed85acaf47d1c9538f388f66d2374e0f6"
+    },
+    {
+      "name": "opentelemetry-exporter-otlp-proto-http",
+      "version": "1.46.2",
+      "registry": "Conda",
+      "digest": "72af57ffd2cc522f605420ce4eaa4af48207ef3b28df9edd94953e9bd474ed50"
+    },
+    {
+      "name": "opentelemetry-proto",
+      "version": "1.46.2",
+      "registry": "Conda",
+      "digest": "4e28fb7ff70f9761defc5f8d28426097d94537557ba771e12171319dd5b49ab6"
+    },
+    {
+      "name": "opentelemetry-sdk",
+      "version": "1.46.2",
+      "registry": "Conda",
+      "digest": "ea05580b5ec5d44f26237846d34bc10eec5091735048d92f63984de36c85eb22"
+    },
+    {
+      "name": "opentelemetry-semantic-conventions",
+      "version": "0.67b2",
+      "registry": "Conda",
+      "digest": "a8405914729ed4118ba9c2d76f33c6b4b9091cf1c9d539c1ebf695eeb8fddbb0"
+    },
+    {
+      "name": "platformdirs",
+      "version": "4.16.0",
+      "registry": "Conda",
+      "digest": "d878900739cac3dcd1a25ba0b73306fcc9c0db5d7961edbe8be4f3f6e56fac95"
+    },
+    {
+      "name": "protobuf",
+      "version": "7.37.0",
+      "registry": "Conda",
+      "digest": "972ad6d5f6766363addd09cafb8dd7a9ef8b4a7024262020e8cfe375ae906b57"
+    },
+    {
+      "name": "pyflakes",
+      "version": "4.1.0",
+      "registry": "Conda",
+      "digest": "cd893cc29580128b3c4e33bc4464c2e852370555a2e3b80e684479bf26b9422d"
+    },
+    {
+      "name": "pyproject-api",
+      "version": "1.14.2",
+      "registry": "Conda",
+      "digest": "07385d7532cb93fbc3651664c3a1465d24f2913870ad65c1eb67c6b3beb090e4"
+    },
+    {
+      "name": "python-discovery",
+      "version": "1.9.15",
+      "registry": "Conda",
+      "digest": "232ef5f9cc3c2ce74f543fb5f1b56ae2b1a252d07a294e9abe22ae9889a6aca3"
+    },
+    {
+      "name": "python-multipart",
+      "version": "0.0.37",
+      "registry": "Conda",
+      "digest": "7a5216d7c69c09927653f814824738bda7d68aa47a959a5dd3cd33fd2ad11018"
+    },
+    {
+      "name": "ruff",
+      "version": "0.17.8",
+      "registry": "Conda",
+      "digest": "048e56aa8de94713ed0c1453af5441816c665b2aeb973c04aac77b66e04e2eb8"
+    },
+    {
+      "name": "starlette",
+      "version": "1.11.2",
+      "registry": "Conda",
+      "digest": "afef505da98f2fd614f7b9a967c6f25a6c89b891735ea2dd67825a61709b3adc"
+    },
+    {
+      "name": "tox",
+      "version": "4.71.1",
+      "registry": "Conda",
+      "digest": "fd149d3c5a01032526dc4a1f6f2d8bdca9d91805573c736fa20e182b468fdfaf"
+    },
+    {
+      "name": "typer",
+      "version": "0.29.5",
+      "registry": "Conda",
+      "digest": "757aec4d02541f1dad48b65ba3dba8db2fc58f707eb6665154e9e7417c8ef148"
+    },
+    {
+      "name": "typescript",
+      "version": "7.0.2",
+      "registry": "Conda",
+      "digest": "50fe0f3bac9d870af1cae6935773415e70dc34f67bbbaff50f33103e1c4f1ca0"
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.58.0",
+      "registry": "Conda",
+      "digest": "40f0f1aa0ba8ef1c5956a5f1261c6e2ef95b566ed4532fc3d1d53556219ab7a3"
+    },
+    {
+      "name": "uvicorn-standard",
+      "version": "0.58.0",
+      "registry": "Conda",
+      "digest": "ca38c25dc2bf991c806fc329423c8b2905dd28595b4056061e339de5cbbb0abe"
+    },
+    {
+      "name": "virtualenv",
+      "version": "21.19.0",
+      "registry": "Conda",
+      "digest": "67268570adc3b36ea5fc94ae4da29903af2da268c0f785ffcedfafd020671730"
+    },
+    {
+      "name": "zstd",
+      "version": "1.6.0",
+      "registry": "Conda",
+      "digest": "9be09472e95d66a2785b4cea74e7705b3da1e31202d5fcf6127aaa4d8557eb61"
     }
   ],
   "artifact_metadata": [
@@ -3838,6 +4060,228 @@
     },
     {
       "filename": "mcp_types-2.4.0-py3-none-any.whl",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "c-ares-1.34.9-hebe6cf0_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "fastapi-0.168.3-h39b8785_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "fastapi-core-0.168.3-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "filelock-4.7.0-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "gherkin-official-43.1.2-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "hypothesis-6.177.1-py311hf77984d_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libbrotlicommon-1.2.1-h39a168f_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libbrotlidec-1.2.1-ha411449_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libbrotlienc-1.2.1-h018ffa1_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libev-4.33-h280c20c_3.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libnghttp2-1.71.0-hc5e5977_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libxcrypt-4.5.2-hebe6cf0_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "mypy-2.5.0-py312h1b36aeb_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "nodejs-26.15.1-hcdbb10b_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "opentelemetry-api-1.46.2-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "opentelemetry-exporter-http-transport-0.67b2-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "opentelemetry-exporter-otlp-common-0.67b2-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "opentelemetry-exporter-otlp-proto-common-1.46.2-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "opentelemetry-exporter-otlp-proto-http-1.46.2-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "opentelemetry-proto-1.46.2-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "opentelemetry-sdk-1.46.2-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "opentelemetry-semantic-conventions-0.67b2-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "platformdirs-4.16.0-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "protobuf-7.37.0-py312h4557541_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pyflakes-4.1.0-pyhd8ed1ab_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pyproject-api-1.14.2-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "python-discovery-1.9.15-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "python-multipart-0.0.37-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "ruff-0.17.8-hf19af3b_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "starlette-1.11.2-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "tox-4.71.1-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "typer-0.29.5-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "typescript-7.0.2-hfc2019e_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "uvicorn-0.58.0-pyh53cf698_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "uvicorn-standard-0.58.0-h9dd029c_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "virtualenv-21.19.0-pyh5ded981_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "zstd-1.6.0-h5c3369b_0.conda",
       "subdir": null,
       "registry_metadata": null,
       "requires_python": null

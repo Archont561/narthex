@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "libxcrypt",
+  "version": "4.5.2",
+  "sha256": "2f4cd67c89df1bb793a8c93a295426bffd105fe1381332dbf125b90a6ac2e107",
+  "filename": "libxcrypt-4.5.2-hebe6cf0_0.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/libxcrypt-4.5.2-hebe6cf0_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

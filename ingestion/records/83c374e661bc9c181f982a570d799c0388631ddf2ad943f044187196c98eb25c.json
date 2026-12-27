@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "typer",
+  "version": "0.29.5",
+  "sha256": "757aec4d02541f1dad48b65ba3dba8db2fc58f707eb6665154e9e7417c8ef148",
+  "filename": "typer-0.29.5-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/typer-0.29.5-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

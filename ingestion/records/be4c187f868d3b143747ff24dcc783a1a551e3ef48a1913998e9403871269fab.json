@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "gherkin-official",
+  "version": "43.1.2",
+  "sha256": "4c58e7f5c2b7786c5a43f8e897a0ac484a0ce01524077a0797e3839854b0d091",
+  "filename": "gherkin-official-43.1.2-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/gherkin-official-43.1.2-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

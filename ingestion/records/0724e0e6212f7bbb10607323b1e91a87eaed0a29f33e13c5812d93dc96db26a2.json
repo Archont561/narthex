@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "libnghttp2",
+  "version": "1.71.0",
+  "sha256": "cbb356cce0fad6599de5aca00f1830c0a695e905c32ee6ae5c76af0df0eee152",
+  "filename": "libnghttp2-1.71.0-hc5e5977_1.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/libnghttp2-1.71.0-hc5e5977_1.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

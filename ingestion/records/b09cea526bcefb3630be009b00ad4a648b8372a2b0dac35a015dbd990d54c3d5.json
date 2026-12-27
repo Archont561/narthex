@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "virtualenv",
+  "version": "21.19.0",
+  "sha256": "67268570adc3b36ea5fc94ae4da29903af2da268c0f785ffcedfafd020671730",
+  "filename": "virtualenv-21.19.0-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/virtualenv-21.19.0-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

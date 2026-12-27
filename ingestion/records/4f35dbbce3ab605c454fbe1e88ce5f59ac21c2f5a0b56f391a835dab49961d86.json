@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "hypothesis",
+  "version": "6.177.1",
+  "sha256": "8dff7df2b7e3971197956745f40291efce21e1e86515cceffd4bd52837f045ef",
+  "filename": "hypothesis-6.177.1-py311hf77984d_0.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/hypothesis-6.177.1-py311hf77984d_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

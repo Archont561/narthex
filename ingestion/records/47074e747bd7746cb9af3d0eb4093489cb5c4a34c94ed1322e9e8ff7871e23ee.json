@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "python-multipart",
+  "version": "0.0.37",
+  "sha256": "7a5216d7c69c09927653f814824738bda7d68aa47a959a5dd3cd33fd2ad11018",
+  "filename": "python-multipart-0.0.37-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/python-multipart-0.0.37-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

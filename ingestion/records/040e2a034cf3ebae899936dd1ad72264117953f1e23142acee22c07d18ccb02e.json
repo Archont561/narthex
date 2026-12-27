@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "opentelemetry-exporter-otlp-proto-http",
+  "version": "1.46.2",
+  "sha256": "72af57ffd2cc522f605420ce4eaa4af48207ef3b28df9edd94953e9bd474ed50",
+  "filename": "opentelemetry-exporter-otlp-proto-http-1.46.2-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/opentelemetry-exporter-otlp-proto-http-1.46.2-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

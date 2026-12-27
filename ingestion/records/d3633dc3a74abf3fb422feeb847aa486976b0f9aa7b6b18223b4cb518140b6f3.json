@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "nodejs",
+  "version": "26.15.1",
+  "sha256": "ce35ba7b9b2eb526444a79cc4736b3ab107d1a0c087b9ba02957b6f7c0829a30",
+  "filename": "nodejs-26.15.1-hcdbb10b_0.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/nodejs-26.15.1-hcdbb10b_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "opentelemetry-exporter-http-transport",
+  "version": "0.67b2",
+  "sha256": "6af6affa87f75a96041d6c2e1d834ce2901a258445c05e4a65a59eabb1c30c43",
+  "filename": "opentelemetry-exporter-http-transport-0.67b2-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/opentelemetry-exporter-http-transport-0.67b2-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

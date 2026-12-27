@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "ruff",
+  "version": "0.17.8",
+  "sha256": "048e56aa8de94713ed0c1453af5441816c665b2aeb973c04aac77b66e04e2eb8",
+  "filename": "ruff-0.17.8-hf19af3b_0.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/ruff-0.17.8-hf19af3b_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

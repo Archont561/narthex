@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "opentelemetry-semantic-conventions",
+  "version": "0.67b2",
+  "sha256": "a8405914729ed4118ba9c2d76f33c6b4b9091cf1c9d539c1ebf695eeb8fddbb0",
+  "filename": "opentelemetry-semantic-conventions-0.67b2-pyhd8ed1ab_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/opentelemetry-semantic-conventions-0.67b2-pyhd8ed1ab_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

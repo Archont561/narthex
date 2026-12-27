@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "pyflakes",
+  "version": "4.1.0",
+  "sha256": "cd893cc29580128b3c4e33bc4464c2e852370555a2e3b80e684479bf26b9422d",
+  "filename": "pyflakes-4.1.0-pyhd8ed1ab_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/pyflakes-4.1.0-pyhd8ed1ab_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

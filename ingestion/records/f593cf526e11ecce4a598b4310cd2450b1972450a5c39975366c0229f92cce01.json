@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "pyproject-api",
+  "version": "1.14.2",
+  "sha256": "07385d7532cb93fbc3651664c3a1465d24f2913870ad65c1eb67c6b3beb090e4",
+  "filename": "pyproject-api-1.14.2-pyh5ded981_0.conda",
+  "source": "https://prefix.dev/conda-forge/noarch/pyproject-api-1.14.2-pyh5ded981_0.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}
