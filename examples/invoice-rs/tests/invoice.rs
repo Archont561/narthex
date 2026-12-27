@@ -182,6 +182,7 @@ fn the_underscore_spelling_reaches_the_same_option() {
     assert!(dashed.status.success(), "{}", err(&dashed));
     let underscored = invoice(&dir, &["new", "Grace Hopper", "300.5", "--as_draft"]);
     assert!(underscored.status.success(), "{}", err(&underscored));
-    assert!(out(&underscored).starts_with("#2    Grace Hopper"), "{}", out(&underscored));
-    assert!(out(&underscored).contains("draft"), "{}", out(&underscored));
+    let drawn = out(&underscored);
+    assert!(drawn.starts_with("#2    Grace Hopper"), "{drawn}");
+    assert!(drawn.contains("draft"), "{drawn}");
 }
