@@ -168,13 +168,11 @@ pub fn move_to(path: &Path, number: i64, state: &str) -> Result<Invoice, Failure
         } else {
             format!("it is already {state}")
         };
-        return Err(
-            Failure::conflict(format!(
-                "invoice {number} is {} and cannot move to {state}",
-                current.state
-            ))
-            .with_hint(hint),
-        );
+        let conflict = Failure::conflict(format!(
+            "invoice {number} is {} and cannot move to {state}",
+            current.state
+        ));
+        return Err(conflict.with_hint(hint));
     }
     let moved = Invoice {
         id: current.id,
