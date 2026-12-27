@@ -149,3 +149,23 @@ fn a_missing_token_is_a_usage_error_and_the_run_exits_two() {
     let text = err(&asked);
     assert!(text.contains("missing --token"), "{text}");
 }
+
+#[test]
+fn the_apps_own_renderer_draws_the_invoice() {
+    // The Python twin declares `invoice_text` and `summary_text`; the
+    // pipeline asks for them before it draws anything itself (task-72), so
+    // these are the same bytes `examples/invoice-py` writes.
+    let dir = scratch("renderer");
+    let added = invoice(&dir, &["new", "Ada Lovelace", "1200"]);
+    assert!(added.status.success(), "{}", err(&added));
+    assert_eq!(
+        out(&added),
+        "#1    Ada Lovelace            1200.00  open \u{2014} outstanding\n"
+    );
+    let listed = invoice(&dir, &["list"]);
+    assert!(listed.status.success(), "{}", err(&listed));
+    assert_eq!(out(&listed), out(&added));
+    let summary = invoice(&dir, &["summary"]);
+    assert!(summary.status.success(), "{}", err(&summary));
+    assert_eq!(out(&summary), "Ada Lovelace          1200.00  (1 invoice)\n");
+}

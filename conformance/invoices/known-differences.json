@@ -2,54 +2,6 @@
  "what": "What the two invoice apps answer differently today, one entry per step and channel. The harness runs every step regardless: a step listed here must still differ, and a step that starts matching fails the run -- the entries expire by closing, they are never carried as folklore (the same rule conformance/known-differences.json follows for the pipeline suite).",
  "differences": [
   {
-   "case": "ledger#0",
-   "channel": "stdout",
-   "reason": "`new` prints the app's own line (`invoice_text`) in Python; the Rust engine renders every record itself, so this is a table with the invoice's four fields.",
-   "closes": "TASK-72"
-  },
-  {
-   "case": "ledger#1",
-   "channel": "stdout",
-   "reason": "Same renderer, same reason: the invoice the app returns is drawn by the app in Python.",
-   "closes": "TASK-72"
-  },
-  {
-   "case": "ledger#8",
-   "channel": "stdout",
-   "reason": "Same renderer: `send` returns an invoice, and Python draws it with `invoice_text`.",
-   "closes": "TASK-72"
-  },
-  {
-   "case": "ledger#10",
-   "channel": "stdout",
-   "reason": "Same renderer: `pay` returns an invoice, and Python draws it with `invoice_text`.",
-   "closes": "TASK-72"
-  },
-  {
-   "case": "ledger#14",
-   "channel": "stdout",
-   "reason": "Same renderer: `show` returns an invoice, and Python draws it with `invoice_text`.",
-   "closes": "TASK-72"
-  },
-  {
-   "case": "ledger#15",
-   "channel": "stdout",
-   "reason": "`summary` is rendered through a Jinja template the app registers; with no renderer to register, the Rust app answers with the rows themselves and the framework lays them out the way `report` is laid out.",
-   "closes": "TASK-72"
-  },
-  {
-   "case": "refusals#5",
-   "channel": "stdout",
-   "reason": "Same renderer: `pay` returns an invoice, and Python draws it with `invoice_text`.",
-   "closes": "TASK-72"
-  },
-  {
-   "case": "refusals#7",
-   "channel": "stdout",
-   "reason": "Same renderer: `show` returns an invoice, and Python draws it with `invoice_text`.",
-   "closes": "TASK-72"
-  },
-  {
    "case": "refusals#0",
    "channel": "stderr",
    "reason": "The framework's own error drawing: Python draws the error and its hint as a tree, the Rust engine prints the same two lines indented. The words are the same; the box drawing is not.",
