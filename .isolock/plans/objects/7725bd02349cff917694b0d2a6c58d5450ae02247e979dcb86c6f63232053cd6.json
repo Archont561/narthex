@@ -2,7 +2,7 @@
   "schema-version": 1,
   "profile": "dev",
   "platform": "linux-64",
-  "configuration-digest": "41645576d698a1031c01094802369f2d700532bb49b5b307c52f821859b300ae",
+  "configuration-digest": "36b498a40070c9e248551ef12738e2d1ea65e574a83643cf0eb5f6875b7feb44",
   "specification": {
     "provider": "pixi",
     "platforms": [
@@ -56,10 +56,10 @@
     "kind": "git",
     "repository": "https://github.com/Archont561/narthex.git",
     "reference": "isolock/v1",
-    "commit": "8c2fe898395ea41b3e968c3ad7a4ee79d19058c1"
+    "commit": "089d43050c27f138fc3457e0ffcbd388676e5d95"
   },
   "inputs": {
-    "Cargo.lock": "32ef3ada29ac3af771edaeafe0b4bc9a40dd2a50aa7a952f0c3aeb4363af3a9c",
+    "Cargo.lock": "99a01bd3c7557fe54cb9de52cfe3e2cb984fbdcc578b85d926f9fc681e10df74",
     "pixi.lock": "1973879afc0a94418724d651aa7c00fc9b1141cd56479b13024fa4fb6b584785",
     "pixi.toml": "ecc630a8efe2d029b029df0282cc6d485bb2daf07a8d81b88aa215889e1102d2"
   },
@@ -763,10 +763,10 @@
     {
       "kind": "cargo",
       "name": "proc-macro2",
-      "version": "1.0.112",
+      "version": "1.0.113",
       "platform": "linux-64",
-      "digest": "98498feb02bb59e43915480cf71e8e2f2fa2e787c29705f563aab7b4a7916263",
-      "filename": "proc-macro2-1.0.112.crate",
+      "digest": "00f528c9ee4b908f08eb962dc889d0131b4f10de6eecd9e83c18fbaee1bef229",
+      "filename": "proc-macro2-1.0.113.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -8201,9 +8201,9 @@
     }
   ],
   "cargo-payloads": {
-    "0ec44eca627649c5e7ce927067601f414f8e097a7ec423aeb1cc2123bbe6b101": {
+    "6ce5848224f81f37bcb3a3d8e3d91b44cbee7454a9d9f42108ab24593d1d6932": {
       "schema-version": 1,
-      "lock-digest": "32ef3ada29ac3af771edaeafe0b4bc9a40dd2a50aa7a952f0c3aeb4363af3a9c",
+      "lock-digest": "99a01bd3c7557fe54cb9de52cfe3e2cb984fbdcc578b85d926f9fc681e10df74",
       "platform": "linux-64",
       "policy": {
         "cargo-version": "1.100.1",
