@@ -110,12 +110,12 @@ pub fn all(path: &Path, state: Option<&str>) -> Result<Vec<Invoice>, Failure> {
 
 /// Write the whole ledger, creating the directory when it is somewhere new.
 fn write(path: &Path, invoices: &[Invoice]) -> Result<(), Failure> {
-    if let Some(parent) = path.parent() {
-        if !parent.as_os_str().is_empty() {
-            fs::create_dir_all(parent).map_err(|error| {
-                Failure::internal(format!("cannot create {}: {error}", parent.display()))
-            })?;
-        }
+    if let Some(parent) = path.parent()
+        && !parent.as_os_str().is_empty()
+    {
+        fs::create_dir_all(parent).map_err(|error| {
+            Failure::internal(format!("cannot create {}: {error}", parent.display()))
+        })?;
     }
     let records: Vec<Value> = invoices.iter().map(Invoice::record).collect();
     let text = to_string_pretty(&records)
