@@ -1004,5 +1004,6 @@ fn shell() -> Builder {
         ),
         apps: Vec::new(),
         providers: Vec::new(),
+        renderers: Vec::new(),
     }
 }
