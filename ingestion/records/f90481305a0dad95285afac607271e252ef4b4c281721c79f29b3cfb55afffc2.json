@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "tracing-attributes",
+  "version": "0.1.32",
+  "sha256": "a1bf18edb3c3149ac77584ae2b04ad490ff938f9acf35a61296cf105509fef64",
+  "filename": "tracing-attributes-0.1.32.crate",
+  "source": "https://static.crates.io/crates/tracing-attributes/tracing-attributes-0.1.32.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

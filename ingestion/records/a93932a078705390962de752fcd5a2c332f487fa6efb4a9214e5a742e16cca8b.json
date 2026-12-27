@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "borsh-derive",
+  "version": "1.9.0",
+  "sha256": "b1a69e8200f49ed7aa75b19107fae0a78aaf87356cb2383f959e4933a22f44c5",
+  "filename": "borsh-derive-1.9.0.crate",
+  "source": "https://static.crates.io/crates/borsh-derive/borsh-derive-1.9.0.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

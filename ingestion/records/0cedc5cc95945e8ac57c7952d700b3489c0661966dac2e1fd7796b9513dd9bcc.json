@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "regex-automata",
+  "version": "0.4.19",
+  "sha256": "41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158",
+  "filename": "regex-automata-0.4.19.crate",
+  "source": "https://static.crates.io/crates/regex-automata/regex-automata-0.4.19.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

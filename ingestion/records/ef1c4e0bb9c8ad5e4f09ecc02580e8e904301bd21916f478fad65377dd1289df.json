@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "futures-sink",
+  "version": "0.3.34",
+  "sha256": "1944426bf7d03f1d14f708785e4b33efd750b36d48a157b836b3efc15ede8e1d",
+  "filename": "futures-sink-0.3.34.crate",
+  "source": "https://static.crates.io/crates/futures-sink/futures-sink-0.3.34.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

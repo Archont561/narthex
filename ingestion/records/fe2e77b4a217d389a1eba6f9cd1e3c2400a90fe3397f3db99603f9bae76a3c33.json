@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "tracing-core",
+  "version": "0.1.37",
+  "sha256": "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f",
+  "filename": "tracing-core-0.1.37.crate",
+  "source": "https://static.crates.io/crates/tracing-core/tracing-core-0.1.37.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

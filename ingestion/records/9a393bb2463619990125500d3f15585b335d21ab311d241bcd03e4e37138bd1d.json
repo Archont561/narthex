@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "wasm-bindgen-macro",
+  "version": "0.2.131",
+  "sha256": "d872aa2e0562d356030319721e531a8ed7d9a5993665fdbec34164f39b91b1a8",
+  "filename": "wasm-bindgen-macro-0.2.131.crate",
+  "source": "https://static.crates.io/crates/wasm-bindgen-macro/wasm-bindgen-macro-0.2.131.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

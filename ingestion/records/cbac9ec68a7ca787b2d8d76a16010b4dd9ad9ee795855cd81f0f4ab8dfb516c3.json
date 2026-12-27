@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "js-sys",
+  "version": "0.3.108",
+  "sha256": "33915f1f0a132c7128a9498205a2a52446ad796544e3e3b95dda059c48b7a849",
+  "filename": "js-sys-0.3.108.crate",
+  "source": "https://static.crates.io/crates/js-sys/js-sys-0.3.108.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

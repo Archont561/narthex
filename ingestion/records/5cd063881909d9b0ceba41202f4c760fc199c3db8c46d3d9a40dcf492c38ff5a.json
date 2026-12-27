@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "futures-channel",
+  "version": "0.3.34",
+  "sha256": "b1f9e3d69d39e4862ffed03ed071a76f9a13ba1d9109d355b0f0aa6b15e393c4",
+  "filename": "futures-channel-0.3.34.crate",
+  "source": "https://static.crates.io/crates/futures-channel/futures-channel-0.3.34.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

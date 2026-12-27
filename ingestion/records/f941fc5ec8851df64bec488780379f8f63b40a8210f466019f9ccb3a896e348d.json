@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "predicates-tree",
+  "version": "1.0.13",
+  "sha256": "d0de1b847b39c8131db0467e9df1ff60e6d0562ab8e9a16e568ad0fdb372e2f2",
+  "filename": "predicates-tree-1.0.13.crate",
+  "source": "https://static.crates.io/crates/predicates-tree/predicates-tree-1.0.13.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

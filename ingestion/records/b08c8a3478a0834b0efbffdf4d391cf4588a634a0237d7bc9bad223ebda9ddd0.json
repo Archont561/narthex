@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "difflib",
+  "version": "0.4.0",
+  "sha256": "6184e33543162437515c2e2b48714794e37845ec9851711914eec9d308f6ebe8",
+  "filename": "difflib-0.4.0.crate",
+  "source": "https://static.crates.io/crates/difflib/difflib-0.4.0.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "jiff-core",
+  "version": "1.1.1",
+  "sha256": "b1f918f02a7e79250969f68b51dd20caaf737427f9d48d66067690338cbce62c",
+  "filename": "jiff-core-1.1.1.crate",
+  "source": "https://static.crates.io/crates/jiff-core/jiff-core-1.1.1.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

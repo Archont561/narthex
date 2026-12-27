@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "predicates-core",
+  "version": "1.0.10",
+  "sha256": "cad38746f3166b4031b1a0d39ad9f954dd291e7854fcc0eed52ee41a0b50d144",
+  "filename": "predicates-core-1.0.10.crate",
+  "source": "https://static.crates.io/crates/predicates-core/predicates-core-1.0.10.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

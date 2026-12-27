@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "anstyle",
+  "version": "1.0.15",
+  "sha256": "6c7a9e344b352bef7873e51ff425c2f90d5aa2a252db2b84289c93ff30beb3d7",
+  "filename": "anstyle-1.0.15.crate",
+  "source": "https://static.crates.io/crates/anstyle/anstyle-1.0.15.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

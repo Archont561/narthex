@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "socket2",
+  "version": "0.6.7",
+  "sha256": "6c82ecb6d3ec0fdcb95f7888314ae961077031c05fb6977ed0f27dab5433f17b",
+  "filename": "socket2-0.6.7.crate",
+  "source": "https://static.crates.io/crates/socket2/socket2-0.6.7.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

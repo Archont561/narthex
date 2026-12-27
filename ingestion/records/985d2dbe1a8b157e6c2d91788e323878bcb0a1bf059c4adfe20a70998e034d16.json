@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "cpufeatures",
+  "version": "0.3.2",
+  "sha256": "792875f53bfca91efff5671af88fdc4e2522c9f2252002f23045316c3aaaba4f",
+  "filename": "cpufeatures-0.3.2.crate",
+  "source": "https://static.crates.io/crates/cpufeatures/cpufeatures-0.3.2.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

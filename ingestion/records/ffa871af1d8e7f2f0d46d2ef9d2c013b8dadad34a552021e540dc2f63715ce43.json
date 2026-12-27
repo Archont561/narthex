@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "borsh",
+  "version": "1.9.0",
+  "sha256": "8a1f4a482976d8fcdf7c3077aace5d52caadd1a736cd79dbceeb339a934c6706",
+  "filename": "borsh-1.9.0.crate",
+  "source": "https://static.crates.io/crates/borsh/borsh-1.9.0.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

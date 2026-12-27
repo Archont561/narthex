@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "proc-macro2",
+  "version": "1.0.112",
+  "sha256": "98498feb02bb59e43915480cf71e8e2f2fa2e787c29705f563aab7b4a7916263",
+  "filename": "proc-macro2-1.0.112.crate",
+  "source": "https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.112.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "bstr",
+  "version": "1.14.0",
+  "sha256": "a680398c10c7bc0488067c4612226ea905a85f607134b69f3068d505d58c4214",
+  "filename": "bstr-1.14.0.crate",
+  "source": "https://static.crates.io/crates/bstr/bstr-1.14.0.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

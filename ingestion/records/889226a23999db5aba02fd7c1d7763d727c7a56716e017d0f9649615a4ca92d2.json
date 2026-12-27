@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "rmcp",
+  "version": "3.17.0",
+  "sha256": "7c873a454021a27fbfcb2f04c63f8d1fae9998d3f0b3eff277795ed78794ffcf",
+  "filename": "rmcp-3.17.0.crate",
+  "source": "https://static.crates.io/crates/rmcp/rmcp-3.17.0.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

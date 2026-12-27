@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "unicode-normalization",
+  "version": "0.1.26",
+  "sha256": "75cd3fb03d5288b3ba9a1ee103ac7e9cbb59f0b03d64f8ddfcc04dd42758a85d",
+  "filename": "unicode-normalization-0.1.26.crate",
+  "source": "https://static.crates.io/crates/unicode-normalization/unicode-normalization-0.1.26.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "libc",
+  "version": "0.2.192",
+  "sha256": "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308",
+  "filename": "libc-0.2.192.crate",
+  "source": "https://static.crates.io/crates/libc/libc-0.2.192.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

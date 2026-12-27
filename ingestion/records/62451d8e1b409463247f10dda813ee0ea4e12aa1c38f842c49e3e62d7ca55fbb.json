@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "serde_derive_internals",
+  "version": "0.30.0",
+  "sha256": "f852137cce035d6a4df67ccce505ff6b3e9fd3a10e3e52b24dc71e650bb1a9bd",
+  "filename": "serde_derive_internals-0.30.0.crate",
+  "source": "https://static.crates.io/crates/serde_derive_internals/serde_derive_internals-0.30.0.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

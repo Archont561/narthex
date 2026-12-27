@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "futures-io",
+  "version": "0.3.34",
+  "sha256": "53c0fa8157de1303bfffdaa1cc2a673bfffb60102f76b0ef4441659124373fed",
+  "filename": "futures-io-0.3.34.crate",
+  "source": "https://static.crates.io/crates/futures-io/futures-io-0.3.34.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

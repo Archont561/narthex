@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "assert_cmd",
+  "version": "2.2.2",
+  "sha256": "2aa3a22042e45de04255c7bf3626e239f450200fd0493c1e382263544b20aea6",
+  "filename": "assert_cmd-2.2.2.crate",
+  "source": "https://static.crates.io/crates/assert_cmd/assert_cmd-2.2.2.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

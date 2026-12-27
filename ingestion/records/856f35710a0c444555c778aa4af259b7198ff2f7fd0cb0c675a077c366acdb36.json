@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "autocfg",
+  "version": "1.5.2",
+  "sha256": "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c",
+  "filename": "autocfg-1.5.2.crate",
+  "source": "https://static.crates.io/crates/autocfg/autocfg-1.5.2.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

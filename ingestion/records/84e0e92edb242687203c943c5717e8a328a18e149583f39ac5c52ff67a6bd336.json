@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "windows-sys",
+  "version": "0.101.0",
+  "sha256": "eed2df9f5f458664c87437f6758f0d93085b06433bf66b2b84c23c19f3d2012c",
+  "filename": "windows-sys-0.101.0.crate",
+  "source": "https://static.crates.io/crates/windows-sys/windows-sys-0.101.0.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

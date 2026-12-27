@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "target-tuple",
+  "version": "1.0.2",
+  "sha256": "876fef147edbcbddc8ac5cbbba92c7b86519e314e86638596c09673b2ed01e7f",
+  "filename": "target-tuple-1.0.2.crate",
+  "source": "https://static.crates.io/crates/target-tuple/target-tuple-1.0.2.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

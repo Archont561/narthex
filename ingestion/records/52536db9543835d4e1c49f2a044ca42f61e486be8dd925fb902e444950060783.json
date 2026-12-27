@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "futures-executor",
+  "version": "0.3.34",
+  "sha256": "031b47cf1a3c6cc8bc2fc76cd437f521619387907d469316e7c0bc278f1f5432",
+  "filename": "futures-executor-0.3.34.crate",
+  "source": "https://static.crates.io/crates/futures-executor/futures-executor-0.3.34.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}
