@@ -1,0 +1,508 @@
+{
+  "cases": [
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "absent",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "name": "empty-ledger#0"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "absent",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "name": "empty-ledger#1"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "absent",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "bfbe1431673c4ecc0ece40589a97c5149a95ef8569b3c3a0a62b485e095c279e"
+      },
+      "name": "empty-ledger#2"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "absent",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "2370091372c07dae208e2d2ba98c9635cd4d5274af9a37432f5f21810aadec29"
+      },
+      "name": "empty-ledger#3"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "absent",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "name": "empty-ledger#4"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "absent",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "name": "empty-ledger#5"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "e992fc760f586b5e8bdae88abcf0a0d0287ea837fca4356f30c84e745462c37f",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "f70a9bf3b6da26f008046049a5fc288abec30f4e169c809c15ab023ab2a9949a"
+      },
+      "name": "ledger#0"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "3b7461bedc09bd0f9198f0e558409ccea136f6450992e210679edcdeb7ef16fd",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "fe3da69c859372fd85e0e9f8d2b4e3de56066462ca1fb0db585b11ea1b3e47c9"
+      },
+      "name": "ledger#1"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "93e83a8f54bed1e12d57c11f98166e39e55080245001e3a3729ab01e50f2c646",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "f2542a879140e5d583f65bcc13cdcadf7c0d3f65f5d8a84ec2e872d19e0a5d7e"
+      },
+      "name": "ledger#10"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "93e83a8f54bed1e12d57c11f98166e39e55080245001e3a3729ab01e50f2c646",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "8f5810fac92b8bf61bf2ee3ee94a06b92650031265d802cf63ad07465a74d753"
+      },
+      "name": "ledger#11"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "93e83a8f54bed1e12d57c11f98166e39e55080245001e3a3729ab01e50f2c646",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "1c92eb72ef3ef61c668f897e579eb8779d46ca752a29d4e6aaac67e0d56584c9"
+      },
+      "name": "ledger#12"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "93e83a8f54bed1e12d57c11f98166e39e55080245001e3a3729ab01e50f2c646",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "e89085157b91790353ba246b8e0e4f216a380a8ec95714a92493868a1b2019fc"
+      },
+      "name": "ledger#13"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "93e83a8f54bed1e12d57c11f98166e39e55080245001e3a3729ab01e50f2c646",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "f2542a879140e5d583f65bcc13cdcadf7c0d3f65f5d8a84ec2e872d19e0a5d7e"
+      },
+      "name": "ledger#14"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "93e83a8f54bed1e12d57c11f98166e39e55080245001e3a3729ab01e50f2c646",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "d9254c71e96395d12649af5610644545cc2a1e1db6d926df34b6388ddf406eab"
+      },
+      "name": "ledger#15"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "3b7461bedc09bd0f9198f0e558409ccea136f6450992e210679edcdeb7ef16fd",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "4695b42312e10e3c12d47b9ca3aeccb97dc8ac48593f4d34693813c3153d78f8"
+      },
+      "name": "ledger#2"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "3b7461bedc09bd0f9198f0e558409ccea136f6450992e210679edcdeb7ef16fd",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "786f4b960dbbde3769c52ab01cd7d0155976ebc7c759419a52430bba0342531c"
+      },
+      "name": "ledger#3"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "3b7461bedc09bd0f9198f0e558409ccea136f6450992e210679edcdeb7ef16fd",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "d33576f5a8bf80bed420d8619c5f9e572ebcebcd85ec57108ca9ef028fc4bbf0"
+      },
+      "name": "ledger#4"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "3b7461bedc09bd0f9198f0e558409ccea136f6450992e210679edcdeb7ef16fd",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "e89085157b91790353ba246b8e0e4f216a380a8ec95714a92493868a1b2019fc"
+      },
+      "name": "ledger#5"
+    },
+    {
+      "differing": [
+        "stdout"
+      ],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "3b7461bedc09bd0f9198f0e558409ccea136f6450992e210679edcdeb7ef16fd",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "c1889f9048451cca3a146667b19fdfa945449cdda575d6a7d1f7e8f4890acd13"
+      },
+      "name": "ledger#6"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "3b7461bedc09bd0f9198f0e558409ccea136f6450992e210679edcdeb7ef16fd",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "b5b5d300d87aea821163c6b5cdee140f45d334a5c1219de4e3942cc00f0bed75"
+      },
+      "name": "ledger#7"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "821de632fecc6dbe0d52cbd5c5a1aafb673cc89c649c2bd652866574bdfeeacd",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "683777aba3a16d72631d378ff49ff71118aa069229f7d9155ec6f51a20dfddee"
+      },
+      "name": "ledger#8"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+        "ledger": "821de632fecc6dbe0d52cbd5c5a1aafb673cc89c649c2bd652866574bdfeeacd",
+        "stderr": "c72ff805a57c84bbe3d5c16691e000ad3b0dbf25da23b586f6ef2b1abea4cfe8",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "name": "ledger#9"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "e992fc760f586b5e8bdae88abcf0a0d0287ea837fca4356f30c84e745462c37f",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "786f4b960dbbde3769c52ab01cd7d0155976ebc7c759419a52430bba0342531c"
+      },
+      "name": "one-state#0"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "3b7461bedc09bd0f9198f0e558409ccea136f6450992e210679edcdeb7ef16fd",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "666457f5260fbfd50316f2958cd86756de99108f9026437249d2e30b72416b40"
+      },
+      "name": "one-state#1"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "3b7461bedc09bd0f9198f0e558409ccea136f6450992e210679edcdeb7ef16fd",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "9a8212c751405c8dc7ae9717935bb0818ea88b4d0f4a84655ebe959858e28df2"
+      },
+      "name": "one-state#2"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "3b7461bedc09bd0f9198f0e558409ccea136f6450992e210679edcdeb7ef16fd",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "2fabd2ff60e8d0a9c45c8de55cdd0d673ee66f985abee757cca63b24abb8e9b7"
+      },
+      "name": "one-state#3"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "3b7461bedc09bd0f9198f0e558409ccea136f6450992e210679edcdeb7ef16fd",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "name": "one-state#4"
+    },
+    {
+      "differing": [
+        "stderr"
+      ],
+      "digests": {
+        "exit_code": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+        "ledger": "absent",
+        "stderr": "30a5b80a5850f6ce14db8a021fb85a2932cfcfb81587ced63fae1f9f923f858d",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "name": "refusals#0"
+    },
+    {
+      "differing": [
+        "stderr"
+      ],
+      "digests": {
+        "exit_code": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+        "ledger": "absent",
+        "stderr": "8e954301c17929f999b402e55c78d009bfdfe731a0df4036a47c6fe9fef68d33",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "name": "refusals#1"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "b1fea3e730e97c859d7710afaf5aef2d95138a19c86d10b6788ff07b63289bcf",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "497a48daa4075545959c85b28677ffccc56148bfde2b0c2bfd9a2810f4e0eab2"
+      },
+      "name": "refusals#2"
+    },
+    {
+      "differing": [
+        "stderr"
+      ],
+      "digests": {
+        "exit_code": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+        "ledger": "b1fea3e730e97c859d7710afaf5aef2d95138a19c86d10b6788ff07b63289bcf",
+        "stderr": "56b809d95a5ed9a51e95ef74fc87e2f88dc3977e8e4bc6629ba5d6c55619c3c8",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "name": "refusals#3"
+    },
+    {
+      "differing": [
+        "stderr"
+      ],
+      "digests": {
+        "exit_code": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+        "ledger": "b1fea3e730e97c859d7710afaf5aef2d95138a19c86d10b6788ff07b63289bcf",
+        "stderr": "56b809d95a5ed9a51e95ef74fc87e2f88dc3977e8e4bc6629ba5d6c55619c3c8",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "name": "refusals#4"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "3c270b3ceb7c4eb22bbd805126f038f52b5c01b8ad497b8c3584975bfdc76a8c",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "6fe8ec431e665cafdb89d126f06fcd6c4eaec1ae1422e05c8d623a146d313a83"
+      },
+      "name": "refusals#5"
+    },
+    {
+      "differing": [
+        "stderr"
+      ],
+      "digests": {
+        "exit_code": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+        "ledger": "3c270b3ceb7c4eb22bbd805126f038f52b5c01b8ad497b8c3584975bfdc76a8c",
+        "stderr": "200c11dc3351ace24f8ae60c794e2bda4abd5a58c81d1c6af433a4e421400af9",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "name": "refusals#6"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "3c270b3ceb7c4eb22bbd805126f038f52b5c01b8ad497b8c3584975bfdc76a8c",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "6fe8ec431e665cafdb89d126f06fcd6c4eaec1ae1422e05c8d623a146d313a83"
+      },
+      "name": "refusals#7"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "absent",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "6eba613ade0e4c2b3a19da6be3f0caa906f625cca724b2dc7875bc9d395e0f2f"
+      },
+      "name": "secret#0"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "ledger": "absent",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "743dc52411f8ded5daace42cdfb7d13316654d60899ddd24a7bb39a35bb647be"
+      },
+      "name": "secret#1"
+    },
+    {
+      "differing": [],
+      "digests": {
+        "exit_code": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "ledger": "absent",
+        "stderr": "5eaf60066f12cce750d65e3e209463d223a2977b65063ea9a6de21c16ea9fa35",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "name": "secret#2"
+    },
+    {
+      "differing": [
+        "stderr"
+      ],
+      "digests": {
+        "exit_code": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "ledger": "absent",
+        "stderr": "e67c1bad3b985d027c1b52f9901ef0cdb5dab968d5130d778111ca7fe603e647",
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "name": "secret#3"
+    }
+  ],
+  "channels": [
+    "exit_code",
+    "stdout",
+    "stderr",
+    "ledger"
+  ],
+  "recorded_differences": [
+    {
+      "case": "ledger#0",
+      "channel": "stdout",
+      "closes": "TASK-72",
+      "needed": true,
+      "reason": "`new` prints the app's own line (`invoice_text`) in Python; the Rust engine renders every record itself, so this is a table with the invoice's four fields."
+    },
+    {
+      "case": "ledger#1",
+      "channel": "stdout",
+      "closes": "TASK-72",
+      "needed": true,
+      "reason": "Same renderer, same reason: the invoice the app returns is drawn by the app in Python."
+    },
+    {
+      "case": "ledger#8",
+      "channel": "stdout",
+      "closes": "TASK-72",
+      "needed": true,
+      "reason": "Same renderer: `send` returns an invoice, and Python draws it with `invoice_text`."
+    },
+    {
+      "case": "ledger#10",
+      "channel": "stdout",
+      "closes": "TASK-72",
+      "needed": true,
+      "reason": "Same renderer: `pay` returns an invoice, and Python draws it with `invoice_text`."
+    },
+    {
+      "case": "ledger#14",
+      "channel": "stdout",
+      "closes": "TASK-72",
+      "needed": true,
+      "reason": "Same renderer: `show` returns an invoice, and Python draws it with `invoice_text`."
+    },
+    {
+      "case": "ledger#15",
+      "channel": "stdout",
+      "closes": "TASK-72",
+      "needed": true,
+      "reason": "`summary` is rendered through a Jinja template the app registers; with no renderer to register, the Rust app answers with the rows themselves and the framework lays them out the way `report` is laid out."
+    },
+    {
+      "case": "refusals#3",
+      "channel": "stdout",
+      "closes": "TASK-72",
+      "needed": false,
+      "reason": "Same renderer: `send` returns an invoice, and Python draws it with `invoice_text`."
+    },
+    {
+      "case": "refusals#5",
+      "channel": "stdout",
+      "closes": "TASK-72",
+      "needed": true,
+      "reason": "Same renderer: `pay` returns an invoice, and Python draws it with `invoice_text`."
+    },
+    {
+      "case": "refusals#7",
+      "channel": "stdout",
+      "closes": "TASK-72",
+      "needed": true,
+      "reason": "Same renderer: `show` returns an invoice, and Python draws it with `invoice_text`."
+    }
+  ],
+  "script": "conformance/invoices/script.json",
+  "summary": {
+    "cases": 39,
+    "differing": [
+      "ledger#6",
+      "refusals#0",
+      "refusals#1",
+      "refusals#3",
+      "refusals#4",
+      "refusals#6",
+      "secret#3"
+    ],
+    "stale_differences": [
+      "refusals#3:stdout"
+    ],
+    "unknown_cases": []
+  },
+  "unexercised": [
+    {
+      "closes": "TASK-72",
+      "reason": "The Python app's writing commands take `plan: Plan` and record their steps under `--dry-run`; the Rust facade has neither a plan nor a context a body can read, so a dry run there would write the ledger. The script therefore runs no dry run at all -- a difference the harness cannot compare is not one it may quietly skip, so it is named here instead.",
+      "surface": "--dry-run"
+    },
+    {
+      "closes": "TASK-73",
+      "reason": "Python's engine makes both spellings of a parameter reach the same place, so `--as_draft` is accepted there; the Rust facade registers a flag exactly as declared, so the app declares the kebab spelling the README documents, and the script never passes the other one.",
+      "surface": "--as_draft"
+    }
+  ]
+}
