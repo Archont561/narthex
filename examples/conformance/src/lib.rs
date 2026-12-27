@@ -135,11 +135,16 @@ fn run_case(case: &Value) -> Result<Verdict, String> {
     let app = app_for(&name, &trace);
     let out = BufferSink::new();
     let err = BufferSink::new();
+    let asked = trace.clone();
     let host = Native::new(&app, &out, &err)
         .caps(caps)
         .answer(move |question| {
             for (label, value) in &answers {
                 if label == &question.label {
+                    asked
+                        .lock()
+                        .expect("the trace is not poisoned")
+                        .push(format!("ask {}", question.label));
                     return Ok(value.clone());
                 }
             }
