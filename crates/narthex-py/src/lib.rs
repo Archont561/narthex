@@ -115,7 +115,14 @@ pub fn run_document(
 ) -> Result<RunOutcome, Failure> {
     let document = ir::read_document(document)
         .map_err(|error| Failure::internal(format!("the document does not read: {error}")))?;
-    let config = Config { argv, env, version };
+    // The reference draws with Rich when it is installed; here it always is,
+    // so this pipeline's default is the rich layout (task-74).
+    let config = Config {
+        argv,
+        env,
+        version,
+        layout: narthex_core::render::Layout::Rich,
+    };
     let report: Report = ThreadExecutor.block_on(pipeline::run(&document, &config, host));
     Ok(RunOutcome {
         exit_code: report.exit_code,

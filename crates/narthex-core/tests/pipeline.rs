@@ -456,6 +456,9 @@ fn every_pipeline_case_matches_the_reference() {
                 argv: &argv,
                 env: &env,
                 version,
+                // These fixtures were recorded on the reference's
+                // `PlainOutput` (task-74): the layout is part of the case.
+                layout: narthex_core::render::Layout::Plain,
             },
             &host,
         ));

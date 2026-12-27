@@ -32,6 +32,7 @@ use narthex_core::host::{
 use narthex_core::ir::model::{
     self, Dependency, Descriptor, Document, Full, Hook, Input, Mount, Node, Renderer, Return,
 };
+use narthex_core::render::Layout;
 use narthex_core::serde_json::{Map, Value};
 
 /// What a body answers with: the record the run writes, or the failure that
@@ -118,6 +119,7 @@ pub struct App {
     document: Document,
     bodies: HashMap<String, Entry>,
     version: Option<String>,
+    layout: Layout,
 }
 
 impl App {
@@ -135,6 +137,7 @@ impl App {
             apps: Vec::new(),
             providers: Vec::new(),
             renderers: Vec::new(),
+            layout: Layout::default(),
         }
     }
 
@@ -147,6 +150,12 @@ impl App {
     /// What `--version` prints; empty or absent is `unknown`.
     pub fn version(&self) -> Option<&str> {
         self.version.as_deref()
+    }
+
+    /// Which layout this app's human-readable output is drawn with: the
+    /// reference's `App(..., output=...)`, decided when the app is built.
+    pub fn layout(&self) -> Layout {
+        self.layout
     }
 
     /// The body a crossing looks up under `module:qualname`.
@@ -202,6 +211,16 @@ impl Builder {
     /// What `--version` prints for this app.
     pub fn version(mut self, version: impl Into<String>) -> Self {
         self.version = Some(version.into());
+        self
+    }
+
+    /// Which layout the app's human-readable output is drawn with
+    /// (task-74): `Layout::Rich` is the reference's box table and tree, the
+    /// drawing an app gets there when the Rich extra is installed. The
+    /// default here is `Layout::Plain`, because Rust has no extra to
+    /// install: an app asks for the rich drawing instead of inheriting it.
+    pub fn output(mut self, layout: Layout) -> Self {
+        self.layout = layout;
         self
     }
 
@@ -355,6 +374,7 @@ impl Builder {
             },
             bodies,
             version,
+            layout: self.layout,
         }
     }
 

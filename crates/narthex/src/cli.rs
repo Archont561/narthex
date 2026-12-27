@@ -95,6 +95,7 @@ pub fn run_with(host: &Native<'_>, line: &Line<'_>) -> Report {
         argv: line.argv,
         env: line.env,
         version: host.app.version(),
+        layout: host.app.layout(),
     };
     ThreadExecutor.block_on(pipeline::run(host.app.document(), &config, host))
 }
