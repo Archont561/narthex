@@ -1,0 +1,38 @@
+name: branch-report
+
+# A one-off helper for this branch: the gate only shows the tail of a failing
+# leg, so this job runs the differential harness and commits everything it said
+# where it can be read. Removed before the branch merges.
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/branch-report.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.11.4
+        with:
+          environments: py
+      - name: run the harness
+        run: pixi run --locked -e py crossgrain run invoices-parity > branch-report.txt 2>&1 || true
+      - name: keep the report the harness wrote
+        run: test -f target/invoices/report.json && cp target/invoices/report.json branch-report.json || true
+      - name: commit the report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f branch-report.txt
+          test -f branch-report.json && git add -f branch-report.json || true
+          git commit -m "chore: what the harness said" || true
+          git push
