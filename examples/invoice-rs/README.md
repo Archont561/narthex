@@ -92,7 +92,7 @@ exit code, stdout, stderr and the ledger. The report lands in
 $ cargo test -p invoice-rs
 ```
 
-Ten tests, and the same claims as `invoice-py`'s: a new invoice is open and
+Eleven tests, and the same claims as `invoice-py`'s: a new invoice is open and
 numbered from one, the ledger stays written, `report` is TSV on a pipe, a move
 backwards is refused with exit 5, a missing invoice is exit 4 with its hint, the
 token never reaches the output, a missing token is a usage error, and a dry run

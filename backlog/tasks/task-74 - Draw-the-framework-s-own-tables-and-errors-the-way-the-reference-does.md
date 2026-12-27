@@ -82,7 +82,8 @@ the file asks for this rather than tolerating it.
   without the parenthesis that used to count what was left. The tests in
   `render/rich.rs` pin the frames: the report's box with its right-aligned
   numbers, the titled box, the ASCII box, the record grid and the trees at
-  one, two and three levels.
+  one, two and three levels -- plus the leaf that stands at the margin when a
+  top-level entry has no guide of its own.
 - **What is not drawn.** Colour (the engine writes no ANSI without a
   terminal, and a style nothing reads would be a lie), the caption row of a
   table (`_captioned` has no caller in the engine), and folding of a table
