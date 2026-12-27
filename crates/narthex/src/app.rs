@@ -395,6 +395,7 @@ impl Builder {
             name,
             help,
             version: _,
+            layout: _,
             hooks,
             commands,
             default_command,
@@ -1016,6 +1017,9 @@ fn shell() -> Builder {
         help: "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell."
             .to_string(),
         version: None,
+        // A service group is never a root, so the layout is the default and
+        // never read.
+        layout: Layout::default(),
         hooks: Vec::new(),
         commands: vec![
             Command::new("completion")
