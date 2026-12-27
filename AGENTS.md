@@ -71,7 +71,7 @@ names, no Polish text, no mixed-language identifiers.
 | `examples/crossgrain.toml` | project-scoped test tasks for the invoice and wrapper examples |
 | `examples/` | runnable example applications, tested as a separate workspace project |
 | `isolock.toml` | the Linux x86-64 development profile and Git storage ref |
-| `isolock.ingest.json` | the reviewed Isolock and Pixi bootstrap seed pins |
+| `isolock.ingest.json` | the reviewed pins of the locked closure: cargo, conda and PyPI artifacts plus the two bootstrap seeds |
 | `SECURITY.md` | private vulnerability reporting guidance |
 | `CODE_OF_CONDUCT.md` | expected behavior, enforcement, and reporting route |
 | `packages/narthex/src/narthex/` | the runtime framework; its built-in templates ship beside their renderers |

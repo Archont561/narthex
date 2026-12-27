@@ -113,20 +113,31 @@ wheel.
 `.github/workflows/isolock.yml` is manually dispatched from the default branch. Its
 `payloads` operation acquires only exact pins from the tracked `isolock.ingest.json`,
 verifies their SHA-256 values, and publishes them to the separate `isolock/v1` storage
-ref. It never resolves versions or force-pushes. The current manifest contains the Isolock
-and Pixi bootstrap seeds; it does not yet enumerate the full `py` environment closure.
+ref. It never resolves versions or force-pushes.
 
-To publish those seeds with GitHub CLI:
+The manifest enumerates the whole closure of the locked plan -- the cargo, conda and PyPI
+artifacts plus the two bootstrap seeds -- and it is derived rather than hand-written:
 
 ```console
-$ gh workflow run isolock.yml --ref main -f operation=payloads -f registry=generic \
-    -f packages='isolock==0.2.2 pixi==0.87.0'
+$ isolock plan --config isolock.toml          # the plan, from the locks the tree carries
+$ isolock ingest-pins --config isolock.toml --manifest-only > isolock.ingest.json
 ```
 
-Add and review dependency pins in `isolock.ingest.json` before selecting them in a dispatch.
-The `profile` operation is a second phase: it requires a tracked
-`.isolock/plans/dev-linux-64.lock` and the dependency payloads already published to
-`isolock/v1`; it verifies the locked plan before publishing the profile.
+Review every record that lands, then publish it by registry, because a dispatch selects
+one registry at a time. `isolock plan --check` prints the selections a missing closure
+needs, already spelled as the dispatches below:
+
+```console
+$ gh workflow run isolock.yml --ref main -f operation=payloads -f registry=cargo \
+    -f packages='<NAME==VERSION ...>'
+```
+
+The `generic` registry is the two seeds (`isolock==0.2.2 pixi==0.87.0`), whose bytes come
+from reviewed release URLs. The `profile` operation is the second phase: it requires the
+tracked `.isolock/plans/dev-linux-64.lock` and every payload its closure names already
+published to `isolock/v1`; it verifies the locked plan before publishing the profile.
+`isolock fetch` then `isolock sync --locked --offline` materializes the activation a
+checkout builds with.
 
 ## Workflow commands
 
