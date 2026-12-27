@@ -31,8 +31,8 @@ jobs:
             pixi run --locked -e py cargo fmt --all -- --check || true
             echo "== cargo clippy --locked --workspace --all-targets -- -D warnings"
             pixi run --locked -e py cargo clippy --locked --workspace --all-targets -- -D warnings || true
-            echo "== cargo test --locked --workspace"
-            pixi run --locked -e py cargo test --locked --workspace || true
+            echo "== cargo test --locked --workspace --no-fail-fast"
+            pixi run --locked -e py cargo test --locked --workspace --no-fail-fast || true
           } > branch-report.txt 2>&1
       - name: commit the report
         run: |
