@@ -533,9 +533,20 @@ mod tests {
     #[test]
     fn a_nested_branch_keeps_its_guide() {
         let c = record(vec![("c", Cell::Int(1))]);
+        let b = record(vec![("b", c), ("d", Cell::Int(2))]);
+        let value = record(vec![("a", b)]);
+        let want = ["a:", "├── b:", "│   └── c: 1", "└── d: 2"].join("\n");
+        assert_eq!(drawn().tree(&value), want);
+    }
+
+    #[test]
+    fn a_top_level_leaf_stands_at_the_margin() {
+        // The hidden root's children carry no guide, so a second entry of the
+        // report's own record starts at the margin, under the first's tree.
+        let c = record(vec![("c", Cell::Int(1))]);
         let b = record(vec![("b", c)]);
         let value = record(vec![("a", b), ("d", Cell::Int(2))]);
-        let want = ["a:", "├── b:", "│   └── c: 1", "└── d: 2"].join("\n");
+        let want = ["a:", "└── b:", "    └── c: 1", "d: 2"].join("\n");
         assert_eq!(drawn().tree(&value), want);
     }
 
