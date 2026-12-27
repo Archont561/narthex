@@ -281,6 +281,9 @@ async fn run_command<H: Host>(
 /// the built-in view — the tab-separated records of a pipe, the plain view
 /// of a terminal or `--table`. `None` never reaches here; the caller
 /// filtered it.
+// The eight arguments are the run's own: the record and where it goes, the
+// declaration that decides how, and the chain the lookup walks.
+#[allow(clippy::too_many_arguments)]
 async fn emit<H: Host>(
     records: &mut Vec<Value>,
     value: Value,
