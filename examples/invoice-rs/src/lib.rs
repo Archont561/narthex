@@ -27,6 +27,7 @@ use std::path::PathBuf;
 
 use narthex::failures::Failure;
 use narthex::host::{Plan, Provided};
+use narthex::render::Layout;
 use narthex::serde_json::{Map, Value, json};
 use narthex::{App, Application, Command, Depend, Param, Provider};
 
@@ -93,6 +94,9 @@ fn record(written: Option<Invoice>) -> Value {
 pub fn app() -> App {
     App::builder("invoice")
         .help("Keep a small ledger of invoices.")
+        // The drawing the Python twin gets by having Rich installed: the box
+        // table and the tree (task-74). In Rust the choice is spelled.
+        .output(Layout::Rich)
         // The Python twin's `announce`: what every command of this app says
         // before it runs, in a dry run only. `plan.dry_run()` is its
         // `ctx.dry`.

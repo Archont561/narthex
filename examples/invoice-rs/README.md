@@ -6,19 +6,23 @@ same ledger declared with the Rust authoring API — the builder, providers,
 hooks, the failure kinds, the same JSON file on disk — so the two directories
 can be read side by side.
 
-The point is not that the two are identical. It is that where they are not, the
-difference has a name and a task: `conformance/invoices/known-differences.json`
-lists each one, and `crossgrain run invoices-parity` fails when a listed
-difference stops existing.
+The two are meant to answer alike, and `crossgrain run invoices-parity` is what
+says so: it runs one script through both apps and compares the exit code, both
+streams and the ledger file, byte for byte. A difference that cannot be closed
+yet has to be declared in `conformance/invoices/known-differences.json` with its
+reason, and the harness fails both ways — when a declared difference stops
+differing, and when an entry outlives the step it names. The file is empty:
+nothing the two say differs any more.
 
 ## Run it
 
 ```console
 $ cd examples/invoice-rs
 $ cargo run --quiet -p invoice-rs -- new "Ada Lovelace" 1200
-# the same command the Python README starts with; what the framework prints
-# here is its own table for the invoice's four fields, one of the differences
-# listed below, and the ledger it writes is the same file, byte for byte
+#1    Ada Lovelace            1200.00  open — outstanding
+# the same command the Python README starts with, and the same line back: the
+# renderer this app registers draws it on both sides, and the ledger it writes
+# is the same file, byte for byte
 
 $ cargo run --quiet -p invoice-rs -- --json new "Ada Lovelace" 1200
 {"id":1,"customer":"Ada Lovelace","amount":1200.0,"state":"open"}
@@ -58,15 +62,23 @@ The script runs `--dry-run` in a scenario of its own now, and the ledger it
 leaves behind is compared like any other.
 
 Everything else is compared and matches byte for byte: the exit codes, the
-records under `--json`, the framework's own table and TSV layouts, the error
-trees with their hints (`NotFound` is 4, `Conflict` is 5), the secret that never
-reaches the output, and the ledger file.
+records under `--json`, the framework's own layouts — the box table a terminal
+or `--table` asks for, the TSV rows a pipe gets — the error trees with their
+hints (`NotFound` is 4, `Conflict` is 5), the secret that never reaches the
+output, and the ledger file.
+
+The framework's own drawing is the engine's, not the app's, so an app-declared
+renderer cannot cover it: the box table and the error tree are what
+`crates/narthex-core/src/render/rich.rs` draws, the port of the reference's
+`output/rich.py` (TASK-74). An app picks that layout with
+`App::builder(...).output(Layout::Rich)`; the plain one is the default, and the
+pipeline's own fixtures are recorded on it.
 
 ## The differential run
 
 ```console
 $ crossgrain run invoices-parity
-invoices-parity: 46 case(s) identical (7 recorded difference(s) still needed)
+invoices-parity: 46 case(s) identical
 ```
 
 It builds this crate, runs every step of `conformance/invoices/script.json`

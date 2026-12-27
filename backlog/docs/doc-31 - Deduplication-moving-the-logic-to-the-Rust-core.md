@@ -34,7 +34,7 @@ Paths are the current tree under `packages/narthex/src/narthex/`.
 | `runtime/engine.py` — the invocation pipeline | **Rust** — core-owned with a pluggable executor (TASK-34) | Lifecycle, lazy-by-contract, dry-run and cancellation guarantees must be enforced once (doc-13 §2.3) |
 | `runtime/depends.py` — the DI graph | **Rust** graph (structure, caching, cleanup order); **bodies** cross `provide` | One graph implementation; Python only constructs values |
 | `output/help.py`, `output/tsv.py`, `output/plain.py` | **Rust** (TASK-32, TASK-33) | Derived from the same IR the parser uses; cannot drift from it |
-| `output/rich.py`, `output/blocks.py` — Rich layouts | **Python renderer** crossing `call`, until a port proves byte parity | Python tables are Rich; a Rust table crate would produce *different bytes*. The goldens decide, not the crate |
+| `output/rich.py`, `output/blocks.py` — Rich layouts | **Rust** for the built-in table and tree (`render/rich.rs`, TASK-74); **Python renderer** crossing `call` for the rest, until a port proves byte parity | Python tables are Rich; a Rust table crate would produce *different bytes*, so the layout is drawn from Rich's own rules. The goldens decide, not the crate |
 | `core/rules.py`, validation, error taxonomy and exit codes (decision-7) | **Rust** | Validation lives where the grammar lives; `Failure` kinds carry the codes |
 | Built-in type conversion (token → `int`, `bool`, …) | **Rust** | One implementation for the types every language shares |
 | `core/reflect.py` and the declaration reflectors (`get_type_hints`, `inspect.signature`, `get_origin` — decision-27's eight files) | **Stays Python** — it *produces* the IR | Rust never reimplements CPython's typing semantics (decision-28) |
