@@ -14,13 +14,20 @@ difference stops existing.
 ## Run it
 
 ```console
+$ cd examples/invoice-rs
+$ cargo run --quiet -p invoice-rs -- new "Ada Lovelace" 1200
+# the same command the Python README starts with; what the framework prints
+# here is its own table for the invoice's four fields, one of the differences
+# listed below, and the ledger it writes is the same file, byte for byte
+
 $ cargo run --quiet -p invoice-rs -- --json new "Ada Lovelace" 1200
 {"id":1,"customer":"Ada Lovelace","amount":1200.0,"state":"open"}
-
-$ cargo run --quiet -p invoice-rs -- report
-customer        count   amount
-Ada Lovelace    1       1200.0
 ```
+
+Every command in the Python README takes the same argv here: `new`, `send`,
+`pay`, `list`, `show`, `total`, `report`, `summary` and `whoami`.
+`conformance/invoices/script.json` is where those lines live, and the
+differential run below compares them step by step.
 
 `--json` is how a program reads a record; on a pipe the framework writes
 tab-separated rows, and `--table` asks for the table a terminal would get. The
@@ -50,7 +57,7 @@ reaches the output, and the ledger file.
 
 ```console
 $ crossgrain run invoices-parity
-invoices-parity: 39 case(s) identical (9 recorded difference(s) still needed)
+invoices-parity: 39 case(s) identical (15 recorded difference(s) still needed)
 ```
 
 It builds this crate, runs every step of `conformance/invoices/script.json`
@@ -64,7 +71,7 @@ exit code, stdout, stderr and the ledger. The report lands in
 $ cargo test -p invoice-rs
 ```
 
-Seven tests, and the same claims as `invoice-py`'s: a new invoice is open and
+Eight tests, and the same claims as `invoice-py`'s: a new invoice is open and
 numbered from one, the ledger stays written, `report` is TSV on a pipe, a move
 backwards is refused with exit 5, a missing invoice is exit 4 with its hint, the
 token never reaches the output, and a missing token is a usage error.

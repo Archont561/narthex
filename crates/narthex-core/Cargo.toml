@@ -4,6 +4,8 @@
 # member the gate builds and tests, reached through `{ workspace = true }`.
 [package]
 name = "narthex-core"
+description = "The portable narthex engine: the IR, the argv grammar, the pipeline and the Host SPI"
+readme = "README.md"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

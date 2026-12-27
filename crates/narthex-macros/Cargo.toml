@@ -3,6 +3,8 @@
 # task-38 publishes -- core, macros, narthex -- exists and CI-builds.
 [package]
 name = "narthex-macros"
+description = "The narthex attribute macros: #[app], #[commands], #[command] and the Schema derive"
+readme = "README.md"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

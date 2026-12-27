@@ -3,6 +3,8 @@
 # plus serde_derive -- and owns the facade of task-35 (`App::builder`, `run`).
 [package]
 name = "narthex"
+description = "A CLI framework for Rust authors: one builder, one pipeline, the same app the Python API declares"
+readme = "README.md"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

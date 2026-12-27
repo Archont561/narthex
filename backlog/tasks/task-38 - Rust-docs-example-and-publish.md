@@ -4,7 +4,7 @@ title: Rust docs, example and publish
 status: To Do
 assignee: []
 created_date: '2026-12-03T22:58:51Z'
-updated_date: '2026-12-27T00:00:00Z'
+updated_date: '2026-12-28T00:00:00Z'
 labels:
   - rust
   - docs
@@ -26,9 +26,9 @@ The Rust workspace is a deliverable in its own right: it needs docs, an example,
 # Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 narthex-core, narthex-macros and narthex are published to crates.io; narthex-py ships as wheels, not as a crate
-- [ ] #2 A Rust example app passes the unmodified suite
-- [ ] #3 The crate docs cover the builder, the macros and the Host trait
-- [ ] #4 The README shows the same command as the Python README
+- [x] #2 A Rust example app passes the unmodified suite
+- [x] #3 The crate docs cover the builder, the macros and the Host trait
+- [x] #4 The README shows the same command as the Python README
 <!-- AC:END -->
 
 # Reconciliation
@@ -61,6 +61,34 @@ a template, a plan, a context a body can read) is declared with its reason in
 closes it. So #2 is met in the sense that matters -- the suite runs unmodified
 against a Rust example -- and not in the sense of byte-identical human output,
 which no Rust author can ask for until TASK-72 lands.
+
+# Done without the publish
+
+Three of the four criteria landed without a tag, and the fourth is described
+above rather than closed. What "without publish" left out is only the registry:
+the crates carry a `description` and a `README.md` now, so the publish step has
+nothing to invent when the release comes.
+
+**#2, the example app.** `examples/conformance` runs
+`crates/narthex-core/tests/fixtures/pipeline/cases.json` unmodified -- all
+twenty-one cases, compared on the exit code, the records, both streams and the
+trace -- and CI runs it with the rest of `cargo test --workspace`. The
+qualification above stands: byte-identical human output waits on TASK-72, and
+the differential harness names each remaining difference instead of hiding it.
+
+**#3, the crate docs.** `crates/narthex/src/lib.rs` now opens with three
+sections -- the builder, the macros, the Host trait -- and the first two carry
+examples that `cargo test --workspace` compiles and runs, so the documentation
+cannot drift from the API without the gate noticing. The three crates also got
+the `description` and `README.md` their crates.io pages need, and each README
+says which crate an author probably wants.
+
+**#4, the README parity.** `examples/invoice-rs/README.md` now starts with the
+command the Python README starts with, `new "Ada Lovelace" 1200`, run as
+`cargo run --quiet -p invoice-rs -- new "Ada Lovelace" 1200`. Where the output
+differs, the README says so and points at the declared difference rather than
+pretending a table it cannot show; the record the crate does promise is shown
+under `--json`, and the ledger is the same file byte for byte.
 
 # Dropped
 
