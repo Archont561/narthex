@@ -264,19 +264,22 @@ rules:
     level: error
     message: "A generated document is missing; run `crossgrain run docs-generate`."
 
-  # `conformance/` is empty: the cross-surface contract has not been written. It is a
-  # `file_absent` rule so the emptiness is stated once, and the rule flips to
-  # `require-conformance` the day a scenario lands there -- a directory that is allowed
-  # to be empty *and* claimed to hold a contract is the shape of a forgotten plan.
-  - id: forbid-conformance-placeholder
-    kind: file_absent
-    paths:
-      - "conformance/.gitkeep"
+  # `conformance/` holds the cross-surface contract, and it has one now: task-37's
+  # differential suite records what the two implementations do not (yet) agree on,
+  # each entry with its reason. The rule flipped as the old comment promised --
+  # `file_absent` while the directory was empty, `dir_contains` once the contract
+  # landed -- because a directory that is allowed to be empty *and* claimed to hold
+  # a contract is the shape of a forgotten plan.
+  - id: require-conformance
+    kind: dir_contains
+    select: conformance
+    require:
+      - known-differences.json
     level: error
     message: >-
-      `conformance/` holds the cross-surface contract, which does not exist yet.
-      When the first `*.feature` lands there, replace this rule with
-      `dir_contains conformance: *.feature`.
+      `conformance/` holds the cross-surface contract: the recorded differences the
+      differential harness applies, each with its reason. A missing contract is a
+      harness comparing both implementations without saying what it excuses.
 
   # ------------------------------------------------------------------------
   # The repository's automation: tools/, as the narthex_repo package

@@ -114,6 +114,34 @@ that is decided once per service by the typing-semantics rule.
 8. Parity window green → remove the flag and the fallback. Two engines never
    become "the way it is".
 
+### 5.1 The detector (TASK-37)
+
+Step 6 is a tool, not a habit: `narthex_repo.parity` runs every case of the
+reference suite through Python's `engine.drive` *now* — not through the copy
+the fixtures recorded — and through the Rust facade's `run_with`, then diffs
+the exit code, the records, both streams, the trace of what crossed and the
+document the declarations assemble. The Rust side is
+`crates/narthex/examples/parity.rs`, built from the same app declarations the
+task-35 suite replays, so the comparison is between two implementations and
+never between two transcriptions of one.
+
+Two properties make it evidence rather than a smoke test:
+
+- **The report is deterministic.** One digest per channel per case, no
+  timestamps, no durations, no absolute paths, so `crossgrain run
+  parity-check` answers with the same bytes everywhere, and a change in the
+  bytes is a change in behavior.
+- **What is not compared is declared.** `conformance/known-differences.json`
+  carries one entry per normalization, each with its reason; an entry no case
+  needed fails the leg. A difference that stopped existing is recorded as
+  gone, not kept as folklore.
+
+The suite it runs today is the pipeline suite — the scenarios both
+implementations implement. Everything the Python engine still owns alone (the
+Rich layouts, prompt drawing, the services) is out of scope until its port
+lands, which is why the deletions of step 7 wait on this leg staying green
+rather than on this note.
+
 ## 6. What the move buys Python
 
 - **Speed where Python is slow for the wrong reasons.** Tokenizing, validation,
