@@ -44,11 +44,5 @@
    "closes": "TASK-74"
   }
  ],
- "unexercised": [
-  {
-   "surface": "--dry-run",
-   "reason": "The Python app's writing commands take `plan: Plan` and record their steps under `--dry-run`; the Rust facade has neither a plan nor a context a body can read, so a dry run there would write the ledger. The script therefore runs no dry run at all -- a difference the harness cannot compare is not one it may quietly skip, so it is named here instead.",
-   "closes": "TASK-72"
-  }
- ]
+ "unexercised": []
 }

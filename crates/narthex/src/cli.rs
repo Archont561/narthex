@@ -201,13 +201,16 @@ impl Host for Native<'_> {
         &self,
         function: &Function,
         args: Map<String, Value>,
-        _cx: &Cx<'_>,
+        cx: &Cx<'_>,
     ) -> BoxFuture<'_, Result<Value, Failure>> {
         let key = function.key();
         let entry = self.app.entry(&key);
+        // The invocation's plan, shared with every body the run crosses: a
+        // body that writes puts its steps there, a hook reads `dry_run`.
+        let plan = cx.plan.clone();
         Box::pin(async move {
             match entry {
-                Some(Entry::Function(body)) => body(args).await,
+                Some(Entry::Function(body)) => body(plan, args).await,
                 Some(Entry::Provider { .. }) => Err(Failure::internal(format!(
                     "{key} is a provider, not a call"
                 ))),

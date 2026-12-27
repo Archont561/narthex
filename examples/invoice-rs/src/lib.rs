@@ -13,12 +13,11 @@
 //! draws anything itself, and `list`/`summary` render per item because the
 //! command returns `list[Invoice]` and `list[SummaryRow]`.
 //!
-//! One thing the Python app does is still not expressible here, and the
-//! harness names it rather than hiding it: a **plan** (`plan.step`), so
-//! `--dry-run` cannot be honoured — and a dry run that wrote the ledger
-//! would be worse than none, so the script never runs one. The before hook
-//! that reads `ctx.dry` has nothing to read for the same reason. TASK-72's
-//! third criterion is the port that closes it.
+//! The app declares its writes (task-72's third criterion): `new`, `send` and
+//! `pay` take the plan (`handler_plan`), so a `--dry-run` records the step
+//! and writes nothing, and the before hook reads `plan.dry_run()` — Python's
+//! `ctx.dry` — to say so. `--dry-run` runs in the harness beside every other
+//! command now.
 
 #![allow(clippy::result_large_err)]
 
@@ -26,7 +25,8 @@ pub mod store;
 
 use std::path::PathBuf;
 
-use narthex::host::Provided;
+use narthex::failures::Failure;
+use narthex::host::{Plan, Provided};
 use narthex::serde_json::{Map, Value, json};
 use narthex::{App, Application, Command, Depend, Param, Provider};
 
@@ -83,10 +83,25 @@ fn summary_text(row: &Value) -> String {
     format!("{customer:<20} {amount:>8.2}  ({count} invoice{plural})")
 }
 
+/// What a writing body returns: the invoice it wrote as a record, or `null`
+/// in a dry run, where the step was recorded and nothing was written.
+fn record(written: Option<Invoice>) -> Value {
+    written.map_or(Value::Null, |invoice| invoice.record())
+}
+
 /// What a body's `value` argument is, or the null a missing one answers with.
 pub fn app() -> App {
     App::builder("invoice")
         .help("Keep a small ledger of invoices.")
+        // The Python twin's `announce`: what every command of this app says
+        // before it runs, in a dry run only. `plan.dry_run()` is its
+        // `ctx.dry`.
+        .before_plan(MODULE, "announce", |plan: Plan, _args: Map<String, Value>| async move {
+            if plan.dry_run() {
+                eprintln!("(dry run: nothing will be written)");
+            }
+            Ok(Value::Null)
+        })
         .after(MODULE, "summarise", |args: Map<String, Value>| async move {
             // The Python twin's after hook: a command that wrote nothing says
             // so, so that a silent success is never a mystery.
@@ -190,10 +205,9 @@ fn new_command() -> Command {
     Command::new("new")
         .summary("Add an invoice, `open` unless `--as-draft`.")
         .description(
-            "The Python twin takes `plan: Plan` here, so a dry run records the write \
-             instead of making it. The Rust facade has no plan yet, so this command \
-             writes whenever it runs — which is why the harness never runs it under \
-             `--dry-run`.",
+            "This command *writes*, so it takes the plan: under `--dry-run` the step \
+             is recorded and its body never runs. The step text names only what the \
+             caller passed in, because a dry run has no invoice to take an id from.",
         )
         .returns("Invoice | None", &["invoice.Invoice"])
         .param(Param::argument("customer").r#type("str"))
@@ -205,19 +219,26 @@ fn new_command() -> Command {
                 .help("Leave it in draft instead of opening it."),
         )
         .depend(store_depend())
-        .handler(MODULE, "new", |args: Map<String, Value>| async move {
+        .handler_plan(MODULE, "new", |plan: Plan, args: Map<String, Value>| async move {
             let path = ledger(&args);
             let customer = text(&args, "customer");
             let total = amount(&args, "amount");
             let draft = args.get("as_draft").and_then(Value::as_bool);
             let draft = draft.unwrap_or(false);
-            let invoice = store::add(&path, &customer, total)?;
-            let invoice = if draft {
-                invoice
-            } else {
-                store::move_to(&path, invoice.id, "open")?
+            let state = if draft { "draft" } else { "open" };
+            let step = format!("add an invoice for {customer} ({total:.2}), {state}");
+            // One step for the whole action, which is also the truth: an
+            // invoice is written once, in the state it was asked for.
+            let write = || -> Result<Invoice, Failure> {
+                let invoice = store::add(&path, &customer, total)?;
+                if draft {
+                    return Ok(invoice);
+                }
+                store::move_to(&path, invoice.id, "open")
             };
-            Ok(invoice.record())
+            // `None` in a dry run: the step was recorded, nothing was written.
+            let added = plan.step(step, write).transpose()?;
+            Ok(record(added))
         })
 }
 
@@ -264,10 +285,13 @@ fn send_command() -> Command {
         .returns("Invoice | None", &["invoice.Invoice"])
         .param(Param::argument("number").r#type("int"))
         .depend(store_depend())
-        .handler(MODULE, "send", |args: Map<String, Value>| async move {
+        .handler_plan(MODULE, "send", |plan: Plan, args: Map<String, Value>| async move {
             let path = ledger(&args);
             let number = invoice_number(&args, "number");
-            Ok(store::move_to(&path, number, "open")?.record())
+            let step = format!("send invoice {number}");
+            let write = || store::move_to(&path, number, "open");
+            let sent = plan.step(step, write).transpose()?;
+            Ok(record(sent))
         })
 }
 
@@ -278,10 +302,13 @@ fn pay_command() -> Command {
         .returns("Invoice | None", &["invoice.Invoice"])
         .param(Param::argument("number").r#type("int"))
         .depend(store_depend())
-        .handler(MODULE, "pay", |args: Map<String, Value>| async move {
+        .handler_plan(MODULE, "pay", |plan: Plan, args: Map<String, Value>| async move {
             let path = ledger(&args);
             let number = invoice_number(&args, "number");
-            Ok(store::move_to(&path, number, "paid")?.record())
+            let step = format!("mark invoice {number} paid");
+            let write = || store::move_to(&path, number, "paid");
+            let settled = plan.step(step, write).transpose()?;
+            Ok(record(settled))
         })
 }
 

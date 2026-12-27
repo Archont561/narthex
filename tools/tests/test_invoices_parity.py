@@ -106,10 +106,14 @@ def test_the_real_script_and_differences_load() -> None:
     assert {scenario["name"] for scenario in scenarios} >= {"ledger", "refusals"}
     assert entries
     assert all(entry["closes"] for entry in entries)
-    # The one surface that must never be run: a Rust dry run would write.
-    assert [entry["surface"] for entry in unexercised] == ["--dry-run"]
+    # Every surface the app answers to is run now: a dry run writes nothing,
+    # so the script exercises it like any other step.
+    assert [entry["surface"] for entry in unexercised] == []
     words = {word for scenario in scenarios for step in scenario["steps"] for word in step["argv"]}
-    assert "--dry-run" not in words
+    # The dry-run scenario is the point of TASK-72's third criterion: the
+    # script runs it now instead of declaring it unexercised.
+    assert "--dry-run" in words
+    assert "--as_draft" in words or "--as-draft" in words
     # Every recorded difference names a step the script really has.
     names = {invoices_parity.case_id(scenario["name"], index) for scenario in scenarios for index, _ in enumerate(scenario["steps"])}
     assert {entry["case"] for entry in entries} <= names
