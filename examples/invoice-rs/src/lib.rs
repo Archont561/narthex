@@ -21,6 +21,8 @@
 //! - **a context** (`ctx.dry`): the before hook that says "(dry run: nothing
 //!   will be written)" has nothing to read, so it is not declared.
 
+#![allow(clippy::result_large_err)]
+
 pub mod store;
 
 use std::path::PathBuf;
