@@ -168,29 +168,29 @@ fn help_app(version: &str) -> App {
 /// composes the chain both sides see.
 fn hooks_order(trace: &Trace) -> App {
     App::builder("demo")
-        .before(
+        .before_plan(
             "pipeline_fixtures",
             "hooks_root_before",
             logged(trace, "before root"),
         )
-        .after(
+        .after_plan(
             "pipeline_fixtures",
             "hooks_root_after",
             logged(trace, "after root"),
         )
         .include(
             App::builder("sub")
-                .before(
+                .before_plan(
                     "pipeline_fixtures",
                     "hooks_sub_before",
                     logged(trace, "before sub"),
                 )
-                .after(
+                .after_plan(
                     "pipeline_fixtures",
                     "hooks_sub_after",
                     logged(trace, "after sub"),
                 )
-                .command(Command::new("go").returns("str", &[]).handler(
+                .command(Command::new("go").returns("str", &[]).handler_plan(
                     "pipeline_fixtures",
                     "hooks_handler",
                     logged_record(trace, "handler", json!("ok")),
@@ -221,7 +221,7 @@ fn before_refuses(trace: &Trace) -> App {
             Command::new("go")
                 .returns("str", &[])
                 .param(Param::field("name").prompt("Name"))
-                .handler("pipeline_fixtures", "needs_name", returns_argument("name")),
+                .handler_plan("pipeline_fixtures", "needs_name", returns_argument("name")),
         )
         .build()
 }
@@ -270,7 +270,7 @@ fn first_failure_wins() -> App {
         .after("pipeline_fixtures", "winning_after", |_| async {
             Err(Failure::refused("hook failed"))
         })
-        .command(Command::new("go").handler(
+        .command(Command::new("go").handler_plan(
             "pipeline_fixtures",
             "failing_handler",
             failing(Failure::internal("command failed")),
@@ -285,7 +285,7 @@ fn di_cache_chain_lifo(trace: &Trace) -> App {
         .command(
             Command::new("go")
                 .returns("str", &[])
-                .handler("pipeline_fixtures", "di_handler", di_handler(trace))
+                .handler_plan("pipeline_fixtures", "di_handler", di_handler(trace))
                 .depend(
                     Depend::new("get_shared", "pipeline_fixtures", "get_shared")
                         .returns("str", &[]),
@@ -408,7 +408,7 @@ fn di_failure_thrown_in(trace: &Trace) -> App {
     App::builder("demo")
         .command(
             Command::new("go")
-                .handler(
+                .handler_plan(
                     "pipeline_fixtures",
                     "throwing_handler",
                     failing(Failure::internal("command failed")),
@@ -454,7 +454,7 @@ fn di_unwind_replaces(trace: &Trace) -> App {
     App::builder("demo")
         .command(
             Command::new("go")
-                .handler(
+                .handler_plan(
                     "pipeline_fixtures",
                     "replacing_handler",
                     failing(Failure::internal("command failed")),
@@ -501,7 +501,7 @@ fn prompt_app() -> App {
             Command::new("go")
                 .returns("str", &[])
                 .param(Param::field("name").prompt("Name"))
-                .handler("pipeline_fixtures", "needs_name", returns_argument("name")),
+                .handler_plan("pipeline_fixtures", "needs_name", returns_argument("name")),
         )
         .build()
 }
@@ -514,7 +514,7 @@ fn env_app() -> App {
             Command::new("go")
                 .returns("str", &[])
                 .param(Param::option("mode").env("DEMO_MODE").default("fast"))
-                .handler("pipeline_fixtures", "env_handler", returns_argument("mode")),
+                .handler_plan("pipeline_fixtures", "env_handler", returns_argument("mode")),
         )
         .build()
 }
