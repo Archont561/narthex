@@ -104,7 +104,9 @@ def test_the_real_script_and_differences_load() -> None:
     scenarios = invoices_parity.load_script()
     entries, unexercised = invoices_parity.load_differences()
     assert {scenario["name"] for scenario in scenarios} >= {"ledger", "refusals"}
-    assert entries
+    # Nothing is left to declare: TASK-74 drew the framework's own table and
+    # error tree the way the reference draws them, so every step is compared.
+    assert entries == []
     assert all(entry["closes"] for entry in entries)
     # Every surface the app answers to is run now: a dry run writes nothing,
     # so the script exercises it like any other step.
@@ -117,6 +119,14 @@ def test_the_real_script_and_differences_load() -> None:
     # Every recorded difference names a step the script really has.
     names = {invoices_parity.case_id(scenario["name"], index) for scenario in scenarios for index, _ in enumerate(scenario["steps"])}
     assert {entry["case"] for entry in entries} <= names
+
+
+def test_a_clean_run_says_so_without_a_parenthesis() -> None:
+    report = {"summary": {"cases": 46}}
+    assert invoices_parity._summary(report, []) == "invoices-parity: 46 case(s) identical"
+    assert invoices_parity._summary(report, [difference("ledger#0", "stdout")]) == (
+        "invoices-parity: 46 case(s) identical (1 recorded difference(s) still needed)"
+    )
 
 
 def test_the_script_is_what_the_harness_reads(tmp_path: Path) -> None:

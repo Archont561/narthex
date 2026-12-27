@@ -292,6 +292,14 @@ def _failures(report: dict[str, Any], answers: dict[str, dict[str, dict[str, str
     return lines
 
 
+def _summary(report: dict[str, Any], differences: Sequence[dict[str, Any]]) -> str:
+    """The line a passing run prints: every case identical, and what is left to close."""
+    cases = report["summary"]["cases"]
+    if not differences:
+        return f"invoices-parity: {cases} case(s) identical"
+    return f"invoices-parity: {cases} case(s) identical ({len(differences)} recorded difference(s) still needed)"
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the script through both apps, print its answer and write the report."""
     args = list(sys.argv[1:] if argv is None else argv)
@@ -341,9 +349,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 1
-    print(
-        f"invoices-parity: {report['summary']['cases']} case(s) identical ({len(differences)} recorded difference(s) still needed)",
-    )
+    print(_summary(report, differences))
     return 0
 
 

@@ -1,48 +1,5 @@
 {
  "what": "What the two invoice apps answer differently today, one entry per step and channel. The harness runs every step regardless: a step listed here must still differ, and a step that starts matching fails the run -- the entries expire by closing, they are never carried as folklore (the same rule conformance/known-differences.json follows for the pipeline suite).",
- "differences": [
-  {
-   "case": "refusals#0",
-   "channel": "stderr",
-   "reason": "The framework's own error drawing: Python draws the error and its hint as a tree, the Rust engine prints the same two lines indented. The words are the same; the box drawing is not.",
-   "closes": "TASK-74"
-  },
-  {
-   "case": "refusals#1",
-   "channel": "stderr",
-   "reason": "The framework's own error drawing: Python draws the error and its hint as a tree, the Rust engine prints the same two lines indented. The words are the same; the box drawing is not.",
-   "closes": "TASK-74"
-  },
-  {
-   "case": "refusals#3",
-   "channel": "stderr",
-   "reason": "The framework's own error drawing: Python draws the error and its hint as a tree, the Rust engine prints the same two lines indented. The words are the same; the box drawing is not.",
-   "closes": "TASK-74"
-  },
-  {
-   "case": "refusals#4",
-   "channel": "stderr",
-   "reason": "The framework's own error drawing: Python draws the error and its hint as a tree, the Rust engine prints the same two lines indented. The words are the same; the box drawing is not.",
-   "closes": "TASK-74"
-  },
-  {
-   "case": "refusals#6",
-   "channel": "stderr",
-   "reason": "The framework's own error drawing: Python draws the error and its hint as a tree, the Rust engine prints the same two lines indented. The words are the same; the box drawing is not.",
-   "closes": "TASK-74"
-  },
-  {
-   "case": "secret#3",
-   "channel": "stderr",
-   "reason": "The framework's own error drawing: Python draws the error and its hint as a tree, the Rust engine prints the same two lines indented. The words are the same; the box drawing is not.",
-   "closes": "TASK-74"
-  },
-  {
-   "case": "ledger#6",
-   "channel": "stdout",
-   "reason": "The framework's own layout: Python draws the box table, the Rust engine draws the plain grid. The rows and their alignment are the same.",
-   "closes": "TASK-74"
-  }
- ],
+ "differences": [],
  "unexercised": []
 }
