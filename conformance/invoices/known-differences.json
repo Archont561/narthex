@@ -64,7 +64,8 @@
   },
   {
    "surface": "--as_draft",
-   "reason": "Python's engine makes both spellings of a parameter reach the same place, so `--as_draft` is accepted there; the Rust facade registers a flag exactly as declared, so the app declares the kebab spelling the README documents, and the script never passes the other one."
+   "reason": "Python's engine makes both spellings of a parameter reach the same place, so `--as_draft` is accepted there; the Rust facade registers a flag exactly as declared, so the app declares the kebab spelling the README documents, and the script never passes the other one.",
+   "closes": "TASK-73"
   }
  ]
 }
