@@ -3,9 +3,13 @@ name: fmt-apply
 # A one-off helper for this branch: only a networked runner has the pinned
 # toolchain, so `cargo fmt --all` has to happen there. The job writes what
 # rustfmt produced back to the branch it was dispatched on, the same write-back
-# cargo-lock makes for Cargo.lock. Removed before the branch merges.
+# cargo-lock makes for Cargo.lock. Removed before the branch merges; the
+# pull_request trigger exists only because a dispatch needs the file on the
+# default branch.
 on:
-  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/fmt-apply.yml"
 
 permissions:
   contents: read
@@ -19,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.head_ref || github.ref_name }}
       - uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.11.4
         with:
           environments: py
