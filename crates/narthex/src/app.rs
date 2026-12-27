@@ -645,10 +645,16 @@ pub struct Param {
 impl Param {
     /// An option: `--name` on the line, a default when nothing says
     /// otherwise, the environment consulted before the default.
+    ///
+    /// The flag is derived the way Python's engine derives it (task-73): the
+    /// parameter is `as_draft` and the flag is `--as-draft`, because a flag
+    /// is typed rather than spelled in the declaration. [`Param::flag`]
+    /// overrides the derivation; both spellings parse either way.
     pub fn option(name: impl Into<String>) -> Self {
         let name = name.into();
+        let flag = format!("--{}", name.replace('_', "-"));
         Param {
-            flag: Some(format!("--{name}")),
+            flag: Some(flag),
             name,
             positional: false,
             required: false,
