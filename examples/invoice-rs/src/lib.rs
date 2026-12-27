@@ -146,6 +146,7 @@ fn new_command() -> Command {
         .param(Param::argument("amount").r#type("float"))
         .param(
             Param::option("as_draft")
+                .flag("--as-draft")
                 .r#type("bool")
                 .default(false)
                 .help("Leave it in draft instead of opening it."),
