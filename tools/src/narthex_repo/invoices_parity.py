@@ -13,8 +13,9 @@ entry with its reason and the task that closes it, and the harness fails on an
 entry that has stopped differing: a difference is a debt with a name, never
 folklore. The same file's ``unexercised`` list names the surfaces the script
 must not run at all -- ``--dry-run`` today, because the Rust facade has no plan
-and a dry run there would write the ledger -- and the harness fails if a step
-starts using one of them.
+and a dry run there would write the ledger, and the underscore spelling of a
+flag, which the Rust facade does not answer to -- and the harness fails if a
+step starts using one of them.
 
 The report is deterministic -- case ids, digests and reasons, no timestamps, no
 absolute paths, no durations -- so ``crossgrain run invoices-parity`` answers

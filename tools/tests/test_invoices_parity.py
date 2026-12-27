@@ -106,8 +106,9 @@ def test_the_real_script_and_differences_load() -> None:
     assert {scenario["name"] for scenario in scenarios} >= {"ledger", "refusals"}
     assert entries
     assert all(entry["closes"] for entry in entries)
-    # The one surface that must never be run: a Rust dry run would write.
-    assert [entry["surface"] for entry in unexercised] == ["--dry-run"]
+    # The surfaces the script must not run: a Rust dry run would write, and the
+    # underscore spelling is one the Rust facade does not answer to (TASK-73).
+    assert [entry["surface"] for entry in unexercised] == ["--dry-run", "--as_draft"]
     words = {word for scenario in scenarios for step in scenario["steps"] for word in step["argv"]}
     assert "--dry-run" not in words
     # Every recorded difference names a step the script really has.
