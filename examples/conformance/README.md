@@ -3,7 +3,7 @@
 The suite is a file: `crates/narthex-core/tests/fixtures/pipeline/cases.json`
 carries twenty-one cases, each one an application, a command line, and the
 answer Python's engine produced for it. `cargo test` replays them; this example
-makes the replayer a *program*, so a reader can point it at the suite and at
+makes the replaying a *program*, so a reader can point it at the suite and at
 their own copy of it:
 
 ```console
