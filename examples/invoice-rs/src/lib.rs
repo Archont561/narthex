@@ -53,14 +53,21 @@ impl Application for Invoices {
 /// How one invoice reads to a person: the text view the Python app declares
 /// for its own shape, character for character.
 fn invoice_text(invoice: &Value) -> String {
-    let id = invoice.get("id").and_then(Value::as_i64).unwrap_or_default();
+    let id = invoice
+        .get("id")
+        .and_then(Value::as_i64)
+        .unwrap_or_default();
     let customer = invoice.get("customer").and_then(Value::as_str);
     let customer = customer.unwrap_or_default();
     let amount = invoice.get("amount").and_then(Value::as_f64);
     let amount = amount.unwrap_or_default();
     let state = invoice.get("state").and_then(Value::as_str);
     let state = state.unwrap_or_default();
-    let due = if state == "paid" { "" } else { " — outstanding" };
+    let due = if state == "paid" {
+        ""
+    } else {
+        " — outstanding"
+    };
     format!("#{id:<4} {customer:<20} {amount:>10.2}  {state}{due}")
 }
 
@@ -101,10 +108,15 @@ pub fn app() -> App {
         // The two renderers the Python app declares (task-72): one invoice
         // reads the same way there and here, and `list` draws each item
         // with it because the command returns `list[Invoice]`.
-        .renderer("Invoice", MODULE, "invoice_text", |args: Map<String, Value>| async move {
-            let invoice = args.get("value").cloned().unwrap_or(Value::Null);
-            Ok(json!(invoice_text(&invoice)))
-        })
+        .renderer(
+            "Invoice",
+            MODULE,
+            "invoice_text",
+            |args: Map<String, Value>| async move {
+                let invoice = args.get("value").cloned().unwrap_or(Value::Null);
+                Ok(json!(invoice_text(&invoice)))
+            },
+        )
         .renderer(
             "SummaryRow",
             MODULE,

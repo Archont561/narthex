@@ -167,5 +167,8 @@ fn the_apps_own_renderer_draws_the_invoice() {
     assert_eq!(out(&listed), out(&added));
     let summary = invoice(&dir, &["summary"]);
     assert!(summary.status.success(), "{}", err(&summary));
-    assert_eq!(out(&summary), "Ada Lovelace          1200.00  (1 invoice)\n");
+    assert_eq!(
+        out(&summary),
+        "Ada Lovelace          1200.00  (1 invoice)\n"
+    );
 }
