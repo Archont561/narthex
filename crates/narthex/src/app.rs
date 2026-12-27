@@ -61,7 +61,9 @@ where
     Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
 {
     Box::new(
-        move |_plan: Plan, args: Map<String, Value>| -> BoxFuture<'static, Result<Value, Failure>> {
+        move |_plan: Plan,
+              args: Map<String, Value>|
+              -> BoxFuture<'static, Result<Value, Failure>> {
             Box::pin(body(args))
         },
     )
