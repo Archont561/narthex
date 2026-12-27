@@ -2,16 +2,16 @@
 name = "examples"
 description = "Runnable Narthex example applications"
 kind = "application"
-languages = ["python"]
+languages = ["python", "rust"]
 tags = ["examples"]
-sources = ["invoices/**/*", "wrapper/**/*"]
+sources = ["invoice-py/**/*", "invoice-rs/**/*", "wrapper/**/*"]
 dependencies = ["narthex"]
 
 # Each example has its own test root and local conftest. Keep their tasks separate
 # for direct invocation, then expose one task for repository-wide orchestration.
 [tasks.test]
 command = "python -c \"print('Example application tests complete')\""
-depends = ["invoices-test", "wrapper-test"]
+depends = ["invoice-py-test", "wrapper-test"]
 cache = false
 tags = ["test", "python", "examples"]
 
@@ -19,10 +19,10 @@ tags = ["test", "python", "examples"]
 environment = "py"
 locked = true
 
-[tasks.invoices-test]
-command = "python -m pytest invoices"
+[tasks.invoice-py-test]
+command = "python -m pytest invoice-py"
 inputs = [
-  "invoices/**/*",
+  "invoice-py/**/*",
   "../packages/narthex/src/**/*",
   "../packages/narthex/pyproject.toml",
   "../pyproject.toml",
@@ -30,7 +30,7 @@ inputs = [
 cache = false
 tags = ["test", "python", "examples", "invoices"]
 
-[tasks.invoices-test.pixi]
+[tasks.invoice-py-test.pixi]
 environment = "py"
 locked = true
 
@@ -48,3 +48,9 @@ tags = ["test", "python", "examples", "wrapper"]
 [tasks.wrapper-test.pixi]
 environment = "py"
 locked = true
+
+# The Rust half of the worked example (task-38) is a member of the Cargo
+# workspace, so `cargo test --workspace` (the gate's rust-test leg) runs its
+# tests and `cargo clippy --workspace --all-targets` lints it. What compares
+# it against the Python app is the repository-level differential run:
+# `crossgrain run invoices-parity`, over conformance/invoices/script.json.

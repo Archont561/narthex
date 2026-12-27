@@ -83,7 +83,7 @@ def ci_python_compatibility() -> None:
         suites: list[tuple[str, Path, list[str]]] = [
             ("runtime package tests", ROOT / "packages" / "narthex", ["-m", "pytest"]),
             ("tools package tests", ROOT / "packages" / "narthex-tools", ["-m", "pytest"]),
-            ("invoice example tests", ROOT / "examples", ["-m", "pytest", "invoices"]),
+            ("invoice example tests", ROOT / "examples", ["-m", "pytest", "invoice-py"]),
             ("wrapper example tests", ROOT / "examples", ["-m", "pytest", "wrapper"]),
             (
                 "repository automation tests",
