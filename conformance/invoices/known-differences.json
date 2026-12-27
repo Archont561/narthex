@@ -38,12 +38,6 @@
    "closes": "TASK-72"
   },
   {
-   "case": "refusals#3",
-   "channel": "stdout",
-   "reason": "Same renderer: `send` returns an invoice, and Python draws it with `invoice_text`.",
-   "closes": "TASK-72"
-  },
-  {
    "case": "refusals#5",
    "channel": "stdout",
    "reason": "Same renderer: `pay` returns an invoice, and Python draws it with `invoice_text`.",
@@ -54,6 +48,48 @@
    "channel": "stdout",
    "reason": "Same renderer: `show` returns an invoice, and Python draws it with `invoice_text`.",
    "closes": "TASK-72"
+  },
+  {
+   "case": "refusals#0",
+   "channel": "stderr",
+   "reason": "The framework's own error drawing: Python draws the error and its hint as a tree, the Rust engine prints the same two lines indented. The words are the same; the box drawing is not.",
+   "closes": "TASK-74"
+  },
+  {
+   "case": "refusals#1",
+   "channel": "stderr",
+   "reason": "The framework's own error drawing: Python draws the error and its hint as a tree, the Rust engine prints the same two lines indented. The words are the same; the box drawing is not.",
+   "closes": "TASK-74"
+  },
+  {
+   "case": "refusals#3",
+   "channel": "stderr",
+   "reason": "The framework's own error drawing: Python draws the error and its hint as a tree, the Rust engine prints the same two lines indented. The words are the same; the box drawing is not.",
+   "closes": "TASK-74"
+  },
+  {
+   "case": "refusals#4",
+   "channel": "stderr",
+   "reason": "The framework's own error drawing: Python draws the error and its hint as a tree, the Rust engine prints the same two lines indented. The words are the same; the box drawing is not.",
+   "closes": "TASK-74"
+  },
+  {
+   "case": "refusals#6",
+   "channel": "stderr",
+   "reason": "The framework's own error drawing: Python draws the error and its hint as a tree, the Rust engine prints the same two lines indented. The words are the same; the box drawing is not.",
+   "closes": "TASK-74"
+  },
+  {
+   "case": "secret#3",
+   "channel": "stderr",
+   "reason": "The framework's own error drawing: Python draws the error and its hint as a tree, the Rust engine prints the same two lines indented. The words are the same; the box drawing is not.",
+   "closes": "TASK-74"
+  },
+  {
+   "case": "ledger#6",
+   "channel": "stdout",
+   "reason": "The framework's own layout: Python draws the box table, the Rust engine draws the plain grid. The rows and their alignment are the same.",
+   "closes": "TASK-74"
   }
  ],
  "unexercised": [
