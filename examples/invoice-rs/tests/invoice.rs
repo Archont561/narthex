@@ -172,3 +172,16 @@ fn the_apps_own_renderer_draws_the_invoice() {
         "Ada Lovelace          1200.00  (1 invoice)\n"
     );
 }
+
+#[test]
+fn the_underscore_spelling_reaches_the_same_option() {
+    // The facade derives `--as-draft` from the parameter `as_draft`, the way
+    // Python does, and the parser answers to both spellings (task-73).
+    let dir = scratch("spelling");
+    let dashed = invoice(&dir, &["new", "Ada Lovelace", "1200", "--as-draft"]);
+    assert!(dashed.status.success(), "{}", err(&dashed));
+    let underscored = invoice(&dir, &["new", "Grace Hopper", "300.5", "--as_draft"]);
+    assert!(underscored.status.success(), "{}", err(&underscored));
+    assert!(out(&underscored).starts_with("#2    Grace Hopper"), "{}", out(&underscored));
+    assert!(out(&underscored).contains("draft"), "{}", out(&underscored));
+}

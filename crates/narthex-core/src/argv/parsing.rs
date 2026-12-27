@@ -18,6 +18,7 @@
 //! list the rewrite produced, one index per line word, which is why an index
 //! of a leftover and an index of an `off` flag are the same space.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use serde_json::{Map, Value};
@@ -113,6 +114,51 @@ pub(crate) fn what(param: &Input) -> String {
     }
 }
 
+/// True when `name` spells the same flag as `flag`: the same characters, or
+/// the same words with dashes for underscores. Python's engine derives
+/// `--as-draft` from `as_draft` and answers to both spellings, so the Rust
+/// facade derives the same flag and the parser reads either (task-73).
+pub(crate) fn spells(name: &str, flag: &str) -> bool {
+    name == flag || name.replace('_', "-") == flag.replace('_', "-")
+}
+
+/// The token as the command declares it, when it writes a declared flag the
+/// other way round: `--as_draft=false` becomes `--as-draft=false`. A root
+/// flag, a value, a word and an option the command does not declare are
+/// left exactly as the user wrote them -- a refusal quotes what they typed.
+fn canonical_token<'a>(desc: &Descriptor, token: &'a str) -> Cow<'a, str> {
+    let at = token.find('=');
+    let name = match at {
+        Some(at) => &token[..at],
+        None => token,
+    };
+    if !name.starts_with("--") {
+        return Cow::Borrowed(token);
+    }
+    let rest = &token[name.len()..];
+    for param in options_of(desc) {
+        let Some(flag) = param.flag.as_deref() else {
+            continue;
+        };
+        if spells(name, flag) {
+            return if name == flag {
+                Cow::Borrowed(token)
+            } else {
+                Cow::Owned(format!("{flag}{rest}"))
+            };
+        }
+        let negative = format!("--no-{}", &flag[2..]);
+        if spells(name, &negative) {
+            return if name == negative {
+                Cow::Borrowed(token)
+            } else {
+                Cow::Owned(format!("{negative}{rest}"))
+            };
+        }
+    }
+    Cow::Borrowed(token)
+}
+
 /// The command's own option this spelling names: its flag, or the negative
 /// spelling of a switch, and whether that was the positive one.
 pub(crate) fn own_switch<'a>(desc: &'a Descriptor, name: &str) -> Option<(&'a Input, bool)> {
@@ -186,6 +232,13 @@ fn negative_number(token: &str) -> bool {
 /// `--force`, and a value that is not a boolean is kept in `invalid` so it
 /// does not jump the queue of the other usage errors.
 pub(crate) fn rewrite(desc: &Descriptor, tokens: &[String]) -> Prepared {
+    // Before anything is read: a declared flag written the other way round
+    // is read as declared, so one spelling reaches every comparison below.
+    let tokens: Vec<String> = tokens
+        .iter()
+        .map(|token| canonical_token(desc, token).into_owned())
+        .collect();
+    let tokens = &tokens[..];
     let mut switches: HashMap<String, &Input> = HashMap::new();
     for param in options_of(desc) {
         if negatable(param) {
@@ -523,4 +576,67 @@ pub(crate) fn collect(desc: &Descriptor, tokens: &[String]) -> Result<Collected,
         invalid: prepared.invalid,
         options,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ir::model::{Descriptor, Input, Return};
+
+    /// One command with one option, the way the facade builds it.
+    fn app_with(flag: &str) -> Descriptor {
+        let param = Input {
+            kind: "input".to_string(),
+            name: flag.trim_start_matches("--no-").trim_start_matches("--").replace('-', "_"),
+            r#type: "bool".to_string(),
+            positional: false,
+            flag: Some(flag.to_string()),
+            required: false,
+            default: Value::Null,
+            choices: None,
+            help: None,
+            prompt: None,
+            secret: false,
+            env: None,
+            declared: "Option".to_string(),
+            variadic: false,
+        };
+        Descriptor {
+            kind: "command".to_string(),
+            name: "go".to_string(),
+            summary: String::new(),
+            description: String::new(),
+            returns: Return {
+                kind: "return".to_string(),
+                r#type: None,
+                qualnames: Vec::new(),
+            },
+            mcp: None,
+            builtin: false,
+            context: false,
+            params: vec![param],
+            depends: Vec::new(),
+            module: None,
+            qualname: None,
+            file: None,
+            line: None,
+            source: None,
+            problems: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn both_spellings_name_the_same_flag() {
+        let desc = app_with("--as-draft");
+        let canonical = |token: &str| canonical_token(&desc, token).into_owned();
+        assert_eq!(canonical("--as-draft"), "--as-draft");
+        assert_eq!(canonical("--as_draft"), "--as-draft");
+        assert_eq!(canonical("--as_draft=false"), "--as-draft=false");
+        assert_eq!(canonical("--no-as_draft"), "--no-as-draft");
+        // A word, a root flag and an option the command does not declare keep
+        // the spelling the user typed: a refusal has to quote it.
+        assert_eq!(canonical("as_draft"), "as_draft");
+        assert_eq!(canonical("--json"), "--json");
+        assert_eq!(canonical("--other_flag"), "--other_flag");
+    }
 }
