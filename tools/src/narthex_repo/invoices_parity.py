@@ -197,15 +197,8 @@ def _environment(overrides: dict[str, str], ledger: Path, python_path: str | Non
 
 def _run(command: Sequence[str], *, cwd: Path, env: dict[str, str]) -> tuple[str, str, str]:
     """One command line: its exit code, its stdout and its stderr, all as text."""
-    done = subprocess.run(  # noqa: S603 -- the arguments are the harness's own
-        list(command),
-        cwd=cwd,
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=300,
-    )
+    options: dict[str, Any] = {"cwd": cwd, "env": env, "capture_output": True, "text": True, "check": False, "timeout": 300}
+    done = subprocess.run(list(command), **options)  # noqa: S603 -- the arguments are the harness's own
     return str(done.returncode), done.stdout, done.stderr
 
 
@@ -218,14 +211,8 @@ def build() -> None:
     cargo = shutil.which("cargo")
     if cargo is None:
         raise Missing("cargo is not on PATH: the Rust app cannot be built")
-    done = subprocess.run(  # noqa: S603 -- a fixed command, the repository's own crate
-        [cargo, "build", "--quiet", "--locked", "-p", RUST_CRATE],
-        cwd=REPOSITORY,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=1800,
-    )
+    options: dict[str, Any] = {"cwd": REPOSITORY, "capture_output": True, "text": True, "check": False, "timeout": 1800}
+    done = subprocess.run([cargo, "build", "--quiet", "--locked", "-p", RUST_CRATE], **options)  # noqa: S603
     if done.returncode != 0:
         tail = "\n".join(line for line in (done.stderr or "").splitlines() if line.strip())[-2000:]
         raise Failed(f"the Rust app did not build (cargo exited {done.returncode}):\n{tail}")
