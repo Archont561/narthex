@@ -816,10 +816,10 @@
     {
       "registry": "cargo",
       "name": "proc-macro2",
-      "version": "1.0.112",
-      "sha256": "98498feb02bb59e43915480cf71e8e2f2fa2e787c29705f563aab7b4a7916263",
-      "filename": "proc-macro2-1.0.112.crate",
-      "source": "https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.112.crate",
+      "version": "1.0.113",
+      "sha256": "00f528c9ee4b908f08eb962dc889d0131b4f10de6eecd9e83c18fbaee1bef229",
+      "filename": "proc-macro2-1.0.113.crate",
+      "source": "https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.113.crate",
       "metadata": {
         "filename": null,
         "subdir": null,
