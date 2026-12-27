@@ -60,7 +60,8 @@ where
     F: Fn(Map<String, Value>) -> Fut + Send + Sync + 'static,
     Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
 {
-    Box::new(move |_plan: Plan, args: Map<String, Value>| Box::pin(body(args)))
+    let call = |_plan: Plan, args: Map<String, Value>| Box::pin(body(args));
+    Box::new(call)
 }
 
 /// A body that writes, told about its run: Python's `plan: Plan` argument,
@@ -70,7 +71,8 @@ where
     F: Fn(Plan, Map<String, Value>) -> Fut + Send + Sync + 'static,
     Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
 {
-    Box::new(move |plan: Plan, args: Map<String, Value>| Box::pin(body(plan, args)))
+    let call = |plan: Plan, args: Map<String, Value>| Box::pin(body(plan, args));
+    Box::new(call)
 }
 
 /// One registered body: a `call` body, or a provider's plan plus run.
