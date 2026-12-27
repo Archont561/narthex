@@ -52,6 +52,7 @@ depends = [
   "rust-lock",
   "rust-lint",
   "rust-test",
+  "parity-check",
 ]
 cache = false
 tags = ["check", "ci"]
@@ -165,6 +166,26 @@ cache = false
 tags = ["check", "test", "rust"]
 
 [tasks.rust-test.pixi]
+environment = "py"
+locked = true
+
+# The differential harness (task-37): the reference suite's every case run
+# through Python's engine and through the Rust facade, byte-compared on the
+# exit code, the records, both streams, the trace of what crossed and the
+# document the declarations assemble. Python's side is live -- driven through
+# `engine.drive` now, not read from the fixture's recorded copy -- and the
+# Rust side is `crates/narthex/examples/parity.rs`, so a drift in either
+# implementation fails here instead of waiting for a golden to be regenerated.
+# What cannot be compared yet is recorded, with its reason, in
+# `conformance/known-differences.json`; an entry no case needs fails the leg,
+# so the file describes the tree rather than its history. It runs after
+# rust-test: same environment, warm build.
+[tasks.parity-check]
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.parity import main; raise SystemExit(main())\""
+cache = false
+tags = ["check", "conformance", "rust"]
+
+[tasks.parity-check.pixi]
 environment = "py"
 locked = true
 
