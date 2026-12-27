@@ -104,8 +104,9 @@ fn run_case(case: &Value) -> Result<Verdict, String> {
         })
         .unwrap_or_default();
     let script = case.get("host").cloned().unwrap_or(Value::Null);
+    let width = script.get("width").and_then(Value::as_u64);
     let caps = Capabilities {
-        width: script.get("width").and_then(Value::as_u64).unwrap_or(80) as usize,
+        width: width.unwrap_or(80) as usize,
         color: false,
         tty: script.get("tty").and_then(Value::as_bool).unwrap_or(false),
         unicode: true,
@@ -178,7 +179,9 @@ fn run_case(case: &Value) -> Result<Verdict, String> {
     for channel in CHANNELS {
         let want = expected.get(channel).cloned().unwrap_or(Value::Null);
         let have = got.get(channel).cloned().unwrap_or(Value::Null);
-        if to_string(&want).unwrap_or_default() != to_string(&have).unwrap_or_default() {
+        let want = to_string(&want).unwrap_or_default();
+        let have = to_string(&have).unwrap_or_default();
+        if want != have {
             differing.push(channel.to_string());
         }
     }
