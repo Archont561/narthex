@@ -108,7 +108,7 @@ mod cli;
 mod schema;
 
 pub use crate::app::{
-    App, Application, Body, Builder, Command, Commands, Depend, Param, Produces, Provider,
+    Answer, App, Application, Body, Builder, Command, Commands, Depend, Param, Produces, Provider,
 };
 pub use crate::schema::{FromValue, Schema, arg};
 #[cfg(feature = "cli")]

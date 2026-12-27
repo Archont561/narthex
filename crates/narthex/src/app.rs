@@ -34,6 +34,11 @@ use narthex_core::ir::model::{
 };
 use narthex_core::serde_json::{Map, Value};
 
+/// What a body answers with: the record the run writes, or the failure that
+/// ended it. `BoxFuture` of the crossing's own shape, named so that the
+/// signatures below stay readable.
+pub type Answer = BoxFuture<'static, Result<Value, Failure>>;
+
 /// A handler or hook body: what a `call` crossing runs. The arguments are
 /// the ones the pipeline built — inputs under their parameter names,
 /// dependency values under the provider's `module:qualname` — and the
@@ -44,9 +49,7 @@ use narthex_core::serde_json::{Map, Value};
 /// [`Builder::handler`] and never sees it, and one that does takes a
 /// `_plan` parameter — [`Builder::handler_plan`] — where it declares its
 /// steps.
-pub type Body = Box<
-    dyn Fn(Plan, Map<String, Value>) -> BoxFuture<'static, Result<Value, Failure>> + Send + Sync,
->;
+pub type Body = Box<dyn Fn(Plan, Map<String, Value>) -> Answer + Send + Sync>;
 
 /// A provider's `Run` phase: the value it produced and, for a generator,
 /// how to unwind it. The `Plan` phase is the signature [`Provider`] holds.
@@ -60,13 +63,7 @@ where
     F: Fn(Map<String, Value>) -> Fut + Send + Sync + 'static,
     Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
 {
-    Box::new(
-        move |_plan: Plan,
-              args: Map<String, Value>|
-              -> BoxFuture<'static, Result<Value, Failure>> {
-            Box::pin(body(args))
-        },
-    )
+    Box::new(move |_plan, args| -> Answer { Box::pin(body(args)) })
 }
 
 /// A body that writes, told about its run: Python's `plan: Plan` argument,
@@ -76,11 +73,7 @@ where
     F: Fn(Plan, Map<String, Value>) -> Fut + Send + Sync + 'static,
     Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
 {
-    Box::new(
-        move |plan: Plan, args: Map<String, Value>| -> BoxFuture<'static, Result<Value, Failure>> {
-            Box::pin(body(plan, args))
-        },
-    )
+    Box::new(move |plan, args| -> Answer { Box::pin(body(plan, args)) })
 }
 
 /// One registered body: a `call` body, or a provider's plan plus run.
