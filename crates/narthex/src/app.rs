@@ -199,6 +199,8 @@ pub struct Builder {
     name: String,
     help: String,
     version: Option<String>,
+    /// Which layout the app draws with; `Layout::Plain` until asked.
+    layout: Layout,
     hooks: Vec<Hooked>,
     commands: Vec<Command>,
     default_command: Option<Command>,
@@ -364,6 +366,7 @@ impl Builder {
         // IR is here so the document and the help it renders match.
         self.apps.push(shell());
         let version = self.version.take();
+        let layout = self.layout;
         let mut bodies = HashMap::new();
         let node = self.node(&[], &[], &mut bodies);
         App {
@@ -374,7 +377,7 @@ impl Builder {
             },
             bodies,
             version,
-            layout: self.layout,
+            layout,
         }
     }
 
