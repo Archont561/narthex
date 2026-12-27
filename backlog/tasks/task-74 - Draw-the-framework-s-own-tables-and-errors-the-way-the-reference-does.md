@@ -60,9 +60,10 @@ the file asks for this rather than tolerating it.
   cells here as it does there. That is doc-31's row: the bytes are Rich's, so
   a table crate that lays out its own would be a different answer.
 - **The tree.** `_branch`'s shape, one level at a time: the hidden root's own
-  children stand at the margin, every level below carries `├── `, `└── ` and,
-  under a child that is not the last, `│   `. A leaf is `label: value`, a
-  branch `label:` with its children under it.
+  children stand at the margin, every level below carries `├──`, `└──` and,
+  under a child that is not the last, `│`, each followed by a space (four
+  columns of guide). A leaf is `label: value`, a branch `label:` with its
+  children under it.
 - **Which layout an app gets.** The reference picks Rich when it can import
   it; Rust has no such conditional, so `render::Layout` is what an app asks
   for -- `App::builder(...).output(Layout::Rich)`, the builder's spelling of
