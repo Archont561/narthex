@@ -14,7 +14,7 @@ permissions:
 jobs:
   report:
     runs-on: ubuntu-26.04
-    timeout-minutes: 60
+    timeout-minutes: 61
     permissions:
       contents: write
     steps:

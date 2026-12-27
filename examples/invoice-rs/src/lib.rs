@@ -306,6 +306,7 @@ fn whoami_command() -> Command {
                 .r#type("str")
                 .secret()
                 .env("INVOICE_TOKEN")
+                .required(true)
                 .help("The API token."),
         )
         .handler(MODULE, "whoami", |args: Map<String, Value>| async move {
