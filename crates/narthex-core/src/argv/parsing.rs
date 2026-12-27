@@ -585,9 +585,11 @@ mod tests {
 
     /// One command with one option, the way the facade builds it.
     fn app_with(flag: &str) -> Descriptor {
+        let bare = flag.trim_start_matches("--");
+        let bare = bare.trim_start_matches("no-");
         let param = Input {
             kind: "input".to_string(),
-            name: flag.trim_start_matches("--no-").trim_start_matches("--").replace('-', "_"),
+            name: bare.replace('-', "_"),
             r#type: "bool".to_string(),
             positional: false,
             flag: Some(flag.to_string()),
