@@ -36,7 +36,7 @@ fn log_line(trace: &Trace, line: &str) {
 pub fn logged(trace: &Trace, line: &str) -> Body {
     let trace = trace.clone();
     let line = line.to_string();
-    Box::new(move |_| {
+    Box::new(move |_, _| {
         let trace = trace.clone();
         let line = line.clone();
         Box::pin(async move {
@@ -50,7 +50,7 @@ pub fn logged(trace: &Trace, line: &str) -> Body {
 pub fn logged_record(trace: &Trace, line: &str, record: Value) -> Body {
     let trace = trace.clone();
     let line = line.to_string();
-    Box::new(move |_| {
+    Box::new(move |_, _| {
         let trace = trace.clone();
         let line = line.clone();
         let record = record.clone();
@@ -63,7 +63,7 @@ pub fn logged_record(trace: &Trace, line: &str, record: Value) -> Body {
 
 /// A body that fails with one failure — the reference's raises.
 fn failing(failure: Failure) -> Body {
-    Box::new(move |_| {
+    Box::new(move |_, _| {
         let failure = failure.clone();
         Box::pin(async move { Err(failure) })
     })
@@ -73,7 +73,7 @@ fn failing(failure: Failure) -> Body {
 /// what a handler that returns its parameter does.
 fn returns_argument(key: &str) -> Body {
     let key = key.to_string();
-    Box::new(move |args| {
+    Box::new(move |_plan, args| {
         let key = key.clone();
         Box::pin(async move { Ok(args.get(&key).cloned().unwrap_or(Value::Null)) })
     })
@@ -561,7 +561,7 @@ fn silent_app() -> App {
 /// which is what the fixture's result spells out.
 fn di_handler(trace: &Trace) -> Body {
     let trace = trace.clone();
-    Box::new(move |args| {
+    Box::new(move |_plan, args| {
         let trace = trace.clone();
         Box::pin(async move {
             log_line(&trace, "handler");
