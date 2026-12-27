@@ -26,7 +26,9 @@
 use std::collections::HashMap;
 
 use narthex_core::failures::Failure;
-use narthex_core::host::{BoxFuture, Function, FunctionKind, ParamNeed, Provided, ProviderParam};
+use narthex_core::host::{
+    BoxFuture, Function, FunctionKind, ParamNeed, Plan, Provided, ProviderParam,
+};
 use narthex_core::ir::model::{
     self, Dependency, Descriptor, Document, Full, Hook, Input, Mount, Node, Renderer, Return,
 };
@@ -36,13 +38,40 @@ use narthex_core::serde_json::{Map, Value};
 /// the ones the pipeline built — inputs under their parameter names,
 /// dependency values under the provider's `module:qualname` — and the
 /// value that comes back is the record the run writes, `null` for none.
-pub type Body =
-    Box<dyn Fn(Map<String, Value>) -> BoxFuture<'static, Result<Value, Failure>> + Send + Sync>;
+///
+/// The plan comes first because both crossings are handed the invocation's
+/// one (Python's `plan: Plan` annotation): a body that does not write takes
+/// [`Builder::handler`] and never sees it, and one that does takes a
+/// `_plan` parameter — [`Builder::handler_plan`] — where it declares its
+/// steps.
+pub type Body = Box<
+    dyn Fn(Plan, Map<String, Value>) -> BoxFuture<'static, Result<Value, Failure>> + Send + Sync,
+>;
 
 /// A provider's `Run` phase: the value it produced and, for a generator,
 /// how to unwind it. The `Plan` phase is the signature [`Provider`] holds.
 pub type Produces =
     Box<dyn Fn(Map<String, Value>) -> BoxFuture<'static, Result<Provided, Failure>> + Send + Sync>;
+
+/// A plain body as a crossing's body: the plan is the invocation's, and a
+/// body that does not write declares nothing with it.
+fn plain<F, Fut>(body: F) -> Body
+where
+    F: Fn(Map<String, Value>) -> Fut + Send + Sync + 'static,
+    Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
+{
+    Box::new(move |_plan: Plan, args: Map<String, Value>| Box::pin(body(args)))
+}
+
+/// A body that writes, told about its run: Python's `plan: Plan` argument,
+/// and `plan.dry_run()` for the `ctx.dry` a conditional read needs.
+fn planned<F, Fut>(body: F) -> Body
+where
+    F: Fn(Plan, Map<String, Value>) -> Fut + Send + Sync + 'static,
+    Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
+{
+    Box::new(move |plan: Plan, args: Map<String, Value>| Box::pin(body(plan, args)))
+}
 
 /// One registered body: a `call` body, or a provider's plan plus run.
 pub(crate) enum Entry {
@@ -205,11 +234,7 @@ impl Builder {
                     qualnames: Vec::new(),
                 },
             },
-            body: Box::new(
-                move |args: Map<String, Value>| -> BoxFuture<'static, Result<Value, Failure>> {
-                    Box::pin(body(args))
-                },
-            ),
+            body: plain(body),
         });
         self
     }
@@ -224,11 +249,7 @@ impl Builder {
     {
         self.hooks.push(Hooked {
             hook: hook(module, qualname, "before"),
-            body: Box::new(
-                move |args: Map<String, Value>| -> BoxFuture<'static, Result<Value, Failure>> {
-                    Box::pin(body(args))
-                },
-            ),
+            body: plain(body),
         });
         self
     }
@@ -242,11 +263,35 @@ impl Builder {
     {
         self.hooks.push(Hooked {
             hook: hook(module, qualname, "after"),
-            body: Box::new(
-                move |args: Map<String, Value>| -> BoxFuture<'static, Result<Value, Failure>> {
-                    Box::pin(body(args))
-                },
-            ),
+            body: plain(body),
+        });
+        self
+    }
+
+    /// A before hook that reads the run: Python's `ctx` and `plan` arrive as
+    /// one `Plan` here, because Rust has no annotation to inject — its
+    /// `dry_run()` is `ctx.dry`, and its steps join the invocation's plan.
+    pub fn before_plan<F, Fut>(mut self, module: &str, qualname: &str, body: F) -> Self
+    where
+        F: Fn(Plan, Map<String, Value>) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
+    {
+        self.hooks.push(Hooked {
+            hook: hook(module, qualname, "before"),
+            body: planned(body),
+        });
+        self
+    }
+
+    /// An after hook that reads the run, the way `before_plan` does.
+    pub fn after_plan<F, Fut>(mut self, module: &str, qualname: &str, body: F) -> Self
+    where
+        F: Fn(Plan, Map<String, Value>) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
+    {
+        self.hooks.push(Hooked {
+            hook: hook(module, qualname, "after"),
+            body: planned(body),
         });
         self
     }
@@ -607,11 +652,22 @@ impl Command {
     {
         self.module = Some(module.to_string());
         self.qualname = Some(qualname.to_string());
-        self.body = Some(Box::new(
-            move |args: Map<String, Value>| -> BoxFuture<'static, Result<Value, Failure>> {
-                Box::pin(body(args))
-            },
-        ));
+        self.body = Some(plain(body));
+        self
+    }
+
+    /// The body of a command that writes: `plan.step(text, body)` runs the
+    /// write in a real run and records `text` in a dry run, the way a
+    /// handler taking `plan: Plan` does in Python. `plan.dry_run()` is
+    /// `ctx.dry` for a body whose behaviour depends on it.
+    pub fn handler_plan<F, Fut>(mut self, module: &str, qualname: &str, body: F) -> Self
+    where
+        F: Fn(Plan, Map<String, Value>) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
+    {
+        self.module = Some(module.to_string());
+        self.qualname = Some(qualname.to_string());
+        self.body = Some(planned(body));
         self
     }
 

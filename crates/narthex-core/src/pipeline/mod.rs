@@ -32,7 +32,7 @@ use serde_json::Value;
 use crate::argv::{self, Bound, Options, Outcome as Line};
 use crate::failures::Failure;
 use crate::help;
-use crate::host::{Cx, Function, FunctionKind, Host};
+use crate::host::{Cx, Function, FunctionKind, Host, Plan};
 use crate::ir::model::{Descriptor, Document, Node};
 use crate::render::json::json_line;
 use crate::render::plain::Plain;
@@ -144,6 +144,7 @@ async fn run_command<H: Host>(
         dry_run: options.dry_run,
         path: &path,
         caps,
+        plan: Plan::new(options.dry_run),
     };
 
     let mut values = bound.values;
@@ -198,7 +199,7 @@ async fn run_command<H: Host>(
     // dependency by its provider, not by the handler's parameter, so its
     // value rides into the crossing under the provider's own key and the
     // host maps it onto the signature it holds.
-    let mut resolver = Resolver::new(host, cx);
+    let mut resolver = Resolver::new(host, cx.clone());
     if error.is_none() {
         for dependency in &desc.depends {
             let function = Function::new(
@@ -225,7 +226,11 @@ async fn run_command<H: Host>(
             desc.qualname.clone().unwrap_or_default(),
             FunctionKind::Handler,
         );
-        match host.call(&function, values, &cx).await {
+        let outcome = host.call(&function, values, &cx).await;
+        // The plan of a dry run goes out before the result, where Python's
+        // outermost `with plan:` block exits: what was declared, if anything.
+        emit_plan(&mut records, &cx.plan, &options, host);
+        match outcome {
             Ok(value) => {
                 // `None` is not a record, the way Python's `_write_result`
                 // writes nothing for a handler that returned nothing.
@@ -274,6 +279,32 @@ async fn run_command<H: Host>(
         exit_code: code,
         records,
     }
+}
+
+/// Write the plan of a dry run through the output channel (Python's
+/// `emit_plan`): `would ...` lines for a person, one `{"dry_run": true,
+/// "steps": [...]}` record under `--json` -- and the record in the run's
+/// records either way, so an after hook sees a run that did something.
+fn emit_plan<H: Host>(records: &mut Vec<Value>, plan: &Plan, options: &Options, host: &H) {
+    let steps = plan.steps();
+    if steps.is_empty() {
+        return;
+    }
+    let record = serde_json::json!({"dry_run": true, "steps": steps});
+    records.push(record.clone());
+    let line = json_line(&Cell::decode(&record)).unwrap_or_default();
+    let mut text = String::new();
+    if options.json {
+        text.push_str(&line);
+        text.push('\n');
+    } else {
+        for step in &steps {
+            text.push_str(&format!("would {step}\n"));
+        }
+    }
+    let out = host.stdout();
+    out.write(text.as_bytes());
+    out.flush();
 }
 
 /// Write one record: one JSON line under `--json`, else the app's own

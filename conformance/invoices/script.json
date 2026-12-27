@@ -45,6 +45,18 @@
       ]
     },
     {
+      "name": "dry-run",
+      "steps": [
+        { "argv": ["--dry-run", "new", "Ada Lovelace", "1200"] },
+        { "argv": ["--json", "--dry-run", "new", "Grace Hopper", "300.5", "--as-draft"] },
+        { "argv": ["--dry-run", "list"] },
+        { "argv": ["new", "Grace Hopper", "300.5"] },
+        { "argv": ["--dry-run", "pay", "1"] },
+        { "argv": ["--dry-run", "send", "1"] },
+        { "argv": ["--json", "list"] }
+      ]
+    },
+    {
       "name": "secret",
       "steps": [
         { "argv": ["whoami", "--token", "CANARY-please"] },

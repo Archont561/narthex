@@ -186,3 +186,23 @@ fn the_underscore_spelling_reaches_the_same_option() {
     assert!(drawn.starts_with("#2    Grace Hopper"), "{drawn}");
     assert!(drawn.contains("draft"), "{drawn}");
 }
+
+#[test]
+fn a_dry_run_declares_the_write_and_makes_none() {
+    // The plan the Python app takes (`plan: Plan`): the step is recorded, the
+    // ledger is not written, and the before hook says so (task-72, AC#3).
+    let dir = scratch("dry-run");
+    let ledger = dir.join("ledger.json");
+    let run = invoice(&dir, &["--dry-run", "new", "Ada Lovelace", "1200"]);
+    assert!(run.status.success(), "{}", err(&run));
+    let planned = "would add an invoice for Ada Lovelace (1200.00), open\n";
+    assert_eq!(out(&run), planned);
+    let said = err(&run);
+    let announced = said.contains("(dry run: nothing will be written)");
+    assert!(announced, "{said}");
+    assert!(!ledger.exists(), "a dry run wrote the ledger");
+    // The ledger is still empty, so the real run makes invoice number one.
+    let real = invoice(&dir, &["new", "Ada Lovelace", "1200"]);
+    let drawn = out(&real);
+    assert!(drawn.starts_with("#1    Ada Lovelace"), "{drawn}");
+}

@@ -15,7 +15,7 @@
 
 use std::future::Future;
 use std::pin::Pin;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use serde_json::{Map, Value};
 
@@ -103,12 +103,68 @@ impl Default for Capabilities {
     }
 }
 
+/// The plan of one invocation: the steps a body declares, and the region they
+/// belong to — Python's `Plan`, which arrives there by annotation.
+///
+/// [`Plan::step`] runs the body of a write in a real run and only records its
+/// text in a dry run, so the declaration *is* the execution moment. When the
+/// handler has ended the pipeline writes what was recorded: `would ...` lines
+/// for a person, one `{"dry_run": true, "steps": [...]}` record under
+/// `--json`.
+#[derive(Debug, Clone, Default)]
+pub struct Plan {
+    dry_run: bool,
+    steps: Arc<Mutex<Vec<String>>>,
+}
+
+impl Plan {
+    /// The plan of a run that is (`dry_run`) or is not a dry run.
+    pub fn new(dry_run: bool) -> Self {
+        Self {
+            dry_run,
+            steps: Arc::default(),
+        }
+    }
+
+    /// True under `--dry-run`: what Python's `ctx.dry` reads.
+    pub fn dry_run(&self) -> bool {
+        self.dry_run
+    }
+
+    /// Run one write, or record it instead: `None` in a dry run, where the
+    /// body never ran and there is no result to name.
+    pub fn step<R>(&self, text: impl Into<String>, body: impl FnOnce() -> R) -> Option<R> {
+        if self.dry_run {
+            self.record(text);
+            return None;
+        }
+        Some(body())
+    }
+
+    /// Record one step without a body to run: what a body that decides its
+    /// writes another way declares.
+    pub fn record(&self, text: impl Into<String>) {
+        if let Ok(mut steps) = self.steps.lock() {
+            steps.push(text.into());
+        }
+    }
+
+    /// The steps recorded so far, in the order they were declared.
+    pub fn steps(&self) -> Vec<String> {
+        match self.steps.lock() {
+            Ok(steps) => steps.clone(),
+            Err(poisoned) => poisoned.into_inner().clone(),
+        }
+    }
+}
+
 /// What every crossing is told about the run it is part of: the command
-/// path, the dry-run flag and the terminal facts. The host fills its own
-/// context object (`ctx`, `plan`) from what it already knows — those slots
-/// cross as `null` and the host substitutes, because a Python context is
-/// Python's to build.
-#[derive(Debug, Clone, Copy)]
+/// path, the dry-run flag, the terminal facts and the plan its writes are
+/// declared in. The host fills its own context object (`ctx`) from what it
+/// already knows — those slots cross as `null` and the host substitutes,
+/// because a Python context is Python's to build; the plan is shared instead
+/// of substituted, because both engines must see the same steps.
+#[derive(Debug, Clone)]
 pub struct Cx<'a> {
     /// True under `--dry-run`: the command declares its steps instead of running them.
     pub dry_run: bool,
@@ -116,6 +172,8 @@ pub struct Cx<'a> {
     pub path: &'a [String],
     /// The terminal facts of this run.
     pub caps: Capabilities,
+    /// The invocation's plan: where a writing body declares its steps.
+    pub plan: Plan,
 }
 
 /// A hook's side of the chain: which half of it runs around the command.
@@ -345,4 +403,41 @@ pub trait Host: Send + Sync {
     /// raises (`missing --state`). The GIL is held for the duration of the
     /// Python call.
     fn ask(&self, question: Question, cx: &Cx<'_>) -> BoxFuture<'_, Result<Value, Failure>>;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_dry_run_records_the_step_and_runs_nothing() {
+        let plan = Plan::new(true);
+        assert!(plan.dry_run());
+        let wrote = std::cell::Cell::new(false);
+        let answered = plan.step("add an invoice", || {
+            wrote.set(true);
+            7
+        });
+        assert_eq!(answered, None);
+        assert!(!wrote.get(), "a dry run must not run the write");
+        assert_eq!(plan.steps(), ["add an invoice"]);
+    }
+
+    #[test]
+    fn a_real_run_runs_the_step_and_records_nothing() {
+        let plan = Plan::new(false);
+        assert!(!plan.dry_run());
+        assert_eq!(plan.step("add an invoice", || 7), Some(7));
+        assert!(plan.steps().is_empty());
+    }
+
+    #[test]
+    fn a_clone_shares_the_same_plan() {
+        // The invocation's one plan reaches every crossing, so a step a hook
+        // declares is a step the run writes.
+        let plan = Plan::new(true);
+        let other = plan.clone();
+        other.step("send invoice 1", || ());
+        assert_eq!(plan.steps(), ["send invoice 1"]);
+    }
 }

@@ -34,23 +34,28 @@ tab-separated rows, and `--table` asks for the table a terminal would get. The
 ledger is `invoices.json` in the working directory, or whatever `INVOICE_FILE`
 names — the same rule as the Python app, and the same file on disk.
 
-## What the Python app says that this one cannot, yet
+## What the two declare alike
 
-| The Python app | Here | Why |
-|---|---|---|
-| `plan: Plan`, `plan.step` | the write happens | there is no plan, and `Cx::dry_run` never reaches a body |
-| `ctx.dry` in a before hook | no before hook | same missing context |
-
-The renderers are no longer on that list: this app registers `invoice_text` for
-`Invoice` and `summary_text` for `SummaryRow`, the pipeline asks for them before
-it draws anything itself, and `list`/`summary` render item by item because the
-commands return `list[Invoice]` and `list[SummaryRow]`. So `new`, `list`,
-`show`, `send` and `pay` print `#1    Ada Lovelace            1200.00  open —
-outstanding` here exactly as there, and `summary` prints
+The renderers are one: this app registers `invoice_text` for `Invoice` and
+`summary_text` for `SummaryRow`, the pipeline asks for them before it draws
+anything itself, and `list`/`summary` render item by item because the commands
+return `list[Invoice]` and `list[SummaryRow]`. So `new`, `list`, `show`, `send`
+and `pay` print `#1    Ada Lovelace            1200.00  open — outstanding`
+here exactly as there, and `summary` prints
 `Ada Lovelace          1200.00  (1 invoice)`.
 
-The script still runs no `--dry-run` at all: a dry run here would write the
-ledger, which is worse than not offering one. That is what is left of TASK-72.
+The plan is one too (TASK-72's third criterion): `new`, `send` and `pay` take
+it with `handler_plan`, so `--dry-run` records the step and writes nothing, and
+the before hook reads `plan.dry_run()` — Python's `ctx.dry` — to say so.
+
+```console
+$ cargo run --quiet -p invoice-rs -- --dry-run new "Ada Lovelace" 1200
+(dry run: nothing will be written)     # stderr
+would add an invoice for Ada Lovelace (1200.00), open
+```
+
+The script runs `--dry-run` in a scenario of its own now, and the ledger it
+leaves behind is compared like any other.
 
 Everything else is compared and matches byte for byte: the exit codes, the
 records under `--json`, the framework's own table and TSV layouts, the error
@@ -61,7 +66,7 @@ reaches the output, and the ledger file.
 
 ```console
 $ crossgrain run invoices-parity
-invoices-parity: 39 case(s) identical (7 recorded difference(s) still needed)
+invoices-parity: 46 case(s) identical (7 recorded difference(s) still needed)
 ```
 
 It builds this crate, runs every step of `conformance/invoices/script.json`
@@ -75,7 +80,8 @@ exit code, stdout, stderr and the ledger. The report lands in
 $ cargo test -p invoice-rs
 ```
 
-Nine tests, and the same claims as `invoice-py`'s: a new invoice is open and
+Ten tests, and the same claims as `invoice-py`'s: a new invoice is open and
 numbered from one, the ledger stays written, `report` is TSV on a pipe, a move
 backwards is refused with exit 5, a missing invoice is exit 4 with its hint, the
-token never reaches the output, and a missing token is a usage error.
+token never reaches the output, a missing token is a usage error, and a dry run
+declares its write and makes none.

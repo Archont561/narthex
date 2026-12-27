@@ -1,10 +1,10 @@
 ---
 id: TASK-72
 title: Port app-declared renderers, templates and the plan to the Rust facade
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-27T00:00:00Z'
-updated_date: '2026-12-28T00:00:00Z'
+updated_date: '2026-12-29T00:00:00Z'
 labels:
   - rust
   - authoring
@@ -50,16 +50,13 @@ tolerates.
 <!-- AC:BEGIN -->
 - [x] #1 the pipeline asks the host for a registered renderer before it renders a record, per item for a list whose item type is the rendered one, nearest app first -- the semantics `runtime/invocation.py` implements
 - [x] #2 the facade offers the registration the builder is missing, and the IR it assembles carries the renderer rather than `Vec::new()`
-- [ ] #3 a body can read the run's context, `dry_run` among it, so a Rust command declares its writes the way `plan: Plan` does in Python
+- [x] #3 a body can read the run's context, `dry_run` among it, so a Rust command declares its writes the way `plan: Plan` does in Python
 - [x] #4 the surfaces `conformance/invoices/known-differences.json` lists for the example stop differing, and their entries are deleted
 <!-- AC:END -->
 
 # Notes
 
-## The renderer half is done, the plan half is not
-
-Three of the four criteria are met; #3 -- a body reading the run's context, a
-`Plan` and an honest `--dry-run` -- is the part still open.
+## All four criteria are met
 
 - **#1, the dispatch.** `narthex-core/src/pipeline/renderers.rs` is the
   reference's `find_renderer` over the IR's *declared* types, because a
@@ -78,12 +75,22 @@ Three of the four criteria are met; #3 -- a body reading the run's context, a
   deleted, and the run itself is what proves they were not needed: the seven
   that remain all belong to TASK-74 (the framework's own table and error tree),
   and the worked example's `README` and module docs say so.
+- **#3, the plan.** `host::Plan` is the reference's `Plan`: `step(text, body)`
+  runs the write in a real run and records the text in a dry run, `dry_run()`
+  is `ctx.dry`, and `Cx` carries one plan per invocation, so every crossing
+  sees the same steps. The pipeline writes them once the handler has ended --
+  `would ...` lines for a person, one `{"dry_run": true, "steps": [...]}`
+  record under `--json`, and the record in the run's own records either way,
+  which is what an after hook reads. The facade offers `handler_plan`,
+  `before_plan` and `after_plan`: the invocation's plan is the first argument
+  of a body registered there, because Rust has no annotation to inject, and a
+  body registered with plain `handler`/`before`/`after` ignores it.
 
-## What is left
+## What the plan closed
 
-TASK-72's #3 needs a context a body can read and a plan that records steps
-instead of running them: `Cx::dry_run` exists and already reaches every
-crossing, but `Native::call` gives a Rust body only its arguments, so a body
-cannot see it. `conformance/invoices/known-differences.json` keeps `--dry-run`
-in `unexercised` for exactly that reason, and the entry expires when the
-criterion does.
+`examples/invoice-rs` takes the plan where its Python twin does (`new`, `send`,
+`pay`, and the `announce` before hook that reads `ctx.dry`), and
+`conformance/invoices/script.json` gained a `dry-run` scenario: seven steps that
+record writes and then prove the ledger is untouched. `known-differences.json`
+no longer lists anything as unexercised, so the whole surface is compared. What
+remains in the file is TASK-74: the framework's own table and error tree.
