@@ -70,7 +70,7 @@ explicit_package_bases = true
 mypy_path = [
   "packages/narthex/src",
   "packages/narthex-tools/src",
-  "examples/invoices",
+  "examples/invoice-py",
   "examples/wrapper",
   "tools/src",
 ]
@@ -90,7 +90,7 @@ module = ["narthex.core.declarations.command", "narthex.core.declarations.comman
 warn_unreachable = false
 
 [tool.pytest.ini_options]
-# The examples are documentation that also runs: `examples/invoices` is the walk-through
+# The examples are documentation that also runs: `examples/invoice-py` is the walk-through
 # of the tutorial and `examples/wrapper` wraps a CLI that is not this one. They live at
 # the repository root as their own Crossgrain project; `examples:test` keeps both test
 # roots in the workspace gate. The package sdist remains scoped to Narthex itself.

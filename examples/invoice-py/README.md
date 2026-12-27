@@ -8,7 +8,7 @@ demonstration.
 ## Run it
 
 ```console
-$ cd examples/invoices
+$ cd examples/invoice-py
 $ pip install -e .
 $ invoice new "Ada Lovelace" 1200
 #1    Ada Lovelace            1200.00  open — outstanding
@@ -96,6 +96,15 @@ ls: invoices.json: No such file or directory
 The step text names only what the caller passed in, never something the step
 itself would have made: in a dry run the body does not run, so there is no
 invoice to take an id from.
+
+## The same app in Rust
+
+`examples/invoice-rs` declares this ledger with the Rust authoring API. It is
+the other half of the differential run — `crossgrain run invoices-parity` runs
+both apps over `conformance/invoices/script.json` and compares the exit code,
+both streams and the ledger file — and what the Rust facade cannot express yet
+(a registered renderer, a template, a plan) is listed, with its reason, in
+`conformance/invoices/known-differences.json`.
 
 ## Read it in this order
 

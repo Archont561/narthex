@@ -53,6 +53,7 @@ depends = [
   "rust-lint",
   "rust-test",
   "parity-check",
+  "invoices-parity",
 ]
 cache = false
 tags = ["check", "ci"]
@@ -296,6 +297,34 @@ locked = true
 # Every workflow, discovered rather than listed: the list used to name four of
 # the seven files, and the three added later were never actionlint'd -- exactly
 # the drift a curated list invites.
+# The worked example's differential run (task-38): the two invoice apps --
+# examples/invoice-py and examples/invoice-rs -- are run over one script,
+# each in directories of its own, and compared on the exit code, both
+# streams and the ledger file the run left behind. What the Rust facade
+# cannot express yet is declared, with its reason and the task that closes
+# it, in conformance/invoices/known-differences.json; an entry that stops
+# differing fails the leg, so the file describes the tree and not its
+# history. The surfaces the script must never run are named there too:
+# `--dry-run` is one, because a Rust dry run would write.
+[tasks.invoices-parity]
+command = "python -m narthex_repo.invoices_parity"
+env = { PYTHONPATH = "tools/src" }
+inputs = [
+  "conformance/invoices/**/*",
+  "examples/invoice-py/**/*.py",
+  "examples/invoice-rs/**/*",
+  "packages/narthex/src/**/*",
+  "tools/src/narthex_repo/invoices_parity.py",
+  "Cargo.toml",
+  "Cargo.lock",
+]
+cache = false
+tags = ["check", "conformance", "examples"]
+
+[tasks.invoices-parity.pixi]
+environment = "py"
+locked = true
+
 [tasks.repo-actions]
 command = "python -c \"import subprocess; from narthex_repo._paths import ROOT; files = sorted(str(p.relative_to(ROOT)) for p in (ROOT / '.github' / 'workflows').iterdir() if p.suffix in ('.yml', '.yaml')); raise SystemExit(subprocess.run(['actionlint', *files]).returncode)\""
 env = { PYTHONPATH = "tools/src" }

@@ -1,0 +1,26 @@
+# The worked example, written the other way (task-38): `examples/invoice-py`
+# is the reference app, and this crate declares the same commands with the
+# Rust authoring API -- builder, providers, hooks, a secret, the failure
+# kinds -- so a reader can put the two files side by side.
+#
+# It is also the differential harness's second subject: `conformance/invoices`
+# carries the script both apps are run through, and what the Rust facade
+# cannot express yet is declared there rather than hidden. Never published:
+# an example is documentation.
+[package]
+name = "invoice-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "invoice"
+path = "src/main.rs"
+
+[dependencies]
+# The public facade and nothing else from the workspace -- the same seam
+# `crates/narthex-tools` sits behind (task-68 AC#1).
+narthex = { workspace = true }

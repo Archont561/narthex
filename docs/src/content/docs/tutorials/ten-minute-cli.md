@@ -422,7 +422,7 @@ returns it as *one* record — `[[]]` means "a list with nothing in it".
 In a repository checkout, the runnable examples live at the workspace root; run
 both suites with `pixi run --locked -e py crossgrain run examples:test`.
 
-- **`examples/invoices/`** — nine commands over one data shape: hooks, a secret,
+- **`examples/invoice-py/`** — nine commands over one data shape: hooks, a secret,
   templates, a sub-app.
 - **`examples/wrapper/`** — a thin skin over another command line: argument
   passthrough, the tool's exit status, its streams.

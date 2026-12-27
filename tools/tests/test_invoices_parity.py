@@ -1,0 +1,124 @@
+"""The invoice differential harness: what it refuses, and what it lets pass (task-38)."""
+
+from __future__ import annotations
+
+import json
+from typing import TYPE_CHECKING, Any
+
+import pytest
+
+from narthex_repo import invoices_parity
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+    from pathlib import Path
+
+
+def step(argv: Sequence[str]) -> dict[str, Any]:
+    """One step of a script, as the script file spells it."""
+    return {"argv": list(argv)}
+
+
+def answer(exit_code: str = "0", out: str = "", err: str = "", ledger: str | None = None) -> dict[str, Any]:
+    """One app's four channels."""
+    return {"exit_code": exit_code, "stdout": out, "stderr": err, "ledger": ledger}
+
+
+def difference(case: str, channel: str = "stdout") -> dict[str, Any]:
+    """One recorded difference, with everything the loader insists on."""
+    return {"case": case, "channel": channel, "reason": "a reason", "closes": "TASK-72"}
+
+
+def script(tmp_path: Path, payload: dict[str, Any]) -> Path:
+    """A script file on disk, because the loader reads one."""
+    path = tmp_path / "script.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    return path
+
+
+def differences(tmp_path: Path, payload: dict[str, Any]) -> Path:
+    """A differences file on disk."""
+    path = tmp_path / "known-differences.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    return path
+
+
+def test_a_matching_step_is_no_reason_to_fail() -> None:
+    report = invoices_parity.compare({"ledger#0": {"python": answer("0", "ok\n"), "rust": answer("0", "ok\n")}}, [])
+    assert report["summary"]["differing"] == []
+    assert report["summary"]["stale_differences"] == []
+
+
+def test_a_differing_step_is_named_with_both_sides() -> None:
+    answers = {"ledger#0": {"python": answer("0", "#1 Ada\n"), "rust": answer("0", "table\n")}}
+    report = invoices_parity.compare(answers, [])
+    assert report["summary"]["differing"] == ["ledger#0"]
+    assert report["cases"][0]["differing"] == ["stdout"]
+
+
+def test_a_recorded_difference_excuses_the_step_and_is_reported_as_needed() -> None:
+    answers = {"ledger#0": {"python": answer("0", "#1 Ada\n"), "rust": answer("0", "table\n")}}
+    report = invoices_parity.compare(answers, [difference("ledger#0")])
+    assert report["summary"]["differing"] == []
+    assert report["summary"]["stale_differences"] == []
+    assert report["recorded_differences"][0]["needed"] is True
+
+
+def test_a_difference_that_stopped_differing_is_stale() -> None:
+    answers = {"ledger#0": {"python": answer("0", "same\n"), "rust": answer("0", "same\n")}}
+    report = invoices_parity.compare(answers, [difference("ledger#0")])
+    assert report["summary"]["stale_differences"] == ["ledger#0:stdout"]
+
+
+def test_a_difference_for_a_step_the_script_does_not_run_is_unknown() -> None:
+    answers = {"ledger#0": {"python": answer(), "rust": answer()}}
+    report = invoices_parity.compare(answers, [difference("ledger#9")])
+    assert report["summary"]["unknown_cases"] == ["ledger#9:stdout"]
+    assert report["summary"]["stale_differences"] == []
+
+
+def test_an_absent_ledger_is_a_channel_of_its_own() -> None:
+    answers = {
+        "empty#0": {"python": answer("0", ""), "rust": answer("0", "")},
+        "ledger#0": {"python": answer("0", "", ledger="[]\n"), "rust": answer("0", "", ledger="[]\n")},
+    }
+    report = invoices_parity.compare(answers, [])
+    assert report["summary"]["differing"] == []
+    assert report["cases"][0]["digests"]["ledger"] == "absent"
+    assert report["cases"][1]["digests"]["ledger"] != "absent"
+
+
+def test_a_step_with_a_channel_the_report_does_not_know_is_refused(tmp_path: Path) -> None:
+    path = differences(tmp_path, {"differences": [difference("ledger#0", "timing")]})
+    with pytest.raises(invoices_parity.Failed, match="unknown channel"):
+        invoices_parity.load_differences(path)
+
+
+def test_a_difference_missing_its_reason_is_refused(tmp_path: Path) -> None:
+    path = differences(tmp_path, {"differences": [{"case": "ledger#0", "channel": "stdout"}]})
+    with pytest.raises(invoices_parity.Failed, match="missing"):
+        invoices_parity.load_differences(path)
+
+
+def test_the_real_script_and_differences_load() -> None:
+    scenarios = invoices_parity.load_script()
+    entries, unexercised = invoices_parity.load_differences()
+    assert {scenario["name"] for scenario in scenarios} >= {"ledger", "refusals"}
+    assert entries
+    assert all(entry["closes"] for entry in entries)
+    # The one surface that must never be run: a Rust dry run would write.
+    assert [entry["surface"] for entry in unexercised] == ["--dry-run"]
+    words = {word for scenario in scenarios for step in scenario["steps"] for word in step["argv"]}
+    assert "--dry-run" not in words
+    # Every recorded difference names a step the script really has.
+    names = {invoices_parity.case_id(scenario["name"], index) for scenario in scenarios for index, _ in enumerate(scenario["steps"])}
+    assert {entry["case"] for entry in entries} <= names
+
+
+def test_the_script_is_what_the_harness_reads(tmp_path: Path) -> None:
+    path = script(tmp_path, {"scenarios": [{"name": "only", "steps": [step(["list"])]}]})
+    assert invoices_parity.load_script(path)[0]["name"] == "only"
+    with pytest.raises(invoices_parity.Failed, match="no scenarios"):
+        invoices_parity.load_script(script(tmp_path, {"scenarios": []}))
+    with pytest.raises(invoices_parity.Failed, match="without argv"):
+        invoices_parity.load_script(script(tmp_path, {"scenarios": [{"name": "only", "steps": [{}]}]}))

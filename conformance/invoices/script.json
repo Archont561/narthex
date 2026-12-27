@@ -1,0 +1,70 @@
+{
+  "what": "The script both invoice apps are run through. Each scenario gets two fresh directories of its own -- one per implementation -- and every step is run in both. A step's exit code, stdout and stderr are compared byte for byte, and so is the ledger each side wrote, as soon as either side has one.",
+  "why": "The pipeline suite (crates/narthex-core/tests/fixtures/pipeline/cases.json) compares the two engines over declarations; this compares the two apps over commands, which is what TASK-38's example is for. A difference the Rust facade cannot close yet is declared in known-differences.json with its reason, and an entry no step needs any more fails the run.",
+  "scenarios": [
+    {
+      "name": "empty-ledger",
+      "steps": [
+        { "argv": ["list"] },
+        { "argv": ["--json", "list"] },
+        { "argv": ["total"] },
+        { "argv": ["--json", "total"] },
+        { "argv": ["report"] },
+        { "argv": ["--table", "report"] }
+      ]
+    },
+    {
+      "name": "ledger",
+      "steps": [
+        { "argv": ["new", "Ada Lovelace", "1200"] },
+        { "argv": ["new", "Grace Hopper", "300.5", "--as-draft"] },
+        { "argv": ["--json", "list"] },
+        { "argv": ["--json", "show", "1"] },
+        { "argv": ["total"] },
+        { "argv": ["report"] },
+        { "argv": ["--table", "report"] },
+        { "argv": ["--json", "report"] },
+        { "argv": ["send", "2"] },
+        { "argv": ["--json", "send", "2"] },
+        { "argv": ["pay", "1"] },
+        { "argv": ["--json", "list"] },
+        { "argv": ["total"] },
+        { "argv": ["report"] },
+        { "argv": ["show", "1"] },
+        { "argv": ["summary"] }
+      ]
+    },
+    {
+      "name": "one-state",
+      "steps": [
+        { "argv": ["--json", "new", "Ada Lovelace", "1200"] },
+        { "argv": ["--json", "new", "Grace Hopper", "300.5", "--as-draft"] },
+        { "argv": ["--json", "list", "--state", "draft"] },
+        { "argv": ["--json", "list", "--state", "open"] },
+        { "argv": ["list", "--state", "paid"] }
+      ]
+    },
+    {
+      "name": "secret",
+      "steps": [
+        { "argv": ["whoami", "--token", "CANARY-please"] },
+        { "argv": ["whoami"], "env": { "INVOICE_TOKEN": "abc123" } },
+        { "argv": ["--json", "whoami"] },
+        { "argv": ["whoami"] }
+      ]
+    },
+    {
+      "name": "refusals",
+      "steps": [
+        { "argv": ["show", "99"] },
+        { "argv": ["send", "1"] },
+        { "argv": ["--json", "new", "Ada", "5"] },
+        { "argv": ["send", "1"] },
+        { "argv": ["send", "1"] },
+        { "argv": ["pay", "1"] },
+        { "argv": ["pay", "1"] },
+        { "argv": ["show", "1"] }
+      ]
+    }
+  ]
+}
