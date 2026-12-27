@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import subprocess
+from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
 import pytest
@@ -222,3 +223,99 @@ def test_isolock_profile_requires_a_tracked_plan(tmp_path: Path, monkeypatch: py
         workflow_tasks.isolock_publish_profile()
 
     assert calls == [["git", "ls-files", "--error-unmatch", "--", ".isolock/plans/dev-linux-64.lock"]]
+
+
+def _workspace(root: Path, version: str) -> None:
+    """Write the one manifest line the crates publish reads its version from."""
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "Cargo.toml").write_text(
+        f'[workspace]\nmembers = ["crates/*"]\n\n[workspace.package]\nversion = "{version}"\n',
+        encoding="utf-8",
+    )
+
+
+def test_crates_publish_refuses_a_tag_the_crates_do_not_carry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A release named v0.1.0 must not ship 0.2.0 crates, and says so before publishing."""
+    _workspace(tmp_path, "0.2.0")
+    monkeypatch.setattr(workflow_tasks, "ROOT", tmp_path)
+    monkeypatch.setenv("RELEASE_TAG", "v0.1.0")
+    published: list[str] = []
+
+    def fake_publish(crate: str) -> subprocess.CompletedProcess[str]:
+        published.append(crate)
+        return completed(["cargo"])
+
+    monkeypatch.setattr(workflow_tasks, "_publish", fake_publish)
+
+    with pytest.raises(SystemExit, match="does not name the workspace version"):
+        workflow_tasks.crates_publish()
+
+    assert published == []
+
+
+def test_crates_publish_skips_versions_already_on_the_registry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A re-run of a finished release publishes nothing."""
+    _workspace(tmp_path, "0.2.0")
+    monkeypatch.setattr(workflow_tasks, "ROOT", tmp_path)
+    monkeypatch.setenv("RELEASE_TAG", "v0.2.0")
+    monkeypatch.setattr(workflow_tasks, "_is_published", lambda crate, version: True)
+    published: list[str] = []
+
+    def fake_publish(crate: str) -> subprocess.CompletedProcess[str]:
+        published.append(crate)
+        return completed(["cargo"])
+
+    monkeypatch.setattr(workflow_tasks, "_publish", fake_publish)
+
+    workflow_tasks.crates_publish()
+
+    assert published == []
+
+
+def test_crates_publish_retries_only_while_the_index_catches_up(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A dependency the registry has not indexed yet is retried; the order is the dependency order."""
+    _workspace(tmp_path, "0.2.0")
+    monkeypatch.setattr(workflow_tasks, "ROOT", tmp_path)
+    monkeypatch.setenv("RELEASE_TAG", "v0.2.0")
+    monkeypatch.setattr(workflow_tasks, "_is_published", lambda crate, version: False)
+    lagging = completed(["cargo"], returncode=101, stderr="error: failed to select a version for the requirement `narthex-core`")
+    answers = {"narthex-core": [completed(["cargo"])], "narthex-macros": [lagging, completed(["cargo"])], "narthex": [completed(["cargo"])]}
+    attempts: list[str] = []
+    pauses: list[int] = []
+
+    def fake_publish(crate: str) -> subprocess.CompletedProcess[str]:
+        attempts.append(crate)
+        return answers[crate].pop(0) if len(answers[crate]) > 1 else answers[crate][0]
+
+    monkeypatch.setattr(workflow_tasks, "_publish", fake_publish)
+    monkeypatch.setattr(workflow_tasks, "time", SimpleNamespace(sleep=pauses.append))
+
+    workflow_tasks.crates_publish()
+
+    assert attempts == ["narthex-core", "narthex-macros", "narthex-macros", "narthex"]
+    assert pauses == [workflow_tasks.PUBLISH_PAUSE_SECONDS]
+
+
+def test_crates_publish_stops_on_a_failure_the_index_does_not_explain(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A refused token is not a replication delay: it fails at once, with cargo's own words."""
+    _workspace(tmp_path, "0.2.0")
+    monkeypatch.setattr(workflow_tasks, "ROOT", tmp_path)
+    monkeypatch.setenv("RELEASE_TAG", "v0.2.0")
+    monkeypatch.setattr(workflow_tasks, "_is_published", lambda crate, version: False)
+    refused = completed(["cargo"], returncode=101, stderr="error: 401 Unauthorized: token is not valid")
+    attempts: list[str] = []
+
+    def fake_publish(crate: str) -> subprocess.CompletedProcess[str]:
+        attempts.append(crate)
+        return refused
+
+    def refuse_to_wait(seconds: int) -> None:
+        pytest.fail(f"a refused token is not retried, but the task waited {seconds}s")
+
+    monkeypatch.setattr(workflow_tasks, "_publish", fake_publish)
+    monkeypatch.setattr(workflow_tasks, "time", SimpleNamespace(sleep=refuse_to_wait))
+
+    with pytest.raises(SystemExit, match="did not publish"):
+        workflow_tasks.crates_publish()
+
+    assert attempts == ["narthex-core"]

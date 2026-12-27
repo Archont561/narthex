@@ -35,6 +35,33 @@ guarantee is mechanical: the macros and the builder emit the same IR
 | `narthex-tools` | binary | The `narthex` command written *as a consumer* of `narthex` — dogfood, living example, automation host (TASK-68) |
 | `narthex-py` | cdylib, `publish = false` | The PyO3 seam: `run(ir, argv, host)`, the Python Host, the Tokio/asyncio bridge (TASK-39); ships as wheels, never a crate (TASK-38) |
 
+### 2.1 How the three go out (TASK-38)
+
+`narthex-core`, `narthex-macros` and `narthex` reach crates.io from
+`release.yml` on a `v*` tag, by trusted publishing: no token is stored, the job
+trades its OIDC identity for one that expires with it, and the crates.io
+configuration names the repository, the workflow file and the environment —
+`crates`. The environment name is load-bearing and a lint rule holds it, because
+a rename fails at the next tagged release rather than in the pull request that
+made it.
+
+The publish itself is `narthex_repo.workflow_tasks crates-publish`, and its
+rules are the ones a release cannot afford to discover late:
+
+- **The tag and the workspace version must agree.** `v0.1.0` may not ship
+  `0.2.0` crates.
+- **The order is the dependency order** — `narthex-core`, then
+  `narthex-macros`, then the facade — because `cargo publish` verifies a crate
+  against the registry it will live in.
+- **The index lags, so the retry waits.** A dependent crate that cannot resolve
+  its requirement yet is retried; a refused token is not, and fails at once
+  with cargo's own words.
+- **A version already on the registry is skipped**, so re-running an
+  interrupted release finishes it instead of failing on its own success.
+
+`narthex-py` and `narthex-tools` stay `publish = false` (section 5): the wheel
+is the Python delivery, and the binary waits for its own release story.
+
 ## 3. The file tree
 
 ```text

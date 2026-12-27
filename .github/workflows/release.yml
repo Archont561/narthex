@@ -3,8 +3,9 @@ name: publish
 on:
   push:
     tags: ["v*"]
-  # Rehearsal mode: a manual run executes every release job except the PyPI
-  # publish and the GitHub Release, which only run for a real tag push.
+  # Rehearsal mode: a manual run executes every release job except the two
+  # publishes -- PyPI and crates.io -- and the GitHub Release, which only run
+  # for a real tag push.
   workflow_dispatch:
     inputs:
       release_tag:
@@ -114,8 +115,39 @@ jobs:
         with:
           packages-dir: dist/
 
+  # The Rust half of the release (task-38). The crates and the distributions are
+  # independent artifacts, so this runs beside the PyPI publish -- after the same
+  # build, on the same tag. Trusted publishing again: no token is stored, the
+  # action below trades this job's OIDC identity for one that expires with the
+  # job, and `environment: crates` is the name the crates.io configuration must
+  # match -- a rename here breaks the exchange, which is why it is written down.
+  crates:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    environment: crates
+    # contents: read restores what the job grant would otherwise drop -- a
+    # job-level permissions block replaces the workflow's, it does not add to it.
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.11.4
+        with:
+          environments: py
+      - name: exchange this job's OIDC identity for a temporary crates.io token
+        id: crates-token
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+      - name: publish the library crates in dependency order
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates-token.outputs.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: pixi run --locked -e py crossgrain run workflow-crates-publish
+
   github-release:
-    needs: [publish, release-notes]
+    needs: [publish, crates, release-notes]
     if: github.event_name == 'push'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
