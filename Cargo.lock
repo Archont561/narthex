@@ -316,6 +316,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "invoice-rs"
+version = "0.2.0"
+dependencies = [
+ "narthex",
+]
+
+[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
