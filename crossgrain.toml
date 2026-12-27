@@ -307,7 +307,7 @@ locked = true
 # history. The surfaces the script must never run are named there too:
 # `--dry-run` is one, because a Rust dry run would write.
 [tasks.invoices-parity]
-command = "python -m narthex_repo.invoices_parity"
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.invoices_parity import main; raise SystemExit(main())\""
 env = { PYTHONPATH = "tools/src" }
 inputs = [
   "conformance/invoices/**/*",
