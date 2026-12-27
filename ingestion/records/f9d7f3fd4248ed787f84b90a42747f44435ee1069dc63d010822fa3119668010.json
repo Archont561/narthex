@@ -1,0 +1,14 @@
+{
+  "registry": "pypi",
+  "name": "mcp",
+  "version": "2.4.0",
+  "sha256": "17eaeb940d1f8e379b9fd18af621f33cfcafc6928a17b28bfe51285c58565875",
+  "filename": "mcp-2.4.0-py3-none-any.whl",
+  "source": "https://files.pythonhosted.org/packages/46/42/90d1c636f34f05596c35acbc32065f0858de7d4aa266a73c4048e15fbff3/mcp-2.4.0-py3-none-any.whl",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

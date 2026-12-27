@@ -1907,6 +1907,18 @@
       "version": "1.0.23",
       "registry": "Cargo",
       "digest": "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
+    },
+    {
+      "name": "mcp",
+      "version": "2.4.0",
+      "registry": "Pypi",
+      "digest": "17eaeb940d1f8e379b9fd18af621f33cfcafc6928a17b28bfe51285c58565875"
+    },
+    {
+      "name": "mcp-types",
+      "version": "2.4.0",
+      "registry": "Pypi",
+      "digest": "d1506a9032d6f94fb3b7adaf00cd63315e7c73e7c19a43bbb1f22634daf48c7d"
     }
   ],
   "artifact_metadata": [
@@ -3814,6 +3826,18 @@
     },
     {
       "filename": "zmij-1.0.23.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "mcp-2.4.0-py3-none-any.whl",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "mcp_types-2.4.0-py3-none-any.whl",
       "subdir": null,
       "registry_metadata": null,
       "requires_python": null
