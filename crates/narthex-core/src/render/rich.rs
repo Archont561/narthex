@@ -1,0 +1,566 @@
+//! Rich-layout output: the box table and the tree of ``output/rich.py``
+//! (task-74), drawn as the reference draws them.
+//!
+//! The reference delegates this drawing to Rich, so the bytes are Rich's:
+//! a boxed grid whose columns are as wide as their widest cell, one space of
+//! padding on either side of every cell, the header ruled off from the body,
+//! numeric columns on the right; a tree whose hidden root is not drawn and
+//! whose levels carry ``├──``, ``└──`` and ``│``. Both depend on *display*
+//! width, not characters, so a wide character takes two cells here the way
+//! it does in Rich (``format::display_width`` is that table).
+//!
+//! What is not here is Rich's styling: with colour off (which is what the
+//! engine writes without a terminal) the bold header and the dimmed guide
+//! are the same bytes as the plain ones, and a style nothing reads would be
+//! a lie in the output. The caption row of a table (the reference's
+//! ``_captioned``, a row spliced above the header) has no caller in the
+//! engine and is not drawn, and a table wider than the terminal is drawn at
+//! its natural width rather than folded: Rich would wrap its cells, and no
+//! table the engine draws is that wide.
+
+use super::format::display_width;
+use super::value::Cell;
+
+/// One box's characters: Rich's ``Box`` cut down to what a table draws.
+struct Edges {
+    top_left: &'static str,
+    top: &'static str,
+    top_divider: &'static str,
+    top_right: &'static str,
+    head_left: &'static str,
+    head: &'static str,
+    head_cross: &'static str,
+    head_right: &'static str,
+    row_left: &'static str,
+    row_divider: &'static str,
+    row_right: &'static str,
+    bottom_left: &'static str,
+    bottom: &'static str,
+    bottom_divider: &'static str,
+    bottom_right: &'static str,
+}
+
+/// ``box.SQUARE``: the box a terminal that writes Unicode gets.
+const SQUARE: Edges = Edges {
+    top_left: "┌",
+    top: "─",
+    top_divider: "┬",
+    top_right: "┐",
+    head_left: "├",
+    head: "─",
+    head_cross: "┼",
+    head_right: "┤",
+    row_left: "│",
+    row_divider: "│",
+    row_right: "│",
+    bottom_left: "└",
+    bottom: "─",
+    bottom_divider: "┴",
+    bottom_right: "┘",
+};
+
+/// ``box.ASCII``: the same table for a terminal that may not.
+const ASCII: Edges = Edges {
+    top_left: "+",
+    top: "-",
+    top_divider: "-",
+    top_right: "+",
+    head_left: "|",
+    head: "-",
+    head_cross: "+",
+    head_right: "|",
+    row_left: "|",
+    row_divider: "|",
+    row_right: "|",
+    bottom_left: "+",
+    bottom: "-",
+    bottom_divider: "-",
+    bottom_right: "+",
+};
+
+/// The rich renderer at one width: the terminal's, and whether it may be
+/// written to with box-drawing characters.
+#[derive(Debug, Clone, Copy)]
+pub struct Rich {
+    /// The terminal's width, for the drawing that folds (which the table
+    /// here does not -- see the module note).
+    pub width: usize,
+    /// Whether the terminal may be written to with box-drawing characters:
+    /// ``box.SQUARE`` for it, ``box.ASCII`` for one that may not.
+    pub unicode: bool,
+}
+
+impl Rich {
+    /// One value as the rich view: nothing for ``None``, a record a grid of
+    /// ``name: value``, a sequence a table or its lines, a scalar as it is
+    /// (the reference's ``view``).
+    pub fn view(&self, value: &Cell) -> String {
+        if matches!(value, Cell::Null) {
+            return String::new();
+        }
+        if let Some(text) = value.scalar() {
+            return text;
+        }
+        match value {
+            Cell::Record(entries) => self.fields(entries),
+            Cell::List(items) => self.sequence(items),
+            other => other.inline(),
+        }
+    }
+
+    /// One record as a grid of ``name: value``, the names in one column and
+    /// the values in the next, one space between them (the reference's
+    /// ``_record``, a padded Rich grid).
+    pub fn fields(&self, entries: &[(String, Cell)]) -> String {
+        let width = entries
+            .iter()
+            .map(|(name, _)| display_width(name) + 1)
+            .max()
+            .unwrap_or_default();
+        entries
+            .iter()
+            .map(|(name, item)| {
+                let label = format!("{name}:");
+                let pad = width - display_width(&label);
+                format!("{label}{} {}", " ".repeat(pad), self.fixed(item))
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    /// A sequence as the reference draws one: records a table with a header,
+    /// scalars a line each, sequences a table without one.
+    fn sequence(&self, items: &[Cell]) -> String {
+        if items.is_empty() {
+            return String::new();
+        }
+        if items.iter().all(Cell::is_record) {
+            let records: Vec<&[(String, Cell)]> =
+                items.iter().filter_map(Cell::as_record).collect();
+            // Every key any record has, in the order they first name them.
+            let mut names: Vec<String> = Vec::new();
+            for fields in &records {
+                for (name, _) in fields.iter() {
+                    if !names.iter().any(|seen| seen == name) {
+                        names.push(name.clone());
+                    }
+                }
+            }
+            let rows: Vec<Vec<Cell>> = records
+                .iter()
+                .map(|fields| {
+                    names
+                        .iter()
+                        .map(|name| {
+                            fields
+                                .iter()
+                                .find(|(key, _)| key == name)
+                                .map(|(_, item)| item.clone())
+                                .unwrap_or(Cell::Null)
+                        })
+                        .collect()
+                })
+                .collect();
+            let columns: Vec<&str> = names.iter().map(String::as_str).collect();
+            return self.table(&columns, &rows, None);
+        }
+        if items.iter().all(|item| item.scalar().is_some()) {
+            return items
+                .iter()
+                .map(Cell::inline)
+                .collect::<Vec<_>>()
+                .join("\n");
+        }
+        if items.iter().all(|item| matches!(item, Cell::List(_))) {
+            let rows: Vec<Vec<Cell>> = items
+                .iter()
+                .map(|item| match item {
+                    Cell::List(cells) => cells.clone(),
+                    other => vec![other.clone()],
+                })
+                .collect();
+            return self.table(&[], &rows, None);
+        }
+        items
+            .iter()
+            .map(|item| self.view(item))
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    /// A cell of the record grid: its value inline, a nested one as itself.
+    fn fixed(&self, item: &Cell) -> String {
+        match item {
+            Cell::Record(entries) => self.fields(entries),
+            Cell::List(items) => self.sequence(items),
+            other => other.inline(),
+        }
+    }
+
+    /// A boxed table: its columns, its rows and an optional title above the
+    /// box (the reference's ``_grid``, a Rich table of ``box.SQUARE`` with
+    /// one space of padding a side, the header in bold and numeric columns
+    /// on the right).
+    pub fn table(&self, columns: &[&str], rows: &[Vec<Cell>], title: Option<&str>) -> String {
+        let edges = if self.unicode { &SQUARE } else { &ASCII };
+        let count = columns.len().max(rows.iter().map(Vec::len).max().unwrap_or(0));
+        if count == 0 {
+            return String::new();
+        }
+        let cells: Vec<Vec<String>> = rows
+            .iter()
+            .map(|row| {
+                (0..count)
+                    .map(|index| match row.get(index) {
+                        Some(item) => item.inline(),
+                        None => String::new(),
+                    })
+                    .collect()
+            })
+            .collect();
+        // A column is numeric when every cell of it is: what Rich justifies
+        // to the right, off the text rather than the JSON type.
+        let numeric: Vec<bool> = (0..count)
+            .map(|index| {
+                !cells.is_empty() && cells.iter().all(|row| number(&row[index]))
+            })
+            .collect();
+        let mut widths: Vec<usize> = (0..count)
+            .map(|index| {
+                let header = columns.get(index).map_or(0, |name| display_width(name));
+                cells.iter().fold(header, |width, row| {
+                    width.max(display_width(&row[index]))
+                })
+            })
+            .collect();
+        for width in &mut widths {
+            *width += 2;
+        }
+        let mut lines: Vec<String> = Vec::new();
+        if let Some(title) = title {
+            // Rich writes the title on a line of the box's own width, the
+            // rest of it spaces (`title_justify="left"`).
+            let span = widths.iter().sum::<usize>() + count.saturating_sub(1) + 2;
+            lines.push(format!(
+                "{title}{}",
+                " ".repeat(span.saturating_sub(display_width(title)))
+            ));
+        }
+        lines.push(rule(edges.top_left, edges.top, edges.top_divider, edges.top_right, &widths));
+        if !columns.is_empty() {
+            let header: Vec<String> = (0..count)
+                .map(|index| {
+                    let name = columns.get(index).copied().unwrap_or_default();
+                    self.cell(name, widths[index], numeric[index])
+                })
+                .collect();
+            lines.push(row(edges.row_left, edges.row_divider, edges.row_right, &header));
+            lines.push(rule(
+                edges.head_left,
+                edges.head,
+                edges.head_cross,
+                edges.head_right,
+                &widths,
+            ));
+        }
+        for line in &cells {
+            let drawn: Vec<String> = (0..count)
+                .map(|index| self.cell(&line[index], widths[index], numeric[index]))
+                .collect();
+            lines.push(row(edges.row_left, edges.row_divider, edges.row_right, &drawn));
+        }
+        lines.push(rule(
+            edges.bottom_left,
+            edges.bottom,
+            edges.bottom_divider,
+            edges.bottom_right,
+            &widths,
+        ));
+        lines.join("\n")
+    }
+
+    /// One cell, padded to the column's width and aligned by its column's
+    /// side: a numeric column on the right, every other on the left.
+    fn cell(&self, text: &str, width: usize, numeric: bool) -> String {
+        let inner = width.saturating_sub(2);
+        let fill = inner.saturating_sub(display_width(text));
+        if numeric {
+            format!(" {}{} ", " ".repeat(fill), text)
+        } else {
+            format!(" {}{} ", text, " ".repeat(fill))
+        }
+    }
+
+    /// A nested value as a tree: the hidden root draws its children at the
+    /// margin, and every level below carries Rich's guides (the reference's
+    /// ``tree``).
+    pub fn tree(&self, value: &Cell) -> String {
+        if let Some(text) = value.scalar() {
+            return text;
+        }
+        let mut lines: Vec<String> = Vec::new();
+        for node in &nodes(value) {
+            // The hidden root's own children stand at the margin, so only
+            // their children carry a guide.
+            draw(node, String::new(), None, &mut lines);
+        }
+        lines.join("\n")
+    }
+}
+
+/// One node of a tree: a label, and the children under it when it has any.
+enum Node {
+    Leaf(String),
+    Branch(String, Vec<Node>),
+}
+
+/// The nodes one value is drawn as (the reference's ``_branch``): a record's
+/// entries labelled, a sequence's items unlabelled, a scalar itself.
+fn nodes(value: &Cell) -> Vec<Node> {
+    match value {
+        Cell::Record(entries) => entries
+            .iter()
+            .map(|(name, item)| branch(name, item))
+            .collect(),
+        Cell::List(items) => items.iter().map(|item| branch("", item)).collect(),
+        other => vec![Node::Leaf(other.inline())],
+    }
+}
+
+/// One entry of a record or item of a sequence, labelled or not.
+fn branch(label: &str, item: &Cell) -> Node {
+    if let Some(text) = item.scalar() {
+        return Node::Leaf(join(label, &text));
+    }
+    match item {
+        Cell::Record(entries) => {
+            let children = entries
+                .iter()
+                .map(|(name, child)| branch(name, child))
+                .collect();
+            Node::Branch(titled(label), children)
+        }
+        Cell::List(items) => Node::Branch(
+            titled(label),
+            items.iter().map(|child| branch("", child)).collect(),
+        ),
+        other => Node::Leaf(join(label, &other.inline())),
+    }
+}
+
+/// ``label: text``, or the text alone when there is no label.
+fn join(label: &str, text: &str) -> String {
+    if label.is_empty() {
+        text.to_string()
+    } else {
+        format!("{label}: {text}")
+    }
+}
+
+/// ``label:``, or nothing when the node has no label.
+fn titled(label: &str) -> String {
+    if label.is_empty() {
+        String::new()
+    } else {
+        format!("{label}:")
+    }
+}
+
+/// One node and its children as lines: `prefix` is what stands before this
+/// node's own guide, `edge` the guide itself — absent for a child of the
+/// hidden root, which Rich draws at the margin.
+fn draw(node: &Node, prefix: String, edge: Option<&str>, lines: &mut Vec<String>) {
+    let head = match edge {
+        Some(edge) => format!("{prefix}{edge}"),
+        None => prefix.clone(),
+    };
+    // What this node's own children stand after: the margin for the hidden
+    // root's, otherwise the guide continued or blanked.
+    let under = match edge {
+        Some("└── ") => format!("{prefix}    "),
+        Some(_) => format!("{prefix}│   "),
+        None => prefix,
+    };
+    match node {
+        Node::Leaf(label) => lines.push(format!("{head}{label}")),
+        Node::Branch(label, children) => {
+            lines.push(format!("{head}{label}"));
+            for (index, child) in children.iter().enumerate() {
+                let last = index + 1 == children.len();
+                let edge = if last { "└── " } else { "├── " };
+                draw(child, under.clone(), Some(edge), lines);
+            }
+        }
+    }
+}
+
+/// A horizontal rule between two edges, a divider between every column.
+fn rule(left: &str, fill: &str, divider: &str, right: &str, widths: &[usize]) -> String {
+    let parts: Vec<String> = widths.iter().map(|width| fill.repeat(*width)).collect();
+    format!("{left}{}{right}", parts.join(divider))
+}
+
+/// One line of the table's body: every cell between the box's edges, a
+/// divider between neighbours.
+fn row(left: &str, divider: &str, right: &str, cells: &[String]) -> String {
+    format!("{left}{}{right}", cells.join(divider))
+}
+
+/// True when the cell's text is a number, which Rich justifies to the right:
+/// what `float(text)` accepts, which is what the reference asks.
+fn number(text: &str) -> bool {
+    text.trim().parse::<f64>().is_ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn list_of_records() -> Cell {
+        Cell::List(vec![
+            Cell::Record(vec![
+                ("customer".to_string(), Cell::Str("Ada Lovelace".to_string())),
+                ("count".to_string(), Cell::Int(1)),
+                ("amount".to_string(), Cell::Float(1200.0)),
+            ]),
+            Cell::Record(vec![
+                ("customer".to_string(), Cell::Str("Grace Hopper".to_string())),
+                ("count".to_string(), Cell::Int(1)),
+                ("amount".to_string(), Cell::Float(300.5)),
+            ]),
+        ])
+    }
+
+    #[test]
+    fn a_box_table_is_drawn_the_way_rich_draws_it() {
+        let drawn = Rich {
+            width: 80,
+            unicode: true,
+        };
+        let want = [
+            "┌──────────────┬───────┬────────┐",
+            "│ customer     │ count │ amount │",
+            "├──────────────┼───────┼────────┤",
+            "│ Ada Lovelace │     1 │ 1200.0 │",
+            "│ Grace Hopper │     1 │  300.5 │",
+            "└──────────────┴───────┴────────┘",
+        ]
+        .join("\n");
+        assert_eq!(drawn.view(&list_of_records()), want);
+    }
+
+    #[test]
+    fn a_title_spans_the_box() {
+        let drawn = Rich {
+            width: 80,
+            unicode: true,
+        };
+        let rows = vec![vec![Cell::Str("Ada Lovelace".to_string()), Cell::Int(1)]];
+        let text = drawn.table(&["customer", "count"], &rows, Some("T"));
+        let want = [
+            // The box is 24 wide: 14, the divider, 7, and the two outer
+            // edges, so the title spans the rest of it.
+            format!("T{}", " ".repeat(23)),
+            "┌──────────────┬───────┐".to_string(),
+            "│ customer     │ count │".to_string(),
+            "├──────────────┼───────┤".to_string(),
+            "│ Ada Lovelace │     1 │".to_string(),
+            "└──────────────┴───────┘".to_string(),
+        ]
+        .join("\n");
+        assert_eq!(text, want);
+    }
+
+    #[test]
+    fn a_terminal_without_unicode_gets_ascii() {
+        let drawn = Rich {
+            width: 80,
+            unicode: false,
+        };
+        let text = drawn.table(
+            &["a", "bb"],
+            &[vec![Cell::Int(1), Cell::Int(22)]],
+            None,
+        );
+        assert_eq!(
+            text,
+            "+--------+\n| a | bb |\n|---+----|\n| 1 | 22 |\n+--------+"
+        );
+    }
+
+    #[test]
+    fn a_failure_is_a_tree_under_the_apps_name() {
+        let drawn = Rich {
+            width: 80,
+            unicode: true,
+        };
+        let value = Cell::Record(vec![(
+            "invoice".to_string(),
+            Cell::Record(vec![
+                ("error".to_string(), Cell::Str("there is no invoice 99".to_string())),
+                ("hint".to_string(), Cell::Str("run `invoice list`".to_string())),
+            ]),
+        )]);
+        assert_eq!(
+            drawn.tree(&value),
+            "invoice:\n├── error: there is no invoice 99\n└── hint: run `invoice list`"
+        );
+    }
+
+    #[test]
+    fn a_record_is_a_two_column_grid() {
+        let drawn = Rich {
+            width: 80,
+            unicode: true,
+        };
+        let value = Cell::Record(vec![
+            ("a".to_string(), Cell::Int(1)),
+            ("bb".to_string(), Cell::Str("x y".to_string())),
+        ]);
+        assert_eq!(drawn.view(&value), "a:  1\nbb: x y");
+    }
+
+    #[test]
+    fn a_deep_branch_keeps_its_ancestors_guide() {
+        let drawn = Rich {
+            width: 80,
+            unicode: true,
+        };
+        let value = Cell::Record(vec![(
+            "outer".to_string(),
+            Cell::Record(vec![
+                (
+                    "inner".to_string(),
+                    Cell::Record(vec![(
+                        "x".to_string(),
+                        Cell::Record(vec![("y".to_string(), Cell::Int(1))]),
+                    )]),
+                ),
+                ("z".to_string(), Cell::Int(2)),
+            ]),
+        )]);
+        assert_eq!(
+            drawn.tree(&value),
+            "outer:\n├── inner:\n│   └── x:\n│       └── y: 1\n└── z: 2"
+        );
+    }
+
+    #[test]
+    fn a_nested_branch_keeps_its_guide() {
+        let drawn = Rich {
+            width: 80,
+            unicode: true,
+        };
+        let value = Cell::Record(vec![(
+            "a".to_string(),
+            Cell::Record(vec![
+                (
+                    "b".to_string(),
+                    Cell::Record(vec![("c".to_string(), Cell::Int(1))]),
+                ),
+                ("d".to_string(), Cell::Int(2)),
+            ]),
+        )]);
+        assert_eq!(drawn.tree(&value), "a:\n├── b:\n│   └── c: 1\n└── d: 2");
+    }
+}

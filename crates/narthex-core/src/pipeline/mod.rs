@@ -35,7 +35,9 @@ use crate::help;
 use crate::host::{Cx, Function, FunctionKind, Host, Plan};
 use crate::ir::model::{Descriptor, Document, Node};
 use crate::render::json::json_line;
+use crate::render::Layout;
 use crate::render::plain::Plain;
+use crate::render::rich::Rich;
 use crate::render::tsv;
 use crate::render::value::Cell;
 
@@ -49,8 +51,9 @@ pub struct Report {
 }
 
 /// The configuration of one run: the line, the environment it may read
-/// values from, and the version `--version` prints — the app's release,
-/// which the IR does not carry (doc-19 §9.8: declarations, not runs).
+/// values from, the version `--version` prints, and the layout its
+/// human-readable output is drawn with — the app's release, which the IR
+/// does not carry (doc-19 §9.8: declarations, not runs).
 pub struct Config<'a> {
     /// The command line, as the user typed it.
     pub argv: &'a [String],
@@ -58,6 +61,9 @@ pub struct Config<'a> {
     pub env: &'a HashMap<String, String>,
     /// What `--version` prints; empty or absent is `unknown`.
     pub version: Option<&'a str>,
+    /// Which layout the app draws with (task-74): the plain view it has
+    /// always had, or the rich one the reference's box table and tree are.
+    pub layout: Layout,
 }
 
 /// Run one command line against one document, on one host: resolve the
@@ -74,7 +80,7 @@ pub async fn run<H: Host>(document: &Document, config: &Config<'_>, host: &H) ->
         Ok(line) => line,
         Err(refusal) => {
             let failure = Failure::usage(refusal.message());
-            let code = failure_report(document, &options, Some(&failure), host);
+            let code = failure_report(document, &options, config.layout, Some(&failure), host);
             host.finish();
             return Report {
                 exit_code: code,
@@ -134,7 +140,7 @@ async fn run_command<H: Host>(
         // a document that changed under it would land here.
         let failure = Failure::internal(format!("{} is not a command", path.join(" ")));
         return Report {
-            exit_code: failure_report(document, &options, Some(&failure), host),
+            exit_code: failure_report(document, &options, config.layout, Some(&failure), host),
             records: Vec::new(),
         };
     };
@@ -240,6 +246,7 @@ async fn run_command<H: Host>(
                         value,
                         &options,
                         caps,
+                        config.layout,
                         host,
                         desc.returns.r#type.as_deref(),
                         &chain_nodes,
@@ -273,11 +280,52 @@ async fn run_command<H: Host>(
         error = Some(failure);
     }
 
-    let code = failure_report(document, &options, error.as_ref(), host);
+    let code = failure_report(document, &options, config.layout, error.as_ref(), host);
     host.finish();
     Report {
         exit_code: code,
         records,
+    }
+}
+
+/// The view of one layout at the terminal's facts: the two output
+/// implementations the reference ships, behind one name (task-74).
+fn drawn(layout: Layout, caps: crate::host::Capabilities) -> View {
+    match layout {
+        Layout::Plain => View::Plain(Plain {
+            width: caps.width.max(1),
+        }),
+        Layout::Rich => View::Rich(Rich {
+            width: caps.width.max(1),
+            unicode: caps.unicode,
+        }),
+    }
+}
+
+/// The view the engine draws through: which of the two layouts, and its
+/// facts. `view` and `tree` are the port, so the pipeline asks one thing.
+enum View {
+    /// `output/plain.py`.
+    Plain(Plain),
+    /// `output/rich.py`.
+    Rich(Rich),
+}
+
+impl View {
+    /// One value as the built-in view of this layout.
+    fn view(&self, value: &Cell) -> String {
+        match self {
+            View::Plain(plain) => plain.view(value),
+            View::Rich(rich) => rich.view(value),
+        }
+    }
+
+    /// A nested value as the tree of this layout -- the failure report.
+    fn tree(&self, value: &Cell) -> String {
+        match self {
+            View::Plain(plain) => plain.tree(value),
+            View::Rich(rich) => rich.tree(value),
+        }
     }
 }
 
@@ -320,6 +368,7 @@ async fn emit<H: Host>(
     value: Value,
     options: &Options,
     caps: crate::host::Capabilities,
+    layout: Layout,
     host: &H,
     returns: Option<&str>,
     chain: &[&Node],
@@ -332,18 +381,15 @@ async fn emit<H: Host>(
         let line = json_line(&cell).map_err(|error| Failure::internal(error.message))?;
         out.write(format!("{line}\n").as_bytes());
     } else {
-        let plain = Plain {
-            width: caps.width.max(1),
-        };
         // A shape's own renderer is its author's decision and always wins
         // (`render_text`); what follows is the built-in view: a terminal or
         // `--table` gets it, and a pipe gets the records a program can cut.
         let text = match renderers::find(chain, returns) {
             Some((renderer, per_item)) => render(host, renderer, &value, per_item, cx).await?,
-            None if options.table || caps.tty => plain.view(&cell),
+            None if options.table || caps.tty => drawn(layout, caps).view(&cell),
             None => match tsv::records(&cell, true, None) {
                 Some(records) => records,
-                None => plain.view(&cell),
+                None => drawn(layout, caps).view(&cell),
             },
         };
         if !text.is_empty() {
@@ -470,6 +516,7 @@ fn write_help<H: Host>(
 fn failure_report<H: Host>(
     document: &Document,
     options: &Options,
+    layout: Layout,
     error: Option<&Failure>,
     host: &H,
 ) -> i32 {
@@ -482,13 +529,19 @@ fn failure_report<H: Host>(
         out.write(format!("{}\n", py_dumps(&body)).as_bytes());
     } else {
         // The tree of `error`, `hint` and `caused by` under the program's
-        // name — `output.tree` of the plain output the fixtures run on.
+        // name — `output.tree` in the layout the app asked for.
         let mut tree = serde_json::Map::new();
         tree.insert(document.node.name.clone(), failure.nodes());
-        let plain = Plain {
-            width: host.capabilities().width.max(1),
+        let value = Cell::decode(&Value::Object(tree));
+        let text = match layout {
+            Layout::Plain => {
+                let plain = Plain {
+                    width: host.capabilities().width.max(1),
+                };
+                plain.tree(&value)
+            }
+            Layout::Rich => drawn(layout, host.capabilities()).tree(&value),
         };
-        let text = plain.tree(&Cell::decode(&Value::Object(tree)));
         out.write(format!("{text}\n").as_bytes());
     }
     out.flush();
