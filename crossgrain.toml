@@ -548,6 +548,21 @@ inputs = [
 cache = false
 tags = ["ci", "test", "python"]
 
+# The Rust half of the release (task-38): the three library crates go to
+# crates.io over the same trusted-publishing trick as PyPI -- the workflow
+# exchanges its OIDC identity for a short-lived token, and this task spends it.
+# The order, the tag check and the re-run behaviour live in the operation
+# script, where a test can hold them; the workflow only authenticates.
+[tasks.workflow-crates-publish]
+command = '''python -c "import os, subprocess, sys; from pathlib import Path; root = Path.cwd().resolve(); env = os.environ.copy(); env['PYTHONPATH'] = os.pathsep.join([p for p in [str(root / 'tools' / 'src'), env.get('PYTHONPATH', '')] if p]); raise SystemExit(subprocess.run([sys.executable, '-m', 'narthex_repo.workflow_tasks', 'crates-publish'], env=env, cwd=root, check=False).returncode)"'''
+inputs = ["tools/src/narthex_repo/workflow_tasks.py", "Cargo.toml", "crates/**/Cargo.toml"]
+cache = false
+tags = ["ci", "release", "rust", "publish"]
+
+[tasks.workflow-crates-publish.pixi]
+environment = "py"
+locked = true
+
 [tasks.workflow-release-check-ancestry]
 command = '''python -c "import os, subprocess, sys; from pathlib import Path; root = Path.cwd().resolve(); env = os.environ.copy(); env['PYTHONPATH'] = os.pathsep.join([p for p in [str(root / 'tools' / 'src'), env.get('PYTHONPATH', '')] if p]); raise SystemExit(subprocess.run([sys.executable, '-m', 'narthex_repo.workflow_tasks', 'release-check-ancestry'], env=env, cwd=root, check=False).returncode)"'''
 inputs = ["tools/src/narthex_repo/workflow_tasks.py"]

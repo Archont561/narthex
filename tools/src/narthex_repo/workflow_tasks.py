@@ -7,10 +7,34 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import tomllib
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+
+#: The crates this repository publishes, in dependency order. The facade depends
+#: on both of the others and `cargo publish` verifies a package against the
+#: registry, so a crate whose dependency the index has not seen yet cannot be
+#: verified -- the order is the algorithm, not a preference.
+PUBLISHED_CRATES = ("narthex-core", "narthex-macros", "narthex")
+
+#: The registry the crates go to, and the endpoint that answers whether a
+#: version is already there: re-running a half-finished release must finish it,
+#: not fail on its own earlier success.
+CRATES_IO = "https://crates.io"
+
+#: How long the index may lag behind a publish. Each attempt is a fresh
+#: `cargo publish`; the pause is index replication, which no retry can hurry.
+PUBLISH_ATTEMPTS = 6
+PUBLISH_PAUSE_SECONDS = 20
+
+#: What cargo says when a requirement cannot be resolved because the registry
+#: has not caught up. Anything else -- a refused token, a missing manifest
+#: field -- is a real failure and is not worth retrying.
+INDEX_LAG = ("failed to select a version", "no matching package", "did not match any packages")
 
 
 def _required_env(name: str) -> str:
@@ -132,6 +156,99 @@ def release_create_github_release() -> None:
     else:
         command = ["gh", "release", "create", tag, "--title", tag, "--notes-file", str(notes), "--verify-tag"]
     _run(command)
+
+
+def _workspace_version() -> str:
+    """The version every crate in the workspace carries, read where it is pinned."""
+    manifest = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
+    try:
+        return str(manifest["workspace"]["package"]["version"])
+    except KeyError as error:
+        raise SystemExit(f"Cargo.toml has no [workspace.package] version: {error}") from error
+
+
+def _crates_io_status(path: str) -> int:
+    """GET one crates.io path and answer its status code (the URL is a constant here)."""
+    request = urllib.request.Request(  # noqa: S310 -- a fixed https host, never a caller's string
+        f"{CRATES_IO}{path}",
+        headers={"User-Agent": "narthex-release (https://github.com/Archont561/narthex)"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=20) as answer:  # noqa: S310
+            return int(answer.status)
+    except urllib.error.HTTPError as error:
+        return int(error.code)
+    except urllib.error.URLError as error:
+        raise SystemExit(f"crates.io is unreachable: {error}") from error
+
+
+def _is_published(crate: str, version: str) -> bool:
+    """Whether this exact version is already on crates.io."""
+    status = _crates_io_status(f"/api/v1/crates/{crate}/{version}")
+    if status == 200:
+        return True
+    if status == 404:
+        return False
+    raise SystemExit(f"crates.io answered {status} for {crate} {version}; refusing to publish blind")
+
+
+def _publish(crate: str) -> subprocess.CompletedProcess[str]:
+    """Run `cargo publish` for one crate, capturing what it said.
+
+    No `--locked`: publishing resolves the crate's requirements against the
+    registry, which is the question a consumer asks, and package verification
+    builds outside the workspace where that flag has nothing to assert. The
+    commit's own resolution is already pinned by the gate's `rust-lock` leg.
+    """
+    return subprocess.run(
+        ["cargo", "publish", "-p", crate],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+
+def _publish_until_indexed(crate: str, version: str) -> None:
+    """Publish one crate, retrying only while the registry catches up."""
+    for attempt in range(1, PUBLISH_ATTEMPTS + 1):
+        done = _publish(crate)
+        output = f"{done.stdout or ''}{done.stderr or ''}"
+        if done.returncode == 0:
+            print(f"published {crate} {version}", flush=True)
+            return
+        if "already uploaded" in output or "already exists" in output:
+            print(f"{crate} {version} was already published", flush=True)
+            return
+        lagging = any(marker in output for marker in INDEX_LAG)
+        if not lagging or attempt == PUBLISH_ATTEMPTS:
+            print(output, end="", flush=True)
+            raise SystemExit(f"{crate} {version} did not publish (cargo exited {done.returncode})")
+        print(
+            f"{crate}: the registry has not caught up with its dependency (attempt {attempt}/{PUBLISH_ATTEMPTS}); waiting {PUBLISH_PAUSE_SECONDS}s",
+            flush=True,
+        )
+        time.sleep(PUBLISH_PAUSE_SECONDS)
+
+
+def crates_publish() -> None:
+    """Publish the library crates to crates.io, in dependency order.
+
+    The tag is the release's name and the workspace version is what the crates
+    carry; they have to agree before anything leaves the machine, or a release
+    called `v0.1.0` would quietly ship `0.2.0` crates. A version already on the
+    registry is skipped, so a re-run of an interrupted release finishes it
+    instead of failing on the crates the previous attempt got out.
+    """
+    version = _workspace_version()
+    tag = _required_env("RELEASE_TAG")
+    if tag.removeprefix("v") != version:
+        raise SystemExit(f"the tag {tag} does not name the workspace version {version}; refusing to publish")
+    for crate in PUBLISHED_CRATES:
+        if _is_published(crate, version):
+            print(f"{crate} {version} is already on crates.io", flush=True)
+            continue
+        _publish_until_indexed(crate, version)
 
 
 def isolock_preflight() -> None:
@@ -289,6 +406,7 @@ def main() -> int:
         "release-clean-artifacts": release_clean_artifacts,
         "release-stage-artifacts": release_stage_artifacts,
         "release-create-github-release": release_create_github_release,
+        "crates-publish": crates_publish,
         "isolock-preflight": isolock_preflight,
         "isolock-publish-payloads": isolock_publish_payloads,
         "isolock-publish-profile": isolock_publish_profile,

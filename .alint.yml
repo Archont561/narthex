@@ -569,6 +569,21 @@ rules:
       Publishing uses PyPI trusted publishing over OIDC. A stored API token in
       the workflow is a long-lived credential in a public repository.
 
+  # The crates.io trusted-publishing configuration is held on crates.io and
+  # names this environment. Renaming or dropping it here does not fail the pull
+  # request that does it: the OIDC exchange is refused at the next tagged
+  # release, which is the worst place to learn. Same shape as the token rule
+  # above -- the guarantee is asserted where it can break silently.
+  - id: crates-publish-names-its-environment
+    kind: file_content_matches
+    paths: .github/workflows/release.yml
+    pattern: "environment: crates"
+    level: error
+    message: >-
+      The crates.io trusted-publishing configuration names the `crates`
+      environment; a job whose environment is missing or renamed cannot exchange
+      its OIDC identity for a token.
+
   - id: no-dispatchable-publish-without-tag
     kind: file_content_matches
     paths: .github/workflows/release.yml
