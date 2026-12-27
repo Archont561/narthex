@@ -1,0 +1,5 @@
+error: the parameter `limit` needs #[option(...)] or #[argument(...)]
+  --> tests/ui/unmarked-parameter.rs:10:19
+   |
+10 |     async fn show(limit: u32) -> Result<(), ()> {
+   |                   ^^^^^

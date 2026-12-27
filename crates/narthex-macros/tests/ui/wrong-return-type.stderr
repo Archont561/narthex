@@ -1,0 +1,5 @@
+error: a command handler returns `Result<Value, Failure>` or nothing
+  --> tests/ui/wrong-return-type.rs:10:14
+   |
+10 |     async fn show() -> Result<u32, ()> {
+   |              ^^^^

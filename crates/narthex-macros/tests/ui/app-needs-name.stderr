@@ -1,0 +1,5 @@
+error: the `#[app]` attribute needs `name = "..."`
+ --> tests/ui/app-needs-name.rs:6:8
+  |
+6 | struct Demo;
+  |        ^^^^

@@ -1,0 +1,2394 @@
+{
+  "cases": [
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--times",
+        "3"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 3,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "argv",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--times=3"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 3,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "argv",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--loud"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": true,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "argv",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--no-loud"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "argv",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--loud=false"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "argv",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--loud=true"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": true,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "argv",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--mode",
+        "b"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "b",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "default",
+          "mode": "argv",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--step",
+        "-5"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": -5
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "argv"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "-5"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "-5",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--endpoint=https://argv.test"
+      ],
+      "env": {
+        "DEMO_URL": "https://env.test"
+      },
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://argv.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "argv",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan"
+      ],
+      "env": {
+        "DEMO_URL": "https://env.test"
+      },
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://env.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "env",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan"
+      ],
+      "env": {
+        "DEMO_URL": ""
+      },
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "--json",
+        "greet",
+        "jan"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": true,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "--json",
+        "jan"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": true,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--json"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": true,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "-y",
+        "greet",
+        "jan"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": true,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "--set",
+        "a=1",
+        "greet",
+        "jan"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {
+            "a": "1"
+          }
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "--set=a=1",
+        "greet",
+        "jan"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {
+            "a": "1"
+          }
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "--version"
+      ],
+      "expect": {
+        "outcome": "version"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "--version"
+      ],
+      "expect": {
+        "outcome": "version"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "--bogus",
+        "--version"
+      ],
+      "expect": {
+        "outcome": "version"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--",
+        "--version"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unexpected argument; a value given on its own belongs after the flag that takes it (--token)"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "--help"
+      ],
+      "expect": {
+        "outcome": "help",
+        "path": [
+          "demo"
+        ]
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "-h"
+      ],
+      "expect": {
+        "outcome": "help",
+        "path": [
+          "demo"
+        ]
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "--help"
+      ],
+      "expect": {
+        "outcome": "help",
+        "path": [
+          "demo",
+          "greet"
+        ]
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "--help",
+        "--bogus"
+      ],
+      "expect": {
+        "outcome": "help",
+        "path": [
+          "demo",
+          "greet"
+        ]
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "--bogus",
+        "--help"
+      ],
+      "expect": {
+        "outcome": "help",
+        "path": [
+          "demo",
+          "greet"
+        ]
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "--bogus",
+        "--help"
+      ],
+      "expect": {
+        "outcome": "help",
+        "path": [
+          "demo"
+        ]
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "clac",
+        "--help"
+      ],
+      "expect": {
+        "outcome": "help",
+        "path": [
+          "demo"
+        ]
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [],
+      "expect": {
+        "outcome": "help",
+        "path": [
+          "demo"
+        ]
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "inner"
+      ],
+      "expect": {
+        "outcome": "help",
+        "path": [
+          "demo",
+          "inner"
+        ]
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "clac"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unknown command 'clac' under demo"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greett",
+        "x"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unknown command 'greett' under demo; did you mean 'greet'?"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "inner",
+        "bogus"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unknown command 'bogus' under demo inner"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "--jsno",
+        "greet",
+        "jan"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unknown option --jsno; did you mean --json?"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "--timse",
+        "3"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unknown option --timse; the root flags are listed in --help, and a command's own options go after its name"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "--dryrun",
+        "greet",
+        "jan"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unknown option --dryrun; did you mean --dry-run?"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--bogus"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unknown option --bogus; this command's options are --who, --times, --loud, --mode, --token, --endpoint, --step; the root flags are listed in --help, and a command's own options go after its name"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--time",
+        "2"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unknown option --time; did you mean --times?"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--dryrun"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unknown option --dryrun; did you mean --dry-run?"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--no-endpoint"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unknown option --no-endpoint; did you mean --endpoint?"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "-x"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unknown option -x; this command's options are --who, --times, --loud, --mode, --token, --endpoint, --step; the root flags are listed in --help, and a command's own options go after its name"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "-x"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unknown option -x; this command's options are --who, --times, --loud, --mode, --token, --endpoint, --step; the root flags are listed in --help, and a command's own options go after its name"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "util",
+        "shell",
+        "-a"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unknown option -a; the root flags are listed in --help, and a command's own options go after its name"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "--times"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "option --times needs a value"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--times",
+        "--json"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "option --times needs a value"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--times",
+        "-5"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": -5,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "argv",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--set"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "option --set needs a value"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "--set",
+        "novalue",
+        "greet",
+        "jan"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "--set needs key=value, not 'novalue'"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "extra"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unexpected argument; a value given on its own belongs after the flag that takes it (--token)"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--",
+        "--help"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unexpected argument; a value given on its own belongs after the flag that takes it (--token)"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--times",
+        "abc"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "invalid value for --times: invalid literal for int() with base 10: 'abc'"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--step",
+        "x"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "invalid value for --step: invalid literal for int() with base 10: 'x'"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--loud",
+        "maybe"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unexpected argument; a value given on its own belongs after the flag that takes it (--token)"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--loud="
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "invalid value for --loud: '' is not a boolean"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--mode",
+        "c"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "invalid value for --mode: 'c' is not one of ['a', 'b']"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "util",
+        "chek"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unexpected argument 'chek'"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet"
+      ],
+      "expect": {
+        "outcome": "prompt",
+        "name": "month"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "util",
+        "shell",
+        "ps",
+        "-a"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "util",
+          "shell"
+        ],
+        "values": {
+          "args": [
+            "ps",
+            "-a"
+          ]
+        },
+        "origins": {
+          "args": "argv"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "util",
+        "shell",
+        "ps",
+        "--json"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "util",
+          "shell"
+        ],
+        "values": {
+          "args": [
+            "ps"
+          ]
+        },
+        "origins": {
+          "args": "argv"
+        },
+        "options": {
+          "json": true,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "util",
+        "shell",
+        "--",
+        "-c"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "util",
+          "shell"
+        ],
+        "values": {
+          "args": [
+            "-c"
+          ]
+        },
+        "origins": {
+          "args": "argv"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "util"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "util"
+        ],
+        "values": {},
+        "origins": {},
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "config",
+        "get",
+        "x"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "config",
+          "get"
+        ],
+        "values": {
+          "key": "x",
+          "reveal": false
+        },
+        "origins": {
+          "key": "argv",
+          "reveal": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "shell",
+        "install",
+        "--shell",
+        "bash"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "shell",
+          "install"
+        ],
+        "values": {
+          "shell": "bash",
+          "path": null,
+          "force": false
+        },
+        "origins": {
+          "shell": "argv",
+          "path": "default",
+          "force": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick",
+        "3"
+      ],
+      "expect": {
+        "outcome": "prompt",
+        "name": "force"
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick"
+      ],
+      "expect": {
+        "outcome": "prompt",
+        "name": "n"
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick",
+        "abc"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "invalid value for <n>: invalid literal for int() with base 10: 'abc'"
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick",
+        "3",
+        "--force"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "grammar",
+          "pick"
+        ],
+        "values": {
+          "n": 3,
+          "tag": [],
+          "force": true,
+          "level": "low",
+          "when": "now",
+          "step": 1
+        },
+        "origins": {
+          "n": "argv",
+          "tag": "default",
+          "force": "argv",
+          "level": "default",
+          "when": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick",
+        "3",
+        "--force",
+        "--tag",
+        "a",
+        "--tag",
+        "b"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "grammar",
+          "pick"
+        ],
+        "values": {
+          "n": 3,
+          "tag": [
+            "a",
+            "b"
+          ],
+          "force": true,
+          "level": "low",
+          "when": "now",
+          "step": 1
+        },
+        "origins": {
+          "n": "argv",
+          "tag": "argv",
+          "force": "argv",
+          "level": "default",
+          "when": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick",
+        "3",
+        "--force",
+        "--level",
+        "high"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "grammar",
+          "pick"
+        ],
+        "values": {
+          "n": 3,
+          "tag": [],
+          "force": true,
+          "level": "high",
+          "when": "now",
+          "step": 1
+        },
+        "origins": {
+          "n": "argv",
+          "tag": "default",
+          "force": "argv",
+          "level": "argv",
+          "when": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick",
+        "3",
+        "--force",
+        "--level",
+        "mid"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "invalid value for --level: 'mid' is not one of ['low', 'high']"
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick",
+        "3",
+        "--force",
+        "--level",
+        "log"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "invalid value for --level: 'log' is not one of ['low', 'high']; did you mean 'low'?"
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick",
+        "3",
+        "--force",
+        "--when",
+        "tomorrow"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "grammar",
+          "pick"
+        ],
+        "values": {
+          "n": 3,
+          "tag": [],
+          "force": true,
+          "level": "low",
+          "when": "tomorrow",
+          "step": 1
+        },
+        "origins": {
+          "n": "argv",
+          "tag": "default",
+          "force": "argv",
+          "level": "default",
+          "when": "argv",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick",
+        "3",
+        "--force"
+      ],
+      "env": {
+        "GRAMMAR_WHEN": "today"
+      },
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "grammar",
+          "pick"
+        ],
+        "values": {
+          "n": 3,
+          "tag": [],
+          "force": true,
+          "level": "low",
+          "when": "today",
+          "step": 1
+        },
+        "origins": {
+          "n": "argv",
+          "tag": "default",
+          "force": "argv",
+          "level": "default",
+          "when": "env",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick",
+        "3",
+        "--force"
+      ],
+      "env": {
+        "GRAMMAR_WHEN": ""
+      },
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "grammar",
+          "pick"
+        ],
+        "values": {
+          "n": 3,
+          "tag": [],
+          "force": true,
+          "level": "low",
+          "when": "now",
+          "step": 1
+        },
+        "origins": {
+          "n": "argv",
+          "tag": "default",
+          "force": "argv",
+          "level": "default",
+          "when": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick",
+        "3",
+        "--force"
+      ],
+      "env": {
+        "GRAMMAR_STEP": "abc"
+      },
+      "expect": {
+        "outcome": "refuse",
+        "message": "invalid value for GRAMMAR_STEP: invalid literal for int() with base 10: 'abc'"
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick",
+        "3",
+        "--force"
+      ],
+      "env": {
+        "GRAMMAR_STEP": "7"
+      },
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "grammar",
+          "pick"
+        ],
+        "values": {
+          "n": 3,
+          "tag": [],
+          "force": true,
+          "level": "low",
+          "when": "now",
+          "step": 7
+        },
+        "origins": {
+          "n": "argv",
+          "tag": "default",
+          "force": "argv",
+          "level": "default",
+          "when": "default",
+          "step": "env"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick",
+        "3",
+        "--force",
+        "--no-force"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "--force is required and cannot be false"
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick",
+        "3",
+        "--force=false"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "--force is required and cannot be false"
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick",
+        "3",
+        "--force",
+        "4"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unexpected argument '4'"
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick",
+        "3",
+        "--force",
+        "--tag"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "option --tag needs a value"
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick",
+        "3",
+        "--force",
+        "--tagg",
+        "x"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unknown option --tagg; did you mean --tag?"
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pickk",
+        "3"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unknown command 'pickk' under grammar; did you mean 'pick'?"
+      }
+    },
+    {
+      "app": "grammar",
+      "argv": [
+        "pick",
+        "--help"
+      ],
+      "expect": {
+        "outcome": "help",
+        "path": [
+          "grammar",
+          "pick"
+        ]
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "-"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "-",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "-.5"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "-.5",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "--",
+        "jan"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--"
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "world",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "default",
+          "times": "default",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "-3.0e9"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unexpected argument; a value given on its own belongs after the flag that takes it (--token)"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--times",
+        "-3.0e9"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "option --times needs a value"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--times",
+        "-"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "invalid value for --times: invalid literal for int() with base 10: '-'"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--bogus",
+        "--times"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "option --times needs a value"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--times",
+        "--bogus"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "option --times needs a value"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "--bogus",
+        "2"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "unknown option --bogus; this command's options are --who, --times, --loud, --mode, --token, --endpoint, --step; the root flags are listed in --help, and a command's own options go after its name"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "--json=true"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "option --json needs a value"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "-h=x"
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "argument -h: ignored explicit argument 'x'"
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--who="
+      ],
+      "expect": {
+        "outcome": "run",
+        "path": [
+          "demo",
+          "greet"
+        ],
+        "values": {
+          "who": "",
+          "times": 2,
+          "loud": false,
+          "mode": "a",
+          "month": "jan",
+          "token": "",
+          "endpoint": "https://example.test",
+          "step": 3
+        },
+        "origins": {
+          "who": "argv",
+          "times": "default",
+          "loud": "default",
+          "mode": "default",
+          "month": "argv",
+          "token": "default",
+          "endpoint": "default",
+          "step": "default"
+        },
+        "options": {
+          "json": false,
+          "dry_run": false,
+          "no_input": false,
+          "yes": false,
+          "debug": false,
+          "no_color": false,
+          "table": false,
+          "overrides": {}
+        }
+      }
+    },
+    {
+      "app": "demo",
+      "argv": [
+        "greet",
+        "jan",
+        "--times="
+      ],
+      "expect": {
+        "outcome": "refuse",
+        "message": "invalid value for --times: invalid literal for int() with base 10: ''"
+      }
+    }
+  ]
+}

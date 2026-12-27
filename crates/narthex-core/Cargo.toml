@@ -15,12 +15,10 @@ rust-version.workspace = true
 # `preserve_order`, so the manifest round-trips byte for byte -- keys in the
 # order the Python writer puts them, two-space JSON, one final newline.
 serde_json = { workspace = true }
-# Settings files (doc-31 §3, doc-32 §2): parse-only toml_edit names the
-# line the error was written on, the way tomllib names the key.
-toml_edit = { workspace = true }
-# Help and error width (task-32): std::io::IsTerminal beside terminal_size,
-# never hand-rolled ioctls (doc-32 §2).
-terminal_size = { workspace = true }
+# `toml_edit` (settings, doc-31 §3) and `terminal_size` (help width,
+# doc-32 §2) join this list the moment their code lands -- a dependency
+# nothing reads is a warning the gate counts, and the seam is the
+# workspace's, not this crate's.
 # The MCP server loop (doc-32 §2), gated so the base engine stays as small
 # as doc-12's lesson demands; the `mcp` feature below is the gate.
 rmcp = { workspace = true, optional = true }

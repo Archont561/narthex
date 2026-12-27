@@ -25,7 +25,7 @@ $ pixi run --locked -e docs crossgrain run docs:api-generate
 $ pixi run --locked -e docs crossgrain run docs:dev
 ```
 
-UnoCSS generates the utility stylesheet from the site and Fumadocs sources.
+UnoCSS generates the utility style sheet from the site and Fumadocs sources.
 `@unocss/reset/tailwind-v4.css` supplies Tailwind Preflight; the project does not
 use Tailwind CSS or a PostCSS integration. The generated `src/app/uno.generated.css`
 is local build output and is not checked in.
@@ -37,7 +37,7 @@ the TypeScript check through Crossgrain:
 $ pixi run --locked -e docs crossgrain run docs:build
 ```
 
-The static export is written to `docs/out/`. Set `NEXT_BASE_PATH=/narthex` when building for a project-site URL.
+The build writes the static export to `docs/out/`. Set `NEXT_BASE_PATH=/narthex` when building for a project site.
 
 ## Site deployment
 

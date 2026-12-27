@@ -1,0 +1,892 @@
+{
+  "documents": {
+    "sample": "{\n  \"ir\": 1,\n  \"kind\": \"app\",\n  \"name\": \"myapp\",\n  \"help\": \"An app.\\n\\nMore about it.\",\n  \"mcp\": null,\n  \"hooks\": [],\n  \"renderers\": [],\n  \"command\": null,\n  \"commands\": [\n    {\n      \"kind\": \"command\",\n      \"name\": \"close\",\n      \"command\": {\n        \"kind\": \"command\",\n        \"name\": \"close\",\n        \"summary\": \"Close the month.\",\n        \"description\": \"A longer description.\",\n        \"returns\": {\n          \"kind\": \"return\",\n          \"type\": \"str\",\n          \"qualnames\": []\n        },\n        \"mcp\": null,\n        \"builtin\": false,\n        \"context\": true,\n        \"params\": [\n          {\n            \"kind\": \"input\",\n            \"name\": \"month\",\n            \"type\": \"str\",\n            \"positional\": true,\n            \"flag\": null,\n            \"required\": true,\n            \"default\": null,\n            \"choices\": null,\n            \"help\": null,\n            \"prompt\": null,\n            \"secret\": false,\n            \"env\": null,\n            \"declared\": \"plain\",\n            \"variadic\": false\n          },\n          {\n            \"kind\": \"input\",\n            \"name\": \"state\",\n            \"type\": \"Literal['open', 'paid']\",\n            \"positional\": false,\n            \"flag\": \"--state\",\n            \"required\": false,\n            \"default\": \"open\",\n            \"choices\": [\n              \"open\",\n              \"paid\"\n            ],\n            \"help\": \"What state\",\n            \"prompt\": null,\n            \"secret\": false,\n            \"env\": null,\n            \"declared\": \"Field\",\n            \"variadic\": false\n          },\n          {\n            \"kind\": \"input\",\n            \"name\": \"tags\",\n            \"type\": \"list[str]\",\n            \"positional\": false,\n            \"flag\": \"--tags\",\n            \"required\": false,\n            \"default\": null,\n            \"choices\": null,\n            \"help\": \"Tags\",\n            \"prompt\": null,\n            \"secret\": false,\n            \"env\": null,\n            \"declared\": \"Field\",\n            \"variadic\": false\n          },\n          {\n            \"kind\": \"input\",\n            \"name\": \"token\",\n            \"type\": \"str\",\n            \"positional\": false,\n            \"flag\": \"--token\",\n            \"required\": false,\n            \"default\": \"\",\n            \"choices\": null,\n            \"help\": \"A token\",\n            \"prompt\": null,\n            \"secret\": true,\n            \"env\": null,\n            \"declared\": \"Field\",\n            \"variadic\": false\n          },\n          {\n            \"kind\": \"input\",\n            \"name\": \"force\",\n            \"type\": \"bool\",\n            \"positional\": false,\n            \"flag\": \"--force\",\n            \"required\": false,\n            \"default\": false,\n            \"choices\": null,\n            \"help\": \"Force it\",\n            \"prompt\": null,\n            \"secret\": false,\n            \"env\": null,\n            \"declared\": \"Field\",\n            \"variadic\": false\n          }\n        ],\n        \"depends\": [],\n        \"module\": \"help_fixtures\",\n        \"qualname\": \"sample.<locals>.close\",\n        \"file\": \"crates/narthex-core/tests/fixtures/help_fixtures.py\",\n        \"line\": 86,\n        \"problems\": []\n      }\n    }\n  ],\n  \"apps\": [\n    {\n      \"kind\": \"app\",\n      \"name\": \"invoice\",\n      \"help\": \"Invoices.\",\n      \"mcp\": null,\n      \"hooks\": [],\n      \"renderers\": [],\n      \"command\": null,\n      \"commands\": [\n        {\n          \"kind\": \"command\",\n          \"name\": \"show\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"show\",\n            \"summary\": \"Show an invoice.\",\n            \"description\": \"\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"list[str]\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": false,\n            \"context\": false,\n            \"params\": [],\n            \"depends\": [],\n            \"module\": \"help_fixtures\",\n            \"qualname\": \"sample.<locals>.show\",\n            \"file\": \"crates/narthex-core/tests/fixtures/help_fixtures.py\",\n            \"line\": 102,\n            \"problems\": []\n          }\n        }\n      ],\n      \"apps\": [],\n      \"problems\": [],\n      \"settings\": null\n    },\n    {\n      \"kind\": \"group\",\n      \"name\": \"shell\",\n      \"help\": \"An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\",\n      \"mcp\": false,\n      \"hooks\": [],\n      \"renderers\": [],\n      \"command\": {\n        \"kind\": \"command\",\n        \"name\": \"shell\",\n        \"summary\": \"An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\",\n        \"description\": \"With no sub-command this starts a session: one command line per line,\\nwith the same parsing, prompts, hooks and output as on the command\\nline. TAB completes from the command tree; ``exit``, ``quit`` or\\nCtrl-D leaves it; Ctrl-C drops the line being typed, or stops the\\ncommand that is running. Piped lines run as a script, without a\\nprompt.\",\n        \"returns\": {\n          \"kind\": \"return\",\n          \"type\": null,\n          \"qualnames\": []\n        },\n        \"mcp\": null,\n        \"builtin\": true,\n        \"context\": true,\n        \"params\": [],\n        \"depends\": [\n          {\n            \"kind\": \"dependency\",\n            \"name\": \"get_shell\",\n            \"module\": \"narthex.shell.service\",\n            \"qualname\": \"get_shell\",\n            \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n            \"line\": 84,\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"ShellPort\",\n              \"qualnames\": [\n                \"narthex.shell.ports.ShellPort\"\n              ]\n            },\n            \"use_cache\": true\n          },\n          {\n            \"kind\": \"dependency\",\n            \"name\": \"get_host\",\n            \"module\": \"narthex.runtime.context\",\n            \"qualname\": \"get_host\",\n            \"file\": \"packages/narthex/src/narthex/runtime/context.py\",\n            \"line\": 50,\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"Host\",\n              \"qualnames\": [\n                \"narthex.runtime.ports.Host\"\n              ]\n            },\n            \"use_cache\": true\n          }\n        ],\n        \"module\": \"narthex.shell.commands\",\n        \"qualname\": \"shell_group.<locals>.repl\",\n        \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n        \"line\": 73,\n        \"problems\": []\n      },\n      \"commands\": [\n        {\n          \"kind\": \"command\",\n          \"name\": \"completion\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"completion\",\n            \"summary\": \"Print the completion script for a shell: bash, zsh, fish or powershell.\",\n            \"description\": \"\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"str\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"shell\",\n                \"type\": \"ShellKind\",\n                \"positional\": true,\n                \"flag\": null,\n                \"required\": true,\n                \"default\": null,\n                \"choices\": [\n                  \"bash\",\n                  \"zsh\",\n                  \"fish\",\n                  \"powershell\"\n                ],\n                \"help\": null,\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Argument\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"_completion_commands.<locals>.completion\",\n            \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n            \"line\": 31,\n            \"problems\": []\n          }\n        },\n        {\n          \"kind\": \"command\",\n          \"name\": \"completions\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"completions\",\n            \"summary\": \"Write every shell's completion script and a README to a directory.\",\n            \"description\": \"The README says where each shell loads its script from. ``shell\\ninstall <shell>`` writes one script there; this is for shipping them.\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"dict[str, Any]\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"directory\",\n                \"type\": \"str\",\n                \"positional\": true,\n                \"flag\": null,\n                \"required\": true,\n                \"default\": null,\n                \"choices\": null,\n                \"help\": null,\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Argument\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"_completion_commands.<locals>.completions\",\n            \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n            \"line\": 40,\n            \"problems\": []\n          }\n        },\n        {\n          \"kind\": \"command\",\n          \"name\": \"install\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"install\",\n            \"summary\": \"Write the completion script where the shell will find it.\",\n            \"description\": \"\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"dict[str, Any]\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"shell\",\n                \"type\": \"ShellKind\",\n                \"positional\": false,\n                \"flag\": \"--shell\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": [\n                  \"bash\",\n                  \"zsh\",\n                  \"fish\",\n                  \"powershell\"\n                ],\n                \"help\": \"bash, zsh, fish or powershell; $SHELL by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              },\n              {\n                \"kind\": \"input\",\n                \"name\": \"path\",\n                \"type\": \"str | None\",\n                \"positional\": false,\n                \"flag\": \"--path\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": null,\n                \"help\": \"Where to write the script; the shell's own place by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              },\n              {\n                \"kind\": \"input\",\n                \"name\": \"force\",\n                \"type\": \"bool\",\n                \"positional\": false,\n                \"flag\": \"--force\",\n                \"required\": false,\n                \"default\": false,\n                \"choices\": null,\n                \"help\": \"Overwrite an existing file\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"shell_group.<locals>.install\",\n            \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n            \"line\": 100,\n            \"problems\": []\n          }\n        },\n        {\n          \"kind\": \"command\",\n          \"name\": \"uninstall\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"uninstall\",\n            \"summary\": \"Remove the completion script.\",\n            \"description\": \"\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"dict[str, Any]\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"shell\",\n                \"type\": \"ShellKind\",\n                \"positional\": false,\n                \"flag\": \"--shell\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": [\n                  \"bash\",\n                  \"zsh\",\n                  \"fish\",\n                  \"powershell\"\n                ],\n                \"help\": \"bash, zsh, fish or powershell; $SHELL by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              },\n              {\n                \"kind\": \"input\",\n                \"name\": \"path\",\n                \"type\": \"str | None\",\n                \"positional\": false,\n                \"flag\": \"--path\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": null,\n                \"help\": \"Where the script is; the shell's own place by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"shell_group.<locals>.uninstall\",\n            \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n            \"line\": 130,\n            \"problems\": []\n          }\n        }\n      ],\n      \"apps\": [],\n      \"problems\": []\n    }\n  ],\n  \"problems\": [],\n  \"settings\": null\n}\n",
+    "wrap": "{\n  \"ir\": 1,\n  \"kind\": \"app\",\n  \"name\": \"wrap\",\n  \"help\": \"Wrap app.\",\n  \"mcp\": null,\n  \"hooks\": [],\n  \"renderers\": [],\n  \"command\": null,\n  \"commands\": [\n    {\n      \"kind\": \"command\",\n      \"name\": \"forward\",\n      \"command\": {\n        \"kind\": \"command\",\n        \"name\": \"forward\",\n        \"summary\": \"Forward every word to something else.\",\n        \"description\": \"\",\n        \"returns\": {\n          \"kind\": \"return\",\n          \"type\": null,\n          \"qualnames\": []\n        },\n        \"mcp\": null,\n        \"builtin\": false,\n        \"context\": false,\n        \"params\": [\n          {\n            \"kind\": \"input\",\n            \"name\": \"args\",\n            \"type\": \"list[str]\",\n            \"positional\": false,\n            \"flag\": \"--args\",\n            \"required\": false,\n            \"default\": null,\n            \"choices\": null,\n            \"help\": \"Every word.\",\n            \"prompt\": null,\n            \"secret\": false,\n            \"env\": null,\n            \"declared\": \"Field\",\n            \"variadic\": false\n          },\n          {\n            \"kind\": \"input\",\n            \"name\": \"verbose\",\n            \"type\": \"bool\",\n            \"positional\": false,\n            \"flag\": \"--verbose\",\n            \"required\": false,\n            \"default\": false,\n            \"choices\": null,\n            \"help\": null,\n            \"prompt\": null,\n            \"secret\": false,\n            \"env\": null,\n            \"declared\": \"Field\",\n            \"variadic\": false\n          }\n        ],\n        \"depends\": [],\n        \"module\": \"help_fixtures\",\n        \"qualname\": \"wrap.<locals>.forward\",\n        \"file\": \"crates/narthex-core/tests/fixtures/help_fixtures.py\",\n        \"line\": 114,\n        \"problems\": []\n      }\n    }\n  ],\n  \"apps\": [\n    {\n      \"kind\": \"group\",\n      \"name\": \"shell\",\n      \"help\": \"An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\",\n      \"mcp\": false,\n      \"hooks\": [],\n      \"renderers\": [],\n      \"command\": {\n        \"kind\": \"command\",\n        \"name\": \"shell\",\n        \"summary\": \"An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\",\n        \"description\": \"With no sub-command this starts a session: one command line per line,\\nwith the same parsing, prompts, hooks and output as on the command\\nline. TAB completes from the command tree; ``exit``, ``quit`` or\\nCtrl-D leaves it; Ctrl-C drops the line being typed, or stops the\\ncommand that is running. Piped lines run as a script, without a\\nprompt.\",\n        \"returns\": {\n          \"kind\": \"return\",\n          \"type\": null,\n          \"qualnames\": []\n        },\n        \"mcp\": null,\n        \"builtin\": true,\n        \"context\": true,\n        \"params\": [],\n        \"depends\": [\n          {\n            \"kind\": \"dependency\",\n            \"name\": \"get_shell\",\n            \"module\": \"narthex.shell.service\",\n            \"qualname\": \"get_shell\",\n            \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n            \"line\": 84,\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"ShellPort\",\n              \"qualnames\": [\n                \"narthex.shell.ports.ShellPort\"\n              ]\n            },\n            \"use_cache\": true\n          },\n          {\n            \"kind\": \"dependency\",\n            \"name\": \"get_host\",\n            \"module\": \"narthex.runtime.context\",\n            \"qualname\": \"get_host\",\n            \"file\": \"packages/narthex/src/narthex/runtime/context.py\",\n            \"line\": 50,\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"Host\",\n              \"qualnames\": [\n                \"narthex.runtime.ports.Host\"\n              ]\n            },\n            \"use_cache\": true\n          }\n        ],\n        \"module\": \"narthex.shell.commands\",\n        \"qualname\": \"shell_group.<locals>.repl\",\n        \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n        \"line\": 73,\n        \"problems\": []\n      },\n      \"commands\": [\n        {\n          \"kind\": \"command\",\n          \"name\": \"completion\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"completion\",\n            \"summary\": \"Print the completion script for a shell: bash, zsh, fish or powershell.\",\n            \"description\": \"\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"str\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"shell\",\n                \"type\": \"ShellKind\",\n                \"positional\": true,\n                \"flag\": null,\n                \"required\": true,\n                \"default\": null,\n                \"choices\": [\n                  \"bash\",\n                  \"zsh\",\n                  \"fish\",\n                  \"powershell\"\n                ],\n                \"help\": null,\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Argument\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"_completion_commands.<locals>.completion\",\n            \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n            \"line\": 31,\n            \"problems\": []\n          }\n        },\n        {\n          \"kind\": \"command\",\n          \"name\": \"completions\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"completions\",\n            \"summary\": \"Write every shell's completion script and a README to a directory.\",\n            \"description\": \"The README says where each shell loads its script from. ``shell\\ninstall <shell>`` writes one script there; this is for shipping them.\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"dict[str, Any]\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"directory\",\n                \"type\": \"str\",\n                \"positional\": true,\n                \"flag\": null,\n                \"required\": true,\n                \"default\": null,\n                \"choices\": null,\n                \"help\": null,\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Argument\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"_completion_commands.<locals>.completions\",\n            \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n            \"line\": 40,\n            \"problems\": []\n          }\n        },\n        {\n          \"kind\": \"command\",\n          \"name\": \"install\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"install\",\n            \"summary\": \"Write the completion script where the shell will find it.\",\n            \"description\": \"\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"dict[str, Any]\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"shell\",\n                \"type\": \"ShellKind\",\n                \"positional\": false,\n                \"flag\": \"--shell\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": [\n                  \"bash\",\n                  \"zsh\",\n                  \"fish\",\n                  \"powershell\"\n                ],\n                \"help\": \"bash, zsh, fish or powershell; $SHELL by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              },\n              {\n                \"kind\": \"input\",\n                \"name\": \"path\",\n                \"type\": \"str | None\",\n                \"positional\": false,\n                \"flag\": \"--path\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": null,\n                \"help\": \"Where to write the script; the shell's own place by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              },\n              {\n                \"kind\": \"input\",\n                \"name\": \"force\",\n                \"type\": \"bool\",\n                \"positional\": false,\n                \"flag\": \"--force\",\n                \"required\": false,\n                \"default\": false,\n                \"choices\": null,\n                \"help\": \"Overwrite an existing file\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"shell_group.<locals>.install\",\n            \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n            \"line\": 100,\n            \"problems\": []\n          }\n        },\n        {\n          \"kind\": \"command\",\n          \"name\": \"uninstall\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"uninstall\",\n            \"summary\": \"Remove the completion script.\",\n            \"description\": \"\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"dict[str, Any]\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"shell\",\n                \"type\": \"ShellKind\",\n                \"positional\": false,\n                \"flag\": \"--shell\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": [\n                  \"bash\",\n                  \"zsh\",\n                  \"fish\",\n                  \"powershell\"\n                ],\n                \"help\": \"bash, zsh, fish or powershell; $SHELL by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              },\n              {\n                \"kind\": \"input\",\n                \"name\": \"path\",\n                \"type\": \"str | None\",\n                \"positional\": false,\n                \"flag\": \"--path\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": null,\n                \"help\": \"Where the script is; the shell's own place by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"shell_group.<locals>.uninstall\",\n            \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n            \"line\": 130,\n            \"problems\": []\n          }\n        }\n      ],\n      \"apps\": [],\n      \"problems\": []\n    }\n  ],\n  \"problems\": [],\n  \"settings\": null\n}\n",
+    "secrets": "{\n  \"ir\": 1,\n  \"kind\": \"app\",\n  \"name\": \"vault\",\n  \"help\": \"Secrets.\",\n  \"mcp\": null,\n  \"hooks\": [],\n  \"renderers\": [],\n  \"command\": null,\n  \"commands\": [\n    {\n      \"kind\": \"command\",\n      \"name\": \"guarded\",\n      \"command\": {\n        \"kind\": \"command\",\n        \"name\": \"guarded\",\n        \"summary\": \"Guard a value.\",\n        \"description\": \"\",\n        \"returns\": {\n          \"kind\": \"return\",\n          \"type\": \"str\",\n          \"qualnames\": []\n        },\n        \"mcp\": null,\n        \"builtin\": false,\n        \"context\": false,\n        \"params\": [\n          {\n            \"kind\": \"input\",\n            \"name\": \"typed\",\n            \"type\": \"Secret[str]\",\n            \"positional\": false,\n            \"flag\": \"--typed\",\n            \"required\": false,\n            \"default\": \"hunter2\",\n            \"choices\": null,\n            \"help\": null,\n            \"prompt\": null,\n            \"secret\": true,\n            \"env\": null,\n            \"declared\": \"Field\",\n            \"variadic\": false\n          },\n          {\n            \"kind\": \"input\",\n            \"name\": \"masked\",\n            \"type\": \"Secret[str]\",\n            \"positional\": false,\n            \"flag\": \"--masked\",\n            \"required\": false,\n            \"default\": \"Secret(********)\",\n            \"choices\": null,\n            \"help\": null,\n            \"prompt\": null,\n            \"secret\": true,\n            \"env\": null,\n            \"declared\": \"plain\",\n            \"variadic\": false\n          },\n          {\n            \"kind\": \"input\",\n            \"name\": \"flagged\",\n            \"type\": \"str\",\n            \"positional\": false,\n            \"flag\": \"--flagged\",\n            \"required\": false,\n            \"default\": \"\",\n            \"choices\": null,\n            \"help\": null,\n            \"prompt\": null,\n            \"secret\": true,\n            \"env\": null,\n            \"declared\": \"Field\",\n            \"variadic\": false\n          },\n          {\n            \"kind\": \"input\",\n            \"name\": \"bare\",\n            \"type\": \"str\",\n            \"positional\": false,\n            \"flag\": \"--bare\",\n            \"required\": false,\n            \"default\": \"plain\",\n            \"choices\": null,\n            \"help\": \"Not typed as a secret\",\n            \"prompt\": null,\n            \"secret\": true,\n            \"env\": null,\n            \"declared\": \"Field\",\n            \"variadic\": false\n          }\n        ],\n        \"depends\": [],\n        \"module\": \"help_fixtures\",\n        \"qualname\": \"secrets.<locals>.guarded\",\n        \"file\": \"crates/narthex-core/tests/fixtures/help_fixtures.py\",\n        \"line\": 130,\n        \"problems\": []\n      }\n    }\n  ],\n  \"apps\": [\n    {\n      \"kind\": \"group\",\n      \"name\": \"shell\",\n      \"help\": \"An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\",\n      \"mcp\": false,\n      \"hooks\": [],\n      \"renderers\": [],\n      \"command\": {\n        \"kind\": \"command\",\n        \"name\": \"shell\",\n        \"summary\": \"An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\",\n        \"description\": \"With no sub-command this starts a session: one command line per line,\\nwith the same parsing, prompts, hooks and output as on the command\\nline. TAB completes from the command tree; ``exit``, ``quit`` or\\nCtrl-D leaves it; Ctrl-C drops the line being typed, or stops the\\ncommand that is running. Piped lines run as a script, without a\\nprompt.\",\n        \"returns\": {\n          \"kind\": \"return\",\n          \"type\": null,\n          \"qualnames\": []\n        },\n        \"mcp\": null,\n        \"builtin\": true,\n        \"context\": true,\n        \"params\": [],\n        \"depends\": [\n          {\n            \"kind\": \"dependency\",\n            \"name\": \"get_shell\",\n            \"module\": \"narthex.shell.service\",\n            \"qualname\": \"get_shell\",\n            \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n            \"line\": 84,\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"ShellPort\",\n              \"qualnames\": [\n                \"narthex.shell.ports.ShellPort\"\n              ]\n            },\n            \"use_cache\": true\n          },\n          {\n            \"kind\": \"dependency\",\n            \"name\": \"get_host\",\n            \"module\": \"narthex.runtime.context\",\n            \"qualname\": \"get_host\",\n            \"file\": \"packages/narthex/src/narthex/runtime/context.py\",\n            \"line\": 50,\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"Host\",\n              \"qualnames\": [\n                \"narthex.runtime.ports.Host\"\n              ]\n            },\n            \"use_cache\": true\n          }\n        ],\n        \"module\": \"narthex.shell.commands\",\n        \"qualname\": \"shell_group.<locals>.repl\",\n        \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n        \"line\": 73,\n        \"problems\": []\n      },\n      \"commands\": [\n        {\n          \"kind\": \"command\",\n          \"name\": \"completion\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"completion\",\n            \"summary\": \"Print the completion script for a shell: bash, zsh, fish or powershell.\",\n            \"description\": \"\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"str\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"shell\",\n                \"type\": \"ShellKind\",\n                \"positional\": true,\n                \"flag\": null,\n                \"required\": true,\n                \"default\": null,\n                \"choices\": [\n                  \"bash\",\n                  \"zsh\",\n                  \"fish\",\n                  \"powershell\"\n                ],\n                \"help\": null,\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Argument\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"_completion_commands.<locals>.completion\",\n            \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n            \"line\": 31,\n            \"problems\": []\n          }\n        },\n        {\n          \"kind\": \"command\",\n          \"name\": \"completions\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"completions\",\n            \"summary\": \"Write every shell's completion script and a README to a directory.\",\n            \"description\": \"The README says where each shell loads its script from. ``shell\\ninstall <shell>`` writes one script there; this is for shipping them.\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"dict[str, Any]\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"directory\",\n                \"type\": \"str\",\n                \"positional\": true,\n                \"flag\": null,\n                \"required\": true,\n                \"default\": null,\n                \"choices\": null,\n                \"help\": null,\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Argument\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"_completion_commands.<locals>.completions\",\n            \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n            \"line\": 40,\n            \"problems\": []\n          }\n        },\n        {\n          \"kind\": \"command\",\n          \"name\": \"install\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"install\",\n            \"summary\": \"Write the completion script where the shell will find it.\",\n            \"description\": \"\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"dict[str, Any]\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"shell\",\n                \"type\": \"ShellKind\",\n                \"positional\": false,\n                \"flag\": \"--shell\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": [\n                  \"bash\",\n                  \"zsh\",\n                  \"fish\",\n                  \"powershell\"\n                ],\n                \"help\": \"bash, zsh, fish or powershell; $SHELL by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              },\n              {\n                \"kind\": \"input\",\n                \"name\": \"path\",\n                \"type\": \"str | None\",\n                \"positional\": false,\n                \"flag\": \"--path\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": null,\n                \"help\": \"Where to write the script; the shell's own place by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              },\n              {\n                \"kind\": \"input\",\n                \"name\": \"force\",\n                \"type\": \"bool\",\n                \"positional\": false,\n                \"flag\": \"--force\",\n                \"required\": false,\n                \"default\": false,\n                \"choices\": null,\n                \"help\": \"Overwrite an existing file\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"shell_group.<locals>.install\",\n            \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n            \"line\": 100,\n            \"problems\": []\n          }\n        },\n        {\n          \"kind\": \"command\",\n          \"name\": \"uninstall\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"uninstall\",\n            \"summary\": \"Remove the completion script.\",\n            \"description\": \"\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"dict[str, Any]\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"shell\",\n                \"type\": \"ShellKind\",\n                \"positional\": false,\n                \"flag\": \"--shell\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": [\n                  \"bash\",\n                  \"zsh\",\n                  \"fish\",\n                  \"powershell\"\n                ],\n                \"help\": \"bash, zsh, fish or powershell; $SHELL by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              },\n              {\n                \"kind\": \"input\",\n                \"name\": \"path\",\n                \"type\": \"str | None\",\n                \"positional\": false,\n                \"flag\": \"--path\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": null,\n                \"help\": \"Where the script is; the shell's own place by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"shell_group.<locals>.uninstall\",\n            \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n            \"line\": 130,\n            \"problems\": []\n          }\n        }\n      ],\n      \"apps\": [],\n      \"problems\": []\n    }\n  ],\n  \"problems\": [],\n  \"settings\": null\n}\n",
+    "long": "{\n  \"ir\": 1,\n  \"kind\": \"app\",\n  \"name\": \"long\",\n  \"help\": \"Long words.\",\n  \"mcp\": null,\n  \"hooks\": [],\n  \"renderers\": [],\n  \"command\": null,\n  \"commands\": [\n    {\n      \"kind\": \"command\",\n      \"name\": \"fetch\",\n      \"command\": {\n        \"kind\": \"command\",\n        \"name\": \"fetch\",\n        \"summary\": \"Fetch a URL from somewhere.\",\n        \"description\": \"\",\n        \"returns\": {\n          \"kind\": \"return\",\n          \"type\": \"str\",\n          \"qualnames\": []\n        },\n        \"mcp\": null,\n        \"builtin\": false,\n        \"context\": false,\n        \"params\": [\n          {\n            \"kind\": \"input\",\n            \"name\": \"url\",\n            \"type\": \"str\",\n            \"positional\": false,\n            \"flag\": \"--url\",\n            \"required\": false,\n            \"default\": \"https://example.test/a/very/long/path/that/keeps/going\",\n            \"choices\": null,\n            \"help\": \"Where\",\n            \"prompt\": null,\n            \"secret\": false,\n            \"env\": null,\n            \"declared\": \"Field\",\n            \"variadic\": false\n          }\n        ],\n        \"depends\": [],\n        \"module\": \"help_fixtures\",\n        \"qualname\": \"longwords.<locals>.fetch\",\n        \"file\": \"crates/narthex-core/tests/fixtures/help_fixtures.py\",\n        \"line\": 148,\n        \"problems\": []\n      }\n    }\n  ],\n  \"apps\": [\n    {\n      \"kind\": \"group\",\n      \"name\": \"shell\",\n      \"help\": \"An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\",\n      \"mcp\": false,\n      \"hooks\": [],\n      \"renderers\": [],\n      \"command\": {\n        \"kind\": \"command\",\n        \"name\": \"shell\",\n        \"summary\": \"An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\",\n        \"description\": \"With no sub-command this starts a session: one command line per line,\\nwith the same parsing, prompts, hooks and output as on the command\\nline. TAB completes from the command tree; ``exit``, ``quit`` or\\nCtrl-D leaves it; Ctrl-C drops the line being typed, or stops the\\ncommand that is running. Piped lines run as a script, without a\\nprompt.\",\n        \"returns\": {\n          \"kind\": \"return\",\n          \"type\": null,\n          \"qualnames\": []\n        },\n        \"mcp\": null,\n        \"builtin\": true,\n        \"context\": true,\n        \"params\": [],\n        \"depends\": [\n          {\n            \"kind\": \"dependency\",\n            \"name\": \"get_shell\",\n            \"module\": \"narthex.shell.service\",\n            \"qualname\": \"get_shell\",\n            \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n            \"line\": 84,\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"ShellPort\",\n              \"qualnames\": [\n                \"narthex.shell.ports.ShellPort\"\n              ]\n            },\n            \"use_cache\": true\n          },\n          {\n            \"kind\": \"dependency\",\n            \"name\": \"get_host\",\n            \"module\": \"narthex.runtime.context\",\n            \"qualname\": \"get_host\",\n            \"file\": \"packages/narthex/src/narthex/runtime/context.py\",\n            \"line\": 50,\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"Host\",\n              \"qualnames\": [\n                \"narthex.runtime.ports.Host\"\n              ]\n            },\n            \"use_cache\": true\n          }\n        ],\n        \"module\": \"narthex.shell.commands\",\n        \"qualname\": \"shell_group.<locals>.repl\",\n        \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n        \"line\": 73,\n        \"problems\": []\n      },\n      \"commands\": [\n        {\n          \"kind\": \"command\",\n          \"name\": \"completion\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"completion\",\n            \"summary\": \"Print the completion script for a shell: bash, zsh, fish or powershell.\",\n            \"description\": \"\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"str\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"shell\",\n                \"type\": \"ShellKind\",\n                \"positional\": true,\n                \"flag\": null,\n                \"required\": true,\n                \"default\": null,\n                \"choices\": [\n                  \"bash\",\n                  \"zsh\",\n                  \"fish\",\n                  \"powershell\"\n                ],\n                \"help\": null,\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Argument\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"_completion_commands.<locals>.completion\",\n            \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n            \"line\": 31,\n            \"problems\": []\n          }\n        },\n        {\n          \"kind\": \"command\",\n          \"name\": \"completions\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"completions\",\n            \"summary\": \"Write every shell's completion script and a README to a directory.\",\n            \"description\": \"The README says where each shell loads its script from. ``shell\\ninstall <shell>`` writes one script there; this is for shipping them.\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"dict[str, Any]\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"directory\",\n                \"type\": \"str\",\n                \"positional\": true,\n                \"flag\": null,\n                \"required\": true,\n                \"default\": null,\n                \"choices\": null,\n                \"help\": null,\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Argument\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"_completion_commands.<locals>.completions\",\n            \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n            \"line\": 40,\n            \"problems\": []\n          }\n        },\n        {\n          \"kind\": \"command\",\n          \"name\": \"install\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"install\",\n            \"summary\": \"Write the completion script where the shell will find it.\",\n            \"description\": \"\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"dict[str, Any]\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"shell\",\n                \"type\": \"ShellKind\",\n                \"positional\": false,\n                \"flag\": \"--shell\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": [\n                  \"bash\",\n                  \"zsh\",\n                  \"fish\",\n                  \"powershell\"\n                ],\n                \"help\": \"bash, zsh, fish or powershell; $SHELL by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              },\n              {\n                \"kind\": \"input\",\n                \"name\": \"path\",\n                \"type\": \"str | None\",\n                \"positional\": false,\n                \"flag\": \"--path\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": null,\n                \"help\": \"Where to write the script; the shell's own place by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              },\n              {\n                \"kind\": \"input\",\n                \"name\": \"force\",\n                \"type\": \"bool\",\n                \"positional\": false,\n                \"flag\": \"--force\",\n                \"required\": false,\n                \"default\": false,\n                \"choices\": null,\n                \"help\": \"Overwrite an existing file\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"shell_group.<locals>.install\",\n            \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n            \"line\": 100,\n            \"problems\": []\n          }\n        },\n        {\n          \"kind\": \"command\",\n          \"name\": \"uninstall\",\n          \"command\": {\n            \"kind\": \"command\",\n            \"name\": \"uninstall\",\n            \"summary\": \"Remove the completion script.\",\n            \"description\": \"\",\n            \"returns\": {\n              \"kind\": \"return\",\n              \"type\": \"dict[str, Any]\",\n              \"qualnames\": []\n            },\n            \"mcp\": null,\n            \"builtin\": true,\n            \"context\": true,\n            \"params\": [\n              {\n                \"kind\": \"input\",\n                \"name\": \"shell\",\n                \"type\": \"ShellKind\",\n                \"positional\": false,\n                \"flag\": \"--shell\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": [\n                  \"bash\",\n                  \"zsh\",\n                  \"fish\",\n                  \"powershell\"\n                ],\n                \"help\": \"bash, zsh, fish or powershell; $SHELL by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              },\n              {\n                \"kind\": \"input\",\n                \"name\": \"path\",\n                \"type\": \"str | None\",\n                \"positional\": false,\n                \"flag\": \"--path\",\n                \"required\": false,\n                \"default\": null,\n                \"choices\": null,\n                \"help\": \"Where the script is; the shell's own place by default\",\n                \"prompt\": null,\n                \"secret\": false,\n                \"env\": null,\n                \"declared\": \"Option\",\n                \"variadic\": false\n              }\n            ],\n            \"depends\": [\n              {\n                \"kind\": \"dependency\",\n                \"name\": \"get_shell\",\n                \"module\": \"narthex.shell.service\",\n                \"qualname\": \"get_shell\",\n                \"file\": \"packages/narthex/src/narthex/shell/service.py\",\n                \"line\": 84,\n                \"returns\": {\n                  \"kind\": \"return\",\n                  \"type\": \"ShellPort\",\n                  \"qualnames\": [\n                    \"narthex.shell.ports.ShellPort\"\n                  ]\n                },\n                \"use_cache\": true\n              }\n            ],\n            \"module\": \"narthex.shell.commands\",\n            \"qualname\": \"shell_group.<locals>.uninstall\",\n            \"file\": \"packages/narthex/src/narthex/shell/commands.py\",\n            \"line\": 130,\n            \"problems\": []\n          }\n        }\n      ],\n      \"apps\": [],\n      \"problems\": []\n    }\n  ],\n  \"problems\": [],\n  \"settings\": null\n}\n"
+  },
+  "cases": [
+    {
+      "app": "sample",
+      "path": [
+        "myapp"
+      ],
+      "context": {
+        "path": "myapp",
+        "usage": "myapp <command> [options]",
+        "summary": "",
+        "description": "",
+        "app_help": "An app.\n\nMore about it.",
+        "commands": [
+          {
+            "name": "close",
+            "summary": "Close the month."
+          }
+        ],
+        "apps": [
+          {
+            "name": "invoice",
+            "summary": "Invoices."
+          },
+          {
+            "name": "shell",
+            "summary": "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell."
+          }
+        ],
+        "arguments": [],
+        "options": [],
+        "globals": [
+          {
+            "flags": "-h, --help",
+            "help": "Show this help and exit."
+          },
+          {
+            "flags": "--json",
+            "help": "Write records as NDJSON, one JSON document per line."
+          },
+          {
+            "flags": "--table",
+            "help": "Lay records out as a table even when stdout is not a terminal."
+          },
+          {
+            "flags": "--dry-run",
+            "help": "Run a command's plan steps without their bodies."
+          },
+          {
+            "flags": "--no-input",
+            "help": "Never prompt; a missing input is an error."
+          },
+          {
+            "flags": "-y, --yes",
+            "help": "Answer every confirmation with yes."
+          },
+          {
+            "flags": "--set KEY=VALUE",
+            "help": "Override one setting; may be repeated."
+          },
+          {
+            "flags": "--debug",
+            "help": "Print a traceback when a command fails."
+          },
+          {
+            "flags": "--no-color",
+            "help": "Write no ANSI styles."
+          },
+          {
+            "flags": "--version",
+            "help": "Print the version of the app and exit."
+          }
+        ]
+      },
+      "rendered": "usage: myapp <command> [options]\n\nAn app.\n\nMore about it.\n\ncommands:\n  close                 Close the month.\n\nsub-apps:\n  invoice               Invoices.\n  shell                 An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+      "wrapped": {
+        "40": "usage: myapp <command> [options]\n\nAn app.\n\nMore about it.\n\ncommands:\n  close                 Close the month.\n\nsub-apps:\n  invoice               Invoices.\n  shell                 An interactive\nsession, and the completion scripts for\nbash, zsh, fish and PowerShell.\n\nglobal options:\n  -h, --help            Show this help\nand exit.\n  --json                Write records as\nNDJSON, one JSON document per line.\n  --table               Lay records out\nas a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's\nplan steps without their bodies.\n  --no-input            Never prompt; a\nmissing input is an error.\n  -y, --yes             Answer every\nconfirmation with yes.\n  --set KEY=VALUE       Override one\nsetting; may be repeated.\n  --debug               Print a\ntraceback when a command fails.\n  --no-color            Write no ANSI\nstyles.\n  --version             Print the\nversion of the app and exit.\n",
+        "80": "usage: myapp <command> [options]\n\nAn app.\n\nMore about it.\n\ncommands:\n  close                 Close the month.\n\nsub-apps:\n  invoice               Invoices.\n  shell                 An interactive session, and the completion scripts for\nbash, zsh, fish and PowerShell.\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+        "1000": "usage: myapp <command> [options]\n\nAn app.\n\nMore about it.\n\ncommands:\n  close                 Close the month.\n\nsub-apps:\n  invoice               Invoices.\n  shell                 An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n"
+      }
+    },
+    {
+      "app": "sample",
+      "path": [
+        "myapp",
+        "invoice"
+      ],
+      "context": {
+        "path": "myapp invoice",
+        "usage": "myapp invoice <command> [options]",
+        "summary": "",
+        "description": "",
+        "app_help": "Invoices.",
+        "commands": [
+          {
+            "name": "show",
+            "summary": "Show an invoice."
+          }
+        ],
+        "apps": [],
+        "arguments": [],
+        "options": [],
+        "globals": [
+          {
+            "flags": "-h, --help",
+            "help": "Show this help and exit."
+          },
+          {
+            "flags": "--json",
+            "help": "Write records as NDJSON, one JSON document per line."
+          },
+          {
+            "flags": "--table",
+            "help": "Lay records out as a table even when stdout is not a terminal."
+          },
+          {
+            "flags": "--dry-run",
+            "help": "Run a command's plan steps without their bodies."
+          },
+          {
+            "flags": "--no-input",
+            "help": "Never prompt; a missing input is an error."
+          },
+          {
+            "flags": "-y, --yes",
+            "help": "Answer every confirmation with yes."
+          },
+          {
+            "flags": "--set KEY=VALUE",
+            "help": "Override one setting; may be repeated."
+          },
+          {
+            "flags": "--debug",
+            "help": "Print a traceback when a command fails."
+          },
+          {
+            "flags": "--no-color",
+            "help": "Write no ANSI styles."
+          },
+          {
+            "flags": "--version",
+            "help": "Print the version of the app and exit."
+          }
+        ]
+      },
+      "rendered": "usage: myapp invoice <command> [options]\n\nInvoices.\n\ncommands:\n  show                  Show an invoice.\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+      "wrapped": {
+        "40": "usage: myapp invoice <command> [options]\n\nInvoices.\n\ncommands:\n  show                  Show an invoice.\n\nglobal options:\n  -h, --help            Show this help\nand exit.\n  --json                Write records as\nNDJSON, one JSON document per line.\n  --table               Lay records out\nas a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's\nplan steps without their bodies.\n  --no-input            Never prompt; a\nmissing input is an error.\n  -y, --yes             Answer every\nconfirmation with yes.\n  --set KEY=VALUE       Override one\nsetting; may be repeated.\n  --debug               Print a\ntraceback when a command fails.\n  --no-color            Write no ANSI\nstyles.\n  --version             Print the\nversion of the app and exit.\n",
+        "80": "usage: myapp invoice <command> [options]\n\nInvoices.\n\ncommands:\n  show                  Show an invoice.\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+        "1000": "usage: myapp invoice <command> [options]\n\nInvoices.\n\ncommands:\n  show                  Show an invoice.\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n"
+      }
+    },
+    {
+      "app": "sample",
+      "path": [
+        "myapp",
+        "close"
+      ],
+      "context": {
+        "path": "myapp close",
+        "usage": "myapp close [options] MONTH",
+        "summary": "Close the month.",
+        "description": "A longer description.",
+        "app_help": "",
+        "commands": [],
+        "apps": [],
+        "arguments": [
+          {
+            "name": "month",
+            "flag": "",
+            "metavar": "MONTH",
+            "positional": true,
+            "repeatable": false,
+            "negatable": false,
+            "help": "",
+            "choices": [],
+            "secret": false,
+            "variadic": false,
+            "required": true,
+            "default": null
+          }
+        ],
+        "options": [
+          {
+            "name": "state",
+            "flag": "--state",
+            "metavar": "STATE",
+            "positional": false,
+            "repeatable": false,
+            "negatable": false,
+            "help": "What state",
+            "choices": [
+              "open",
+              "paid"
+            ],
+            "secret": false,
+            "variadic": false,
+            "required": false,
+            "default": "open"
+          },
+          {
+            "name": "tags",
+            "flag": "--tags",
+            "metavar": "TAGS",
+            "positional": false,
+            "repeatable": true,
+            "negatable": false,
+            "help": "Tags",
+            "choices": [],
+            "secret": false,
+            "variadic": false,
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "token",
+            "flag": "--token",
+            "metavar": "TOKEN",
+            "positional": false,
+            "repeatable": false,
+            "negatable": false,
+            "help": "A token",
+            "choices": [],
+            "secret": true,
+            "variadic": false,
+            "required": false,
+            "default": ""
+          },
+          {
+            "name": "force",
+            "flag": "--force",
+            "metavar": "FORCE",
+            "positional": false,
+            "repeatable": false,
+            "negatable": true,
+            "help": "Force it",
+            "choices": [],
+            "secret": false,
+            "variadic": false,
+            "required": false,
+            "default": "False"
+          }
+        ],
+        "globals": [
+          {
+            "flags": "-h, --help",
+            "help": "Show this help and exit."
+          },
+          {
+            "flags": "--json",
+            "help": "Write records as NDJSON, one JSON document per line."
+          },
+          {
+            "flags": "--table",
+            "help": "Lay records out as a table even when stdout is not a terminal."
+          },
+          {
+            "flags": "--dry-run",
+            "help": "Run a command's plan steps without their bodies."
+          },
+          {
+            "flags": "--no-input",
+            "help": "Never prompt; a missing input is an error."
+          },
+          {
+            "flags": "-y, --yes",
+            "help": "Answer every confirmation with yes."
+          },
+          {
+            "flags": "--set KEY=VALUE",
+            "help": "Override one setting; may be repeated."
+          },
+          {
+            "flags": "--debug",
+            "help": "Print a traceback when a command fails."
+          },
+          {
+            "flags": "--no-color",
+            "help": "Write no ANSI styles."
+          },
+          {
+            "flags": "--version",
+            "help": "Print the version of the app and exit."
+          }
+        ]
+      },
+      "rendered": "usage: myapp close [options] MONTH\n\nClose the month.\n\nA longer description.\n\narguments:\n  MONTH                 [required]\n\noptions:\n  --state STATE         What state (open|paid) (default: open)\n  --tags TAGS ...       Tags\n  --token TOKEN         A token (secret) (default: )\n  --force, --no-force   Force it (default: False)\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+      "wrapped": {
+        "40": "usage: myapp close [options] MONTH\n\nClose the month.\n\nA longer description.\n\narguments:\n  MONTH                 [required]\n\noptions:\n  --state STATE         What state\n(open|paid) (default: open)\n  --tags TAGS ...       Tags\n  --token TOKEN         A token (secret)\n(default: )\n  --force, --no-force   Force it\n(default: False)\n\nglobal options:\n  -h, --help            Show this help\nand exit.\n  --json                Write records as\nNDJSON, one JSON document per line.\n  --table               Lay records out\nas a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's\nplan steps without their bodies.\n  --no-input            Never prompt; a\nmissing input is an error.\n  -y, --yes             Answer every\nconfirmation with yes.\n  --set KEY=VALUE       Override one\nsetting; may be repeated.\n  --debug               Print a\ntraceback when a command fails.\n  --no-color            Write no ANSI\nstyles.\n  --version             Print the\nversion of the app and exit.\n",
+        "80": "usage: myapp close [options] MONTH\n\nClose the month.\n\nA longer description.\n\narguments:\n  MONTH                 [required]\n\noptions:\n  --state STATE         What state (open|paid) (default: open)\n  --tags TAGS ...       Tags\n  --token TOKEN         A token (secret) (default: )\n  --force, --no-force   Force it (default: False)\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+        "1000": "usage: myapp close [options] MONTH\n\nClose the month.\n\nA longer description.\n\narguments:\n  MONTH                 [required]\n\noptions:\n  --state STATE         What state (open|paid) (default: open)\n  --tags TAGS ...       Tags\n  --token TOKEN         A token (secret) (default: )\n  --force, --no-force   Force it (default: False)\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n"
+      }
+    },
+    {
+      "app": "sample",
+      "path": [
+        "myapp",
+        "invoice",
+        "show"
+      ],
+      "context": {
+        "path": "myapp invoice show",
+        "usage": "myapp invoice show [options]",
+        "summary": "Show an invoice.",
+        "description": "",
+        "app_help": "",
+        "commands": [],
+        "apps": [],
+        "arguments": [],
+        "options": [],
+        "globals": [
+          {
+            "flags": "-h, --help",
+            "help": "Show this help and exit."
+          },
+          {
+            "flags": "--json",
+            "help": "Write records as NDJSON, one JSON document per line."
+          },
+          {
+            "flags": "--table",
+            "help": "Lay records out as a table even when stdout is not a terminal."
+          },
+          {
+            "flags": "--dry-run",
+            "help": "Run a command's plan steps without their bodies."
+          },
+          {
+            "flags": "--no-input",
+            "help": "Never prompt; a missing input is an error."
+          },
+          {
+            "flags": "-y, --yes",
+            "help": "Answer every confirmation with yes."
+          },
+          {
+            "flags": "--set KEY=VALUE",
+            "help": "Override one setting; may be repeated."
+          },
+          {
+            "flags": "--debug",
+            "help": "Print a traceback when a command fails."
+          },
+          {
+            "flags": "--no-color",
+            "help": "Write no ANSI styles."
+          },
+          {
+            "flags": "--version",
+            "help": "Print the version of the app and exit."
+          }
+        ]
+      },
+      "rendered": "usage: myapp invoice show [options]\n\nShow an invoice.\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+      "wrapped": {
+        "40": "usage: myapp invoice show [options]\n\nShow an invoice.\n\nglobal options:\n  -h, --help            Show this help\nand exit.\n  --json                Write records as\nNDJSON, one JSON document per line.\n  --table               Lay records out\nas a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's\nplan steps without their bodies.\n  --no-input            Never prompt; a\nmissing input is an error.\n  -y, --yes             Answer every\nconfirmation with yes.\n  --set KEY=VALUE       Override one\nsetting; may be repeated.\n  --debug               Print a\ntraceback when a command fails.\n  --no-color            Write no ANSI\nstyles.\n  --version             Print the\nversion of the app and exit.\n",
+        "80": "usage: myapp invoice show [options]\n\nShow an invoice.\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+        "1000": "usage: myapp invoice show [options]\n\nShow an invoice.\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n"
+      }
+    },
+    {
+      "app": "wrap",
+      "path": [
+        "wrap"
+      ],
+      "context": {
+        "path": "wrap",
+        "usage": "wrap <command> [options]",
+        "summary": "",
+        "description": "",
+        "app_help": "Wrap app.",
+        "commands": [
+          {
+            "name": "forward",
+            "summary": "Forward every word to something else."
+          }
+        ],
+        "apps": [
+          {
+            "name": "shell",
+            "summary": "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell."
+          }
+        ],
+        "arguments": [],
+        "options": [],
+        "globals": [
+          {
+            "flags": "-h, --help",
+            "help": "Show this help and exit."
+          },
+          {
+            "flags": "--json",
+            "help": "Write records as NDJSON, one JSON document per line."
+          },
+          {
+            "flags": "--table",
+            "help": "Lay records out as a table even when stdout is not a terminal."
+          },
+          {
+            "flags": "--dry-run",
+            "help": "Run a command's plan steps without their bodies."
+          },
+          {
+            "flags": "--no-input",
+            "help": "Never prompt; a missing input is an error."
+          },
+          {
+            "flags": "-y, --yes",
+            "help": "Answer every confirmation with yes."
+          },
+          {
+            "flags": "--set KEY=VALUE",
+            "help": "Override one setting; may be repeated."
+          },
+          {
+            "flags": "--debug",
+            "help": "Print a traceback when a command fails."
+          },
+          {
+            "flags": "--no-color",
+            "help": "Write no ANSI styles."
+          },
+          {
+            "flags": "--version",
+            "help": "Print the version of the app and exit."
+          }
+        ]
+      },
+      "rendered": "usage: wrap <command> [options]\n\nWrap app.\n\ncommands:\n  forward               Forward every word to something else.\n\nsub-apps:\n  shell                 An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+      "wrapped": {
+        "40": "usage: wrap <command> [options]\n\nWrap app.\n\ncommands:\n  forward               Forward every\nword to something else.\n\nsub-apps:\n  shell                 An interactive\nsession, and the completion scripts for\nbash, zsh, fish and PowerShell.\n\nglobal options:\n  -h, --help            Show this help\nand exit.\n  --json                Write records as\nNDJSON, one JSON document per line.\n  --table               Lay records out\nas a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's\nplan steps without their bodies.\n  --no-input            Never prompt; a\nmissing input is an error.\n  -y, --yes             Answer every\nconfirmation with yes.\n  --set KEY=VALUE       Override one\nsetting; may be repeated.\n  --debug               Print a\ntraceback when a command fails.\n  --no-color            Write no ANSI\nstyles.\n  --version             Print the\nversion of the app and exit.\n",
+        "80": "usage: wrap <command> [options]\n\nWrap app.\n\ncommands:\n  forward               Forward every word to something else.\n\nsub-apps:\n  shell                 An interactive session, and the completion scripts for\nbash, zsh, fish and PowerShell.\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+        "1000": "usage: wrap <command> [options]\n\nWrap app.\n\ncommands:\n  forward               Forward every word to something else.\n\nsub-apps:\n  shell                 An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n"
+      }
+    },
+    {
+      "app": "wrap",
+      "path": [
+        "wrap",
+        "forward"
+      ],
+      "context": {
+        "path": "wrap forward",
+        "usage": "wrap forward [options]",
+        "summary": "Forward every word to something else.",
+        "description": "",
+        "app_help": "",
+        "commands": [],
+        "apps": [],
+        "arguments": [],
+        "options": [
+          {
+            "name": "args",
+            "flag": "--args",
+            "metavar": "ARGS",
+            "positional": false,
+            "repeatable": true,
+            "negatable": false,
+            "help": "Every word.",
+            "choices": [],
+            "secret": false,
+            "variadic": false,
+            "required": false,
+            "default": null
+          },
+          {
+            "name": "verbose",
+            "flag": "--verbose",
+            "metavar": "VERBOSE",
+            "positional": false,
+            "repeatable": false,
+            "negatable": true,
+            "help": "",
+            "choices": [],
+            "secret": false,
+            "variadic": false,
+            "required": false,
+            "default": "False"
+          }
+        ],
+        "globals": [
+          {
+            "flags": "-h, --help",
+            "help": "Show this help and exit."
+          },
+          {
+            "flags": "--json",
+            "help": "Write records as NDJSON, one JSON document per line."
+          },
+          {
+            "flags": "--table",
+            "help": "Lay records out as a table even when stdout is not a terminal."
+          },
+          {
+            "flags": "--dry-run",
+            "help": "Run a command's plan steps without their bodies."
+          },
+          {
+            "flags": "--no-input",
+            "help": "Never prompt; a missing input is an error."
+          },
+          {
+            "flags": "-y, --yes",
+            "help": "Answer every confirmation with yes."
+          },
+          {
+            "flags": "--set KEY=VALUE",
+            "help": "Override one setting; may be repeated."
+          },
+          {
+            "flags": "--debug",
+            "help": "Print a traceback when a command fails."
+          },
+          {
+            "flags": "--no-color",
+            "help": "Write no ANSI styles."
+          },
+          {
+            "flags": "--version",
+            "help": "Print the version of the app and exit."
+          }
+        ]
+      },
+      "rendered": "usage: wrap forward [options]\n\nForward every word to something else.\n\noptions:\n  --args ARGS ...       Every word.\n  --verbose, --no-verbose\n                        (default: False)\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+      "wrapped": {
+        "40": "usage: wrap forward [options]\n\nForward every word to something else.\n\noptions:\n  --args ARGS ...       Every word.\n  --verbose, --no-verbose\n                        (default: False)\n\nglobal options:\n  -h, --help            Show this help\nand exit.\n  --json                Write records as\nNDJSON, one JSON document per line.\n  --table               Lay records out\nas a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's\nplan steps without their bodies.\n  --no-input            Never prompt; a\nmissing input is an error.\n  -y, --yes             Answer every\nconfirmation with yes.\n  --set KEY=VALUE       Override one\nsetting; may be repeated.\n  --debug               Print a\ntraceback when a command fails.\n  --no-color            Write no ANSI\nstyles.\n  --version             Print the\nversion of the app and exit.\n",
+        "80": "usage: wrap forward [options]\n\nForward every word to something else.\n\noptions:\n  --args ARGS ...       Every word.\n  --verbose, --no-verbose\n                        (default: False)\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+        "1000": "usage: wrap forward [options]\n\nForward every word to something else.\n\noptions:\n  --args ARGS ...       Every word.\n  --verbose, --no-verbose\n                        (default: False)\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n"
+      }
+    },
+    {
+      "app": "secrets",
+      "path": [
+        "vault"
+      ],
+      "context": {
+        "path": "vault",
+        "usage": "vault <command> [options]",
+        "summary": "",
+        "description": "",
+        "app_help": "Secrets.",
+        "commands": [
+          {
+            "name": "guarded",
+            "summary": "Guard a value."
+          }
+        ],
+        "apps": [
+          {
+            "name": "shell",
+            "summary": "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell."
+          }
+        ],
+        "arguments": [],
+        "options": [],
+        "globals": [
+          {
+            "flags": "-h, --help",
+            "help": "Show this help and exit."
+          },
+          {
+            "flags": "--json",
+            "help": "Write records as NDJSON, one JSON document per line."
+          },
+          {
+            "flags": "--table",
+            "help": "Lay records out as a table even when stdout is not a terminal."
+          },
+          {
+            "flags": "--dry-run",
+            "help": "Run a command's plan steps without their bodies."
+          },
+          {
+            "flags": "--no-input",
+            "help": "Never prompt; a missing input is an error."
+          },
+          {
+            "flags": "-y, --yes",
+            "help": "Answer every confirmation with yes."
+          },
+          {
+            "flags": "--set KEY=VALUE",
+            "help": "Override one setting; may be repeated."
+          },
+          {
+            "flags": "--debug",
+            "help": "Print a traceback when a command fails."
+          },
+          {
+            "flags": "--no-color",
+            "help": "Write no ANSI styles."
+          },
+          {
+            "flags": "--version",
+            "help": "Print the version of the app and exit."
+          }
+        ]
+      },
+      "rendered": "usage: vault <command> [options]\n\nSecrets.\n\ncommands:\n  guarded               Guard a value.\n\nsub-apps:\n  shell                 An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+      "wrapped": {
+        "40": "usage: vault <command> [options]\n\nSecrets.\n\ncommands:\n  guarded               Guard a value.\n\nsub-apps:\n  shell                 An interactive\nsession, and the completion scripts for\nbash, zsh, fish and PowerShell.\n\nglobal options:\n  -h, --help            Show this help\nand exit.\n  --json                Write records as\nNDJSON, one JSON document per line.\n  --table               Lay records out\nas a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's\nplan steps without their bodies.\n  --no-input            Never prompt; a\nmissing input is an error.\n  -y, --yes             Answer every\nconfirmation with yes.\n  --set KEY=VALUE       Override one\nsetting; may be repeated.\n  --debug               Print a\ntraceback when a command fails.\n  --no-color            Write no ANSI\nstyles.\n  --version             Print the\nversion of the app and exit.\n",
+        "80": "usage: vault <command> [options]\n\nSecrets.\n\ncommands:\n  guarded               Guard a value.\n\nsub-apps:\n  shell                 An interactive session, and the completion scripts for\nbash, zsh, fish and PowerShell.\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+        "1000": "usage: vault <command> [options]\n\nSecrets.\n\ncommands:\n  guarded               Guard a value.\n\nsub-apps:\n  shell                 An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n"
+      }
+    },
+    {
+      "app": "secrets",
+      "path": [
+        "vault",
+        "guarded"
+      ],
+      "context": {
+        "path": "vault guarded",
+        "usage": "vault guarded [options]",
+        "summary": "Guard a value.",
+        "description": "",
+        "app_help": "",
+        "commands": [],
+        "apps": [],
+        "arguments": [],
+        "options": [
+          {
+            "name": "typed",
+            "flag": "--typed",
+            "metavar": "TYPED",
+            "positional": false,
+            "repeatable": false,
+            "negatable": false,
+            "help": "",
+            "choices": [],
+            "secret": true,
+            "variadic": false,
+            "required": false,
+            "default": "hunter2"
+          },
+          {
+            "name": "masked",
+            "flag": "--masked",
+            "metavar": "MASKED",
+            "positional": false,
+            "repeatable": false,
+            "negatable": false,
+            "help": "",
+            "choices": [],
+            "secret": true,
+            "variadic": false,
+            "required": false,
+            "default": "********"
+          },
+          {
+            "name": "flagged",
+            "flag": "--flagged",
+            "metavar": "FLAGGED",
+            "positional": false,
+            "repeatable": false,
+            "negatable": false,
+            "help": "",
+            "choices": [],
+            "secret": true,
+            "variadic": false,
+            "required": false,
+            "default": ""
+          },
+          {
+            "name": "bare",
+            "flag": "--bare",
+            "metavar": "BARE",
+            "positional": false,
+            "repeatable": false,
+            "negatable": false,
+            "help": "Not typed as a secret",
+            "choices": [],
+            "secret": true,
+            "variadic": false,
+            "required": false,
+            "default": "plain"
+          }
+        ],
+        "globals": [
+          {
+            "flags": "-h, --help",
+            "help": "Show this help and exit."
+          },
+          {
+            "flags": "--json",
+            "help": "Write records as NDJSON, one JSON document per line."
+          },
+          {
+            "flags": "--table",
+            "help": "Lay records out as a table even when stdout is not a terminal."
+          },
+          {
+            "flags": "--dry-run",
+            "help": "Run a command's plan steps without their bodies."
+          },
+          {
+            "flags": "--no-input",
+            "help": "Never prompt; a missing input is an error."
+          },
+          {
+            "flags": "-y, --yes",
+            "help": "Answer every confirmation with yes."
+          },
+          {
+            "flags": "--set KEY=VALUE",
+            "help": "Override one setting; may be repeated."
+          },
+          {
+            "flags": "--debug",
+            "help": "Print a traceback when a command fails."
+          },
+          {
+            "flags": "--no-color",
+            "help": "Write no ANSI styles."
+          },
+          {
+            "flags": "--version",
+            "help": "Print the version of the app and exit."
+          }
+        ]
+      },
+      "rendered": "usage: vault guarded [options]\n\nGuard a value.\n\noptions:\n  --typed TYPED         (secret) (default: hunter2)\n  --masked MASKED       (secret) (default: ********)\n  --flagged FLAGGED     (secret) (default: )\n  --bare BARE           Not typed as a secret (secret) (default: plain)\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+      "wrapped": {
+        "40": "usage: vault guarded [options]\n\nGuard a value.\n\noptions:\n  --typed TYPED         (secret)\n(default: hunter2)\n  --masked MASKED       (secret)\n(default: ********)\n  --flagged FLAGGED     (secret)\n(default: )\n  --bare BARE           Not typed as a\nsecret (secret) (default: plain)\n\nglobal options:\n  -h, --help            Show this help\nand exit.\n  --json                Write records as\nNDJSON, one JSON document per line.\n  --table               Lay records out\nas a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's\nplan steps without their bodies.\n  --no-input            Never prompt; a\nmissing input is an error.\n  -y, --yes             Answer every\nconfirmation with yes.\n  --set KEY=VALUE       Override one\nsetting; may be repeated.\n  --debug               Print a\ntraceback when a command fails.\n  --no-color            Write no ANSI\nstyles.\n  --version             Print the\nversion of the app and exit.\n",
+        "80": "usage: vault guarded [options]\n\nGuard a value.\n\noptions:\n  --typed TYPED         (secret) (default: hunter2)\n  --masked MASKED       (secret) (default: ********)\n  --flagged FLAGGED     (secret) (default: )\n  --bare BARE           Not typed as a secret (secret) (default: plain)\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+        "1000": "usage: vault guarded [options]\n\nGuard a value.\n\noptions:\n  --typed TYPED         (secret) (default: hunter2)\n  --masked MASKED       (secret) (default: ********)\n  --flagged FLAGGED     (secret) (default: )\n  --bare BARE           Not typed as a secret (secret) (default: plain)\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n"
+      }
+    },
+    {
+      "app": "long",
+      "path": [
+        "long"
+      ],
+      "context": {
+        "path": "long",
+        "usage": "long <command> [options]",
+        "summary": "",
+        "description": "",
+        "app_help": "Long words.",
+        "commands": [
+          {
+            "name": "fetch",
+            "summary": "Fetch a URL from somewhere."
+          }
+        ],
+        "apps": [
+          {
+            "name": "shell",
+            "summary": "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell."
+          }
+        ],
+        "arguments": [],
+        "options": [],
+        "globals": [
+          {
+            "flags": "-h, --help",
+            "help": "Show this help and exit."
+          },
+          {
+            "flags": "--json",
+            "help": "Write records as NDJSON, one JSON document per line."
+          },
+          {
+            "flags": "--table",
+            "help": "Lay records out as a table even when stdout is not a terminal."
+          },
+          {
+            "flags": "--dry-run",
+            "help": "Run a command's plan steps without their bodies."
+          },
+          {
+            "flags": "--no-input",
+            "help": "Never prompt; a missing input is an error."
+          },
+          {
+            "flags": "-y, --yes",
+            "help": "Answer every confirmation with yes."
+          },
+          {
+            "flags": "--set KEY=VALUE",
+            "help": "Override one setting; may be repeated."
+          },
+          {
+            "flags": "--debug",
+            "help": "Print a traceback when a command fails."
+          },
+          {
+            "flags": "--no-color",
+            "help": "Write no ANSI styles."
+          },
+          {
+            "flags": "--version",
+            "help": "Print the version of the app and exit."
+          }
+        ]
+      },
+      "rendered": "usage: long <command> [options]\n\nLong words.\n\ncommands:\n  fetch                 Fetch a URL from somewhere.\n\nsub-apps:\n  shell                 An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+      "wrapped": {
+        "40": "usage: long <command> [options]\n\nLong words.\n\ncommands:\n  fetch                 Fetch a URL from\nsomewhere.\n\nsub-apps:\n  shell                 An interactive\nsession, and the completion scripts for\nbash, zsh, fish and PowerShell.\n\nglobal options:\n  -h, --help            Show this help\nand exit.\n  --json                Write records as\nNDJSON, one JSON document per line.\n  --table               Lay records out\nas a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's\nplan steps without their bodies.\n  --no-input            Never prompt; a\nmissing input is an error.\n  -y, --yes             Answer every\nconfirmation with yes.\n  --set KEY=VALUE       Override one\nsetting; may be repeated.\n  --debug               Print a\ntraceback when a command fails.\n  --no-color            Write no ANSI\nstyles.\n  --version             Print the\nversion of the app and exit.\n",
+        "80": "usage: long <command> [options]\n\nLong words.\n\ncommands:\n  fetch                 Fetch a URL from somewhere.\n\nsub-apps:\n  shell                 An interactive session, and the completion scripts for\nbash, zsh, fish and PowerShell.\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+        "1000": "usage: long <command> [options]\n\nLong words.\n\ncommands:\n  fetch                 Fetch a URL from somewhere.\n\nsub-apps:\n  shell                 An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n"
+      }
+    },
+    {
+      "app": "long",
+      "path": [
+        "long",
+        "fetch"
+      ],
+      "context": {
+        "path": "long fetch",
+        "usage": "long fetch [options]",
+        "summary": "Fetch a URL from somewhere.",
+        "description": "",
+        "app_help": "",
+        "commands": [],
+        "apps": [],
+        "arguments": [],
+        "options": [
+          {
+            "name": "url",
+            "flag": "--url",
+            "metavar": "URL",
+            "positional": false,
+            "repeatable": false,
+            "negatable": false,
+            "help": "Where",
+            "choices": [],
+            "secret": false,
+            "variadic": false,
+            "required": false,
+            "default": "https://example.test/a/very/long/path/that/keeps/going"
+          }
+        ],
+        "globals": [
+          {
+            "flags": "-h, --help",
+            "help": "Show this help and exit."
+          },
+          {
+            "flags": "--json",
+            "help": "Write records as NDJSON, one JSON document per line."
+          },
+          {
+            "flags": "--table",
+            "help": "Lay records out as a table even when stdout is not a terminal."
+          },
+          {
+            "flags": "--dry-run",
+            "help": "Run a command's plan steps without their bodies."
+          },
+          {
+            "flags": "--no-input",
+            "help": "Never prompt; a missing input is an error."
+          },
+          {
+            "flags": "-y, --yes",
+            "help": "Answer every confirmation with yes."
+          },
+          {
+            "flags": "--set KEY=VALUE",
+            "help": "Override one setting; may be repeated."
+          },
+          {
+            "flags": "--debug",
+            "help": "Print a traceback when a command fails."
+          },
+          {
+            "flags": "--no-color",
+            "help": "Write no ANSI styles."
+          },
+          {
+            "flags": "--version",
+            "help": "Print the version of the app and exit."
+          }
+        ]
+      },
+      "rendered": "usage: long fetch [options]\n\nFetch a URL from somewhere.\n\noptions:\n  --url URL             Where (default: https://example.test/a/very/long/path/that/keeps/going)\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+      "wrapped": {
+        "40": "usage: long fetch [options]\n\nFetch a URL from somewhere.\n\noptions:\n  --url URL             Where (default:\nhttps://example.test/a/very/long/path/th\nat/keeps/going)\n\nglobal options:\n  -h, --help            Show this help\nand exit.\n  --json                Write records as\nNDJSON, one JSON document per line.\n  --table               Lay records out\nas a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's\nplan steps without their bodies.\n  --no-input            Never prompt; a\nmissing input is an error.\n  -y, --yes             Answer every\nconfirmation with yes.\n  --set KEY=VALUE       Override one\nsetting; may be repeated.\n  --debug               Print a\ntraceback when a command fails.\n  --no-color            Write no ANSI\nstyles.\n  --version             Print the\nversion of the app and exit.\n",
+        "80": "usage: long fetch [options]\n\nFetch a URL from somewhere.\n\noptions:\n  --url URL             Where (default:\nhttps://example.test/a/very/long/path/that/keeps/going)\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a\nterminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n",
+        "1000": "usage: long fetch [options]\n\nFetch a URL from somewhere.\n\noptions:\n  --url URL             Where (default: https://example.test/a/very/long/path/that/keeps/going)\n\nglobal options:\n  -h, --help            Show this help and exit.\n  --json                Write records as NDJSON, one JSON document per line.\n  --table               Lay records out as a table even when stdout is not a terminal.\n  --dry-run             Run a command's plan steps without their bodies.\n  --no-input            Never prompt; a missing input is an error.\n  -y, --yes             Answer every confirmation with yes.\n  --set KEY=VALUE       Override one setting; may be repeated.\n  --debug               Print a traceback when a command fails.\n  --no-color            Write no ANSI styles.\n  --version             Print the version of the app and exit.\n"
+      }
+    }
+  ]
+}

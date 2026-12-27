@@ -1,10 +1,10 @@
 ---
 id: TASK-36
 title: narthex-macros
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-03T22:58:51Z'
-updated_date: '2026-12-18T00:00:00Z'
+updated_date: '2026-12-22T00:00:00Z'
 labels:
   - rust
   - api
@@ -26,10 +26,10 @@ The attribute macros are the Rust authoring experience: the signature is the int
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 #[app], #[commands], #[command], #[option] and #[argument] produce the same IR as the builder
-- [ ] #2 Doc comments become summaries and descriptions
-- [ ] #3 Compile-fail fixtures produce clear errors that point at the author's code
-- [ ] #4 Custom types work through a Schema derive
+- [x] #1 #[app], #[commands], #[command], #[option] and #[argument] produce the same IR as the builder
+- [x] #2 Doc comments become summaries and descriptions
+- [x] #3 Compile-fail fixtures produce clear errors that point at the author's code
+- [x] #4 Custom types work through a Schema derive
 <!-- AC:END -->
 
 # Reconciliation

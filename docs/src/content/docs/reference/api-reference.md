@@ -3,7 +3,7 @@ title: The API reference
 description: Every public Narthex name, with runnable Python examples.
 ---
 
-# The API reference
+# The public surface
 
 Every name in [`doc-20 - The-public-API.md`](https://github.com/Archont561/narthex/blob/main/backlog/docs/doc-20%20-%20The-public-API.md),
 with an example. Import from `narthex`; `from narthex.testing import run` for tests.
@@ -14,7 +14,7 @@ Anything not here is internal and may move.
 - [Errors](#errors) · [Secret](#secret) · [converter](#converter) · [codec](#codec)
 - [Origin](#origin) · [Outcome](#outcome) · [Secret and Field](#field) · [testing](#testing)
 
-Every snippet below is a real program that was run; outputs are the real ones.
+Every snippet below is a real program that ran; outputs are the real ones.
 
 ---
 
@@ -22,7 +22,7 @@ Every snippet below is a real program that was run; outputs are the real ones.
 
 `App(name, *, version="", help="", ctx=None, settings=None, agent=None, shell=None, mcp=None, templates=(), output=None, help_template=None)`
 
-The root of the tree. `ctx=` names the class a handler's `ctx` is annotated with
+The root of the tree. `ctx=` names the class behind a handler's `ctx`
 (default `AppContext`); `settings=`, `agent=` and `shell=` attach the three services;
 `templates=` sets where `ctx.render_template(name, **values)` looks for Jinja2
 files. Renderer registration is function-only: a renderer may return custom text or
@@ -55,17 +55,17 @@ Hello, Ada!
 | `@app.renderer(Shape)` | register a function as the text view of one record |
 | `@app.before` / `@app.after` | a hook around every command |
 | `app.run(argv=None)` | the command line: parses `sys.argv`, writes, exits |
-| `--version` | `NAME VERSION` from `App(..., version=...)`, answered before anything is constructed |
+| `--version` | `NAME VERSION` from `App(..., version=...)`, answered before construction |
 | `app.invoke(argv, *, stdout=, stderr=, stdin=, env=, cwd=, interactive=, tty=)` | run one line in-process; returns `(code, records)` |
 | `app.dependency_overrides[dependency] = factory` | replace a `Depends` for a test |
-| `app.document()` / `app.ir()` | the IR as data: every command, input, hook and renderer; `document()` reports problems instead of raising |
+| `app.document()` / `app.ir()` | the IR as data: every command, input, hook, and renderer; `document()` reports problems instead of raising |
 
 ## Commands
 
 `@app.cmd` on a function. The function *is* the declaration:
 
 - the **name** is the command word, with underscores as dashes (`list_tasks` →
-  `list-tasks`; a name that would shadow the builtin `list` is left alone because the
+  `list-tasks`; a name that would shadow the builtin `list` stays untouched because the
   word becomes `list-tasks`);
 - the **docstring** is the help line;
 - the **signature** is the inputs, split by annotation and by keyword-only;
@@ -122,10 +122,10 @@ with both declarations identified in the error. `name=` has no effect when `flat
 
 ## Inputs
 
-Three declarations, one rule: **`Argument` is typed by position, `Option` is typed
+Three declarations, one rule: **`Argument` lives by position, `Option` lives
 after a flag, `Field` lives in a settings model.** Getting it wrong is a startup
 error that names the other one — checked when the app is first run (and by
-`narthex check`), not when the function is decorated, because a decorator cannot see
+`narthex check`), not at decoration, because a decorator cannot see
 the whole app.
 
 ```python
@@ -144,7 +144,7 @@ Field(   default=UNSET, *,           prompt=None, help=None, secret=False,
 | `--name str = Option("x")` (keyword-only) | an optional flag with a default |
 | `--tag str = Option(...)` on `list[str]` | repeatable: one value per occurrence, `--tag a --tag b` → `["a", "b"]` |
 | `args: list[str] = Argument(), /` | **the rest of the line**: zero or more words, in order, never required |
-| `path: Path = Option(...)` | any annotated type the converter knows: `int`, `float`, `bool`, `Decimal`, `Path`, `date`, `datetime`, `time`, enums, `Literal`; a type of your own gets a conversion with `@converter(...)` |
+| `path: Path = Option(...)` | any annotated type the converter knows: `int`, `float`, `bool`, `Decimal`, `Path`, `date`, `datetime`, `time`, enums, `Literal`; your own type gets a conversion with `@converter(...)` |
 | `token: str = Option(..., env="MYAPP_TOKEN")` | argv, else the variable, else the default |
 | `name: str = Option(..., prompt="Name?")` | asked on a terminal when missing |
 | `password: Secret[str] = Option(..., env="...")` | masked, never in a record or an error |
@@ -164,7 +164,7 @@ a `--no-` spelling whether or not you ask for it, so `--no-quiet` works for a
 ## Depends
 
 `Depends(fn, *, use_cache=True)` calls `fn` (once per invocation, by default) and passes
-the result. `fn` may be a class as well: it is constructed from its `__init__`, which
+the result. `fn` may be a class as well: `__init__` constructs it, which
 takes the context and other dependencies the same way. The replacement point for a test
 is `app.dependency_overrides`.
 
@@ -223,7 +223,7 @@ def services(
 `get_settings` is the settings service (`Settings(...)`), `get_agent` the agent service
 (`Agent(...)`), `get_shell` the shell service (`Shell()`), and `get_host` the
 invocation's host -- its streams, its width, whether it may draw. A command that needs
-the terminal itself asks for the host rather than reaching into the engine, which is
+the terminal itself asks for the host instead of reaching into the engine, which is
 what `examples/wrapper/` does.
 
 ## Context
@@ -234,7 +234,7 @@ what `examples/wrapper/` does.
 | Call | Gives |
 |---|---|
 | `ctx.output(value)` | write one record, rendered for a human, or JSON under `--json` |
-| `ctx.render(value)` | the text `value` *would* be printed as |
+| `ctx.render(value)` | the text `value` *would* print as |
 | `ctx.render_template(name, value=, **context)` | a Jinja2 template rendered for a renderer function, with `value`, `ctx`, `out` and extra context |
 | `ctx.table(cols, rows, title=, caption=)` | a table as text, laid out for this terminal |
 | `ctx.tree(value)` | a nested mapping as a tree |
@@ -266,7 +266,7 @@ region the steps belong to, and the outermost exit in a dry run emits the
 `plan.step(text, fn, *args)` runs `fn` and returns its result; in a dry run it
 records `text` and returns `None` without calling `fn`, so the declaration is
 the execution moment. `plan.astep(...)` awaits an `async def` body the same
-way. The text is formatted where it is written — an f-string that names only
+way. The code formats the text as it writes it — an f-string that names only
 what the caller passed in, because a dry run has no result to name.
 
 ```python
@@ -295,7 +295,7 @@ $ demo --json --dry-run add "buy milk"
 from defaults, the global file, the local file, the environment (`MYAPP_<KEY>`) and
 `--set key=value`. It becomes `ctx.settings`, and mounts the app's `config` commands.
 `get_settings` is the same object as a dependency, for a command that wants the
-service rather than the merged model.
+service instead of the merged model.
 
 ```python
 from dataclasses import dataclass
@@ -329,7 +329,7 @@ verbose  False
 path. With it attached, `<app> agents` mounts the skill document and the MCP server.
 `get_agent` is the dependency that hands a command the service, the same way
 `get_settings` and `get_shell` do; a test replaces it with
-`app.dependency_overrides[get_agent] = ...` rather than starting a server.
+`app.dependency_overrides[get_agent] = ...` instead of starting a server.
 
 ```python
 from narthex import Agent, App
@@ -391,7 +391,7 @@ starting
 done: code 0, 1 record(s)
 ```
 
-Both lines are on stderr, which is why a redirect is needed to see them on their own.
+Both lines are on stderr, which is why you need a redirect to see them on their own.
 
 ## Errors
 
@@ -405,7 +405,7 @@ Five, one base. Raise one and the engine prints it and exits with its code.
 | `Conflict("...")` | 5 | the request contradicts the state |
 | `StartupError([...])` | 1 | the app does not build |
 | `OutputError(...)` | 1 | writing the text raised |
-| `NarthexError` | 1 | the base of all of them |
+| `NarthexError` | 1 | the base of them all |
 
 ```python
 from narthex import NotFound
@@ -425,7 +425,7 @@ $ echo $?
 `hint=` is the one extra thing: the line printed under the error. An `ImportError`
 from a missing extra is already worded that way.
 
-The other three, and the base, which `except` catches for all of them:
+The other three, and the base, which `except` catches for every one of them:
 
 ```python
 from narthex import Conflict, NarthexError, OutputError, Refused, StartupError
@@ -472,14 +472,14 @@ Writing it as `.expose()` names the one moment the value becomes a `str`:
 requests.post(url, headers={"Authorization": f"Bearer {token.expose()}"})
 ```
 
-A secret typed on the command line is refused — it would be in the shell's history and
+The framework refuses a secret typed on the command line — it would be in the shell's history and
 in `ps`. Give it `env=` or a `prompt=`, and `narthex check` says so.
 
-## converter
+## Converter
 
 `@converter(type)` registers how a token becomes a type the framework does not know.
-`first=True` asks it before the built-ins. It is tried when nothing else converts the
-type, so a `datetime.date` need not be registered twice.
+`first=True` asks it before the built-ins; it runs when nothing else converts the
+type, so the framework needs no second `datetime.date` registration.
 
 ```python
 from datetime import date
@@ -498,11 +498,11 @@ day  2026-01-02
 ```
 
 `converter.schema(type)` is what the framework knows about a type — its kind, its
-choices, its fields — and is what the JSON view and the help are built from.
+choices, its fields — and both the JSON view and the help build from it.
 
-## codec
+## Codec
 
-`codec` is the text, JSON and config-file spelling of a value, for a type that needs
+`codec` is the text, JSON, and config-file spelling of a value, for a type that needs
 one. `@codec(Type)` declares the text form, `@codec.json(Type)` the JSON form,
 `@codec.toml(Type)` the config-file form; `codec.text_of(value)` and
 `codec.json_of(value)` ask.
@@ -561,13 +561,13 @@ def one(ctx: AppContext, name: str = Argument(help="A name.")) -> Origin:
     return ctx.origin("name")
 ```
 
-`Origin` is not a record you usually return; it is a fact `ctx.origins` collects, and
-`ctx.origin("name")` is the lookup. The class is exported so a type annotation can say
+`Origin` is not a record you return; `ctx.origins` collects it as a fact, and
+`ctx.origin("name")` is the lookup. The framework exports the class so an annotation can say
 so.
 
 ## Outcome
 
-`Outcome(exit_code, records, error)` — what an `@app.after` hook is given.
+`Outcome(exit_code, records, error)` — what an `@app.after` hook receives.
 
 ```python
 from narthex import Outcome
@@ -582,13 +582,13 @@ def report(ctx: AppContext, outcome: Outcome) -> None:
 ```
 
 `Outcome` is a dataclass of `exit_code`, `records` and `error`, built after the handler
-ran and before the `after` hooks are. It is also what a *test* of a hook builds, which
-is why it is public: a hook that takes one can be called directly.
+ran and before the `after` hooks are. A *test* of a hook builds one too, which
+is why the type is public: a test calls such a hook directly.
 
 ## Field
 
 `Field` is `Option`'s spelling in a settings model: the same arguments, but the value
-comes from a file or the environment rather than a flag.
+comes from a file or the environment instead of a flag.
 
 ```python
 from dataclasses import dataclass
@@ -614,7 +614,7 @@ $ demo where --set path=/tmp/y.json
 path  /tmp/y.json
 ```
 
-## testing
+## Testing
 
 `run(app, *argv, *, stdin="", env=None, interactive=False, cwd=".", width=None, replace=None, clock=None, tty=True)`
 
@@ -656,11 +656,11 @@ $ pip install narthex-tools
 |---|---|
 | `narthex new NAME` | Write a project: package, one command, its tests, a pyproject |
 | `narthex add PATH` | Write one command module into a project that exists |
-| `narthex check [--target T]` | Lint an app: declarations, documentation and source |
+| `narthex check [--target T]` | Lint an app: declarations, documentation, and source |
 | `narthex manifest [--check]` | Write, or verify, the IR manifest |
 | `narthex ir` / `commands` | The IR document, or every command path |
-| `narthex routes` | Every command, its flags, and where it is defined |
-| `narthex deps [--why NAME]` | What each command depends on, and whether it is cached |
+| `narthex routes` | Every command, its flags, and where the code defines it |
+| `narthex deps [--why NAME]` | What each command depends on, and whether the cache holds it |
 | `narthex docs [--out FILE]` | The Markdown reference, from the IR |
 | `narthex explain -- LINE` | What a run of `LINE` would do, without doing it |
 | `narthex run TARGET` | Run one command of another app, in this process |

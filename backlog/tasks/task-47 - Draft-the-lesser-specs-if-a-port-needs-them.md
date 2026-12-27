@@ -68,3 +68,12 @@ defined it there as code the gate checks, not as prose —
 `ir_documents.py`, the runner `tests/stage.rs`, and the freshness test
 `tools/tests/test_ir_fixtures.py`. That subject is answered where it matters;
 the other four remain unstarted.
+
+2026-12-18, task-31: the argv grammar (doc-18) already existed as prose *and*
+as the Python reference's code, so no new spec was drafted; the stage's
+authority joined the same fixture format instead —
+`tests/fixtures/argv/{cases,tokens,grammar}.json`, the generator
+`argv_fixtures.py`, the runner `tests/argv.rs`, the freshness test
+`tools/tests/test_argv_fixtures.py`. Provenance and prompt outcomes are pinned
+there (source literal `argv`, per the 2026-12-17 decision), with the port's
+known gaps recorded in task-31's Reconciliation.

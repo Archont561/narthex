@@ -1,0 +1,167 @@
+//! The values a renderer is given: JSON with a word for what JSON has none
+//! for (task-33).
+//!
+//! A fixture carries its input as plain JSON -- an object is a record, an
+//! array a list -- with a tag for the typed leaves: ``$moment`` holds the
+//! raw ISO text so this side applies the ``Z`` rule itself, ``$duration``
+//! nanoseconds (Go's own representation), ``$decimal`` exact text,
+//! ``$float`` the three names JSON cannot hold, ``$bytes`` octets. The
+//! reference never tags a ``$``-key of its own, and neither does a fixture.
+
+use serde_json::Value;
+
+use super::format;
+
+/// One value as the renderers see it: the JSON shapes, with the typed leaves
+/// the tags name.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Cell {
+    Null,
+    Bool(bool),
+    Int(i64),
+    Float(f64),
+    Str(String),
+    Bytes(Vec<u8>),
+    /// A moment as the tag carried it: raw ISO, offset and all.
+    Moment(String),
+    Decimal(String),
+    /// A duration in nanoseconds: Go's representation.
+    Duration(i64),
+    List(Vec<Cell>),
+    /// A record's fields, in the order they were declared.
+    Record(Vec<(String, Cell)>),
+}
+
+impl Cell {
+    /// A value as the fixtures carry it.
+    pub fn decode(value: &Value) -> Cell {
+        match value {
+            Value::Null => Cell::Null,
+            Value::Bool(flag) => Cell::Bool(*flag),
+            Value::Number(number) => match number.as_i64() {
+                Some(int) => Cell::Int(int),
+                None => Cell::Float(number.as_f64().unwrap_or_default()),
+            },
+            Value::String(text) => Cell::Str(text.clone()),
+            Value::Array(items) => Cell::List(items.iter().map(Cell::decode).collect()),
+            Value::Object(map) => {
+                if map.len() == 1 {
+                    let (key, inner) = map.iter().next().expect("a one-entry object");
+                    match key.as_str() {
+                        "$moment" => {
+                            if let Some(text) = inner.as_str() {
+                                return Cell::Moment(text.to_string());
+                            }
+                        }
+                        "$duration" => {
+                            if let Some(ns) = inner.as_i64() {
+                                return Cell::Duration(ns);
+                            }
+                        }
+                        "$decimal" => {
+                            if let Some(text) = inner.as_str() {
+                                return Cell::Decimal(text.to_string());
+                            }
+                        }
+                        "$float" => {
+                            if let Some(name) = inner.as_str() {
+                                let value = match name {
+                                    "nan" => f64::NAN,
+                                    "inf" => f64::INFINITY,
+                                    "-inf" => f64::NEG_INFINITY,
+                                    other => panic!("no float named {other}"),
+                                };
+                                return Cell::Float(value);
+                            }
+                        }
+                        "$bytes" => {
+                            let octets = inner
+                                .as_array()
+                                .expect("$bytes holds octets")
+                                .iter()
+                                .map(|item| item.as_u64().expect("an octet") as u8)
+                                .collect();
+                            return Cell::Bytes(octets);
+                        }
+                        _ => {}
+                    }
+                }
+                Cell::Record(
+                    map.iter()
+                        .map(|(name, item)| (name.clone(), Cell::decode(item)))
+                        .collect(),
+                )
+            }
+        }
+    }
+
+    /// True for a value with a text form of its own: everything but a list
+    /// or a record (Python's ``scalar``).
+    pub fn is_scalar(&self) -> bool {
+        !matches!(self, Cell::List(_) | Cell::Record(_))
+    }
+
+    /// The text form of a scalar, as the codec registry writes it; ``None``
+    /// for a list or a record.
+    pub fn scalar(&self) -> Option<String> {
+        match self {
+            Cell::Null => Some("null".to_string()),
+            Cell::Bool(flag) => Some((if *flag { "true" } else { "false" }).to_string()),
+            Cell::Int(int) => Some(int.to_string()),
+            Cell::Float(value) => Some(format::float_text(*value)),
+            Cell::Str(text) => Some(text.clone()),
+            Cell::Bytes(octets) => Some(String::from_utf8_lossy(octets).into_owned()),
+            Cell::Moment(raw) => Some(format::moment_text(raw)),
+            Cell::Decimal(text) => Some(text.clone()),
+            Cell::Duration(ns) => Some(format::duration_text(*ns)),
+            Cell::List(_) | Cell::Record(_) => None,
+        }
+    }
+
+    /// Any value on one line, as a table cell writes it: a record ``k=v``
+    /// comma-joined, a list its items comma-joined.
+    pub fn inline(&self) -> String {
+        if let Some(text) = self.scalar() {
+            return text;
+        }
+        match self {
+            Cell::Record(entries) => entries
+                .iter()
+                .map(|(name, item)| format!("{name}={}", item.inline()))
+                .collect::<Vec<_>>()
+                .join(", "),
+            Cell::List(items) => items
+                .iter()
+                .map(Cell::inline)
+                .collect::<Vec<_>>()
+                .join(", "),
+            _ => unreachable!("a scalar returned above"),
+        }
+    }
+
+    /// True for a record: the shape a table's rows are made of.
+    pub fn is_record(&self) -> bool {
+        matches!(self, Cell::Record(_))
+    }
+
+    /// The record's fields, when the value is one.
+    pub fn as_record(&self) -> Option<&[(String, Cell)]> {
+        match self {
+            Cell::Record(entries) => Some(entries),
+            _ => None,
+        }
+    }
+
+    /// The value behind a record's name, as ``dict.get`` answers: ``Null``
+    /// when the record has no such field.
+    pub fn get(&self, name: &str) -> Cell {
+        match self {
+            Cell::Record(entries) => entries
+                .iter()
+                .find(|(key, _)| key == name)
+                .map(|(_, item)| item.clone())
+                .unwrap_or(Cell::Null),
+            _ => Cell::Null,
+        }
+    }
+}

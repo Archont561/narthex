@@ -26,7 +26,11 @@ external_allow = ["toml_edit", "terminal_size", "rmcp", "serde_json"]
 name = "macros"
 crates = ["narthex-macros"]
 may_depend_on = []
-external_allow = []
+# The attribute macros read signatures and write expansions (task-36):
+# syn parses the tree, quote emits it, proc-macro2 carries the tokens --
+# the three serde_derive already holds in the lock, now direct edges
+# (doc-32 §6's airlock: the lock gains edges, not packages).
+external_allow = ["proc-macro2", "quote", "syn"]
 
 [[layer]]
 name = "runtime"

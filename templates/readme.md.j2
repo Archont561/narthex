@@ -3,7 +3,7 @@
 *A CLI framework where the app is the source of truth.*
 
 Declare a typed function. Get a command, its help, its `--json` machine surface,
-and the MCP tool an agent calls. One declaration, several surfaces, no drift
+and the MCP tool an agent calls. One declaration, many surfaces, no drift
 between them.
 
 ```python

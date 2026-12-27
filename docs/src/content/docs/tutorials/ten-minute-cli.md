@@ -3,10 +3,10 @@ title: Build a CLI in about ten minutes
 description: Build a useful command-line app from an empty directory.
 ---
 
-# Build a CLI in about ten minutes
+# Build a command-line app in about ten minutes
 
 `todobox` is a to-do list that lives in one JSON file, built from an empty directory.
-Every command in this document was run to write it; every output shown is the real one.
+This document ran every command it shows; every output shown is the real one.
 
 You need Python 3.11 or newer. The `narthex-tools` distribution provides the developer command and depends on the `narthex` runtime, so one install gives you both:
 
@@ -64,12 +64,11 @@ $ narthex check --target todobox.cli:app
 todobox: ok, 9 command(s), 14 input(s)
 ```
 
-Nine, for two commands: the scaffold mounts `shell` (and `config`, once there are
-settings), which are real commands that need checking like any other.
+Nine, for two commands: the scaffold mounts `shell` (and `config` once settings exist), which are real commands that need checking like any other.
 
 ## 2. A real command, with a real file (3 minutes)
 
-Replace `cli.py` with this. It is the whole store — two functions — and two commands:
+Replace `cli.py` with this. This is the whole store — two functions — and two commands:
 
 ```python
 """todobox: a to-do list that lives in one file."""
@@ -148,22 +147,22 @@ id	title	done
 2	walk the dog	false
 ```
 
-At a terminal, a single record is laid out as fields and a list is drawn as a table.
+At a terminal, a single record shows as fields and a list shows as a table.
 In a pipe, a record becomes `key<TAB>value` lines and a list of records is TSV with
-a header. The `| cat` above makes that pipe format explicit; it is stable and is the
+a header. The `| cat` before it makes that pipe format explicit; the format is stable and is the
 same format the `cut` command below reads.
 
 What to notice:
 
-- **`Argument` versus `Option`** is the whole of the split: `title` is typed by
-  position (`todobox add "buy milk"`), `path` is typed after a flag
+- **`Argument` versus `Option`** is the whole of the split: `title` comes by
+  position (`todobox add "buy milk"`), `path` comes after a flag
   (`--path list.json`). Declaring a positional as `Option()` is a startup error that
   names `Argument`, and the other way round — the mistake cannot reach a user.
 - **`env="TODOBOX_FILE"`** makes the flag optional: the value comes from the command
   line, else that variable, else the default.
-- **`Path` and `int` just work.** The annotation is converted, so `done 2` takes a
+- **`Path` and `int` just work.** The conversion reads the annotation, so `done 2` takes a
   number and `--path x` a path, without `argparse` in sight.
-- **`list_tasks` becomes `list-tasks`** — and the builtin `list` is left alone.
+- **`list_tasks` becomes `list-tasks`** — and the builtin `list` stays untouched.
 - **Returning a `dict`** gives a person labeled fields at a terminal and `key<TAB>value`
   lines to a pipe. Returning a *list* draws a table for a person and TSV with a header
   for a pipe:
@@ -268,7 +267,7 @@ id	title	done
 ```
 
 The step's *body* never ran — `save` is the function that was not called — and the
-text was filled in from the call's arguments. That is the whole mechanism: **the
+text comes from the call's arguments. That is the whole mechanism: **the
 same code path, with the writing taken out.**
 
 `return None if ctx.dry else ...` is there because a dry run should not also report a
@@ -277,9 +276,9 @@ record it did not create.
 ## 5. A dependency, for the list (1 minute)
 
 Something a command needs that is not a user input — a store, a client — is a
-`Depends`. The file location is shared app configuration, so resolve it from the
-invocation rather than reading a process-global environment variable. Add `Depends`
-to the imports, place the provider before the new command, and keep both above
+`Depends`. The file location counts as app configuration, so resolve it from the
+invocation instead of reading a process-global environment variable. Add `Depends`
+to the imports, place the provider before the new command, and keep both before
 `main()` at the bottom of `cli.py`:
 
 ```python
@@ -325,7 +324,7 @@ resources and context, not other handler inputs.
 
 ## 6. Your own text view (1 minute)
 
-The table above is the built-in. To choose the columns, declare a renderer for the
+The preceding table is the built-in. To choose the columns, declare a renderer for the
 shape — the row type, `dict` here:
 
 ```python
@@ -341,10 +340,10 @@ $ todobox list-tasks
 2     walk the dog
 ```
 
-A renderer receives the context first, then the value, and returns the text. It is
-asked **once per record**, so a list gets one line each — and `add`'s single record
-now prints the same way, which is usually what you want and is worth knowing before
-it surprises you. It is used on a pipe too: a shape's own renderer is its author's
+A renderer receives the context first, then the value, and returns the text. One
+call comes **per record**, so a list gets one line each — and `add`'s single record
+now prints the same way, which is what you want and is worth knowing before
+it surprises you. A pipe uses it too: a shape's own renderer is its author's
 decision, and wins over the tab-separated default.
 
 Instead of building the text in the renderer function, have it call
@@ -383,13 +382,13 @@ token	********
 ```
 
 It prints as `********`, never reaches a record and never appears in an error, and
-`.expose()` is the one way to get the `str` out — so the line where it is used is a
-line that says so. A secret typed on the command line is refused: it would be in your
+`.expose()` is the one way to get the `str` out — the line that uses it
+says so. The framework refuses a secret typed on the command line: it would be in your
 shell's history.
 
 ## 8. A test, in ten lines (1 minute)
 
-Every command above is a function, so a test is a command line:
+Every command preceding is a function, so a test is a command line:
 
 ```python
 """tests/test_cli.py"""
@@ -412,11 +411,11 @@ def test_missing_item_exits_4(tmp_path):
     assert "there is no item 9" in result.err
 ```
 
-`run` takes the same words a shell would, and gives back the exit code, the records,
+`run` takes the same words a shell would, and gives back the exit code, the records, and
 stdout and stderr. `env={}` is **empty by default**, so your own environment does not
 leak into a test; `tty=False` asks for the pipe form. `.record` is the one record and
-raises if there are more; `.records` is all of them, and a command that returns a list
-returns it as *one* record — `[[]]` is "a list, and it is empty".
+raises when the list has more; `.records` holds them all, and a command that returns a list
+returns it as *one* record — `[[]]` means "a list with nothing in it".
 
 ## 9. Where to go next
 
@@ -427,9 +426,9 @@ both suites with `pixi run --locked -e py crossgrain run examples:test`.
   templates, a sub-app.
 - **`examples/wrapper/`** — a thin skin over another command line: argument
   passthrough, the tool's exit status, its streams.
-- **`doc-20 - The-public-API.md`** — the 29 names that are promised.
-- **`doc-18 - The-argv-grammar.md`** — exactly how a line is read.
+- **`doc-20 - The-public-API.md`** — the 29 names the public API promises.
+- **`doc-18 - The-argv-grammar.md`** — exactly how the parser reads a line.
 
 The one rule that explains most of the framework: **declare the shape, and the
 parser, the help, the JSON, the completion and the IR are all derived from it.**
-When two of those disagree, it is a bug in the framework, not a thing to fix twice.
+When two of those disagree, that is a bug in the framework, not a thing to fix twice.

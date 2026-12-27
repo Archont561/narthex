@@ -28,3 +28,9 @@ path = "src/main.rs"
 # feature; until then the dependency alone is the seam (TASK-68 AC#1's
 # "narthex and nothing else from the workspace").
 narthex = { workspace = true }
+
+[lints.cargo]
+# The dependency above is that seam: present before any code reads it, so
+# the unused-dependency lint is declared wrong about this crate on purpose
+# (TASK-68 AC#1, until TASK-67 lands the feature).
+unused_dependencies = "allow"

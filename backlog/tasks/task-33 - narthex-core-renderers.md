@@ -1,7 +1,7 @@
 ---
 id: TASK-33
 title: 'narthex-core: renderers'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-03T22:58:50Z'
 updated_date: '2026-12-18T00:00:00Z'
@@ -24,10 +24,10 @@ Renderers must produce identical bytes, which makes float formatting, display wi
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Table, JSON and plain output match the Python goldens
-- [ ] #2 Float, datetime and duration formatting match the canonical rules
-- [ ] #3 Display width matches the shared fixture
-- [ ] #4 JSON key order is model field order
+- [x] #1 Table, JSON and plain output match the Python goldens
+- [x] #2 Float, datetime and duration formatting match the canonical rules
+- [x] #3 Display width matches the shared fixture
+- [x] #4 JSON key order is model field order
 <!-- AC:END -->
 
 # Reconciliation
