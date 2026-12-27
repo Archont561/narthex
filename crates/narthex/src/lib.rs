@@ -78,7 +78,7 @@
 //!
 //! let document = <Demo as Application>::app().document().to_value();
 //! assert_eq!(document["commands"][0]["name"], "hello");
-//! assert_eq!(document["commands"][0]["params"][0]["name"], "name");
+//! assert_eq!(document["commands"][0]["command"]["params"][0]["name"], "name");
 //! ```
 //!
 //! # The Host trait
