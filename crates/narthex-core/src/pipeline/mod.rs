@@ -18,6 +18,7 @@ mod di;
 mod executor;
 mod middleware;
 mod policy;
+pub mod renderers;
 
 pub use di::Resolver;
 pub use executor::{Executor, ThreadExecutor};
@@ -165,8 +166,10 @@ async fn run_command<H: Host>(
         ));
     }
 
-    // The hooks that wrap this command: the resolved node's own list.
+    // The hooks that wrap this command: the resolved node's own list, and
+    // the nodes themselves for the renderer lookup that walks them.
     let hooks = chain(&document.node, &path);
+    let chain_nodes = renderers::nodes(&document.node, &path);
     if error.is_none()
         && let Err(failure) = run_before(&hooks.before, host, &cx).await
     {
@@ -227,7 +230,17 @@ async fn run_command<H: Host>(
                 // `None` is not a record, the way Python's `_write_result`
                 // writes nothing for a handler that returned nothing.
                 if !value.is_null()
-                    && let Err(failure) = emit(&mut records, value, &options, caps, host)
+                    && let Err(failure) = emit(
+                        &mut records,
+                        value,
+                        &options,
+                        caps,
+                        host,
+                        desc.returns.r#type.as_deref(),
+                        &chain_nodes,
+                        &cx,
+                    )
+                    .await
                 {
                     error = Some(failure);
                 }
@@ -263,15 +276,20 @@ async fn run_command<H: Host>(
     }
 }
 
-/// Write one record: one JSON line under `--json`, else the built-in view
-/// — the tab-separated records of a pipe, the plain view of a terminal or
-/// `--table`. `None` never reaches here; the caller filtered it.
-fn emit<H: Host>(
+/// Write one record: one JSON line under `--json`, else the app's own
+/// renderer when it registered one for the declared type (task-72), else
+/// the built-in view — the tab-separated records of a pipe, the plain view
+/// of a terminal or `--table`. `None` never reaches here; the caller
+/// filtered it.
+async fn emit<H: Host>(
     records: &mut Vec<Value>,
     value: Value,
     options: &Options,
     caps: crate::host::Capabilities,
     host: &H,
+    returns: Option<&str>,
+    chain: &[&Node],
+    cx: &Cx<'_>,
 ) -> Result<(), Failure> {
     records.push(value.clone());
     let cell = Cell::decode(&value);
@@ -283,15 +301,16 @@ fn emit<H: Host>(
         let plain = Plain {
             width: caps.width.max(1),
         };
-        // The reference's `_draws`: a terminal or `--table` gets the view;
-        // a pipe gets the records a program can cut, when they exist.
-        let text = if options.table || caps.tty {
-            plain.view(&cell)
-        } else {
-            match tsv::records(&cell, true, None) {
+        // A shape's own renderer is its author's decision and always wins
+        // (`render_text`); what follows is the built-in view: a terminal or
+        // `--table` gets it, and a pipe gets the records a program can cut.
+        let text = match renderers::find(chain, returns) {
+            Some((renderer, per_item)) => render(host, renderer, &value, per_item, cx).await?,
+            None if options.table || caps.tty => plain.view(&cell),
+            None => match tsv::records(&cell, true, None) {
                 Some(records) => records,
                 None => plain.view(&cell),
-            }
+            },
         };
         if !text.is_empty() {
             let mut bytes = text;
@@ -303,6 +322,52 @@ fn emit<H: Host>(
     }
     out.flush();
     Ok(())
+}
+
+/// One registered renderer's text for one record, or one line per item
+/// when the renderer was registered for the item type of a list.
+async fn render<H: Host>(
+    host: &H,
+    renderer: &crate::ir::model::Renderer,
+    value: &Value,
+    per_item: bool,
+    cx: &Cx<'_>,
+) -> Result<String, Failure> {
+    let function = Function::new(
+        renderer.module.clone().unwrap_or_default(),
+        renderer.qualname.clone().unwrap_or_default(),
+        FunctionKind::Renderer,
+    );
+    if per_item {
+        let items: Vec<Value> = match value {
+            Value::Array(items) => items.clone(),
+            other => vec![other.clone()],
+        };
+        let mut lines: Vec<String> = Vec::with_capacity(items.len());
+        for item in items {
+            lines.push(cross(host, &function, item, cx).await?);
+        }
+        return Ok(lines.join("\n"));
+    }
+    cross(host, &function, value.clone(), cx).await
+}
+
+/// One renderer crossing: the value under `value`, the text answered back.
+async fn cross<H: Host>(
+    host: &H,
+    function: &Function,
+    value: Value,
+    cx: &Cx<'_>,
+) -> Result<String, Failure> {
+    let mut args = serde_json::Map::new();
+    args.insert("value".to_string(), value);
+    match host.call(function, args, cx).await? {
+        Value::String(text) => Ok(text),
+        other => Err(Failure::internal(format!(
+            "the renderer {} answers with {other}, not text",
+            function.qualname
+        ))),
+    }
 }
 
 /// The help of one node: the rendered text, or the JSON document of the

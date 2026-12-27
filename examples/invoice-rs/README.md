@@ -38,15 +38,19 @@ names — the same rule as the Python app, and the same file on disk.
 
 | The Python app | Here | Why |
 |---|---|---|
-| `@app.renderer(Invoice)` | the framework's table | `pipeline::emit` never consults `document.renderers`, and the builder cannot register one |
-| `@app.renderer(SummaryRow)` over `summary.txt.j2` | the same table `report` prints | no renderer to register the template through |
 | `plan: Plan`, `plan.step` | the write happens | there is no plan, and `Cx::dry_run` never reaches a body |
 | `ctx.dry` in a before hook | no before hook | same missing context |
 
-So `new`, `list`, `show`, `send` and `pay` print a table where Python prints
-`#1    Ada Lovelace            1200.00  open — outstanding`, and the script runs
-no `--dry-run` at all: a dry run here would write the ledger, which is worse
-than not offering one. TASK-72 closes all four.
+The renderers are no longer on that list: this app registers `invoice_text` for
+`Invoice` and `summary_text` for `SummaryRow`, the pipeline asks for them before
+it draws anything itself, and `list`/`summary` render item by item because the
+commands return `list[Invoice]` and `list[SummaryRow]`. So `new`, `list`,
+`show`, `send` and `pay` print `#1    Ada Lovelace            1200.00  open —
+outstanding` here exactly as there, and `summary` prints
+`Ada Lovelace          1200.00  (1 invoice)`.
+
+The script still runs no `--dry-run` at all: a dry run here would write the
+ledger, which is worse than not offering one. That is what is left of TASK-72.
 
 Everything else is compared and matches byte for byte: the exit codes, the
 records under `--json`, the framework's own table and TSV layouts, the error
@@ -57,7 +61,7 @@ reaches the output, and the ledger file.
 
 ```console
 $ crossgrain run invoices-parity
-invoices-parity: 39 case(s) identical (15 recorded difference(s) still needed)
+invoices-parity: 39 case(s) identical (7 recorded difference(s) still needed)
 ```
 
 It builds this crate, runs every step of `conformance/invoices/script.json`
@@ -71,7 +75,7 @@ exit code, stdout, stderr and the ledger. The report lands in
 $ cargo test -p invoice-rs
 ```
 
-Eight tests, and the same claims as `invoice-py`'s: a new invoice is open and
+Nine tests, and the same claims as `invoice-py`'s: a new invoice is open and
 numbered from one, the ledger stays written, `report` is TSV on a pipe, a move
 backwards is refused with exit 5, a missing invoice is exit 4 with its hint, the
 token never reaches the output, and a missing token is a usage error.

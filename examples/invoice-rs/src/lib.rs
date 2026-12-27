@@ -7,19 +7,18 @@
 //! (`conformance/invoices`, `crossgrain run invoices-parity`) runs both over
 //! one script.
 //!
-//! Four things the Python app does are not expressible here yet, and the
-//! harness declares each of them rather than hiding it:
+//! The app declares its own renderers (task-72), so `new`, `list`, `show`,
+//! `send`, `pay` and `summary` read here exactly as they do there: the
+//! pipeline asks the host for the renderer of the declared type before it
+//! draws anything itself, and `list`/`summary` render per item because the
+//! command returns `list[Invoice]` and `list[SummaryRow]`.
 //!
-//! - **a renderer** (`invoice_text`): the Rust engine has no app-declared
-//!   renderers, so `new`, `list`, `show`, `send` and `pay` print the
-//!   framework's own table where Python prints the app's line;
-//! - **a template** (`summary.txt.j2`): `summary` therefore prints the same
-//!   table `report` does;
-//! - **a plan** (`plan.step`): `--dry-run` cannot be honoured, and a dry run
-//!   that wrote the ledger would be worse than none, so the script never
-//!   runs one;
-//! - **a context** (`ctx.dry`): the before hook that says "(dry run: nothing
-//!   will be written)" has nothing to read, so it is not declared.
+//! One thing the Python app does is still not expressible here, and the
+//! harness names it rather than hiding it: a **plan** (`plan.step`), so
+//! `--dry-run` cannot be honoured — and a dry run that wrote the ledger
+//! would be worse than none, so the script never runs one. The before hook
+//! that reads `ctx.dry` has nothing to read for the same reason. TASK-72's
+//! third criterion is the port that closes it.
 
 #![allow(clippy::result_large_err)]
 
@@ -51,6 +50,33 @@ impl Application for Invoices {
 
 /// The app: eight commands, one provider, one after hook — the Python twin's
 /// declarations, in the same order.
+/// How one invoice reads to a person: the text view the Python app declares
+/// for its own shape, character for character.
+fn invoice_text(invoice: &Value) -> String {
+    let id = invoice.get("id").and_then(Value::as_i64).unwrap_or_default();
+    let customer = invoice.get("customer").and_then(Value::as_str);
+    let customer = customer.unwrap_or_default();
+    let amount = invoice.get("amount").and_then(Value::as_f64);
+    let amount = amount.unwrap_or_default();
+    let state = invoice.get("state").and_then(Value::as_str);
+    let state = state.unwrap_or_default();
+    let due = if state == "paid" { "" } else { " — outstanding" };
+    format!("#{id:<4} {customer:<20} {amount:>10.2}  {state}{due}")
+}
+
+/// One summary row, laid out the way the Python app's `summary.txt.j2` lays it
+/// out: the template stays Python, the registration is what both engines carry.
+fn summary_text(row: &Value) -> String {
+    let customer = row.get("customer").and_then(Value::as_str);
+    let customer = customer.unwrap_or_default();
+    let count = row.get("count").and_then(Value::as_i64).unwrap_or_default();
+    let amount = row.get("amount").and_then(Value::as_f64);
+    let amount = amount.unwrap_or_default();
+    let plural = if count == 1 { "" } else { "s" };
+    format!("{customer:<20} {amount:>8.2}  ({count} invoice{plural})")
+}
+
+/// What a body's `value` argument is, or the null a missing one answers with.
 pub fn app() -> App {
     App::builder("invoice")
         .help("Keep a small ledger of invoices.")
@@ -72,6 +98,22 @@ pub fn app() -> App {
             Ok(Value::Null)
         })
         .provider(MODULE, GET_STORE, store_provider())
+        // The two renderers the Python app declares (task-72): one invoice
+        // reads the same way there and here, and `list` draws each item
+        // with it because the command returns `list[Invoice]`.
+        .renderer("Invoice", MODULE, "invoice_text", |args: Map<String, Value>| async move {
+            let invoice = args.get("value").cloned().unwrap_or(Value::Null);
+            Ok(json!(invoice_text(&invoice)))
+        })
+        .renderer(
+            "SummaryRow",
+            MODULE,
+            "summary_text",
+            |args: Map<String, Value>| async move {
+                let row = args.get("value").cloned().unwrap_or(Value::Null);
+                Ok(json!(summary_text(&row)))
+            },
+        )
         .command(new_command())
         .command(list_command())
         .command(show_command())

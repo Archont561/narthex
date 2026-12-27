@@ -28,7 +28,7 @@ use std::collections::HashMap;
 use narthex_core::failures::Failure;
 use narthex_core::host::{BoxFuture, Function, FunctionKind, ParamNeed, Provided, ProviderParam};
 use narthex_core::ir::model::{
-    self, Dependency, Descriptor, Document, Full, Hook, Input, Mount, Node, Return,
+    self, Dependency, Descriptor, Document, Full, Hook, Input, Mount, Node, Renderer, Return,
 };
 use narthex_core::serde_json::{Map, Value};
 
@@ -102,6 +102,7 @@ impl App {
             default_command: None,
             apps: Vec::new(),
             providers: Vec::new(),
+            renderers: Vec::new(),
         }
     }
 
@@ -120,6 +121,12 @@ impl App {
     pub(crate) fn entry(&self, key: &str) -> Option<&Entry> {
         self.bodies.get(key)
     }
+}
+
+/// One renderer as declared: the IR it becomes, and the body behind it.
+struct Registered {
+    renderer: Renderer,
+    body: Body,
 }
 
 /// One hook as declared: the IR it becomes, and the body behind it.
@@ -156,6 +163,7 @@ pub struct Builder {
     default_command: Option<Command>,
     apps: Vec<Builder>,
     providers: Vec<Providered>,
+    renderers: Vec<Registered>,
 }
 
 impl Builder {
@@ -168,6 +176,41 @@ impl Builder {
     /// The node's help: the line under its name in the parent's list.
     pub fn help(mut self, help: impl Into<String>) -> Self {
         self.help = help.into();
+        self
+    }
+
+    /// A renderer for one declared type (task-72): the app says how one of
+    /// its own shapes reads to a person, and the pipeline asks for it
+    /// before the framework's own view — per item when the command returns
+    /// a list of that type. The body is filed under `module:qualname` and
+    /// receives the record under `value`; the text it answers with is what
+    /// is written.
+    pub fn renderer<F, Fut>(mut self, name: &str, module: &str, qualname: &str, body: F) -> Self
+    where
+        F: Fn(Map<String, Value>) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
+    {
+        self.renderers.push(Registered {
+            renderer: Renderer {
+                kind: "renderer".to_string(),
+                name: name.to_string(),
+                module: Some(module.to_string()),
+                qualname: Some(qualname.to_string()),
+                file: None,
+                line: None,
+                source: None,
+                returns: Return {
+                    kind: "return".to_string(),
+                    r#type: Some("str".to_string()),
+                    qualnames: Vec::new(),
+                },
+            },
+            body: Box::new(
+                move |args: Map<String, Value>| -> BoxFuture<'static, Result<Value, Failure>> {
+                    Box::pin(body(args))
+                },
+            ),
+        });
         self
     }
 
@@ -286,6 +329,7 @@ impl Builder {
             default_command,
             apps,
             providers,
+            renderers,
         } = self;
 
         let mut own_before: Vec<Hook> = Vec::new();
@@ -346,6 +390,19 @@ impl Builder {
             children.push(child.node(&hooks[..split], &hooks[split..], bodies));
         }
 
+        // The registered renderers: each one's IR, and its body filed
+        // under the names the crossing looks it up by.
+        let mut declared: Vec<Renderer> = Vec::with_capacity(renderers.len());
+        for registered in renderers {
+            let key = format!(
+                "{}:{}",
+                registered.renderer.module.as_deref().unwrap_or_default(),
+                registered.renderer.qualname.as_deref().unwrap_or_default()
+            );
+            bodies.insert(key, Entry::Function(registered.body));
+            declared.push(registered.renderer);
+        }
+
         // A service's node is a `group` with `mcp: false` and no settings
         // key; an author's app is an `app` with `mcp: null` and the null
         // settings body — the two shapes the reference writes.
@@ -357,7 +414,7 @@ impl Builder {
                 help,
                 mcp: if group { Some(false) } else { None },
                 hooks,
-                renderers: Vec::new(),
+                renderers: declared,
                 command: own,
                 commands: mounts,
                 apps: children,
