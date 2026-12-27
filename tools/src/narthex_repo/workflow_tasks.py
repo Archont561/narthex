@@ -48,12 +48,49 @@ def _required_env(name: str) -> str:
     return value
 
 
-def _run(command: list[str], *, cwd: Path = ROOT) -> subprocess.CompletedProcess[str]:
-    """Run a program in the checkout, forwarding its output and exit status."""
-    result = subprocess.run(command, cwd=cwd, check=False, text=True)
-    if result.returncode:
-        raise SystemExit(result.returncode)
-    return result
+#: How many trailing output lines a failed command turns into annotations. The
+#: annotation list is what a reviewer sees next to the commit, and the step log
+#: is not fetchable from every environment that reads a failure; the tail is
+#: enough to say which command refused and why, and a whole log is not.
+ANNOTATION_TAIL = 12
+
+
+def _annotate(title: str, lines: list[str]) -> None:
+    """Emit one ``::error::`` per line under GitHub Actions; nothing locally."""
+    if not os.environ.get("GITHUB_ACTIONS"):
+        return
+    for line in [line for line in lines if line.strip()][-ANNOTATION_TAIL:]:
+        print(f"::error title={title}::{line}", flush=True)
+
+
+def _run(command: list[str], *, cwd: Path = ROOT, title: str = "workflow-task") -> subprocess.CompletedProcess[str]:
+    """Run a program in the checkout, forwarding its output and exit status.
+
+    The output is teed rather than inherited so a failure can travel two ways:
+    the step log keeps the whole of it as it arrives, and the tail of it becomes
+    ``::error::`` annotations, which is where a refused command stays readable
+    after the run.
+    """
+    process = subprocess.Popen(
+        command,
+        cwd=cwd,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        bufsize=1,
+    )
+    tail: list[str] = []
+    for line in process.stdout or ():
+        sys.stdout.write(line)
+        sys.stdout.flush()
+        tail.append(line.rstrip("\n"))
+        if len(tail) > ANNOTATION_TAIL:
+            tail.pop(0)
+    returncode = process.wait()
+    if returncode:
+        _annotate(title, tail)
+        raise SystemExit(returncode)
+    return subprocess.CompletedProcess(command, returncode, None, None)
 
 
 def _run_quietly(command: list[str], *, cwd: Path = ROOT) -> subprocess.CompletedProcess[str]:
@@ -310,7 +347,7 @@ def isolock_publish_payloads() -> None:
     else:
         raise SystemExit(f"Unsupported generic source: {generic_source!r}")
 
-    _run([*ingest_args, "--", *packages])
+    _run([*ingest_args, "--", *packages], title="isolock-publish-payloads")
     _run(
         [
             "isolock",
@@ -325,7 +362,8 @@ def isolock_publish_payloads() -> None:
             "origin",
             "--",
             *packages,
-        ]
+        ],
+        title="isolock-publish-payloads",
     )
 
 
@@ -364,13 +402,19 @@ def isolock_publish_profile() -> None:
     fetch = ["isolock", "fetch", "--config", config_path, "--profile", profile, "--platform", platform]
     selected_fetch = _run_quietly([*fetch, "--manifest", manifest_digest])
     if selected_fetch.returncode:
-        _run(fetch)
+        _run(fetch, title="isolock-publish-profile")
     else:
         print(selected_fetch.stdout, end="")
         print(selected_fetch.stderr, end="", file=sys.stderr)
 
-    _run(["isolock", "plan", "--config", config_path, "--profile", profile, "--platform", platform, "--ci"])
-    _run(["isolock", "push", "--config", config_path, "--profile", profile, "--platform", platform, "--remote", "origin"])
+    _run(
+        ["isolock", "plan", "--config", config_path, "--profile", profile, "--platform", platform, "--ci"],
+        title="isolock-publish-profile",
+    )
+    _run(
+        ["isolock", "push", "--config", config_path, "--profile", profile, "--platform", platform, "--remote", "origin"],
+        title="isolock-publish-profile",
+    )
 
 
 def cargo_lock_commit() -> None:
@@ -415,7 +459,14 @@ def main() -> int:
     if len(sys.argv) != 2 or sys.argv[1] not in operations:
         valid = ", ".join(sorted(operations))
         raise SystemExit(f"usage: python -m narthex_repo.workflow_tasks <operation>; expected one of: {valid}")
-    operations[sys.argv[1]]()
+    try:
+        operations[sys.argv[1]]()
+    except SystemExit as requested:
+        # A refused input is a one-line message, printed to stderr where a step
+        # log would be read; the annotation is where the failure is read instead.
+        if isinstance(requested.code, str) and requested.code:
+            _annotate(sys.argv[1], [requested.code])
+        raise
     return 0
 
 
