@@ -78,10 +78,10 @@ the file asks for this rather than tolerating it.
   `ledger#6`'s box table, `secret#3`'s pretty failure and the five refusals'
   error trees are the same bytes on both sides now -- and
   `crossgrain run invoices-parity` says `invoices-parity: 46 case(s) identical`,
-  without the parenthesis that used to count what was left. The
-  renderer's own tests pin the frames: the report's five-line box with its
-  right-aligned numbers, the titled box, the ASCII box, the record grid and
-  the trees at one, two and three levels.
+  without the parenthesis that used to count what was left. The tests in
+  `render/rich.rs` pin the frames: the report's box with its right-aligned
+  numbers, the titled box, the ASCII box, the record grid and the trees at
+  one, two and three levels.
 - **What is not drawn.** Colour (the engine writes no ANSI without a
   terminal, and a style nothing reads would be a lie), the caption row of a
   table (`_captioned` has no caller in the engine), and folding of a table
