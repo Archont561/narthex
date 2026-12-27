@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import subprocess
+import sys
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
@@ -101,7 +102,7 @@ def test_github_release_task_edits_an_existing_release(tmp_path: Path, monkeypat
     monkeypatch.setenv("RELEASE_TAG", "v1.2.3")
     commands: list[list[str]] = []
 
-    def fake_run(command: list[str], *, cwd: Path = tmp_path) -> subprocess.CompletedProcess[str]:
+    def fake_run(command: list[str], *, cwd: Path = tmp_path, title: str = "workflow-task") -> subprocess.CompletedProcess[str]:
         commands.append(command)
         return completed(command)
 
@@ -129,7 +130,7 @@ def test_isolock_preflight_checks_destination_before_writing_git_config(tmp_path
     monkeypatch.setenv("STORAGE_CONFIG", "isolock.toml")
     commands: list[list[str]] = []
 
-    def fake_run(command: list[str], *, cwd: Path = tmp_path) -> subprocess.CompletedProcess[str]:
+    def fake_run(command: list[str], *, cwd: Path = tmp_path, title: str = "workflow-task") -> subprocess.CompletedProcess[str]:
         commands.append(command)
         return completed(command)
 
@@ -156,7 +157,7 @@ def test_isolock_payload_dispatch_uses_literal_pins_and_downloads_reviewed_sourc
     monkeypatch.setenv("ISOLOCK_PACKAGES", "isolock==0.2.2 pixi==0.87.0")
     commands: list[list[str]] = []
 
-    def fake_run(command: list[str], *, cwd: Path = tmp_path) -> subprocess.CompletedProcess[str]:
+    def fake_run(command: list[str], *, cwd: Path = tmp_path, title: str = "workflow-task") -> subprocess.CompletedProcess[str]:
         commands.append(command)
         return completed(command)
 
@@ -319,3 +320,32 @@ def test_crates_publish_stops_on_a_failure_the_index_does_not_explain(tmp_path: 
         workflow_tasks.crates_publish()
 
     assert attempts == ["narthex-core"]
+
+
+def test_a_failing_command_keeps_its_tail_as_annotations(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    """The step log is not fetchable everywhere; the annotations are, so a failure says why."""
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    script = "import sys; print('fetching a.conda'); print('error: digest mismatch'); sys.exit(3)"
+
+    with pytest.raises(SystemExit, match="3"):
+        workflow_tasks._run([sys.executable, "-c", script], cwd=tmp_path, title="isolock-publish-payloads")
+
+    out = capsys.readouterr().out
+    assert "fetching a.conda" in out
+    assert "::error title=isolock-publish-payloads::error: digest mismatch" in out
+
+
+def test_a_refused_operation_annotates_its_reason(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    """A validation message is the failure's whole story, so it belongs in the annotation too."""
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setattr(sys, "argv", ["workflow_tasks", "isolock-publish-payloads"])
+
+    def refuse() -> None:
+        raise SystemExit("Provide at least one exact NAME==VERSION selection.")
+
+    monkeypatch.setattr(workflow_tasks, "isolock_publish_payloads", refuse)
+
+    with pytest.raises(SystemExit):
+        workflow_tasks.main()
+
+    assert "::error title=isolock-publish-payloads::Provide at least one exact NAME==VERSION selection." in capsys.readouterr().out
