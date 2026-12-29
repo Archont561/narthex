@@ -132,7 +132,7 @@ $ gh workflow run isolock.yml --ref main -f operation=payloads -f registry=cargo
     -f packages='<NAME==VERSION ...>'
 ```
 
-The `generic` registry is the two seeds (`isolock==0.2.2 pixi==0.87.0`), whose bytes come
+The `generic` registry is the two seeds (`isolock==0.3.0 pixi==0.87.0`), whose bytes come
 from reviewed release URLs. The `profile` operation is the second phase: it requires the
 tracked `.isolock/plans/dev-linux-64.lock` and every payload its closure names already
 published to `isolock/v1`; it verifies the locked plan before publishing the profile.

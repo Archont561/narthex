@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from types import SimpleNamespace
@@ -357,6 +358,7 @@ def test_pixi_lock_commit_pushes_the_lock_the_solve_wrote(tmp_path: Path, monkey
     monkeypatch.setattr(workflow_tasks, "ROOT", tmp_path)
     # CI exports GITHUB_HEAD_REF for a pull-request head; the fixture names its own.
     monkeypatch.delenv("GITHUB_HEAD_REF", raising=False)
+    monkeypatch.delenv("GITHUB_HEAD_REF", raising=False)
     monkeypatch.setenv("GITHUB_REF_NAME", "branch")
     commands: list[list[str]] = []
 
@@ -375,7 +377,7 @@ def test_pixi_lock_commit_pushes_the_lock_the_solve_wrote(tmp_path: Path, monkey
 
     assert commands[0] == ["git", "status", "--porcelain", "--", "pixi.lock"]
     assert commands[1] == ["git", "config", "user.name", "github-actions[bot]"]
-    assert ["git", "add", "--", "pixi.lock"] in commands
+    assert ["git", "add", "-A", "--", "pixi.lock"] in commands
     assert ["git", "commit", "-m", "build(pixi): resolve and commit pixi.lock"] in commands
     assert commands[-1] == ["git", "push", "origin", "HEAD:branch"]
 
@@ -402,3 +404,44 @@ def test_pixi_lock_commit_leaves_a_matching_lock_alone(tmp_path: Path, monkeypat
     workflow_tasks.pixi_lock_commit()
 
     assert commands == []
+
+
+def test_isolock_refresh_plan_derives_the_manifest_and_drops_the_superseded_object(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The plan and the manifest are derived, and only the live plan object survives."""
+    monkeypatch.setattr(workflow_tasks, "ROOT", tmp_path)
+    monkeypatch.delenv("GITHUB_HEAD_REF", raising=False)
+    monkeypatch.setenv("GITHUB_REF_NAME", "branch")
+    monkeypatch.setenv("ISOLOCK_CONFIG", "isolock.toml")
+    monkeypatch.setenv("ISOLOCK_PROFILE", "dev")
+    monkeypatch.setenv("ISOLOCK_PLATFORM", "linux-64")
+    plans = tmp_path / ".isolock" / "plans"
+    objects = plans / "objects"
+    objects.mkdir(parents=True)
+    (objects / "superseded.json").write_text("{}\n", encoding="utf-8")
+    plan = plans / "dev-linux-64.lock"
+    payload = {"schema-version": 1, "profile": "dev", "artifacts": []}
+    commands: list[list[str]] = []
+
+    def fake_run(command: list[str], *, cwd: Path = tmp_path, title: str = "workflow-task") -> subprocess.CompletedProcess[str]:
+        commands.append(command)
+        if command[:2] == ["isolock", "plan"]:
+            plan.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+            (objects / f"{workflow_tasks._plan_digest(plan)}.json").write_text(plan.read_text(encoding="utf-8"), encoding="utf-8")
+        return completed(command)
+
+    def fake_quietly(command: list[str], *, cwd: Path = tmp_path) -> subprocess.CompletedProcess[str]:
+        commands.append(command)
+        if command[:2] == ["isolock", "ingest-pins"]:
+            return completed(command, stdout=json.dumps({"schema-version": 1, "artifacts": []}))
+        return completed(command, stdout=" M isolock.ingest.json\n")
+
+    monkeypatch.setattr(workflow_tasks, "_run", fake_run)
+    monkeypatch.setattr(workflow_tasks, "_run_quietly", fake_quietly)
+
+    workflow_tasks.isolock_refresh_plan()
+
+    assert (tmp_path / "isolock.ingest.json").read_text(encoding="utf-8") == '{"schema-version": 1, "artifacts": []}\n'
+    assert sorted(p.name for p in objects.iterdir()) == [f"{workflow_tasks._plan_digest(plan)}.json"]
+    assert ["git", "add", "-A", "--", ".isolock/plans", "isolock.ingest.json"] in commands
+    assert ["git", "commit", "-m", "build(isolock): re-plan and re-derive the pinned manifest"] in commands
+    assert commands[-1] == ["git", "push", "origin", "HEAD:branch"]
