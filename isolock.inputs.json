@@ -1823,6 +1823,20 @@
     },
     {
       "registry": "conda",
+      "name": "actionlint",
+      "version": "1.7.12",
+      "sha256": "1fff5ee0d83045ef90104ca83f52b4c44feb4ab2036fc7903fe9733f50721209",
+      "filename": "actionlint-1.7.12-h8bc977c_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/actionlint-1.7.12-h8bc977c_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
       "name": "annotated-doc",
       "version": "0.0.7",
       "sha256": "65a864053fd0af87af651bef89d9be310642917d348a51cedb059021e7e60cbd",
@@ -2066,6 +2080,20 @@
       "sha256": "ab29d57dc70786c1269633ba3dff20288b81664d3ff8d21af995742e2bb03287",
       "filename": "colorama-0.4.6-pyhd8ed1ab_1.conda",
       "source": "https://prefix.dev/conda-forge/noarch/colorama-0.4.6-pyhd8ed1ab_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "convco",
+      "version": "0.7.2",
+      "sha256": "e6b3e61618a1fc545dd2c8401606fbb620aee978b63bcede7a0b8d3baa64b634",
+      "filename": "convco-0.7.2-hf473dc7_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/convco-0.7.2-hf473dc7_0.conda",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -2677,6 +2705,20 @@
     },
     {
       "registry": "conda",
+      "name": "lefthook",
+      "version": "2.3.3",
+      "sha256": "ead214cf81455142289c7ec9573c131c322787a1dd73afffa9f69d28ed6d4807",
+      "filename": "lefthook-2.3.3-hfc2019e_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/lefthook-2.3.3-hfc2019e_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
       "name": "libabseil",
       "version": "20260817.0",
       "sha256": "478f0a05d1310dbf9e9a1887aeb482ebc0cb8fbe4ca9e206aec11479c0da89f9",
@@ -2990,6 +3032,20 @@
       "sha256": "c0fc62fa5c7552b5ec42324fdc6c9fef05eaa239a434c721df074b42e7a52611",
       "filename": "license-expression-30.4.4-pyhe01879c_0.conda",
       "source": "https://prefix.dev/conda-forge/noarch/license-expression-30.4.4-pyhe01879c_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "lychee",
+      "version": "0.24.2",
+      "sha256": "59a5afe396a93269ddc4b67262412f0cb707d1294393944d461b2f29164ab5dc",
+      "filename": "lychee-0.24.2-h39d0f39_1.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/lychee-0.24.2-h39d0f39_1.conda",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -3867,6 +3923,20 @@
     },
     {
       "registry": "conda",
+      "name": "shellcheck",
+      "version": "0.11.0",
+      "sha256": "0f2a8f55cd54eefdc428cb9699d14725502e4a61d9aecb6f3bc2f22e3bb7ba96",
+      "filename": "shellcheck-0.11.0-hfc2019e_2.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/shellcheck-0.11.0-hfc2019e_2.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
       "name": "shellingham",
       "version": "1.5.4",
       "sha256": "1d6534df8e7924d9087bd388fbac5bd868c5bf8971c36885f9f016da0657d22b",
@@ -3942,6 +4012,20 @@
       "sha256": "c47299fe37aebb0fcf674b3be588e67e4afb86225be4b0d452c7eb75c086b851",
       "filename": "sysroot_linux-64-2.28-h4ee821c_9.conda",
       "source": "https://prefix.dev/conda-forge/noarch/sysroot_linux-64-2.28-h4ee821c_9.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "taplo",
+      "version": "0.10.0",
+      "sha256": "712373761f69efc4f5c6752210f73d508c1ea77df39b6cee8f83e11aed32fcae",
+      "filename": "taplo-0.10.0-h2d90d6e_2.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/taplo-0.10.0-h2d90d6e_2.conda",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -4175,6 +4259,20 @@
     },
     {
       "registry": "conda",
+      "name": "vale",
+      "version": "3.32.0",
+      "sha256": "6b570235d9115294668bbe5f299c3a006393e51c5e4264281a1926e28d10c273",
+      "filename": "vale-3.32.0-hfc2019e_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/vale-3.32.0-hfc2019e_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
       "name": "virtualenv",
       "version": "21.19.0",
       "sha256": "67268570adc3b36ea5fc94ae4da29903af2da268c0f785ffcedfafd020671730",
@@ -4301,6 +4399,20 @@
     },
     {
       "registry": "generic",
+      "name": "cargo-lock",
+      "version": "79290e86d277",
+      "sha256": "79290e86d277014e8053fdac15ca0d75314cbd2d9dd06702e1b80fd6587d9ea4",
+      "filename": "Cargo.lock",
+      "source": "file://Cargo.lock",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "generic",
       "name": "isolock",
       "version": "0.3.0",
       "sha256": "52ab1530dba2aee4efc44b7e06df04316582bcb20cb5e15ada5fa589ea8aee36",
@@ -4320,6 +4432,48 @@
       "sha256": "51d801ebdaec6e04d8f3c50bc1d011b3781124314d9847ad46ce84034d9f4723",
       "filename": "pixi-x86_64-unknown-linux-musl",
       "source": "https://github.com/prefix-dev/pixi/releases/download/v0.87.0/pixi-x86_64-unknown-linux-musl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "generic",
+      "name": "pixi-lock",
+      "version": "0274aa40392b",
+      "sha256": "0274aa40392bb2d67de9f30dc03f5a75800723aba36ec9e6da6a4287c98e48df",
+      "filename": "pixi.lock",
+      "source": "file://pixi.lock",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "generic",
+      "name": "pixi-toml",
+      "version": "76ac649fd66a",
+      "sha256": "76ac649fd66a2f595280655b4bcdb367e94e92f9d6fc7e2a9de5fee42e97ecfe",
+      "filename": "pixi.toml",
+      "source": "file://pixi.toml",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "alint",
+      "version": "0.24.0",
+      "sha256": "a5ae28dcb4cdef100a25cf21e69b29e1b2f90277f6326f85b42dcf29903c38f6",
+      "filename": "alint-0.24.0-py3-none-manylinux_2_17_x86_64.musllinux_1_2_x86_64.whl",
+      "source": "https://files.pythonhosted.org/packages/bc/d0/9a8873686e5e74da7865459569f112eee3367981e977d5e0f77b86d11110/alint-0.24.0-py3-none-manylinux_2_17_x86_64.musllinux_1_2_x86_64.whl",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -4376,6 +4530,20 @@
       "sha256": "da039a0be9bf0d9f45d9993dc73335791f254049fb0acedf83b8af86d6dd99d4",
       "filename": "cryptography-51.0.1-cp311-abi3-manylinux_2_28_x86_64.whl",
       "source": "https://files.pythonhosted.org/packages/80/8f/a699c0a3342b6768ea37952b741634fc60bf541ded9da81ab92daba1f41a/cryptography-51.0.1-cp311-abi3-manylinux_2_28_x86_64.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "hadolint-py",
+      "version": "2.16.1.0",
+      "sha256": "3264acc6e06f00b26f00c13c59ced6d79358a0be64e1095bd81371ee87605044",
+      "filename": "hadolint_py-2.16.1.0-py3-none-manylinux_2_17_x86_64.whl",
+      "source": "https://files.pythonhosted.org/packages/0c/ee/04946a4068c55753204fa4f29678acf50317e349e88ff5768c48fa808708/hadolint_py-2.16.1.0-py3-none-manylinux_2_17_x86_64.whl",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -4483,6 +4651,20 @@
     },
     {
       "registry": "pypi",
+      "name": "rumdl",
+      "version": "0.4.2",
+      "sha256": "037b965a9f4c1bcedb98e469541c592e1da8138fcc7aa62bac497dc8bb5ec80a",
+      "filename": "rumdl-0.4.2-py3-none-manylinux_2_28_x86_64.whl",
+      "source": "https://files.pythonhosted.org/packages/44/4c/80b5a437bef45edba6cebd667ed76302426aca407cb081ab2f2a23baa1da/rumdl-0.4.2-py3-none-manylinux_2_28_x86_64.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
       "name": "sse-starlette",
       "version": "4.0.1",
       "sha256": "6541e721b83e15231fff916d9880249e60a857076ef4366e0006b379584074c5",
@@ -4502,48 +4684,6 @@
       "sha256": "a83ce6de3b648e68dd9b50aabadad749ba823eb58b1d026f3c0a283c4767a9c1",
       "filename": "tomlkit-0.15.3-py3-none-any.whl",
       "source": "https://files.pythonhosted.org/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl",
-      "metadata": {
-        "filename": null,
-        "subdir": null,
-        "registry_metadata": null,
-        "requires_python": null
-      }
-    },
-    {
-      "registry": "generic",
-      "name": "cargo-lock",
-      "version": "79290e86d277",
-      "sha256": "79290e86d277014e8053fdac15ca0d75314cbd2d9dd06702e1b80fd6587d9ea4",
-      "filename": "Cargo.lock",
-      "source": "file://Cargo.lock",
-      "metadata": {
-        "filename": null,
-        "subdir": null,
-        "registry_metadata": null,
-        "requires_python": null
-      }
-    },
-    {
-      "registry": "generic",
-      "name": "pixi-lock",
-      "version": "0274aa40392b",
-      "sha256": "0274aa40392bb2d67de9f30dc03f5a75800723aba36ec9e6da6a4287c98e48df",
-      "filename": "pixi.lock",
-      "source": "file://pixi.lock",
-      "metadata": {
-        "filename": null,
-        "subdir": null,
-        "registry_metadata": null,
-        "requires_python": null
-      }
-    },
-    {
-      "registry": "generic",
-      "name": "pixi-toml",
-      "version": "76ac649fd66a",
-      "sha256": "76ac649fd66a2f595280655b4bcdb367e94e92f9d6fc7e2a9de5fee42e97ecfe",
-      "filename": "pixi.toml",
-      "source": "file://pixi.toml",
       "metadata": {
         "filename": null,
         "subdir": null,
