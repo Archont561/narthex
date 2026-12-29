@@ -2705,6 +2705,20 @@
     },
     {
       "registry": "conda",
+      "name": "ld_impl_linux-64",
+      "version": "2.46.1",
+      "sha256": "901649b1edbe841fd4ee7e2d491a05184ed540eb01cdae506872f344babc1d28",
+      "filename": "ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
       "name": "lefthook",
       "version": "2.3.3",
       "sha256": "ead214cf81455142289c7ec9573c131c322787a1dd73afffa9f69d28ed6d4807",
@@ -2920,6 +2934,20 @@
       "sha256": "cbc6f774985afe581ab5d0571f29068a020e1c62c657bc045b9a8e8cd641dfac",
       "filename": "libsanitizer-16.2.0-h3048135_8.conda",
       "source": "https://prefix.dev/conda-forge/linux-64/libsanitizer-16.2.0-h3048135_8.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libsqlite",
+      "version": "3.55.0",
+      "sha256": "bd0b15ef6da53c7ab1e762a19ed5ac97b24e25bc6034d5f13c011444fb375b23",
+      "filename": "libsqlite-3.55.0-h0737f62_100.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libsqlite-3.55.0-h0737f62_100.conda",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -4386,6 +4414,20 @@
     {
       "registry": "conda",
       "name": "zstd",
+      "version": "1.5.7",
+      "sha256": "47d682b9f6d6ec9eb1a6e6c3e75ea6273e899e78fb7fc59f81d39745009fbc60",
+      "filename": "zstd-1.5.7-hb78ec9c_7.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/zstd-1.5.7-hb78ec9c_7.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "zstd",
       "version": "1.6.0",
       "sha256": "9be09472e95d66a2785b4cea74e7705b3da1e31202d5fcf6127aaa4d8557eb61",
       "filename": "zstd-1.6.0-h5c3369b_0.conda",
@@ -4469,6 +4511,20 @@
     },
     {
       "registry": "pypi",
+      "name": "click",
+      "version": "8.5.1",
+      "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+      "filename": "click-8.5.1-py3-none-any.whl",
+      "source": "https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
       "name": "crossgrain",
       "version": "0.2.0",
       "sha256": "f19964b3f2f109042664a27093bfeae956ad8204425fa821fea9aa57fc078f04",
@@ -4488,6 +4544,34 @@
       "sha256": "da039a0be9bf0d9f45d9993dc73335791f254049fb0acedf83b8af86d6dd99d4",
       "filename": "cryptography-51.0.1-cp311-abi3-manylinux_2_28_x86_64.whl",
       "source": "https://files.pythonhosted.org/packages/80/8f/a699c0a3342b6768ea37952b741634fc60bf541ded9da81ab92daba1f41a/cryptography-51.0.1-cp311-abi3-manylinux_2_28_x86_64.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "gherkin-official",
+      "version": "43.1.2",
+      "sha256": "be0281f8e393bdfe705a55df2200d91486a2d618f1a250192770f1d03c7a3edd",
+      "filename": "gherkin_official-43.1.2-py3-none-any.whl",
+      "source": "https://files.pythonhosted.org/packages/7c/8e/fd5ae2e761db792621ed43d8a6a608855ff099cb7a885ab0eadca29b0c7f/gherkin_official-43.1.2-py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "gherlint",
+      "version": "0.5.0",
+      "sha256": "da4e54748b88381ca9caa996cb199e2a3f0c2573be3b325f78d4818135df1ac7",
+      "filename": "gherlint-0.5.0-py3-none-any.whl",
+      "source": "https://files.pythonhosted.org/packages/7e/e5/ab51cd252d2c1f1419cf03fc0e5b85af11545cffde08d9f69ca27ebe7972/gherlint-0.5.0-py3-none-any.whl",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -4539,11 +4623,39 @@
     },
     {
       "registry": "pypi",
+      "name": "parse",
+      "version": "1.22.4",
+      "sha256": "ae430a4477316eed4a9710f642b2db968ec89d5d82e6b0908b8169673b476847",
+      "filename": "parse-1.22.4-py2.py3-none-any.whl",
+      "source": "https://files.pythonhosted.org/packages/8f/5f/fbe039e06108eefad9e6b1f7d915a9c73ca0451700c7d48ce05eaa3a2833/parse-1.22.4-py2.py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
       "name": "pycparser",
       "version": "3.12",
       "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e",
       "filename": "pycparser-3.12-py3-none-any.whl",
       "source": "https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "pydantic",
+      "version": "1.10.27",
+      "sha256": "75b333b79e8651199a77d7d2e113595ed1c0922d3739208397190f0debff5627",
+      "filename": "pydantic-1.10.27-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "source": "https://files.pythonhosted.org/packages/f8/55/894637a1203d06fa8a6d1d0b8519cb1f0f742662c4504416f119751dda27/pydantic-1.10.27-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -4628,6 +4740,20 @@
       "sha256": "6541e721b83e15231fff916d9880249e60a857076ef4366e0006b379584074c5",
       "filename": "sse_starlette-4.0.1-py3-none-any.whl",
       "source": "https://files.pythonhosted.org/packages/35/a0/be6debe162562af0b4cfbe5eaf75b153bd506d10bb7027ee5f559718b5aa/sse_starlette-4.0.1-py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "tomli",
+      "version": "2.5.0",
+      "sha256": "6cf74416bdc94ae458b14e37286c1073081850ac8459a00d0c5efef5d44294c6",
+      "filename": "tomli-2.5.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "source": "https://files.pythonhosted.org/packages/43/90/6090e706ff27a6f89f4a40578e3324b95c3cd8c4150868aabf33a8f414c3/tomli-2.5.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
       "metadata": {
         "filename": null,
         "subdir": null,
