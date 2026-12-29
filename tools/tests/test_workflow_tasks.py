@@ -420,6 +420,7 @@ def test_isolock_refresh_plan_derives_the_manifest_and_drops_the_superseded_obje
     (objects / "superseded.json").write_text("{}\n", encoding="utf-8")
     plan = plans / "dev-linux-64.lock"
     payload = {"schema-version": 1, "profile": "dev", "artifacts": []}
+    file_uri = "file://pixi.lock"
     commands: list[list[str]] = []
 
     def fake_run(command: list[str], *, cwd: Path = tmp_path, title: str = "workflow-task") -> subprocess.CompletedProcess[str]:
@@ -432,7 +433,9 @@ def test_isolock_refresh_plan_derives_the_manifest_and_drops_the_superseded_obje
     def fake_quietly(command: list[str], *, cwd: Path = tmp_path) -> subprocess.CompletedProcess[str]:
         commands.append(command)
         if command[:2] == ["isolock", "ingest-pins"]:
-            return completed(command, stdout=json.dumps({"schema-version": 1, "artifacts": []}))
+            artifact = {"registry": "generic", "name": "pixi-lock", "version": "abc", "source": "file://pixi.lock"}
+            artifacts = [artifact] if "--inputs" in command else []
+            return completed(command, stdout=json.dumps({"schema-version": 1, "artifacts": artifacts}))
         return completed(command, stdout=" M isolock.ingest.json\n")
 
     monkeypatch.setattr(workflow_tasks, "_run", fake_run)
@@ -441,7 +444,8 @@ def test_isolock_refresh_plan_derives_the_manifest_and_drops_the_superseded_obje
     workflow_tasks.isolock_refresh_plan()
 
     assert (tmp_path / "isolock.ingest.json").read_text(encoding="utf-8") == '{"schema-version": 1, "artifacts": []}\n'
+    assert file_uri in (tmp_path / "isolock.inputs.json").read_text(encoding="utf-8")
     assert sorted(p.name for p in objects.iterdir()) == [f"{workflow_tasks._plan_digest(plan)}.json"]
-    assert ["git", "add", "-A", "--", ".isolock/plans", "isolock.ingest.json"] in commands
+    assert ["git", "add", "-A", "--", ".isolock/plans", "isolock.ingest.json", "isolock.inputs.json"] in commands
     assert ["git", "commit", "-m", "build(isolock): re-plan and re-derive the pinned manifest"] in commands
     assert commands[-1] == ["git", "push", "origin", "HEAD:branch"]

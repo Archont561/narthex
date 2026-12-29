@@ -133,11 +133,27 @@ $ gh workflow run isolock.yml --ref main -f operation=payloads -f registry=cargo
 ```
 
 The `generic` registry is the two seeds (`isolock==0.3.0 pixi==0.87.0`), whose bytes come
-from reviewed release URLs. The `profile` operation is the second phase: it requires the
-tracked `.isolock/plans/dev-linux-64.lock` and every payload its closure names already
-published to `isolock/v1`; it verifies the locked plan before publishing the profile.
-`isolock fetch` then `isolock sync --locked --offline` materializes the activation a
-checkout builds with.
+from reviewed release URLs. The plan and the manifests beside it are derived, never
+hand-written: `isolock-plan.yml` runs `isolock plan` and `ingest-pins` on a runner and
+commits `.isolock/plans/dev-linux-64.lock`, `isolock.ingest.json` and
+`isolock.inputs.json` back to the branch under review. The plan and the pinned manifest go
+stale whenever a lock moves, so re-run it after a lock or a seed changes rather than
+editing either by hand.
+
+A profile closure also pins the lockfile inputs themselves, and those records carry a
+`file://` source: `ingest --download` refuses one by design, so they publish by supplying
+the bytes the checkout already has, from `isolock.inputs.json`:
+
+```console
+$ gh workflow run isolock.yml --ref main -f operation=payloads -f registry=generic \
+    -f manifest=isolock.inputs.json -f generic_source=workspace \
+    -f packages='<NAME==VERSION ...>'
+```
+
+The `profile` operation is the second phase: it requires the tracked
+`.isolock/plans/dev-linux-64.lock` and every payload its closure names already published to
+`isolock/v1`; it verifies the locked plan before publishing the profile. `isolock fetch`
+then `isolock sync --locked --offline` materializes the activation a checkout builds with.
 
 ## Workflow commands
 
