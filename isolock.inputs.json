@@ -1,0 +1,4555 @@
+{
+  "schema-version": 1,
+  "artifacts": [
+    {
+      "registry": "cargo",
+      "name": "anstyle",
+      "version": "1.0.15",
+      "sha256": "6c7a9e344b352bef7873e51ff425c2f90d5aa2a252db2b84289c93ff30beb3d7",
+      "filename": "anstyle-1.0.15.crate",
+      "source": "https://static.crates.io/crates/anstyle/anstyle-1.0.15.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "assert_cmd",
+      "version": "2.2.2",
+      "sha256": "2aa3a22042e45de04255c7bf3626e239f450200fd0493c1e382263544b20aea6",
+      "filename": "assert_cmd-2.2.2.crate",
+      "source": "https://static.crates.io/crates/assert_cmd/assert_cmd-2.2.2.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "autocfg",
+      "version": "1.5.2",
+      "sha256": "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c",
+      "filename": "autocfg-1.5.2.crate",
+      "source": "https://static.crates.io/crates/autocfg/autocfg-1.5.2.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "bit-set",
+      "version": "0.11.1",
+      "sha256": "56d87354e4229f54a44f7bf2435906a4656dba36026ab6eaca629a2c436a691c",
+      "filename": "bit-set-0.11.1.crate",
+      "source": "https://static.crates.io/crates/bit-set/bit-set-0.11.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "bit-vec",
+      "version": "0.10.2",
+      "sha256": "72503af1e72be411d74ca45cd6b309878fcb35354e252fc2a3a8bda3a97082a0",
+      "filename": "bit-vec-0.10.2.crate",
+      "source": "https://static.crates.io/crates/bit-vec/bit-vec-0.10.2.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "bitflags",
+      "version": "2.13.3",
+      "sha256": "3b5a669bcc736fea33ebf6dd91582933f8a3a409fec6b08e0a36d401736a86a6",
+      "filename": "bitflags-2.13.3.crate",
+      "source": "https://static.crates.io/crates/bitflags/bitflags-2.13.3.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "borsh",
+      "version": "1.9.0",
+      "sha256": "8a1f4a482976d8fcdf7c3077aace5d52caadd1a736cd79dbceeb339a934c6706",
+      "filename": "borsh-1.9.0.crate",
+      "source": "https://static.crates.io/crates/borsh/borsh-1.9.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "borsh-derive",
+      "version": "1.9.0",
+      "sha256": "b1a69e8200f49ed7aa75b19107fae0a78aaf87356cb2383f959e4933a22f44c5",
+      "filename": "borsh-derive-1.9.0.crate",
+      "source": "https://static.crates.io/crates/borsh-derive/borsh-derive-1.9.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "bstr",
+      "version": "1.14.0",
+      "sha256": "a680398c10c7bc0488067c4612226ea905a85f607134b69f3068d505d58c4214",
+      "filename": "bstr-1.14.0.crate",
+      "source": "https://static.crates.io/crates/bstr/bstr-1.14.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "bumpalo",
+      "version": "3.20.4",
+      "sha256": "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db",
+      "filename": "bumpalo-3.20.4.crate",
+      "source": "https://static.crates.io/crates/bumpalo/bumpalo-3.20.4.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "bytes",
+      "version": "1.12.2",
+      "sha256": "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c",
+      "filename": "bytes-1.12.2.crate",
+      "source": "https://static.crates.io/crates/bytes/bytes-1.12.2.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "cfg-if",
+      "version": "1.0.5",
+      "sha256": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600",
+      "filename": "cfg-if-1.0.5.crate",
+      "source": "https://static.crates.io/crates/cfg-if/cfg-if-1.0.5.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "cfg_aliases",
+      "version": "0.2.2",
+      "sha256": "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527",
+      "filename": "cfg_aliases-0.2.2.crate",
+      "source": "https://static.crates.io/crates/cfg_aliases/cfg_aliases-0.2.2.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "chacha20",
+      "version": "0.10.2",
+      "sha256": "65c35e4b699c7e15ccbe7ee35c005e4fc0a278d22238a2857e6ce2dadeda1b06",
+      "filename": "chacha20-0.10.2.crate",
+      "source": "https://static.crates.io/crates/chacha20/chacha20-0.10.2.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "core_detect",
+      "version": "1.0.0",
+      "sha256": "7f8f80099a98041a3d1622845c271458a2d73e688351bf3cb999266764b81d48",
+      "filename": "core_detect-1.0.0.crate",
+      "source": "https://static.crates.io/crates/core_detect/core_detect-1.0.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "cpufeatures",
+      "version": "0.3.2",
+      "sha256": "792875f53bfca91efff5671af88fdc4e2522c9f2252002f23045316c3aaaba4f",
+      "filename": "cpufeatures-0.3.2.crate",
+      "source": "https://static.crates.io/crates/cpufeatures/cpufeatures-0.3.2.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "difflib",
+      "version": "0.4.0",
+      "sha256": "6184e33543162437515c2e2b48714794e37845ec9851711914eec9d308f6ebe8",
+      "filename": "difflib-0.4.0.crate",
+      "source": "https://static.crates.io/crates/difflib/difflib-0.4.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "dyn-clone",
+      "version": "1.0.20",
+      "sha256": "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555",
+      "filename": "dyn-clone-1.0.20.crate",
+      "source": "https://static.crates.io/crates/dyn-clone/dyn-clone-1.0.20.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "equivalent",
+      "version": "1.0.3",
+      "sha256": "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826",
+      "filename": "equivalent-1.0.3.crate",
+      "source": "https://static.crates.io/crates/equivalent/equivalent-1.0.3.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "errno",
+      "version": "0.3.15",
+      "sha256": "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776",
+      "filename": "errno-0.3.15.crate",
+      "source": "https://static.crates.io/crates/errno/errno-0.3.15.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "fastrand",
+      "version": "2.5.0",
+      "sha256": "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223",
+      "filename": "fastrand-2.5.0.crate",
+      "source": "https://static.crates.io/crates/fastrand/fastrand-2.5.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "fnv",
+      "version": "1.0.7",
+      "sha256": "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1",
+      "filename": "fnv-1.0.7.crate",
+      "source": "https://static.crates.io/crates/fnv/fnv-1.0.7.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "foldhash",
+      "version": "0.2.0",
+      "sha256": "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb",
+      "filename": "foldhash-0.2.0.crate",
+      "source": "https://static.crates.io/crates/foldhash/foldhash-0.2.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "futures",
+      "version": "0.3.34",
+      "sha256": "9a31d2a3fbaaeb2af2368bbdd904aa8e812d3c04a1ee10d3171f52d556e5d0a3",
+      "filename": "futures-0.3.34.crate",
+      "source": "https://static.crates.io/crates/futures/futures-0.3.34.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "futures-channel",
+      "version": "0.3.34",
+      "sha256": "b1f9e3d69d39e4862ffed03ed071a76f9a13ba1d9109d355b0f0aa6b15e393c4",
+      "filename": "futures-channel-0.3.34.crate",
+      "source": "https://static.crates.io/crates/futures-channel/futures-channel-0.3.34.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "futures-core",
+      "version": "0.3.34",
+      "sha256": "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e",
+      "filename": "futures-core-0.3.34.crate",
+      "source": "https://static.crates.io/crates/futures-core/futures-core-0.3.34.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "futures-executor",
+      "version": "0.3.34",
+      "sha256": "031b47cf1a3c6cc8bc2fc76cd437f521619387907d469316e7c0bc278f1f5432",
+      "filename": "futures-executor-0.3.34.crate",
+      "source": "https://static.crates.io/crates/futures-executor/futures-executor-0.3.34.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "futures-io",
+      "version": "0.3.34",
+      "sha256": "53c0fa8157de1303bfffdaa1cc2a673bfffb60102f76b0ef4441659124373fed",
+      "filename": "futures-io-0.3.34.crate",
+      "source": "https://static.crates.io/crates/futures-io/futures-io-0.3.34.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "futures-macro",
+      "version": "0.3.34",
+      "sha256": "9fb9654ba8355388abeb8dcb4fc62f511300867002afc858860463bdd9fe0c44",
+      "filename": "futures-macro-0.3.34.crate",
+      "source": "https://static.crates.io/crates/futures-macro/futures-macro-0.3.34.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "futures-sink",
+      "version": "0.3.34",
+      "sha256": "1944426bf7d03f1d14f708785e4b33efd750b36d48a157b836b3efc15ede8e1d",
+      "filename": "futures-sink-0.3.34.crate",
+      "source": "https://static.crates.io/crates/futures-sink/futures-sink-0.3.34.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "futures-task",
+      "version": "0.3.34",
+      "sha256": "cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd",
+      "filename": "futures-task-0.3.34.crate",
+      "source": "https://static.crates.io/crates/futures-task/futures-task-0.3.34.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "futures-util",
+      "version": "0.3.34",
+      "sha256": "0d50a92467f8ba5dd6e3ee5d4bd04d73ab2e4e1c44474a0674821dfce14b79bc",
+      "filename": "futures-util-0.3.34.crate",
+      "source": "https://static.crates.io/crates/futures-util/futures-util-0.3.34.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "getrandom",
+      "version": "0.4.4",
+      "sha256": "5f75376cdd048a779756122d303fbc591883b726d51683b0d6f681990d188f3f",
+      "filename": "getrandom-0.4.4.crate",
+      "source": "https://static.crates.io/crates/getrandom/getrandom-0.4.4.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "glob",
+      "version": "0.3.4",
+      "sha256": "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b",
+      "filename": "glob-0.3.4.crate",
+      "source": "https://static.crates.io/crates/glob/glob-0.3.4.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "hashbrown",
+      "version": "0.17.2",
+      "sha256": "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc",
+      "filename": "hashbrown-0.17.2.crate",
+      "source": "https://static.crates.io/crates/hashbrown/hashbrown-0.17.2.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "heck",
+      "version": "0.5.0",
+      "sha256": "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea",
+      "filename": "heck-0.5.0.crate",
+      "source": "https://static.crates.io/crates/heck/heck-0.5.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "indexmap",
+      "version": "2.15.0",
+      "sha256": "79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78",
+      "filename": "indexmap-2.15.0.crate",
+      "source": "https://static.crates.io/crates/indexmap/indexmap-2.15.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "itoa",
+      "version": "1.0.19",
+      "sha256": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4",
+      "filename": "itoa-1.0.19.crate",
+      "source": "https://static.crates.io/crates/itoa/itoa-1.0.19.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "jiff",
+      "version": "1.1.1",
+      "sha256": "9d5393684dfd5427b4d4082e58d89fcbf1d7ed781ccb099fa4abd2274a77c2ec",
+      "filename": "jiff-1.1.1.crate",
+      "source": "https://static.crates.io/crates/jiff/jiff-1.1.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "jiff-core",
+      "version": "1.1.1",
+      "sha256": "b1f918f02a7e79250969f68b51dd20caaf737427f9d48d66067690338cbce62c",
+      "filename": "jiff-core-1.1.1.crate",
+      "source": "https://static.crates.io/crates/jiff-core/jiff-core-1.1.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "jiff-static",
+      "version": "1.1.1",
+      "sha256": "b59343d353d716f83000dd6cb7aad197cdb44001e4ada78d71f93d4e57bb851b",
+      "filename": "jiff-static-1.1.1.crate",
+      "source": "https://static.crates.io/crates/jiff-static/jiff-static-1.1.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "js-sys",
+      "version": "0.3.108",
+      "sha256": "33915f1f0a132c7128a9498205a2a52446ad796544e3e3b95dda059c48b7a849",
+      "filename": "js-sys-0.3.108.crate",
+      "source": "https://static.crates.io/crates/js-sys/js-sys-0.3.108.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "libc",
+      "version": "0.2.192",
+      "sha256": "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308",
+      "filename": "libc-0.2.192.crate",
+      "source": "https://static.crates.io/crates/libc/libc-0.2.192.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "linux-raw-sys",
+      "version": "0.12.1",
+      "sha256": "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53",
+      "filename": "linux-raw-sys-0.12.1.crate",
+      "source": "https://static.crates.io/crates/linux-raw-sys/linux-raw-sys-0.12.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "log",
+      "version": "0.4.35",
+      "sha256": "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c",
+      "filename": "log-0.4.35.crate",
+      "source": "https://static.crates.io/crates/log/log-0.4.35.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "memchr",
+      "version": "2.8.4",
+      "sha256": "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36",
+      "filename": "memchr-2.8.4.crate",
+      "source": "https://static.crates.io/crates/memchr/memchr-2.8.4.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "mio",
+      "version": "1.2.6",
+      "sha256": "2cdc282e00476816b4c0672d24e3cbf09caf9fef4916d8910fd9ffcefaebdc0b",
+      "filename": "mio-1.2.6.crate",
+      "source": "https://static.crates.io/crates/mio/mio-1.2.6.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "num-traits",
+      "version": "0.2.19",
+      "sha256": "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841",
+      "filename": "num-traits-0.2.19.crate",
+      "source": "https://static.crates.io/crates/num-traits/num-traits-0.2.19.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "once_cell",
+      "version": "1.21.4",
+      "sha256": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50",
+      "filename": "once_cell-1.21.4.crate",
+      "source": "https://static.crates.io/crates/once_cell/once_cell-1.21.4.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "pastey",
+      "version": "0.2.4",
+      "sha256": "7a28d003a040eac4d70a6c40185593e79451f27a6e870dcdfb90b53fa7b2083b",
+      "filename": "pastey-0.2.4.crate",
+      "source": "https://static.crates.io/crates/pastey/pastey-0.2.4.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "percent-encoding",
+      "version": "2.3.2",
+      "sha256": "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220",
+      "filename": "percent-encoding-2.3.2.crate",
+      "source": "https://static.crates.io/crates/percent-encoding/percent-encoding-2.3.2.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "pin-project-lite",
+      "version": "0.2.19",
+      "sha256": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe",
+      "filename": "pin-project-lite-0.2.19.crate",
+      "source": "https://static.crates.io/crates/pin-project-lite/pin-project-lite-0.2.19.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "portable-atomic",
+      "version": "1.15.0",
+      "sha256": "05c8b63e8d9609db387f0324918f81d68fe27748f084ef092fb35954d0539a85",
+      "filename": "portable-atomic-1.15.0.crate",
+      "source": "https://static.crates.io/crates/portable-atomic/portable-atomic-1.15.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "portable-atomic-util",
+      "version": "0.2.8",
+      "sha256": "10ab3eb7f3becc3a1cbc4f2c6f20267996cfc1a6467a873763411b136a122715",
+      "filename": "portable-atomic-util-0.2.8.crate",
+      "source": "https://static.crates.io/crates/portable-atomic-util/portable-atomic-util-0.2.8.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "predicates",
+      "version": "3.1.4",
+      "sha256": "ada8f2932f28a27ee7b70dd6c1c39ea0675c55a36879ab92f3a715eaa1e63cfe",
+      "filename": "predicates-3.1.4.crate",
+      "source": "https://static.crates.io/crates/predicates/predicates-3.1.4.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "predicates-core",
+      "version": "1.0.10",
+      "sha256": "cad38746f3166b4031b1a0d39ad9f954dd291e7854fcc0eed52ee41a0b50d144",
+      "filename": "predicates-core-1.0.10.crate",
+      "source": "https://static.crates.io/crates/predicates-core/predicates-core-1.0.10.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "predicates-tree",
+      "version": "1.0.13",
+      "sha256": "d0de1b847b39c8131db0467e9df1ff60e6d0562ab8e9a16e568ad0fdb372e2f2",
+      "filename": "predicates-tree-1.0.13.crate",
+      "source": "https://static.crates.io/crates/predicates-tree/predicates-tree-1.0.13.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "proc-macro-crate",
+      "version": "3.5.0",
+      "sha256": "e67ba7e9b2b56446f1d419b1d807906278ffa1a658a8a5d8a39dcb1f5a78614f",
+      "filename": "proc-macro-crate-3.5.0.crate",
+      "source": "https://static.crates.io/crates/proc-macro-crate/proc-macro-crate-3.5.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "proc-macro2",
+      "version": "1.0.113",
+      "sha256": "00f528c9ee4b908f08eb962dc889d0131b4f10de6eecd9e83c18fbaee1bef229",
+      "filename": "proc-macro2-1.0.113.crate",
+      "source": "https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.113.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "proptest",
+      "version": "1.12.0",
+      "sha256": "b8530004ccb15eae51c7e40009fbe317f341f804db54dc033eec1c50be28cfa0",
+      "filename": "proptest-1.12.0.crate",
+      "source": "https://static.crates.io/crates/proptest/proptest-1.12.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "pyo3",
+      "version": "0.30.1",
+      "sha256": "229ca13b8a15bb0d1487b81ab975bfcd97513416499a8312011b6036e42e0de4",
+      "filename": "pyo3-0.30.1.crate",
+      "source": "https://static.crates.io/crates/pyo3/pyo3-0.30.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "pyo3-build-config",
+      "version": "0.30.1",
+      "sha256": "70130e2b6dd1ee589a8788026a429561ca5c40fa7a2fa7914c2282eddae24700",
+      "filename": "pyo3-build-config-0.30.1.crate",
+      "source": "https://static.crates.io/crates/pyo3-build-config/pyo3-build-config-0.30.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "pyo3-ffi",
+      "version": "0.30.1",
+      "sha256": "5e7ff73c555c286d212d4ce7e5fbda845a973c4f61bd5f160f5f2c3c2a04d1c4",
+      "filename": "pyo3-ffi-0.30.1.crate",
+      "source": "https://static.crates.io/crates/pyo3-ffi/pyo3-ffi-0.30.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "pyo3-macros",
+      "version": "0.30.1",
+      "sha256": "c46d2e5862c7bb8207e3b639f713dda3c499933444784154c11d013c5a691b60",
+      "filename": "pyo3-macros-0.30.1.crate",
+      "source": "https://static.crates.io/crates/pyo3-macros/pyo3-macros-0.30.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "pyo3-macros-backend",
+      "version": "0.30.1",
+      "sha256": "38b89f066f2ae72a2aef52d1537ca2fcd104440ebfadee06e97aa90738a25b9b",
+      "filename": "pyo3-macros-backend-0.30.1.crate",
+      "source": "https://static.crates.io/crates/pyo3-macros-backend/pyo3-macros-backend-0.30.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "quick-error",
+      "version": "1.2.3",
+      "sha256": "a1d01941d82fa2ab50be1e79e6714289dd7cde78eba4c074bc5a4374f650dfe0",
+      "filename": "quick-error-1.2.3.crate",
+      "source": "https://static.crates.io/crates/quick-error/quick-error-1.2.3.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "quote",
+      "version": "1.0.47",
+      "sha256": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+      "filename": "quote-1.0.47.crate",
+      "source": "https://static.crates.io/crates/quote/quote-1.0.47.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "r-efi",
+      "version": "7.2.0",
+      "sha256": "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4",
+      "filename": "r-efi-7.2.0.crate",
+      "source": "https://static.crates.io/crates/r-efi/r-efi-7.2.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "rand",
+      "version": "0.10.5",
+      "sha256": "c3c39e495a89562f371647a166266ac5e2e5e1734a9961edbf41222eab2697d7",
+      "filename": "rand-0.10.5.crate",
+      "source": "https://static.crates.io/crates/rand/rand-0.10.5.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "rand_core",
+      "version": "0.10.1",
+      "sha256": "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69",
+      "filename": "rand_core-0.10.1.crate",
+      "source": "https://static.crates.io/crates/rand_core/rand_core-0.10.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "rand_xorshift",
+      "version": "0.5.0",
+      "sha256": "60aa6af80be32871323012e02e6e65f8a7cc7890931ae421d217ad8fe0df2ccf",
+      "filename": "rand_xorshift-0.5.0.crate",
+      "source": "https://static.crates.io/crates/rand_xorshift/rand_xorshift-0.5.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "ref-cast",
+      "version": "1.0.27",
+      "sha256": "7e440fb4e4b4147295338efb76001ab9e4efc0e5839df2c47fc5ac2381d365c3",
+      "filename": "ref-cast-1.0.27.crate",
+      "source": "https://static.crates.io/crates/ref-cast/ref-cast-1.0.27.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "ref-cast-impl",
+      "version": "1.0.27",
+      "sha256": "92ecd8964f8453721699a1ed72037b0db49ce2f5a5138486ee89bed6f67cdf3a",
+      "filename": "ref-cast-impl-1.0.27.crate",
+      "source": "https://static.crates.io/crates/ref-cast-impl/ref-cast-impl-1.0.27.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "regex-automata",
+      "version": "0.4.19",
+      "sha256": "41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158",
+      "filename": "regex-automata-0.4.19.crate",
+      "source": "https://static.crates.io/crates/regex-automata/regex-automata-0.4.19.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "regex-syntax",
+      "version": "0.8.12",
+      "sha256": "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6",
+      "filename": "regex-syntax-0.8.12.crate",
+      "source": "https://static.crates.io/crates/regex-syntax/regex-syntax-0.8.12.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "rmcp",
+      "version": "3.17.1",
+      "sha256": "1926ae6175835d2965f93664808b54539fee7e5a9a788369c3d23e7424627739",
+      "filename": "rmcp-3.17.1.crate",
+      "source": "https://static.crates.io/crates/rmcp/rmcp-3.17.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "rustix",
+      "version": "1.1.7",
+      "sha256": "78fc28619c8989d5a51b5e9d2aa50debdfbb0ede0659b117f31a1bf800072f51",
+      "filename": "rustix-1.1.7.crate",
+      "source": "https://static.crates.io/crates/rustix/rustix-1.1.7.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "rustversion",
+      "version": "1.0.23",
+      "sha256": "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f",
+      "filename": "rustversion-1.0.23.crate",
+      "source": "https://static.crates.io/crates/rustversion/rustversion-1.0.23.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "rusty-fork",
+      "version": "0.3.1",
+      "sha256": "cc6bf79ff24e648f6da1f8d1f011e9cac26491b619e6b9280f2b47f1774e6ee2",
+      "filename": "rusty-fork-0.3.1.crate",
+      "source": "https://static.crates.io/crates/rusty-fork/rusty-fork-0.3.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "schemars",
+      "version": "1.2.3",
+      "sha256": "ab508826f74a77ca9d5aba6ff19b522583ee3eaf28a19384ff3d0e5835fadf6e",
+      "filename": "schemars-1.2.3.crate",
+      "source": "https://static.crates.io/crates/schemars/schemars-1.2.3.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "schemars_derive",
+      "version": "1.2.3",
+      "sha256": "e1c3a92094fa7d61aa124645844facb6b554dfc797136d0f5fd1f890e2bffc69",
+      "filename": "schemars_derive-1.2.3.crate",
+      "source": "https://static.crates.io/crates/schemars_derive/schemars_derive-1.2.3.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "serde",
+      "version": "1.0.230",
+      "sha256": "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9",
+      "filename": "serde-1.0.230.crate",
+      "source": "https://static.crates.io/crates/serde/serde-1.0.230.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "serde_core",
+      "version": "1.0.230",
+      "sha256": "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28",
+      "filename": "serde_core-1.0.230.crate",
+      "source": "https://static.crates.io/crates/serde_core/serde_core-1.0.230.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "serde_derive",
+      "version": "1.0.230",
+      "sha256": "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e",
+      "filename": "serde_derive-1.0.230.crate",
+      "source": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.230.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "serde_derive_internals",
+      "version": "0.30.0",
+      "sha256": "f852137cce035d6a4df67ccce505ff6b3e9fd3a10e3e52b24dc71e650bb1a9bd",
+      "filename": "serde_derive_internals-0.30.0.crate",
+      "source": "https://static.crates.io/crates/serde_derive_internals/serde_derive_internals-0.30.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "serde_json",
+      "version": "1.0.157",
+      "sha256": "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc",
+      "filename": "serde_json-1.0.157.crate",
+      "source": "https://static.crates.io/crates/serde_json/serde_json-1.0.157.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "serde_spanned",
+      "version": "1.1.3",
+      "sha256": "9c187e0a369471c550af028cba56d4f4fa2a489ad28151ae95a4d340a2a8b782",
+      "filename": "serde_spanned-1.1.3.crate",
+      "source": "https://static.crates.io/crates/serde_spanned/serde_spanned-1.1.3.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "slab",
+      "version": "0.4.12",
+      "sha256": "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5",
+      "filename": "slab-0.4.12.crate",
+      "source": "https://static.crates.io/crates/slab/slab-0.4.12.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "socket2",
+      "version": "0.6.7",
+      "sha256": "6c82ecb6d3ec0fdcb95f7888314ae961077031c05fb6977ed0f27dab5433f17b",
+      "filename": "socket2-0.6.7.crate",
+      "source": "https://static.crates.io/crates/socket2/socket2-0.6.7.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "syn",
+      "version": "3.0.12",
+      "sha256": "b72eeaa69e2cd64084ba427a92c2838858189ee7942021345e2e5cedf20f3ae5",
+      "filename": "syn-3.0.12.crate",
+      "source": "https://static.crates.io/crates/syn/syn-3.0.12.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "target-lexicon",
+      "version": "0.13.6",
+      "sha256": "8c447be3a2abfa84b2d91680c56600bd6b2873866de27b36ec911be705e291da",
+      "filename": "target-lexicon-0.13.6.crate",
+      "source": "https://static.crates.io/crates/target-lexicon/target-lexicon-0.13.6.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "target-tuple",
+      "version": "1.0.2",
+      "sha256": "876fef147edbcbddc8ac5cbbba92c7b86519e314e86638596c09673b2ed01e7f",
+      "filename": "target-tuple-1.0.2.crate",
+      "source": "https://static.crates.io/crates/target-tuple/target-tuple-1.0.2.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "tempfile",
+      "version": "3.27.0",
+      "sha256": "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd",
+      "filename": "tempfile-3.27.0.crate",
+      "source": "https://static.crates.io/crates/tempfile/tempfile-3.27.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "termcolor",
+      "version": "1.4.1",
+      "sha256": "06794f8f6c5c898b3275aebefa6b8a1cb24cd2c6c79397ab15774837a0bc5755",
+      "filename": "termcolor-1.4.1.crate",
+      "source": "https://static.crates.io/crates/termcolor/termcolor-1.4.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "termtree",
+      "version": "0.5.1",
+      "sha256": "8f50febec83f5ee1df3015341d8bd429f2d1cc62bcba7ea2076759d315084683",
+      "filename": "termtree-0.5.1.crate",
+      "source": "https://static.crates.io/crates/termtree/termtree-0.5.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "thiserror",
+      "version": "2.0.27",
+      "sha256": "ea02127266918ef4da7ab8c4599b7fbd21e7bc6627fc2454b9834b3a17cfb7c6",
+      "filename": "thiserror-2.0.27.crate",
+      "source": "https://static.crates.io/crates/thiserror/thiserror-2.0.27.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "thiserror-impl",
+      "version": "2.0.27",
+      "sha256": "8affb847cf9e2042115052c2c7103652ebffd3a83225849e2434b0266e7a0e1f",
+      "filename": "thiserror-impl-2.0.27.crate",
+      "source": "https://static.crates.io/crates/thiserror-impl/thiserror-impl-2.0.27.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "tinyvec",
+      "version": "1.13.3",
+      "sha256": "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee",
+      "filename": "tinyvec-1.13.3.crate",
+      "source": "https://static.crates.io/crates/tinyvec/tinyvec-1.13.3.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "tokio",
+      "version": "1.55.1",
+      "sha256": "a24fcb985fb3225094813ef0a31bf46ac93c9cae3c875f0930cf111b55c347ec",
+      "filename": "tokio-1.55.1.crate",
+      "source": "https://static.crates.io/crates/tokio/tokio-1.55.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "tokio-macros",
+      "version": "2.7.2",
+      "sha256": "78773a2a397f451582ce068015985c33193cf6dea8b74d2a639fe457b2f07b0e",
+      "filename": "tokio-macros-2.7.2.crate",
+      "source": "https://static.crates.io/crates/tokio-macros/tokio-macros-2.7.2.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "tokio-util",
+      "version": "0.7.20",
+      "sha256": "e464cf451ba96ebfc6f9b6542f17ee8b8956e33f1e40d9690624e59d7a7f8a4b",
+      "filename": "tokio-util-0.7.20.crate",
+      "source": "https://static.crates.io/crates/tokio-util/tokio-util-0.7.20.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "toml",
+      "version": "1.2.3+spec-1.1.0",
+      "sha256": "26b1f26e9485c1fa43ee89fe76e9f3fb9e2e52bb227f8594b4d687496b83d073",
+      "filename": "toml-1.2.3+spec-1.1.0.crate",
+      "source": "https://static.crates.io/crates/toml/toml-1.2.3+spec-1.1.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "toml_datetime",
+      "version": "1.1.3+spec-1.1.0",
+      "sha256": "173f25c883cd2176a2d8212155638c0a60d484a9d84546d270866f40f56b6e49",
+      "filename": "toml_datetime-1.1.3+spec-1.1.0.crate",
+      "source": "https://static.crates.io/crates/toml_datetime/toml_datetime-1.1.3+spec-1.1.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "toml_edit",
+      "version": "0.25.22+spec-1.1.0",
+      "sha256": "6b9e2f174230a9e221833335599d494f42b5888d57ba05bad4ea1eea52708a79",
+      "filename": "toml_edit-0.25.22+spec-1.1.0.crate",
+      "source": "https://static.crates.io/crates/toml_edit/toml_edit-0.25.22+spec-1.1.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "toml_parser",
+      "version": "1.1.7+spec-1.1.0",
+      "sha256": "0bb28d6e049a9766c3bd91a8326e6179f5b132dec87906bb97018ef7a2f3431a",
+      "filename": "toml_parser-1.1.7+spec-1.1.0.crate",
+      "source": "https://static.crates.io/crates/toml_parser/toml_parser-1.1.7+spec-1.1.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "toml_writer",
+      "version": "1.2.0+spec-1.1.0",
+      "sha256": "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a",
+      "filename": "toml_writer-1.2.0+spec-1.1.0.crate",
+      "source": "https://static.crates.io/crates/toml_writer/toml_writer-1.2.0+spec-1.1.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "tracing",
+      "version": "0.1.45",
+      "sha256": "9261c4c33832b1ab2d4467efefbcb48b616461db0bc85dbbb398ef8058d71e77",
+      "filename": "tracing-0.1.45.crate",
+      "source": "https://static.crates.io/crates/tracing/tracing-0.1.45.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "tracing-attributes",
+      "version": "0.1.32",
+      "sha256": "a1bf18edb3c3149ac77584ae2b04ad490ff938f9acf35a61296cf105509fef64",
+      "filename": "tracing-attributes-0.1.32.crate",
+      "source": "https://static.crates.io/crates/tracing-attributes/tracing-attributes-0.1.32.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "tracing-core",
+      "version": "0.1.37",
+      "sha256": "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f",
+      "filename": "tracing-core-0.1.37.crate",
+      "source": "https://static.crates.io/crates/tracing-core/tracing-core-0.1.37.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "trybuild",
+      "version": "1.0.128",
+      "sha256": "0bd7cc68bc02c186badf1590aeb00882eb8349d397f952517ffb4d2273d38db1",
+      "filename": "trybuild-1.0.128.crate",
+      "source": "https://static.crates.io/crates/trybuild/trybuild-1.0.128.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "unarray",
+      "version": "0.1.4",
+      "sha256": "eaea85b334db583fe3274d12b4cd1880032beab409c0d774be044d4480ab9a94",
+      "filename": "unarray-0.1.4.crate",
+      "source": "https://static.crates.io/crates/unarray/unarray-0.1.4.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "unicode-general-category",
+      "version": "1.1.0",
+      "sha256": "0b993bddc193ae5bd0d623b49ec06ac3e9312875fdae725a975c51db1cc1677f",
+      "filename": "unicode-general-category-1.1.0.crate",
+      "source": "https://static.crates.io/crates/unicode-general-category/unicode-general-category-1.1.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "unicode-ident",
+      "version": "1.0.27",
+      "sha256": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+      "filename": "unicode-ident-1.0.27.crate",
+      "source": "https://static.crates.io/crates/unicode-ident/unicode-ident-1.0.27.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "unicode-normalization",
+      "version": "0.1.26",
+      "sha256": "75cd3fb03d5288b3ba9a1ee103ac7e9cbb59f0b03d64f8ddfcc04dd42758a85d",
+      "filename": "unicode-normalization-0.1.26.crate",
+      "source": "https://static.crates.io/crates/unicode-normalization/unicode-normalization-0.1.26.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "uuid",
+      "version": "1.30.0",
+      "sha256": "22fba122fa19a06b197404c06a270ca3f71336b6be37e3caacbb1f8060bd844b",
+      "filename": "uuid-1.30.0.crate",
+      "source": "https://static.crates.io/crates/uuid/uuid-1.30.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "wait-timeout",
+      "version": "0.2.1",
+      "sha256": "09ac3b126d3914f9849036f826e054cbabdc8519970b8998ddaf3b5bd3c65f11",
+      "filename": "wait-timeout-0.2.1.crate",
+      "source": "https://static.crates.io/crates/wait-timeout/wait-timeout-0.2.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "wasi",
+      "version": "0.11.1+wasi-snapshot-preview1",
+      "sha256": "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b",
+      "filename": "wasi-0.11.1+wasi-snapshot-preview1.crate",
+      "source": "https://static.crates.io/crates/wasi/wasi-0.11.1+wasi-snapshot-preview1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "wasm-bindgen",
+      "version": "0.2.131",
+      "sha256": "18e5f814917065b8ddd19846d13f505774b4a5467eecb0bbe8d4b09212855868",
+      "filename": "wasm-bindgen-0.2.131.crate",
+      "source": "https://static.crates.io/crates/wasm-bindgen/wasm-bindgen-0.2.131.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "wasm-bindgen-macro",
+      "version": "0.2.131",
+      "sha256": "d872aa2e0562d356030319721e531a8ed7d9a5993665fdbec34164f39b91b1a8",
+      "filename": "wasm-bindgen-macro-0.2.131.crate",
+      "source": "https://static.crates.io/crates/wasm-bindgen-macro/wasm-bindgen-macro-0.2.131.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "wasm-bindgen-macro-support",
+      "version": "0.2.131",
+      "sha256": "7ee02243e690d838d8614750216a99a50c90d06273916bfe0fc863c708b95fe1",
+      "filename": "wasm-bindgen-macro-support-0.2.131.crate",
+      "source": "https://static.crates.io/crates/wasm-bindgen-macro-support/wasm-bindgen-macro-support-0.2.131.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "wasm-bindgen-shared",
+      "version": "0.2.131",
+      "sha256": "dade1fafdb9d96e4fe7a4797eab844745770c213fed7782d44f9315167bc87b4",
+      "filename": "wasm-bindgen-shared-0.2.131.crate",
+      "source": "https://static.crates.io/crates/wasm-bindgen-shared/wasm-bindgen-shared-0.2.131.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "winapi-util",
+      "version": "0.1.11",
+      "sha256": "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22",
+      "filename": "winapi-util-0.1.11.crate",
+      "source": "https://static.crates.io/crates/winapi-util/winapi-util-0.1.11.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "windows-link",
+      "version": "0.101.0",
+      "sha256": "f4e57b2aae53a240c62b65069a63eaf8d5fa747f5d0d8e670c5210a98847bce4",
+      "filename": "windows-link-0.101.0.crate",
+      "source": "https://static.crates.io/crates/windows-link/windows-link-0.101.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "windows-link",
+      "version": "0.2.1",
+      "sha256": "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5",
+      "filename": "windows-link-0.2.1.crate",
+      "source": "https://static.crates.io/crates/windows-link/windows-link-0.2.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "windows-sys",
+      "version": "0.101.0",
+      "sha256": "eed2df9f5f458664c87437f6758f0d93085b06433bf66b2b84c23c19f3d2012c",
+      "filename": "windows-sys-0.101.0.crate",
+      "source": "https://static.crates.io/crates/windows-sys/windows-sys-0.101.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "windows-sys",
+      "version": "0.61.2",
+      "sha256": "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc",
+      "filename": "windows-sys-0.61.2.crate",
+      "source": "https://static.crates.io/crates/windows-sys/windows-sys-0.61.2.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "winnow",
+      "version": "1.0.5",
+      "sha256": "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef",
+      "filename": "winnow-1.0.5.crate",
+      "source": "https://static.crates.io/crates/winnow/winnow-1.0.5.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "zmij",
+      "version": "1.0.23",
+      "sha256": "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b",
+      "filename": "zmij-1.0.23.crate",
+      "source": "https://static.crates.io/crates/zmij/zmij-1.0.23.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "_openmp_mutex",
+      "version": "4.5",
+      "sha256": "1dd3fffd892081df9726d7eb7e0dea6198962ba775bd88842135a4ddb4deb3c9",
+      "filename": "_openmp_mutex-4.5-20_gnu.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "_python_abi3_support",
+      "version": "1.0",
+      "sha256": "2a7204314663eeda5dec482a956f0e2eaf289bd5b9953eaaaad0e81aa64638f2",
+      "filename": "_python_abi3_support-1.0-hd8ed1ab_3.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "annotated-doc",
+      "version": "0.0.7",
+      "sha256": "65a864053fd0af87af651bef89d9be310642917d348a51cedb059021e7e60cbd",
+      "filename": "annotated-doc-0.0.7-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/annotated-doc-0.0.7-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "sha256": "b8fcb994134d3918d1c64a9d62f4168ff85d5bfb89e698102fe4ed679fe0df24",
+      "filename": "annotated-types-0.8.0-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "anyio",
+      "version": "4.16.0",
+      "sha256": "7a5d6533f3b9a59a19a7492865ff4492c1c170396c0c04b2f9c5820f603610d9",
+      "filename": "anyio-4.16.0-pyh5ded981_1.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/anyio-4.16.0-pyh5ded981_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "ast-serialize",
+      "version": "0.13.1",
+      "sha256": "4ad7663308296e177d07ff2c3441e70541c71054fd950677a610cd199d5f7721",
+      "filename": "ast-serialize-0.13.1-py311hf77984d_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/ast-serialize-0.13.1-py311hf77984d_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "attrs",
+      "version": "26.1.0",
+      "sha256": "1b6124230bb4e571b1b9401537ecff575b7b109cc3a21ee019f65e083b8399ab",
+      "filename": "attrs-26.1.0-pyhcf101f3_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/attrs-26.1.0-pyhcf101f3_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "backoff",
+      "version": "2.2.1",
+      "sha256": "f334115c6b0c6c2cd0d28595365f205ec7eaa60bcc5ff91a75d7245f728be820",
+      "filename": "backoff-2.2.1-pyhd8ed1ab_1.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/backoff-2.2.1-pyhd8ed1ab_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "binutils_impl_linux-64",
+      "version": "2.46.1",
+      "sha256": "25fda232057382eae721adf516d236b34cd40449f54e386501af2c5b34dfeb7e",
+      "filename": "binutils_impl_linux-64-2.46.1-bootstrap_h59bd682_3.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/binutils_impl_linux-64-2.46.1-bootstrap_h59bd682_3.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "boolean.py",
+      "version": "5.0",
+      "sha256": "6195e09f7d8a3a5e2fc0dddd6d1e87198e9c3d2a1982ff04624957a6c6466e54",
+      "filename": "boolean.py-5.0-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/boolean.py-5.0-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "bzip2",
+      "version": "1.0.8",
+      "sha256": "1a0d382c515ebf55f8ee1f38c8b81bc95af5c2acc42ad53b66bc5df932032f96",
+      "filename": "bzip2-1.0.8-hda65f42_10.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/bzip2-1.0.8-hda65f42_10.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "c-ares",
+      "version": "1.34.9",
+      "sha256": "bd95dd25b80b5c4faf5349542377bf89b2794e23d0f7aa7f1c431e4f3b633f3c",
+      "filename": "c-ares-1.34.9-hebe6cf0_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/c-ares-1.34.9-hebe6cf0_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "ca-certificates",
+      "version": "2026.11.20",
+      "sha256": "8c104262bf331b14478e36c6cedd63b558d4b7ff96f218742a91878353edeed1",
+      "filename": "ca-certificates-2026.11.20-hbd8a1cb_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "cachecontrol",
+      "version": "0.15.0",
+      "sha256": "021037b1940e53af71efaefa2d5101498de1825124c72538d7c812a6d790f784",
+      "filename": "cachecontrol-0.15.0-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/cachecontrol-0.15.0-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "cachetools",
+      "version": "8.0.5",
+      "sha256": "61bb7a328770f194dd5a6735861583792ad9e243ebdd5fa86ecd38a9f429a860",
+      "filename": "cachetools-8.0.5-pyh5ded981_1.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/cachetools-8.0.5-pyh5ded981_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "certifi",
+      "version": "2026.11.20",
+      "sha256": "60d65913b729133a61c3dd0497155703d7549ee0032e845757629f7c364d28fd",
+      "filename": "certifi-2026.11.20-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/certifi-2026.11.20-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "sha256": "c8ecd41f15993ddc8a41612403f7df7506aa23993064beb29bcba9403eb853cf",
+      "filename": "charset-normalizer-3.5.3-h1114479_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/charset-normalizer-3.5.3-h1114479_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "click",
+      "version": "8.5.1",
+      "sha256": "f26981878e8ccdc82fc9025d25997aff119080486e5d089948cb718d428d8cb0",
+      "filename": "click-8.5.1-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/click-8.5.1-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "cloudpickle",
+      "version": "3.1.3",
+      "sha256": "fc24ea87a1b11d52403201eab7b90be48d57196fd373adc9c4bbce6e3fe689b5",
+      "filename": "cloudpickle-3.1.3-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/cloudpickle-3.1.3-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "colorama",
+      "version": "0.4.6",
+      "sha256": "ab29d57dc70786c1269633ba3dff20288b81664d3ff8d21af995742e2bb03287",
+      "filename": "colorama-0.4.6-pyhd8ed1ab_1.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/colorama-0.4.6-pyhd8ed1ab_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "coverage",
+      "version": "7.18.0",
+      "sha256": "46df87795830137a8ad887537b3fa7a69ea639960f6be6b9934449f0fe5d8021",
+      "filename": "coverage-7.18.0-py312h8b7ec3f_1.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/coverage-7.18.0-py312h8b7ec3f_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "cpython",
+      "version": "3.12.16",
+      "sha256": "a42d8eb23bf9ac1c70355875b336605bd264d1167cb7174f4510da392b417da7",
+      "filename": "cpython-3.12.16-py312hd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/cpython-3.12.16-py312hd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "cyclonedx-python-lib",
+      "version": "11.14.0",
+      "sha256": "c37714eb4185115e0023940efd1ea58089ea4af4a6f6542ee91cc3b282f3d674",
+      "filename": "cyclonedx-python-lib-11.14.0-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/cyclonedx-python-lib-11.14.0-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "defusedxml",
+      "version": "0.7.1",
+      "sha256": "9717a059677553562a8f38ff07f3b9f61727bd614f505658b0a5ecbcf8df89be",
+      "filename": "defusedxml-0.7.1-pyhd8ed1ab_0.tar.bz2",
+      "source": "https://prefix.dev/conda-forge/noarch/defusedxml-0.7.1-pyhd8ed1ab_0.tar.bz2",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "deprecated",
+      "version": "3.0.1",
+      "sha256": "edf3e0e1e985b463ceaeebc4a762ab3d15609759dbc10bf41cbcc596bd364e2b",
+      "filename": "deprecated-3.0.1-pyhc364b38_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/deprecated-3.0.1-pyhc364b38_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "distlib",
+      "version": "0.4.5",
+      "sha256": "08da8ee6f9d56c63257407ec9bf5f1c185ceea9b57c7fe859e52cb2d08355635",
+      "filename": "distlib-0.4.5-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/distlib-0.4.5-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "dnspython",
+      "version": "2.9.2",
+      "sha256": "3553e7ea9b2fdb2910f6ec5a73baec6b3e589d6ade34a9f1e81a17decf27a42b",
+      "filename": "dnspython-2.9.2-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/dnspython-2.9.2-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "email-validator",
+      "version": "2.4.0",
+      "sha256": "397e9ac7331a1fe18c3cf44309e4bd08896736ad0a60e43850571585cefe291c",
+      "filename": "email-validator-2.4.0-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/email-validator-2.4.0-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "email_validator",
+      "version": "2.4.0",
+      "sha256": "2d6818fb5884ccb1c57eaff9e9499e6ce674fecd3076cecc4b393f8971e18961",
+      "filename": "email_validator-2.4.0-hc364b38_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/email_validator-2.4.0-hc364b38_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "exceptiongroup",
+      "version": "1.3.2",
+      "sha256": "91df6efaccbc119fc485d31bf6e32ca02b3f52e6def22b4fece6ddc1a98683a1",
+      "filename": "exceptiongroup-1.3.2-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/exceptiongroup-1.3.2-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "fastapi",
+      "version": "0.168.3",
+      "sha256": "c2d805c0b756353bd700eac0008710ddd14434632ebcc242d3c1ff5036499ab9",
+      "filename": "fastapi-0.168.3-h39b8785_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/fastapi-0.168.3-h39b8785_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "fastapi-cli",
+      "version": "0.0.34",
+      "sha256": "c7c7b290f7eed33a207400623d95e8bfeaf569f980e8d89865bff1318bb92c58",
+      "filename": "fastapi-cli-0.0.34-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/fastapi-cli-0.0.34-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "fastapi-core",
+      "version": "0.168.3",
+      "sha256": "f99fd7f89347b56e94fe5ceb0e5aa9b4d3fc25365fa15fe9a51abdffc2e8b911",
+      "filename": "fastapi-core-0.168.3-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/fastapi-core-0.168.3-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "fastar",
+      "version": "0.12.0",
+      "sha256": "dcb5ed593d124bee3835b27fda58302fe6071fcb58a8fa4c6c68b2c01e050a88",
+      "filename": "fastar-0.12.0-py312hbebf50a_4.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/fastar-0.12.0-py312hbebf50a_4.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "filelock",
+      "version": "4.7.0",
+      "sha256": "6b08d417306f0fccd766702cc6eb6e4ca9a28b44e113dbe03f491c392eb0086e",
+      "filename": "filelock-4.7.0-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/filelock-4.7.0-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "gcc_impl_linux-64",
+      "version": "16.2.0",
+      "sha256": "97dd3be3f384285e965cc174c7b420b50f6130ee3596169e1a413838593df766",
+      "filename": "gcc_impl_linux-64-16.2.0-hf10c6be_8.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/gcc_impl_linux-64-16.2.0-hf10c6be_8.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "gherkin-official",
+      "version": "43.1.2",
+      "sha256": "4c58e7f5c2b7786c5a43f8e897a0ac484a0ce01524077a0797e3839854b0d091",
+      "filename": "gherkin-official-43.1.2-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/gherkin-official-43.1.2-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "googleapis-common-protos",
+      "version": "1.76.0",
+      "sha256": "3bdb01f8f077d761096289e62b16c0df86eca33ac23811e97c24fb64097f2ee0",
+      "filename": "googleapis-common-protos-1.76.0-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/googleapis-common-protos-1.76.0-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "grimp",
+      "version": "3.20",
+      "sha256": "88414d7e0c94d20ac12abed3a8a530112b80fc7c484ecf9921dcd096b1f5618a",
+      "filename": "grimp-3.20-py312hc767a74_1.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/grimp-3.20-py312hc767a74_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "h11",
+      "version": "0.16.0",
+      "sha256": "96cac6573fd35ae151f4d6979bab6fbc90cb6b1fb99054ba19eb075da9822fcb",
+      "filename": "h11-0.16.0-pyhcf101f3_1.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/h11-0.16.0-pyhcf101f3_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "h2",
+      "version": "4.4.1",
+      "sha256": "307dd6ec90140c3cf4171071b0e5e870abec314f4565c1edd5bc433e942cdcc0",
+      "filename": "h2-4.4.1-pyhcf101f3_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/h2-4.4.1-pyhcf101f3_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "hpack",
+      "version": "4.2.0",
+      "sha256": "fdcea5d7cb314485d3907192ef024c704311548c5b0cbeb390cd1951051e29d2",
+      "filename": "hpack-4.2.0-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/hpack-4.2.0-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "html5lib",
+      "version": "1.1",
+      "sha256": "8027e436ad59e2a7392f6036392ef9d6c223798d8a1f4f12d5926362def02367",
+      "filename": "html5lib-1.1-pyhd8ed1ab_2.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/html5lib-1.1-pyhd8ed1ab_2.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "httpcore",
+      "version": "1.0.9",
+      "sha256": "04d49cb3c42714ce533a8553986e1642d0549a05dc5cc48e0d43ff5be6679a5b",
+      "filename": "httpcore-1.0.9-pyh29332c3_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/httpcore-1.0.9-pyh29332c3_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "httpcore2",
+      "version": "2.18.1",
+      "sha256": "3772c7ff2625f276656d314cf05a57cbd9c2e4e05c6943ade886b0ac1c09fe18",
+      "filename": "httpcore2-2.18.1-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/httpcore2-2.18.1-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "httptools",
+      "version": "0.9.0",
+      "sha256": "f77f548375d8125c7454ff8efeeda8d6b4ea089fb039ed4e9c853e57cc8bad72",
+      "filename": "httptools-0.9.0-py312h5cc1888_2.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/httptools-0.9.0-py312h5cc1888_2.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "httpx",
+      "version": "0.29.0",
+      "sha256": "4f4e315edbf5ffbe775e434afd6001f42aa7d4ba44c281f2365054826bdab8cf",
+      "filename": "httpx-0.29.0-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/httpx-0.29.0-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "httpx2",
+      "version": "2.18.1",
+      "sha256": "a494a52a8e11c858eac8d927553ea4336221abf6ac79857b21169dc2313b637e",
+      "filename": "httpx2-2.18.1-pyhdcde35f_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/httpx2-2.18.1-pyhdcde35f_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "hyperframe",
+      "version": "6.1.0",
+      "sha256": "77af6f5fe8b62ca07d09ac60127a30d9069fdc3c68d6b256754d0ffb1f7779f8",
+      "filename": "hyperframe-6.1.0-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/hyperframe-6.1.0-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "hypothesis",
+      "version": "6.177.1",
+      "sha256": "8dff7df2b7e3971197956745f40291efce21e1e86515cceffd4bd52837f045ef",
+      "filename": "hypothesis-6.177.1-py311hf77984d_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/hypothesis-6.177.1-py311hf77984d_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "icu",
+      "version": "79.1",
+      "sha256": "9a339bedff62e63bb949383edc656956abef1f23663c879f7fcb66a004a18ef9",
+      "filename": "icu-79.1-py314hb486520_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/icu-79.1-py314hb486520_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "idna",
+      "version": "3.22",
+      "sha256": "5c3461e06b967cc5c10d44fd8808923e5e69bf8ba4e4c81d8a89035a60a0db05",
+      "filename": "idna-3.22-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/idna-3.22-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "import-linter",
+      "version": "2.17",
+      "sha256": "1c2b4d3701317abe58064b552931987e7066ea6ee9b37008c55ecabae2e3e479",
+      "filename": "import-linter-2.17-pyh5ded981_1.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/import-linter-2.17-pyh5ded981_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "importlib-metadata",
+      "version": "10.2.0",
+      "sha256": "4670f36095cdff467bb855d0f63380aa70ce477dee7e658c325f607f5c361aa2",
+      "filename": "importlib-metadata-10.2.0-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/importlib-metadata-10.2.0-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "sha256": "8f53876d0fb3525235e39635dd55633abe0a4307b1b3ab1415c80a9e0bbdf663",
+      "filename": "iniconfig-2.3.1-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/iniconfig-2.3.1-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "isolock",
+      "version": "0.3.0",
+      "sha256": "2f4834aa4b482f36ed02b9cc7bcec1e9297d7e8dc0596b0f14194ff7ebf5f7cf",
+      "filename": "isolock-0.3.0-hb0f4dca_0.conda",
+      "source": "https://prefix.dev/archont561/archont561/linux-64/isolock-0.3.0-hb0f4dca_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "jinja2",
+      "version": "3.1.6",
+      "sha256": "fc9ca7348a4f25fed2079f2153ecdcf5f9cf2a0bc36c4172420ca09e1849df7b",
+      "filename": "jinja2-3.1.6-pyhcf101f3_1.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/jinja2-3.1.6-pyhcf101f3_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "joblib",
+      "version": "1.6.0",
+      "sha256": "96b76ace583404ce4fbc234baa6cdb3de485887913104d4ac51994f9b6656696",
+      "filename": "joblib-1.6.0-pyhcf101f3_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/joblib-1.6.0-pyhcf101f3_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "sha256": "328756a4555941d57af4a5f553e5d8598e9f3b37db028f557e30f9f0b3086db6",
+      "filename": "jsonschema-4.26.0-pyhcf101f3_1.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/jsonschema-4.26.0-pyhcf101f3_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "sha256": "0a4f3b132f0faca10c89fdf3b60e15abb62ded6fa80aebfc007d05965192aa04",
+      "filename": "jsonschema-specifications-2025.9.1-pyhcf101f3_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/jsonschema-specifications-2025.9.1-pyhcf101f3_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "kernel-headers_linux-64",
+      "version": "4.18.0",
+      "sha256": "41557eeadf641de6aeae49486cef30d02a6912d8da98585d687894afd65b356a",
+      "filename": "kernel-headers_linux-64-4.18.0-he073ed8_9.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/kernel-headers_linux-64-4.18.0-he073ed8_9.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "lazy-importer",
+      "version": "0.1.0",
+      "sha256": "cb9ec600b91232c3025d1660454cd923596f04a656fd8717cc9da1e0caf4053e",
+      "filename": "lazy-importer-0.1.0-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/lazy-importer-0.1.0-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "ld_impl_linux-64",
+      "version": "2.46.1",
+      "sha256": "c3111ef2fcc5372d3c9fc36116f571107f7cd5de94a0f443a803fc037a5aeea7",
+      "filename": "ld_impl_linux-64-2.46.1-bootstrap_ha15bf96_3.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/ld_impl_linux-64-2.46.1-bootstrap_ha15bf96_3.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libabseil",
+      "version": "20260817.0",
+      "sha256": "478f0a05d1310dbf9e9a1887aeb482ebc0cb8fbe4ca9e206aec11479c0da89f9",
+      "filename": "libabseil-20260817.0-cxx17_hbb87c76_2.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libabseil-20260817.0-cxx17_hbb87c76_2.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libbrotlicommon",
+      "version": "1.2.1",
+      "sha256": "c8e66e6987a9c604e4677cb044331039296b4824b0bab566d3ad0b6932eb613e",
+      "filename": "libbrotlicommon-1.2.1-h39a168f_1.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libbrotlicommon-1.2.1-h39a168f_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libbrotlidec",
+      "version": "1.2.1",
+      "sha256": "1c405e036e77b5ebdb5aec61cc3b36741fee0c96fe4d12509df255302d3d5c68",
+      "filename": "libbrotlidec-1.2.1-ha411449_1.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libbrotlidec-1.2.1-ha411449_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libbrotlienc",
+      "version": "1.2.1",
+      "sha256": "f4546e1adc9edd339edf19c602ea6e1fdad7b6e9317e891c3db69fdbdbf2c7d0",
+      "filename": "libbrotlienc-1.2.1-h018ffa1_1.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libbrotlienc-1.2.1-h018ffa1_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libev",
+      "version": "4.33",
+      "sha256": "e4418f68d01a6307c4431b585c71b584f40189877364e542ee87deb777f5e85b",
+      "filename": "libev-4.33-h280c20c_3.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libev-4.33-h280c20c_3.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libexpat",
+      "version": "2.11.0",
+      "sha256": "f81a13d80aa62aa6cba1ab54cce5262eea4f2a05979a0c35d0fe979f0ea94600",
+      "filename": "libexpat-2.11.0-hd2095e1_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libexpat-2.11.0-hd2095e1_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libffi",
+      "version": "3.7.0",
+      "sha256": "c8c7583ef063bc3c430f1d48298e5ad24f796a35c22ed5b14183325825a61106",
+      "filename": "libffi-3.7.0-h81df57d_1.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libffi-3.7.0-h81df57d_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libgcc",
+      "version": "16.2.0",
+      "sha256": "95d27d2942f5fc6e381bfd5e3113476aa67e92a79f74c482685fb423cc114618",
+      "filename": "libgcc-16.2.0-ha9f2e26_8.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libgcc-devel_linux-64",
+      "version": "16.2.0",
+      "sha256": "05da5d4cb10fda2b6e4d3d41f21f6fa582cdeed28da12e336af42cbd4c74ace6",
+      "filename": "libgcc-devel_linux-64-16.2.0-he3ce08f_108.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/libgcc-devel_linux-64-16.2.0-he3ce08f_108.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libgomp",
+      "version": "16.2.0",
+      "sha256": "66aa3729152f1bad108959d3000dd2bdb21115cf0a126a74c8b063acc8af5edd",
+      "filename": "libgomp-16.2.0-he0feb66_8.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "liblzma",
+      "version": "5.8.5",
+      "sha256": "1c8eed71afb44eb91bb021853327bf9ae32d42087cb099a2af129000b1cebabb",
+      "filename": "liblzma-5.8.5-h7cc23a3_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/liblzma-5.8.5-h7cc23a3_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libnghttp2",
+      "version": "1.71.0",
+      "sha256": "cbb356cce0fad6599de5aca00f1830c0a695e905c32ee6ae5c76af0df0eee152",
+      "filename": "libnghttp2-1.71.0-hc5e5977_1.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libnghttp2-1.71.0-hc5e5977_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libnsl",
+      "version": "2.0.1",
+      "sha256": "927fe72b054277cde6cb82597d0fcf6baf127dcbce2e0a9d8925a68f1265eef5",
+      "filename": "libnsl-2.0.1-hb9d3cd8_1.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libnsl-2.0.1-hb9d3cd8_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libpython",
+      "version": "3.12.16",
+      "sha256": "71126cad347dfd1be645b1207baa3729e64f055edb5f785dadeb84872480a015",
+      "filename": "libpython-3.12.16-ha57cdbe_0_cpython.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libpython-3.12.16-ha57cdbe_0_cpython.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libsanitizer",
+      "version": "16.2.0",
+      "sha256": "cbc6f774985afe581ab5d0571f29068a020e1c62c657bc045b9a8e8cd641dfac",
+      "filename": "libsanitizer-16.2.0-h3048135_8.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libsanitizer-16.2.0-h3048135_8.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libsqlite",
+      "version": "3.55.0",
+      "sha256": "0288c16463b93dc58b5de2dce2695cde549bc588e8c1e2a28bc155697413f7de",
+      "filename": "libsqlite-3.55.0-hf739112_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libsqlite-3.55.0-hf739112_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libstdcxx",
+      "version": "16.2.0",
+      "sha256": "c5b1574a8f1a09ef5bd949726861969e096cd6196e28bb423776156c4dc2a399",
+      "filename": "libstdcxx-16.2.0-h934c35e_8.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_8.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libstdcxx-devel_linux-64",
+      "version": "16.2.0",
+      "sha256": "bc78a44eca969548faaf9b3390e0efc55e55324508f5b5ac7ffa88ede020d58e",
+      "filename": "libstdcxx-devel_linux-64-16.2.0-h86e191b_108.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/libstdcxx-devel_linux-64-16.2.0-h86e191b_108.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libuuid",
+      "version": "2.42.4",
+      "sha256": "0e2e8f2daa9306e67f046e31092d637431d8cf0a26c407ab22401d108c2d4631",
+      "filename": "libuuid-2.42.4-hcfc3c73_1.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libuuid-2.42.4-hcfc3c73_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libuv",
+      "version": "1.52.1",
+      "sha256": "67761d0206f84140047a367eaf9befe03a7e157a29ee25aee0047b40801cc6b6",
+      "filename": "libuv-1.52.1-h280c20c_1.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libuv-1.52.1-h280c20c_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libxcrypt",
+      "version": "4.5.2",
+      "sha256": "2f4cd67c89df1bb793a8c93a295426bffd105fe1381332dbf125b90a6ac2e107",
+      "filename": "libxcrypt-4.5.2-hebe6cf0_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libxcrypt-4.5.2-hebe6cf0_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libzlib",
+      "version": "1.3.2",
+      "sha256": "0b0ff174da9faea7d76cbb844cc6bc566a1bb2ab7a03d1d4d2959ea984d247c3",
+      "filename": "libzlib-1.3.2-hc0fcb76_4.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "license-expression",
+      "version": "30.4.4",
+      "sha256": "c0fc62fa5c7552b5ec42324fdc6c9fef05eaa239a434c721df074b42e7a52611",
+      "filename": "license-expression-30.4.4-pyhe01879c_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/license-expression-30.4.4-pyhe01879c_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "mako",
+      "version": "1.4.3",
+      "sha256": "f89fc2b924dd682b071921dbf6475ed2e39ddfda9bae84054b0634fe98b133ef",
+      "filename": "mako-1.4.3-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/mako-1.4.3-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "markdown-it-py",
+      "version": "4.3.0",
+      "sha256": "4ccea503ad204bba76b8911fce9245488456bf31249fc6e3d95c072602dc1143",
+      "filename": "markdown-it-py-4.3.0-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/markdown-it-py-4.3.0-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "markupsafe",
+      "version": "3.0.4",
+      "sha256": "6650189cba459ffcedb93c9789667edf91db682d44173ee9f513cd5e5b9815e9",
+      "filename": "markupsafe-3.0.4-py312h8b7ec3f_5.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/markupsafe-3.0.4-py312h8b7ec3f_5.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "mdurl",
+      "version": "0.1.2",
+      "sha256": "78c1bbe1723449c52b7a9df1af2ee5f005209f67e40b6e1d3c7619127c43b1c7",
+      "filename": "mdurl-0.1.2-pyhd8ed1ab_1.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/mdurl-0.1.2-pyhd8ed1ab_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "msgpack-python",
+      "version": "1.2.4",
+      "sha256": "536e91204d399aa07ff40a52c9190ebc044a75185a5886a64ddc2a280f608f68",
+      "filename": "msgpack-python-1.2.4-py312h9be0db6_1.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/msgpack-python-1.2.4-py312h9be0db6_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "mypy",
+      "version": "2.5.0",
+      "sha256": "26166d44d860a35a2f227987f6d4e0aa5c4c4be4f5f4e81316c54abe8134683d",
+      "filename": "mypy-2.5.0-py312h1b36aeb_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/mypy-2.5.0-py312h1b36aeb_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "mypy_extensions",
+      "version": "1.2.0",
+      "sha256": "12904bf3374e6ef26c5177b6404509bb060f21363b82899d94ae06aab2fd9c91",
+      "filename": "mypy_extensions-1.2.0-pyh5ded981_1.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/mypy_extensions-1.2.0-pyh5ded981_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "ncurses",
+      "version": "6.6",
+      "sha256": "5d46557214ed184381dafe835b7c94a474a1c3b307a08a250b1ea4779b44ffb3",
+      "filename": "ncurses-6.6-hdb14827_1.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "nodejs",
+      "version": "26.15.1",
+      "sha256": "ce35ba7b9b2eb526444a79cc4736b3ab107d1a0c087b9ba02957b6f7c0829a30",
+      "filename": "nodejs-26.15.1-hcdbb10b_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/nodejs-26.15.1-hcdbb10b_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "openssl",
+      "version": "3.6.5",
+      "sha256": "9c1533f1cf784f0e250919c0c9762d0b0e6bc727a79290ffb7cea1ceca1d038c",
+      "filename": "openssl-3.6.5-h781a0a9_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/openssl-3.6.5-h781a0a9_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "opentelemetry-api",
+      "version": "1.46.2",
+      "sha256": "113e58d48aa8450b3ecc298ff44fef3c24e8e4e27f891cf71223aa01dd233b50",
+      "filename": "opentelemetry-api-1.46.2-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/opentelemetry-api-1.46.2-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "opentelemetry-exporter-http-transport",
+      "version": "0.67b2",
+      "sha256": "6af6affa87f75a96041d6c2e1d834ce2901a258445c05e4a65a59eabb1c30c43",
+      "filename": "opentelemetry-exporter-http-transport-0.67b2-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/opentelemetry-exporter-http-transport-0.67b2-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "opentelemetry-exporter-otlp-common",
+      "version": "0.67b2",
+      "sha256": "13f3d6b03dd3ce99bdc46bc0730f69c46f531598d8bf13c07b318fbd7be5ba16",
+      "filename": "opentelemetry-exporter-otlp-common-0.67b2-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/opentelemetry-exporter-otlp-common-0.67b2-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "opentelemetry-exporter-otlp-proto-common",
+      "version": "1.46.2",
+      "sha256": "3125fd2624a50a502966c2c4797c401ed85acaf47d1c9538f388f66d2374e0f6",
+      "filename": "opentelemetry-exporter-otlp-proto-common-1.46.2-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/opentelemetry-exporter-otlp-proto-common-1.46.2-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "opentelemetry-exporter-otlp-proto-http",
+      "version": "1.46.2",
+      "sha256": "72af57ffd2cc522f605420ce4eaa4af48207ef3b28df9edd94953e9bd474ed50",
+      "filename": "opentelemetry-exporter-otlp-proto-http-1.46.2-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/opentelemetry-exporter-otlp-proto-http-1.46.2-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "opentelemetry-proto",
+      "version": "1.46.2",
+      "sha256": "4e28fb7ff70f9761defc5f8d28426097d94537557ba771e12171319dd5b49ab6",
+      "filename": "opentelemetry-proto-1.46.2-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/opentelemetry-proto-1.46.2-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "opentelemetry-sdk",
+      "version": "1.46.2",
+      "sha256": "ea05580b5ec5d44f26237846d34bc10eec5091735048d92f63984de36c85eb22",
+      "filename": "opentelemetry-sdk-1.46.2-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/opentelemetry-sdk-1.46.2-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "opentelemetry-semantic-conventions",
+      "version": "0.67b2",
+      "sha256": "a8405914729ed4118ba9c2d76f33c6b4b9091cf1c9d539c1ebf695eeb8fddbb0",
+      "filename": "opentelemetry-semantic-conventions-0.67b2-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/opentelemetry-semantic-conventions-0.67b2-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "packageurl-python",
+      "version": "0.17.6",
+      "sha256": "8490e4fdfe719f80bb5bc424b9c6f39d3a91490b64f1cea1046eee33b32b6703",
+      "filename": "packageurl-python-0.17.6-pyhcf101f3_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/packageurl-python-0.17.6-pyhcf101f3_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "packaging",
+      "version": "26.4",
+      "sha256": "168392f26ecbcf0156efa425ac730d19466ccffad55b15cb90b7f19683b18a31",
+      "filename": "packaging-26.4-pyhc364b38_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/packaging-26.4-pyhc364b38_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "parse",
+      "version": "1.22.4",
+      "sha256": "72e6bec24ff3519d3e7c6792cb5d7cbac840f63e342f67171a9e3f5a73fdd6bd",
+      "filename": "parse-1.22.4-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/parse-1.22.4-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "parse_type",
+      "version": "0.6.6",
+      "sha256": "8ceb45f512deea870dcd58bcb8256a0017bf54f3b079a0845fd40a6d0cb6ce44",
+      "filename": "parse_type-0.6.6-pyhe01879c_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/parse_type-0.6.6-pyhe01879c_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "pathspec",
+      "version": "1.1.1",
+      "sha256": "6eaee417d33f298db79bc7185ab1208604c0e6cf51dade34cd513c6f9db9c6f3",
+      "filename": "pathspec-1.1.1-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/pathspec-1.1.1-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "pip",
+      "version": "26.3.1",
+      "sha256": "9503096f2f7929539faf0239649aab63942c7b3cc778a54aee47ae4ac5dc4773",
+      "filename": "pip-26.3.1-pyh8b19718_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/pip-26.3.1-pyh8b19718_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "pip-api",
+      "version": "0.0.34",
+      "sha256": "2d0a1dc9695eb260400496c038e8a467d37d2fd04ecf9ec2e205a921d5adfa45",
+      "filename": "pip-api-0.0.34-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/pip-api-0.0.34-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "pip-audit",
+      "version": "2.10.1",
+      "sha256": "52fb6da66443d0a411df89899e1960a461d003f9f1280313e96c489018f0ceb6",
+      "filename": "pip-audit-2.10.1-pyh5ded981_1.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/pip-audit-2.10.1-pyh5ded981_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "pip-requirements-parser",
+      "version": "32.0.1",
+      "sha256": "9ecaab7699f8f013589964005f3504d051bae8f9946726385c2f238d2aa66954",
+      "filename": "pip-requirements-parser-32.0.1-pyhd8ed1ab_1.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/pip-requirements-parser-32.0.1-pyhd8ed1ab_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "platformdirs",
+      "version": "4.16.0",
+      "sha256": "d878900739cac3dcd1a25ba0b73306fcc9c0db5d7961edbe8be4f3f6e56fac95",
+      "filename": "platformdirs-4.16.0-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/platformdirs-4.16.0-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "pluggy",
+      "version": "1.7.0",
+      "sha256": "34c40106bc3172b3a47656e84837e13a5d4829d413d65f30fb214e7568a09cea",
+      "filename": "pluggy-1.7.0-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/pluggy-1.7.0-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "protobuf",
+      "version": "7.37.0",
+      "sha256": "972ad6d5f6766363addd09cafb8dd7a9ef8b4a7024262020e8cfe375ae906b57",
+      "filename": "protobuf-7.37.0-py312h4557541_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/protobuf-7.37.0-py312h4557541_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "psutil",
+      "version": "7.2.2",
+      "sha256": "a820ccfb8af5d867a62314dc438e0cd1df291d76ad1401a25eddbb2b5ad13d52",
+      "filename": "psutil-7.2.2-py312h1b36aeb_4.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/psutil-7.2.2-py312h1b36aeb_4.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "py-serializable",
+      "version": "2.2.0",
+      "sha256": "fbfea6ad198f15e542ede0c760eb60fdab9e0f21eaa25ef6d7ed69531fabef2e",
+      "filename": "py-serializable-2.2.0-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/py-serializable-2.2.0-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "pydantic",
+      "version": "2.14.4",
+      "sha256": "d010123c72bc95bd3e101b9f1a0ba345e82237f743fa8cb010931781867c4b44",
+      "filename": "pydantic-2.14.4-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/pydantic-2.14.4-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "pydantic-core",
+      "version": "2.50.5",
+      "sha256": "26d105e4d58285423043d4df45dc583e2dd57c956a9f8ad430d50bb3d01e0a5c",
+      "filename": "pydantic-core-2.50.5-py312hc767a74_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/pydantic-core-2.50.5-py312hc767a74_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "pydantic-extra-types",
+      "version": "2.11.1",
+      "sha256": "385a900cf5d1d39dafab6088537c58a32d572fd237d7c4598def92c4c1120cb8",
+      "filename": "pydantic-extra-types-2.11.1-pyhcf101f3_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/pydantic-extra-types-2.11.1-pyhcf101f3_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "pydantic-settings",
+      "version": "2.16.4",
+      "sha256": "2f09bb93a0395ee4e855f259a81f94af2647bd9fd998d86e18582b36e7568435",
+      "filename": "pydantic-settings-2.16.4-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/pydantic-settings-2.16.4-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "pyflakes",
+      "version": "4.1.0",
+      "sha256": "cd893cc29580128b3c4e33bc4464c2e852370555a2e3b80e684479bf26b9422d",
+      "filename": "pyflakes-4.1.0-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/pyflakes-4.1.0-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "pygments",
+      "version": "2.21.0",
+      "sha256": "f5f015ff1bc3e1b7fc08eee096b1865234189ae0b82bebdb86a5369116e42fa0",
+      "filename": "pygments-2.21.0-pyhcf101f3_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/pygments-2.21.0-pyhcf101f3_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "pyparsing",
+      "version": "3.3.4",
+      "sha256": "9c40df09ef151f81942a09d81a200c1155f13656bf68de376f90b445c0c1ec35",
+      "filename": "pyparsing-3.3.4-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/pyparsing-3.3.4-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "pyproject-api",
+      "version": "1.14.2",
+      "sha256": "07385d7532cb93fbc3651664c3a1465d24f2913870ad65c1eb67c6b3beb090e4",
+      "filename": "pyproject-api-1.14.2-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/pyproject-api-1.14.2-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "pytest",
+      "version": "9.2.0",
+      "sha256": "a9cf3571e80a4e86992502068eb1d29a109e88345c39babf03b10450895056af",
+      "filename": "pytest-9.2.0-pyhc364b38_1.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/pytest-9.2.0-pyhc364b38_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "pytest-bdd",
+      "version": "9.0.1",
+      "sha256": "b11a95af835fa522afde64f029d83755ec903ad995d2a0fb050f3dc6d34e396e",
+      "filename": "pytest-bdd-9.0.1-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/pytest-bdd-9.0.1-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "pytest-cov",
+      "version": "7.1.0",
+      "sha256": "44e42919397bd00bfaa47358a6ca93d4c21493a8c18600176212ec21a8d25ca5",
+      "filename": "pytest-cov-7.1.0-pyhcf101f3_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/pytest-cov-7.1.0-pyhcf101f3_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "python",
+      "version": "3.12.16",
+      "sha256": "a40188b47c3995bc42a33820be4d780af5c11cc295409413fb925549f0abfe92",
+      "filename": "python-3.12.16-h5f976f7_0_cpython.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/python-3.12.16-h5f976f7_0_cpython.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "python-abi3",
+      "version": "3.12",
+      "sha256": "c3f2c6c2a4d5c8825b93a091805b550447f8abdccfa4319c5049faea550ba046",
+      "filename": "python-abi3-3.12-he1d15d4_3.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/python-abi3-3.12-he1d15d4_3.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "python-discovery",
+      "version": "1.9.15",
+      "sha256": "232ef5f9cc3c2ce74f543fb5f1b56ae2b1a252d07a294e9abe22ae9889a6aca3",
+      "filename": "python-discovery-1.9.15-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/python-discovery-1.9.15-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "python-dotenv",
+      "version": "1.2.4",
+      "sha256": "ee736376b63cd25e99cc0433d24372eb8b6726293bf5ec2fb49078c839db68d0",
+      "filename": "python-dotenv-1.2.4-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/python-dotenv-1.2.4-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "python-gil",
+      "version": "3.12.16",
+      "sha256": "aac9a1b426b63a59caf3225b9bd57dce6555650f20a3c2af7b555e574280e0c8",
+      "filename": "python-gil-3.12.16-hd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/python-gil-3.12.16-hd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "python-librt",
+      "version": "0.17.0",
+      "sha256": "2ed2e7dd020f789008cccb4256541947dd04009091b1942492cce5d6acc82b99",
+      "filename": "python-librt-0.17.0-py312h1b36aeb_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/python-librt-0.17.0-py312h1b36aeb_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "python-multipart",
+      "version": "0.0.37",
+      "sha256": "7a5216d7c69c09927653f814824738bda7d68aa47a959a5dd3cd33fd2ad11018",
+      "filename": "python-multipart-0.0.37-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/python-multipart-0.0.37-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "python_abi",
+      "version": "3.12",
+      "sha256": "ee9c2922e07afc85fc82d5fa82c9ac2c79da3be3283a5e17bf2f2ae38dbd02fb",
+      "filename": "python_abi-3.12-9_cp312.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/python_abi-3.12-9_cp312.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "pyyaml",
+      "version": "6.0.5",
+      "sha256": "19bb1f0e01978f8905a89a75c59213a5cac1e7487b3c2b7c531878bf1e835ea2",
+      "filename": "pyyaml-6.0.5-py312h8b7ec3f_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/pyyaml-6.0.5-py312h8b7ec3f_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "readline",
+      "version": "8.3",
+      "sha256": "ccbf9d768e84148486f7145aafb4c2ded28c8ce507530b48df17a52a9167a9fb",
+      "filename": "readline-8.3-h45f7bd0_2.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/readline-8.3-h45f7bd0_2.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "referencing",
+      "version": "0.37.0",
+      "sha256": "0577eedfb347ff94d0f2fa6c052c502989b028216996b45c7f21236f25864414",
+      "filename": "referencing-0.37.0-pyhcf101f3_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/referencing-0.37.0-pyhcf101f3_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "requests",
+      "version": "2.34.2",
+      "sha256": "1715246b19c9f85ee022933b4845f2fc14ac9184981b7b7d9b728bec8e9588da",
+      "filename": "requests-2.34.2-pyhcf101f3_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/requests-2.34.2-pyhcf101f3_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "rich",
+      "version": "15.0.0",
+      "sha256": "3d6ba2c0fcdac3196ba2f0615b4104e532525ffa1335b50a2878be5ff488814a",
+      "filename": "rich-15.0.0-pyhcf101f3_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/rich-15.0.0-pyhcf101f3_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "rich-toolkit",
+      "version": "0.20.6",
+      "sha256": "42985c3469ef8db0aafea8828b456aeadbc6beeca040c3f85208c5c674a68bc8",
+      "filename": "rich-toolkit-0.20.6-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/rich-toolkit-0.20.6-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "rpds-py",
+      "version": "2026.9.1",
+      "sha256": "9f1e73fb4e3405e83de8efda8f3e557dcd55a7e9276648a68945d13f3cb5ad2a",
+      "filename": "rpds-py-2026.9.1-py312hc767a74_1.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/rpds-py-2026.9.1-py312hc767a74_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "ruff",
+      "version": "0.17.8",
+      "sha256": "048e56aa8de94713ed0c1453af5441816c665b2aeb973c04aac77b66e04e2eb8",
+      "filename": "ruff-0.17.8-hf19af3b_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/ruff-0.17.8-hf19af3b_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "rust",
+      "version": "1.100.1",
+      "sha256": "ae04fd1812ee0bfcfe70837dc31f15f658ccfdc8a134340c89873392b31c9379",
+      "filename": "rust-1.100.1-h7b7a376_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/rust-1.100.1-h7b7a376_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "rust-std-x86_64-unknown-linux-gnu",
+      "version": "1.100.1",
+      "sha256": "f45db161af8ce8e7867e6a76a05f3da9dcde7e20a30825f7a2ea2b3c5a12e9f0",
+      "filename": "rust-std-x86_64-unknown-linux-gnu-1.100.1-h480d76f_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/rust-std-x86_64-unknown-linux-gnu-1.100.1-h480d76f_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "setuptools",
+      "version": "84.2.1",
+      "sha256": "17add609d1a31c874e39a03935072be59bcafb06d42383eceabea746d12e6025",
+      "filename": "setuptools-84.2.1-pyhe730653_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/setuptools-84.2.1-pyhe730653_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "shellingham",
+      "version": "1.5.4",
+      "sha256": "1d6534df8e7924d9087bd388fbac5bd868c5bf8971c36885f9f016da0657d22b",
+      "filename": "shellingham-1.5.4-pyhd8ed1ab_2.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/shellingham-1.5.4-pyhd8ed1ab_2.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "six",
+      "version": "1.17.0",
+      "sha256": "458227f759d5e3fcec5d9b7acce54e10c9e1f4f4b7ec978f3bfd54ce4ee9853d",
+      "filename": "six-1.17.0-pyhe01879c_1.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/six-1.17.0-pyhe01879c_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "sniffio",
+      "version": "1.3.1",
+      "sha256": "dce518f45e24cd03f401cb0616917773159a210c19d601c5f2d4e0e5879d30ad",
+      "filename": "sniffio-1.3.1-pyhd8ed1ab_2.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/sniffio-1.3.1-pyhd8ed1ab_2.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "sortedcontainers",
+      "version": "2.4.0",
+      "sha256": "d1e3e06b5cf26093047e63c8cc77b70d970411c5cbc0cb1fad461a8a8df599f7",
+      "filename": "sortedcontainers-2.4.0-pyhd8ed1ab_1.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/sortedcontainers-2.4.0-pyhd8ed1ab_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "starlette",
+      "version": "1.11.2",
+      "sha256": "afef505da98f2fd614f7b9a967c6f25a6c89b891735ea2dd67825a61709b3adc",
+      "filename": "starlette-1.11.2-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/starlette-1.11.2-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "sysroot_linux-64",
+      "version": "2.28",
+      "sha256": "c47299fe37aebb0fcf674b3be588e67e4afb86225be4b0d452c7eb75c086b851",
+      "filename": "sysroot_linux-64-2.28-h4ee821c_9.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/sysroot_linux-64-2.28-h4ee821c_9.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "tk",
+      "version": "8.6.13",
+      "sha256": "a1a241d172c1ccab067ba245206dd048bc3c2d1b84504b53c9468e99adfc16a1",
+      "filename": "tk-8.6.13-noxft_h1df4ec4_4.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "toml",
+      "version": "0.10.2",
+      "sha256": "fd30e43699cb22ab32ff3134d3acf12d6010b5bbaa63293c37076b50009b91f8",
+      "filename": "toml-0.10.2-pyhcf101f3_3.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/toml-0.10.2-pyhcf101f3_3.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "tomli",
+      "version": "2.5.0",
+      "sha256": "93b6f517fb7adff00b62be02b798d384a1b34d0e368fdb576fb248bcb3bb9ec7",
+      "filename": "tomli-2.5.0-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/tomli-2.5.0-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "tomli-w",
+      "version": "1.2.0",
+      "sha256": "304834f2438017921d69f05b3f5a6394b42dc89a90a6128a46acbf8160d377f6",
+      "filename": "tomli-w-1.2.0-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/tomli-w-1.2.0-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "tox",
+      "version": "4.71.1",
+      "sha256": "fd149d3c5a01032526dc4a1f6f2d8bdca9d91805573c736fa20e182b468fdfaf",
+      "filename": "tox-4.71.1-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/tox-4.71.1-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "truststore",
+      "version": "0.10.5",
+      "sha256": "4c7ef6ecf5304b1b2f6ead87b6b4baf4b47df3183915c60fe4d186fbe76388bc",
+      "filename": "truststore-0.10.5-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/truststore-0.10.5-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "typer",
+      "version": "0.29.5",
+      "sha256": "757aec4d02541f1dad48b65ba3dba8db2fc58f707eb6665154e9e7417c8ef148",
+      "filename": "typer-0.29.5-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/typer-0.29.5-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "typescript",
+      "version": "7.0.2",
+      "sha256": "50fe0f3bac9d870af1cae6935773415e70dc34f67bbbaff50f33103e1c4f1ca0",
+      "filename": "typescript-7.0.2-hfc2019e_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/typescript-7.0.2-hfc2019e_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "sha256": "b141933ece3518f6d7b75dfb59451e2f26b405a44c18e2518a83e9a02e09315c",
+      "filename": "typing-extensions-4.16.0-h69aa097_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/typing-extensions-4.16.0-h69aa097_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "sha256": "88c08476c98f264047d6c6bfeb1e8545684dfbcf2c61da338f71033ec17e1f33",
+      "filename": "typing-inspection-0.4.5-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/typing-inspection-0.4.5-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "sha256": "2d888f90af0686044882c74193ec80a90ec1943145d94a7b1b048958acda1848",
+      "filename": "typing_extensions-4.16.0-pyhcf101f3_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/typing_extensions-4.16.0-pyhcf101f3_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "tzdata",
+      "version": "2026e",
+      "sha256": "2b7ca858879f183ce2dcc65b300f48a0133d5430550f35b23d80d405a0788dbf",
+      "filename": "tzdata-2026e-h5d301ff_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "urllib3",
+      "version": "2.8.1",
+      "sha256": "1bafaa90ef96a9864efec4c4b6ff88c03f2215c62788f58e8aa7cf3ea8732d54",
+      "filename": "urllib3-2.8.1-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/urllib3-2.8.1-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "uvicorn",
+      "version": "0.58.0",
+      "sha256": "40f0f1aa0ba8ef1c5956a5f1261c6e2ef95b566ed4532fc3d1d53556219ab7a3",
+      "filename": "uvicorn-0.58.0-pyh53cf698_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/uvicorn-0.58.0-pyh53cf698_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "uvicorn-standard",
+      "version": "0.58.0",
+      "sha256": "ca38c25dc2bf991c806fc329423c8b2905dd28595b4056061e339de5cbbb0abe",
+      "filename": "uvicorn-standard-0.58.0-h9dd029c_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/uvicorn-standard-0.58.0-h9dd029c_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "uvloop",
+      "version": "0.24.0",
+      "sha256": "ee893632ccd76d2a81d5dc955fd9dad7dbc900112579f97f3435e0b2519cbbcd",
+      "filename": "uvloop-0.24.0-py312h1b36aeb_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/uvloop-0.24.0-py312h1b36aeb_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "virtualenv",
+      "version": "21.19.0",
+      "sha256": "67268570adc3b36ea5fc94ae4da29903af2da268c0f785ffcedfafd020671730",
+      "filename": "virtualenv-21.19.0-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/virtualenv-21.19.0-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "watchfiles",
+      "version": "1.3.0",
+      "sha256": "477bd4b4ab1fbdf3cd81cfc2c29925d98b288ae797287606be3f7a8ffcd90584",
+      "filename": "watchfiles-1.3.0-ha65546b_2.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/watchfiles-1.3.0-ha65546b_2.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "webencodings",
+      "version": "0.6.1",
+      "sha256": "d8e064037320c57907bf53b485e54c4446184fdc7862cccd0ebe4f19f63e8e7b",
+      "filename": "webencodings-0.6.1-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/webencodings-0.6.1-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "websockets",
+      "version": "17.4",
+      "sha256": "b0125c621fa3e182588a3cfd729905e20e5b701c698159a729c61b2bb357dfe0",
+      "filename": "websockets-17.4-py312h1b36aeb_2.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/websockets-17.4-py312h1b36aeb_2.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "wheel",
+      "version": "0.48.0",
+      "sha256": "ba64b29b6d418024cb565081a1799262cb2780d2534ff4c14f76aa858c4286cd",
+      "filename": "wheel-0.48.0-pyhd8ed1ab_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/wheel-0.48.0-pyhd8ed1ab_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "wrapt",
+      "version": "2.5.2",
+      "sha256": "f145b43081a258a132bef14c4faeccbb1a0333c7a6771315da80c9628c8c4c76",
+      "filename": "wrapt-2.5.2-py312h1b36aeb_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/wrapt-2.5.2-py312h1b36aeb_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "yaml",
+      "version": "0.2.7",
+      "sha256": "ddd9a2d5f0f792d3c030125a37ba5ce6e118277136b26f0f3a544956a069637a",
+      "filename": "yaml-0.2.7-hebe6cf0_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/yaml-0.2.7-hebe6cf0_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "zipp",
+      "version": "4.1.2",
+      "sha256": "4e5c50cf5ecc00d83a20b987c52d49b78fa96026437ab09b11f4b7c46b7fc061",
+      "filename": "zipp-4.1.2-pyh5ded981_0.conda",
+      "source": "https://prefix.dev/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "zstd",
+      "version": "1.6.0",
+      "sha256": "9be09472e95d66a2785b4cea74e7705b3da1e31202d5fcf6127aaa4d8557eb61",
+      "filename": "zstd-1.6.0-h5c3369b_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/zstd-1.6.0-h5c3369b_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "generic",
+      "name": "isolock",
+      "version": "0.3.0",
+      "sha256": "52ab1530dba2aee4efc44b7e06df04316582bcb20cb5e15ada5fa589ea8aee36",
+      "filename": "isolock-linux-x86_64",
+      "source": "https://github.com/Archont561/isolock/releases/download/v0.3.0/isolock-linux-x86_64",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "generic",
+      "name": "pixi",
+      "version": "0.87.0",
+      "sha256": "51d801ebdaec6e04d8f3c50bc1d011b3781124314d9847ad46ce84034d9f4723",
+      "filename": "pixi-x86_64-unknown-linux-musl",
+      "source": "https://github.com/prefix-dev/pixi/releases/download/v0.87.0/pixi-x86_64-unknown-linux-musl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "build",
+      "version": "1.6.1",
+      "sha256": "ecd351a4be9d35a9eaaba244a7687143c9c7d4aea6ac964e7e7ddab20cbcf4e7",
+      "filename": "build-1.6.1-py3-none-any.whl",
+      "source": "https://files.pythonhosted.org/packages/ad/9b/9fb3585dabcd73a1b2a6267f63f62649347c9e6d072c9fde365b105abb2c/build-1.6.1-py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "cffi",
+      "version": "2.1.1",
+      "sha256": "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
+      "filename": "cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "source": "https://files.pythonhosted.org/packages/b1/db/dceb9dd5b231e1da801793f8acc9f3c52a7e1afe40bb1aae37e02b0faad5/cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "crossgrain",
+      "version": "0.2.0",
+      "sha256": "f19964b3f2f109042664a27093bfeae956ad8204425fa821fea9aa57fc078f04",
+      "filename": "crossgrain-0.2.0-py3-none-any.whl",
+      "source": "https://files.pythonhosted.org/packages/b1/91/fa7d9c90c8ab9f5019748ef11abed5a7aa4383ae021b0cd1f349c084c104/crossgrain-0.2.0-py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "cryptography",
+      "version": "51.0.1",
+      "sha256": "da039a0be9bf0d9f45d9993dc73335791f254049fb0acedf83b8af86d6dd99d4",
+      "filename": "cryptography-51.0.1-cp311-abi3-manylinux_2_28_x86_64.whl",
+      "source": "https://files.pythonhosted.org/packages/80/8f/a699c0a3342b6768ea37952b741634fc60bf541ded9da81ab92daba1f41a/cryptography-51.0.1-cp311-abi3-manylinux_2_28_x86_64.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "mcp",
+      "version": "2.4.0",
+      "sha256": "17eaeb940d1f8e379b9fd18af621f33cfcafc6928a17b28bfe51285c58565875",
+      "filename": "mcp-2.4.0-py3-none-any.whl",
+      "source": "https://files.pythonhosted.org/packages/46/42/90d1c636f34f05596c35acbc32065f0858de7d4aa266a73c4048e15fbff3/mcp-2.4.0-py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "mcp-types",
+      "version": "2.4.0",
+      "sha256": "d1506a9032d6f94fb3b7adaf00cd63315e7c73e7c19a43bbb1f22634daf48c7d",
+      "filename": "mcp_types-2.4.0-py3-none-any.whl",
+      "source": "https://files.pythonhosted.org/packages/b5/05/be50b2e8ee105ed4b414db224b3c27dff371275c4f8c403def8ddefb7b40/mcp_types-2.4.0-py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "pycparser",
+      "version": "3.12",
+      "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e",
+      "filename": "pycparser-3.12-py3-none-any.whl",
+      "source": "https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "pyjwt",
+      "version": "2.15.1",
+      "sha256": "42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193",
+      "filename": "pyjwt-2.15.1-py3-none-any.whl",
+      "source": "https://files.pythonhosted.org/packages/50/ca/44de4e75f8aadc457f0634be3b542815078ded46dca30efb960edeecad6e/pyjwt-2.15.1-py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "pyproject-hooks",
+      "version": "1.3.3",
+      "sha256": "5fc53fdac9f7bd63fbcdc868fb5f90b4784d78a53a3d3388cd738b807441a20b",
+      "filename": "pyproject_hooks-1.3.3-py3-none-any.whl",
+      "source": "https://files.pythonhosted.org/packages/85/11/044d1ae1b4ec0d7af88ee5bc91e081be1022533032b906a7bdabdbb60977/pyproject_hooks-1.3.3-py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "rude",
+      "version": "0.1a4",
+      "sha256": "e076477f9e206338521d50493cf9044a2353b37b778d0cb974ac0f4bc85828a0",
+      "filename": "rude-0.1a4-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "source": "https://files.pythonhosted.org/packages/86/5d/e720b313a6c4af07f1908b7893f2a79bf006ea2abc88428225ebc20d41ec/rude-0.1a4-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "rude-clean-code",
+      "version": "0.4.0",
+      "sha256": "56e67ec87366d070e881328d4f1468cfb0f10662ba4ec6bbe9e0549bcfd8791f",
+      "filename": "rude_clean_code-0.4.0-py3-none-any.whl",
+      "source": "https://files.pythonhosted.org/packages/10/ab/702aabfdaecf1fd1c6aaabd33b18cb87c7dc1612d169e10666b24ed36901/rude_clean_code-0.4.0-py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "sse-starlette",
+      "version": "4.0.1",
+      "sha256": "6541e721b83e15231fff916d9880249e60a857076ef4366e0006b379584074c5",
+      "filename": "sse_starlette-4.0.1-py3-none-any.whl",
+      "source": "https://files.pythonhosted.org/packages/35/a0/be6debe162562af0b4cfbe5eaf75b153bd506d10bb7027ee5f559718b5aa/sse_starlette-4.0.1-py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "tomlkit",
+      "version": "0.15.3",
+      "sha256": "a83ce6de3b648e68dd9b50aabadad749ba823eb58b1d026f3c0a283c4767a9c1",
+      "filename": "tomlkit-0.15.3-py3-none-any.whl",
+      "source": "https://files.pythonhosted.org/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "generic",
+      "name": "cargo-lock",
+      "version": "79290e86d277",
+      "sha256": "79290e86d277014e8053fdac15ca0d75314cbd2d9dd06702e1b80fd6587d9ea4",
+      "filename": "Cargo.lock",
+      "source": "file://Cargo.lock",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "generic",
+      "name": "pixi-lock",
+      "version": "0274aa40392b",
+      "sha256": "0274aa40392bb2d67de9f30dc03f5a75800723aba36ec9e6da6a4287c98e48df",
+      "filename": "pixi.lock",
+      "source": "file://pixi.lock",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "generic",
+      "name": "pixi-toml",
+      "version": "76ac649fd66a",
+      "sha256": "76ac649fd66a2f595280655b4bcdb367e94e92f9d6fc7e2a9de5fee42e97ecfe",
+      "filename": "pixi.toml",
+      "source": "file://pixi.toml",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    }
+  ]
+}
