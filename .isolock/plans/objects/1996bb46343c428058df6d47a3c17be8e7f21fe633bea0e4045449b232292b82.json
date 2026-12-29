@@ -2,7 +2,7 @@
   "schema-version": 1,
   "profile": "dev",
   "platform": "linux-64",
-  "configuration-digest": "36b498a40070c9e248551ef12738e2d1ea65e574a83643cf0eb5f6875b7feb44",
+  "configuration-digest": "d95e21b6f2efcd67ed65f2d8e88a9d30678ab0b33fe450489e6ed5e870781e52",
   "specification": {
     "provider": "pixi",
     "platforms": [
@@ -18,11 +18,11 @@
     "compose": [],
     "seeds": {
       "isolock": {
-        "version": "0.2.2",
+        "version": "0.3.0",
         "platform": "linux-64",
-        "digest": "279312afa3cbbc0f820a5ffdf16428cdced79a018802ee0a1e0688e7298ccb19",
+        "digest": "52ab1530dba2aee4efc44b7e06df04316582bcb20cb5e15ada5fa589ea8aee36",
         "filename": "isolock-linux-x86_64",
-        "source": "https://github.com/Archont561/isolock/releases/download/v0.2.2/isolock-linux-x86_64",
+        "source": "https://github.com/Archont561/isolock/releases/download/v0.3.0/isolock-linux-x86_64",
         "format": "raw",
         "entry": null
       },
@@ -56,12 +56,12 @@
     "kind": "git",
     "repository": "https://github.com/Archont561/narthex.git",
     "reference": "isolock/v1",
-    "commit": "089d43050c27f138fc3457e0ffcbd388676e5d95"
+    "commit": "72e440e3bc27ea5f3a94b1b0c561a482bd484dfd"
   },
   "inputs": {
-    "Cargo.lock": "99a01bd3c7557fe54cb9de52cfe3e2cb984fbdcc578b85d926f9fc681e10df74",
-    "pixi.lock": "1973879afc0a94418724d651aa7c00fc9b1141cd56479b13024fa4fb6b584785",
-    "pixi.toml": "ecc630a8efe2d029b029df0282cc6d485bb2daf07a8d81b88aa215889e1102d2"
+    "Cargo.lock": "79290e86d277014e8053fdac15ca0d75314cbd2d9dd06702e1b80fd6587d9ea4",
+    "pixi.lock": "0274aa40392bb2d67de9f30dc03f5a75800723aba36ec9e6da6a4287c98e48df",
+    "pixi.toml": "76ac649fd66a2f595280655b4bcdb367e94e92f9d6fc7e2a9de5fee42e97ecfe"
   },
   "artifacts": [
     {
@@ -127,10 +127,10 @@
     {
       "kind": "cargo",
       "name": "bitflags",
-      "version": "2.13.2",
+      "version": "2.13.3",
       "platform": "linux-64",
-      "digest": "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06",
-      "filename": "bitflags-2.13.2.crate",
+      "digest": "3b5a669bcc736fea33ebf6dd91582933f8a3a409fec6b08e0a36d401736a86a6",
+      "filename": "bitflags-2.13.3.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -967,10 +967,10 @@
     {
       "kind": "cargo",
       "name": "rmcp",
-      "version": "3.17.0",
+      "version": "3.17.1",
       "platform": "linux-64",
-      "digest": "7c873a454021a27fbfcb2f04c63f8d1fae9998d3f0b3eff277795ed78794ffcf",
-      "filename": "rmcp-3.17.0.crate",
+      "digest": "1926ae6175835d2965f93664808b54539fee7e5a9a788369c3d23e7424627739",
+      "filename": "rmcp-3.17.1.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1135,10 +1135,10 @@
     {
       "kind": "cargo",
       "name": "syn",
-      "version": "3.0.11",
+      "version": "3.0.12",
       "platform": "linux-64",
-      "digest": "5a94fe7f87ab77057b1672484e386eb8645b0b9b59db4ee8caca9ee41997aef2",
-      "filename": "syn-3.0.11.crate",
+      "digest": "b72eeaa69e2cd64084ba427a92c2838858189ee7942021345e2e5cedf20f3ae5",
+      "filename": "syn-3.0.12.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1207,10 +1207,10 @@
     {
       "kind": "cargo",
       "name": "thiserror",
-      "version": "2.0.24",
+      "version": "2.0.27",
       "platform": "linux-64",
-      "digest": "c21300cb2a837045128c2d4c73955e9e85128ad08d789c1b41c24ee1b116d8d6",
-      "filename": "thiserror-2.0.24.crate",
+      "digest": "ea02127266918ef4da7ab8c4599b7fbd21e7bc6627fc2454b9834b3a17cfb7c6",
+      "filename": "thiserror-2.0.27.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1219,10 +1219,10 @@
     {
       "kind": "cargo",
       "name": "thiserror-impl",
-      "version": "2.0.24",
+      "version": "2.0.27",
       "platform": "linux-64",
-      "digest": "a34eeede7ab47a68da2c8682932c532f95f05d48040854615b1abea0beb3f2a1",
-      "filename": "thiserror-impl-2.0.24.crate",
+      "digest": "8affb847cf9e2042115052c2c7103652ebffd3a83225849e2434b0266e7a0e1f",
+      "filename": "thiserror-impl-2.0.27.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1243,10 +1243,10 @@
     {
       "kind": "cargo",
       "name": "tokio",
-      "version": "1.55.0",
+      "version": "1.55.1",
       "platform": "linux-64",
-      "digest": "ecb21a858e7bdbe77dd1bc4a733743458aa1264d26f127ee7de297c57de2af1e",
-      "filename": "tokio-1.55.0.crate",
+      "digest": "a24fcb985fb3225094813ef0a31bf46ac93c9cae3c875f0930cf111b55c347ec",
+      "filename": "tokio-1.55.1.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -3363,7 +3363,7 @@
         "noarch": "python",
         "platform": "linux",
         "purls": [
-          "pkg:pypi/hypothesis?source=compressed-mapping"
+          "pkg:pypi/hypothesis?source=hash-mapping"
         ],
         "run_exports": {},
         "sha256": "8dff7df2b7e3971197956745f40291efce21e1e86515cceffd4bd52837f045ef",
@@ -3556,14 +3556,14 @@
     {
       "kind": "conda",
       "name": "isolock",
-      "version": "0.2.2",
+      "version": "0.3.0",
       "platform": "linux-64",
-      "digest": "b823a6ba074f855ae2f97b4425d9543cb807885a3f16a4222630c07940704fc1",
-      "filename": "isolock-0.2.2-hb0f4dca_0.conda",
-      "source": "https://prefix.dev/archont561/archont561/linux-64/isolock-0.2.2-hb0f4dca_0.conda",
+      "digest": "2f4834aa4b482f36ed02b9cc7bcec1e9297d7e8dc0596b0f14194ff7ebf5f7cf",
+      "filename": "isolock-0.3.0-hb0f4dca_0.conda",
+      "source": "https://prefix.dev/archont561/archont561/linux-64/isolock-0.3.0-hb0f4dca_0.conda",
       "metadata": {
         "arch": "x86_64",
-        "attestations_sha256": "d7e57b631ba448de2fdeb25096a7a8e4a8aabec4e5f01d6ee9d505a2c7dfaf4d",
+        "attestations_sha256": "527649d1a3b1ed6c0bde56fa4d3587044fef5069b18261dfb7153451be6d61a5",
         "build": "hb0f4dca_0",
         "build_number": 0,
         "constrains": [
@@ -3573,15 +3573,15 @@
           "libgcc >=16"
         ],
         "license": "MIT OR Apache-2.0",
-        "md5": "9e12552170bc715f779c1f6bd1be87f6",
+        "md5": "a4aea31f51de69ad9144e41c8270dd4e",
         "name": "isolock",
         "platform": "linux",
         "run_exports": {},
-        "sha256": "b823a6ba074f855ae2f97b4425d9543cb807885a3f16a4222630c07940704fc1",
-        "size": 5194786,
+        "sha256": "2f4834aa4b482f36ed02b9cc7bcec1e9297d7e8dc0596b0f14194ff7ebf5f7cf",
+        "size": 5222246,
         "subdir": "linux-64",
-        "timestamp": 1797091879861,
-        "version": "0.2.2"
+        "timestamp": 1798504016787,
+        "version": "0.3.0"
       },
       "integrity": null,
       "destinations": []
@@ -3679,7 +3679,7 @@
         "name": "jsonschema",
         "noarch": "python",
         "purls": [
-          "pkg:pypi/jsonschema?source=hash-mapping"
+          "pkg:pypi/jsonschema?source=compressed-mapping"
         ],
         "run_exports": {},
         "sha256": "328756a4555941d57af4a5f553e5d8598e9f3b37db028f557e30f9f0b3086db6",
@@ -4858,7 +4858,7 @@
         "name": "mypy",
         "platform": "linux",
         "purls": [
-          "pkg:pypi/mypy?source=compressed-mapping"
+          "pkg:pypi/mypy?source=hash-mapping"
         ],
         "run_exports": {},
         "sha256": "26166d44d860a35a2f227987f6d4e0aa5c4c4be4f5f4e81316c54abe8134683d",
@@ -7307,7 +7307,7 @@
         "name": "truststore",
         "noarch": "python",
         "purls": [
-          "pkg:pypi/truststore?source=hash-mapping"
+          "pkg:pypi/truststore?source=compressed-mapping"
         ],
         "run_exports": {},
         "sha256": "4c7ef6ecf5304b1b2f6ead87b6b4baf4b47df3183915c60fe4d186fbe76388bc",
@@ -7860,7 +7860,7 @@
         "name": "wrapt",
         "platform": "linux",
         "purls": [
-          "pkg:pypi/wrapt?source=compressed-mapping"
+          "pkg:pypi/wrapt?source=hash-mapping"
         ],
         "run_exports": {},
         "sha256": "f145b43081a258a132bef14c4faeccbb1a0333c7a6771315da80c9628c8c4c76",
@@ -7980,19 +7980,19 @@
     {
       "kind": "seed",
       "name": "isolock",
-      "version": "0.2.2",
+      "version": "0.3.0",
       "platform": "linux-64",
-      "digest": "279312afa3cbbc0f820a5ffdf16428cdced79a018802ee0a1e0688e7298ccb19",
+      "digest": "52ab1530dba2aee4efc44b7e06df04316582bcb20cb5e15ada5fa589ea8aee36",
       "filename": "isolock-linux-x86_64",
-      "source": "https://github.com/Archont561/isolock/releases/download/v0.2.2/isolock-linux-x86_64",
+      "source": "https://github.com/Archont561/isolock/releases/download/v0.3.0/isolock-linux-x86_64",
       "metadata": {
-        "digest": "279312afa3cbbc0f820a5ffdf16428cdced79a018802ee0a1e0688e7298ccb19",
+        "digest": "52ab1530dba2aee4efc44b7e06df04316582bcb20cb5e15ada5fa589ea8aee36",
         "entry": null,
         "filename": "isolock-linux-x86_64",
         "format": "raw",
         "platform": "linux-64",
-        "source": "https://github.com/Archont561/isolock/releases/download/v0.2.2/isolock-linux-x86_64",
-        "version": "0.2.2"
+        "source": "https://github.com/Archont561/isolock/releases/download/v0.3.0/isolock-linux-x86_64",
+        "version": "0.3.0"
       },
       "integrity": null,
       "destinations": []
@@ -8201,9 +8201,9 @@
     }
   ],
   "cargo-payloads": {
-    "6ce5848224f81f37bcb3a3d8e3d91b44cbee7454a9d9f42108ab24593d1d6932": {
+    "e1aee6e4cafeefe52edbeebdd9821359e24ec8f76f4c3531c11a1669d102ecde": {
       "schema-version": 1,
-      "lock-digest": "99a01bd3c7557fe54cb9de52cfe3e2cb984fbdcc578b85d926f9fc681e10df74",
+      "lock-digest": "79290e86d277014e8053fdac15ca0d75314cbd2d9dd06702e1b80fd6587d9ea4",
       "platform": "linux-64",
       "policy": {
         "cargo-version": "1.100.1",
