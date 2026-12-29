@@ -2267,6 +2267,12 @@
       "version": "0.4.2",
       "registry": "Pypi",
       "digest": "037b965a9f4c1bcedb98e469541c592e1da8138fcc7aa62bac497dc8bb5ec80a"
+    },
+    {
+      "name": "libsqlite",
+      "version": "3.55.0",
+      "registry": "Conda",
+      "digest": "bd0b15ef6da53c7ab1e762a19ed5ac97b24e25bc6034d5f13c011444fb375b23"
     }
   ],
   "artifact_metadata": [
@@ -4534,6 +4540,12 @@
     },
     {
       "filename": "rumdl-0.4.2-py3-none-manylinux_2_28_x86_64.whl",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "libsqlite-3.55.0-h0737f62_100.conda",
       "subdir": null,
       "registry_metadata": null,
       "requires_python": null

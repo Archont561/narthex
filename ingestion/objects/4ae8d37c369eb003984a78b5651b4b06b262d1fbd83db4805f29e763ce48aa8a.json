@@ -1,0 +1,75 @@
+{
+  "schema-version": 1,
+  "artifacts": [
+    {
+      "registry": "conda",
+      "name": "ld_impl_linux-64",
+      "version": "2.46.1",
+      "sha256": "c3111ef2fcc5372d3c9fc36116f571107f7cd5de94a0f443a803fc037a5aeea7",
+      "filename": "ld_impl_linux-64-2.46.1-bootstrap_ha15bf96_3.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/ld_impl_linux-64-2.46.1-bootstrap_ha15bf96_3.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "ld_impl_linux-64",
+      "version": "2.46.1",
+      "sha256": "901649b1edbe841fd4ee7e2d491a05184ed540eb01cdae506872f344babc1d28",
+      "filename": "ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libsqlite",
+      "version": "3.55.0",
+      "sha256": "bd0b15ef6da53c7ab1e762a19ed5ac97b24e25bc6034d5f13c011444fb375b23",
+      "filename": "libsqlite-3.55.0-h0737f62_100.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libsqlite-3.55.0-h0737f62_100.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "libsqlite",
+      "version": "3.55.0",
+      "sha256": "0288c16463b93dc58b5de2dce2695cde549bc588e8c1e2a28bc155697413f7de",
+      "filename": "libsqlite-3.55.0-hf739112_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/libsqlite-3.55.0-hf739112_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "zstd",
+      "version": "1.5.7",
+      "sha256": "47d682b9f6d6ec9eb1a6e6c3e75ea6273e899e78fb7fc59f81d39745009fbc60",
+      "filename": "zstd-1.5.7-hb78ec9c_7.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/zstd-1.5.7-hb78ec9c_7.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    }
+  ]
+}
