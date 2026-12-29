@@ -354,7 +354,7 @@ environment = "lint"
 locked = true
 
 [tasks.repo-links]
-command = "lychee README.md AGENTS.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md .github docs templates examples packages/narthex packages/narthex-tools"
+command = '''python -c "import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.links_gate import main; raise SystemExit(main(['README.md', 'AGENTS.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CODE_OF_CONDUCT.md', '.github', 'docs', 'templates', 'examples', 'packages/narthex', 'packages/narthex-tools']))"'''
 cache = false
 tags = ["check", "links", "docs"]
 
@@ -413,7 +413,7 @@ environment = "lint"
 locked = true
 
 [tasks.backlog-links]
-command = "lychee backlog"
+command = '''python -c "import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.links_gate import main; raise SystemExit(main(['backlog']))"'''
 cache = false
 tags = ["check", "backlog", "links"]
 
