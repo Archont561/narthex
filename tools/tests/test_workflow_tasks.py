@@ -405,36 +405,43 @@ def test_pixi_lock_commit_leaves_a_matching_lock_alone(tmp_path: Path, monkeypat
     assert commands == []
 
 
-def test_isolock_refresh_plan_derives_the_manifest_and_drops_the_superseded_object(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The plan and the manifest are derived, and only the live plan object survives."""
+def test_isolock_refresh_plan_unions_the_profiles_and_drops_superseded_objects(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every profile gets a plan; the manifests hold their union, not the last one derived."""
     monkeypatch.setattr(workflow_tasks, "ROOT", tmp_path)
     monkeypatch.delenv("GITHUB_HEAD_REF", raising=False)
     monkeypatch.setenv("GITHUB_REF_NAME", "branch")
     monkeypatch.setenv("ISOLOCK_CONFIG", "isolock.toml")
-    monkeypatch.setenv("ISOLOCK_PROFILE", "dev")
+    monkeypatch.setenv("ISOLOCK_PROFILES", "dev lint")
     monkeypatch.setenv("ISOLOCK_PLATFORM", "linux-64")
     plans = tmp_path / ".isolock" / "plans"
     objects = plans / "objects"
     objects.mkdir(parents=True)
     (objects / "superseded.json").write_text("{}\n", encoding="utf-8")
-    plan = plans / "dev-linux-64.lock"
-    payload = {"schema-version": 1, "profile": "dev", "artifacts": []}
     file_uri = "file://pixi.lock"
     commands: list[list[str]] = []
+    payloads = {
+        "dev": {"schema-version": 1, "artifacts": [{"registry": "conda", "name": "ruff", "version": "0.17.8", "filename": "ruff.conda"}]},
+        "lint": {"schema-version": 1, "artifacts": [{"registry": "conda", "name": "vale", "version": "3.32.0", "filename": "vale.conda"}]},
+    }
+
+    def profile_of(command: list[str]) -> str:
+        return command[command.index("--profile") + 1]
 
     def fake_run(command: list[str], *, cwd: Path = tmp_path, title: str = "workflow-task") -> subprocess.CompletedProcess[str]:
         commands.append(command)
         if command[:2] == ["isolock", "plan"]:
-            plan.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+            plan = plans / f"{profile_of(command)}-linux-64.lock"
+            plan.write_text(json.dumps({"profile": profile_of(command)}, indent=2) + "\n", encoding="utf-8")
             (objects / f"{workflow_tasks._plan_digest(plan)}.json").write_text(plan.read_text(encoding="utf-8"), encoding="utf-8")
         return completed(command)
 
     def fake_quietly(command: list[str], *, cwd: Path = tmp_path) -> subprocess.CompletedProcess[str]:
         commands.append(command)
         if command[:2] == ["isolock", "ingest-pins"]:
-            artifact = {"registry": "generic", "name": "pixi-lock", "version": "abc", "source": "file://pixi.lock"}
-            artifacts = [artifact] if "--inputs" in command else []
-            return completed(command, stdout=json.dumps({"schema-version": 1, "artifacts": artifacts}))
+            if "--inputs" in command:
+                artifact = {"registry": "generic", "name": "pixi-lock", "version": "abc", "source": file_uri}
+                return completed(command, stdout=json.dumps({"schema-version": 1, "artifacts": [artifact]}))
+            return completed(command, stdout=json.dumps(payloads[profile_of(command)]))
         return completed(command, stdout=" M isolock.ingest.json\n")
 
     monkeypatch.setattr(workflow_tasks, "_run", fake_run)
@@ -442,9 +449,12 @@ def test_isolock_refresh_plan_derives_the_manifest_and_drops_the_superseded_obje
 
     workflow_tasks.isolock_refresh_plan()
 
-    assert (tmp_path / "isolock.ingest.json").read_text(encoding="utf-8") == '{"schema-version": 1, "artifacts": []}\n'
+    published = json.loads((tmp_path / "isolock.ingest.json").read_text(encoding="utf-8"))["artifacts"]
+    assert [record["name"] for record in published] == ["ruff", "vale"]
     assert file_uri in (tmp_path / "isolock.inputs.json").read_text(encoding="utf-8")
-    assert sorted(p.name for p in objects.iterdir()) == [f"{workflow_tasks._plan_digest(plan)}.json"]
+    assert sorted(p.name for p in objects.iterdir()) == sorted(
+        f"{workflow_tasks._plan_digest(plans / f'{profile}-linux-64.lock')}.json" for profile in ("dev", "lint")
+    )
     assert ["git", "add", "-A", "--", ".isolock/plans", "isolock.ingest.json", "isolock.inputs.json"] in commands
     assert ["git", "commit", "-m", "build(isolock): re-plan and re-derive the pinned manifest"] in commands
     assert commands[-1] == ["git", "push", "origin", "HEAD:branch"]

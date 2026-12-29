@@ -49,6 +49,6 @@ jobs:
       - name: derive the plan and the manifest, then commit them
         env:
           ISOLOCK_CONFIG: isolock.toml
-          ISOLOCK_PROFILE: dev
+          ISOLOCK_PROFILES: dev lint
           ISOLOCK_PLATFORM: linux-64
         run: pixi run --locked -e lint crossgrain run workflow-isolock-refresh-plan

@@ -47,6 +47,7 @@ on:
         type: choice
         options:
           - dev
+          - lint
       platform:
         description: Platform of the locked profile
         required: true
