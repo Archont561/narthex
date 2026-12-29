@@ -2249,6 +2249,24 @@
       "version": "3.32.0",
       "registry": "Conda",
       "digest": "6b570235d9115294668bbe5f299c3a006393e51c5e4264281a1926e28d10c273"
+    },
+    {
+      "name": "alint",
+      "version": "0.24.0",
+      "registry": "Pypi",
+      "digest": "a5ae28dcb4cdef100a25cf21e69b29e1b2f90277f6326f85b42dcf29903c38f6"
+    },
+    {
+      "name": "hadolint-py",
+      "version": "2.16.1.0",
+      "registry": "Pypi",
+      "digest": "3264acc6e06f00b26f00c13c59ced6d79358a0be64e1095bd81371ee87605044"
+    },
+    {
+      "name": "rumdl",
+      "version": "0.4.2",
+      "registry": "Pypi",
+      "digest": "037b965a9f4c1bcedb98e469541c592e1da8138fcc7aa62bac497dc8bb5ec80a"
     }
   ],
   "artifact_metadata": [
@@ -4498,6 +4516,24 @@
     },
     {
       "filename": "vale-3.32.0-hfc2019e_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "alint-0.24.0-py3-none-manylinux_2_17_x86_64.musllinux_1_2_x86_64.whl",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "hadolint_py-2.16.1.0-py3-none-manylinux_2_17_x86_64.whl",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "rumdl-0.4.2-py3-none-manylinux_2_28_x86_64.whl",
       "subdir": null,
       "registry_metadata": null,
       "requires_python": null

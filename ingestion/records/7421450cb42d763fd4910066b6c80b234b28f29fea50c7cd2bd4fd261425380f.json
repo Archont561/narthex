@@ -1,0 +1,14 @@
+{
+  "registry": "pypi",
+  "name": "alint",
+  "version": "0.24.0",
+  "sha256": "a5ae28dcb4cdef100a25cf21e69b29e1b2f90277f6326f85b42dcf29903c38f6",
+  "filename": "alint-0.24.0-py3-none-manylinux_2_17_x86_64.musllinux_1_2_x86_64.whl",
+  "source": "https://files.pythonhosted.org/packages/bc/d0/9a8873686e5e74da7865459569f112eee3367981e977d5e0f77b86d11110/alint-0.24.0-py3-none-manylinux_2_17_x86_64.musllinux_1_2_x86_64.whl",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

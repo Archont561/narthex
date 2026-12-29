@@ -1,0 +1,47 @@
+{
+  "schema-version": 1,
+  "artifacts": [
+    {
+      "registry": "pypi",
+      "name": "alint",
+      "version": "0.24.0",
+      "sha256": "a5ae28dcb4cdef100a25cf21e69b29e1b2f90277f6326f85b42dcf29903c38f6",
+      "filename": "alint-0.24.0-py3-none-manylinux_2_17_x86_64.musllinux_1_2_x86_64.whl",
+      "source": "https://files.pythonhosted.org/packages/bc/d0/9a8873686e5e74da7865459569f112eee3367981e977d5e0f77b86d11110/alint-0.24.0-py3-none-manylinux_2_17_x86_64.musllinux_1_2_x86_64.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "hadolint-py",
+      "version": "2.16.1.0",
+      "sha256": "3264acc6e06f00b26f00c13c59ced6d79358a0be64e1095bd81371ee87605044",
+      "filename": "hadolint_py-2.16.1.0-py3-none-manylinux_2_17_x86_64.whl",
+      "source": "https://files.pythonhosted.org/packages/0c/ee/04946a4068c55753204fa4f29678acf50317e349e88ff5768c48fa808708/hadolint_py-2.16.1.0-py3-none-manylinux_2_17_x86_64.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "rumdl",
+      "version": "0.4.2",
+      "sha256": "037b965a9f4c1bcedb98e469541c592e1da8138fcc7aa62bac497dc8bb5ec80a",
+      "filename": "rumdl-0.4.2-py3-none-manylinux_2_28_x86_64.whl",
+      "source": "https://files.pythonhosted.org/packages/44/4c/80b5a437bef45edba6cebd667ed76302426aca407cb081ab2f2a23baa1da/rumdl-0.4.2-py3-none-manylinux_2_28_x86_64.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    }
+  ]
+}

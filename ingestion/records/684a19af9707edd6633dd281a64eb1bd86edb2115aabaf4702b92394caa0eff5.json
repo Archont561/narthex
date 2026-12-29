@@ -1,0 +1,14 @@
+{
+  "registry": "pypi",
+  "name": "hadolint-py",
+  "version": "2.16.1.0",
+  "sha256": "3264acc6e06f00b26f00c13c59ced6d79358a0be64e1095bd81371ee87605044",
+  "filename": "hadolint_py-2.16.1.0-py3-none-manylinux_2_17_x86_64.whl",
+  "source": "https://files.pythonhosted.org/packages/0c/ee/04946a4068c55753204fa4f29678acf50317e349e88ff5768c48fa808708/hadolint_py-2.16.1.0-py3-none-manylinux_2_17_x86_64.whl",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}
