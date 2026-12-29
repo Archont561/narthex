@@ -48,6 +48,7 @@ on:
         options:
           - dev
           - lint
+          - gherkin
       platform:
         description: Platform of the locked profile
         required: true

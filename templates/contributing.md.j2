@@ -155,17 +155,22 @@ The `profile` operation is the second phase: it requires the tracked
 `isolock/v1`; it verifies the locked plan before publishing the profile. `isolock fetch`
 then `isolock sync --locked --offline` materializes the activation a checkout builds with.
 
-Two profiles are declared, so every command names one: `dev` materializes the `py`
-environment the gate and the Rust toolchain run in, and `lint` materializes `lint`, whose
-closure is what a task needs for `taplo`, `vale`, `alint`, `hadolint`, `lychee`, `convco`
-and `rumdl` to be present. The manifests hold the union of both closures, so publishing
-the pins once fills the store for either profile.
+Three profiles are declared, so every command names one: `dev` materializes the `py`
+environment the gate and the Rust toolchain run in, `lint` materializes `lint` (the
+closure a task needs for `taplo`, `vale`, `alint`, `hadolint`, `lychee`, `convco` and
+`rumdl` to be present), and `gherkin` materializes `gherkin` for `gherlint`. The manifests
+hold the union of the closures, so publishing the pins once fills the store for all three.
 
 ```console
 $ isolock fetch --profile dev && isolock sync --profile dev --locked --offline
 $ isolock fetch --profile lint && isolock sync --profile lint --locked --offline
-$ . .isolock/activate/dev-linux-64     # or lint-linux-64
+$ isolock fetch --profile gherkin && isolock sync --profile gherkin --locked --offline
+$ . .isolock/activate/dev-linux-64     # or lint-linux-64, gherkin-linux-64
 ```
+
+An environment whose PyPI dependencies have never been installed is completed once, while
+the channel is still reachable, with `pixi install -e <env>`; after that the conda half
+comes from the profile and the wheels from the cache, and the environment runs offline.
 
 Running tasks from the restored activation does not pass flags down: Crossgrain re-enters
 Pixi itself, as `pixi run --locked --environment=<env> -- <command>`, and carries nothing
@@ -182,6 +187,11 @@ $ pixi run --locked --offline --as-is -e py crossgrain run check
 absent, instead of retrying a channel that may not be reachable. Inside the activation
 `crossgrain` alone is enough when the task stays in its own environment -- with no
 `PIXI_EXE` it refuses the ones that do not, naming the environment they require.
+
+The link checks read the same flag: under `PIXI_OFFLINE` they verify local files and
+anchors and report external URLs as excluded instead of failing every one of them on a
+connection that is not there, which is the half of the question a checkout can answer
+unaided.
 
 ## Workflow commands
 

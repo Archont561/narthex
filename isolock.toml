@@ -70,6 +70,32 @@ filename = "pixi-x86_64-unknown-linux-musl"
 source = "https://github.com/prefix-dev/pixi/releases/download/v0.87.0/pixi-x86_64-unknown-linux-musl"
 format = "raw"
 
+# The `gherkin` environment is its own solve group, so the profile is what makes
+# `gherlint` present offline; without it those legs shell into `pixi run -e
+# gherkin` and reach for a channel the moment no network is there.
+[profiles.gherkin]
+provider = "pixi"
+platforms = ["linux-64"]
+environment = "gherkin"
+pixi-lock = "pixi.lock"
+pixi-manifest = "pixi.toml"
+
+[profiles.gherkin.platform-tools.linux-64.seeds.isolock]
+version = "0.3.0"
+platform = "linux-64"
+digest = "52ab1530dba2aee4efc44b7e06df04316582bcb20cb5e15ada5fa589ea8aee36"
+filename = "isolock-linux-x86_64"
+source = "https://github.com/Archont561/isolock/releases/download/v0.3.0/isolock-linux-x86_64"
+format = "raw"
+
+[profiles.gherkin.platform-tools.linux-64.seeds.pixi]
+version = "0.87.0"
+platform = "linux-64"
+digest = "51d801ebdaec6e04d8f3c50bc1d011b3781124314d9847ad46ce84034d9f4723"
+filename = "pixi-x86_64-unknown-linux-musl"
+source = "https://github.com/prefix-dev/pixi/releases/download/v0.87.0/pixi-x86_64-unknown-linux-musl"
+format = "raw"
+
 [profiles.dev.platform-tools.linux-64.seeds.isolock]
 version = "0.3.0"
 platform = "linux-64"
