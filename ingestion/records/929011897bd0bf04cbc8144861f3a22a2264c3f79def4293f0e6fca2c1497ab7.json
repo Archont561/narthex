@@ -1,0 +1,14 @@
+{
+  "registry": "pypi",
+  "name": "parse",
+  "version": "1.22.4",
+  "sha256": "ae430a4477316eed4a9710f642b2db968ec89d5d82e6b0908b8169673b476847",
+  "filename": "parse-1.22.4-py2.py3-none-any.whl",
+  "source": "https://files.pythonhosted.org/packages/8f/5f/fbe039e06108eefad9e6b1f7d915a9c73ca0451700c7d48ce05eaa3a2833/parse-1.22.4-py2.py3-none-any.whl",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

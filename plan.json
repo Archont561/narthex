@@ -2273,6 +2273,42 @@
       "version": "3.55.0",
       "registry": "Conda",
       "digest": "bd0b15ef6da53c7ab1e762a19ed5ac97b24e25bc6034d5f13c011444fb375b23"
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "registry": "Pypi",
+      "digest": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37"
+    },
+    {
+      "name": "gherkin-official",
+      "version": "43.1.2",
+      "registry": "Pypi",
+      "digest": "be0281f8e393bdfe705a55df2200d91486a2d618f1a250192770f1d03c7a3edd"
+    },
+    {
+      "name": "gherlint",
+      "version": "0.5.0",
+      "registry": "Pypi",
+      "digest": "da4e54748b88381ca9caa996cb199e2a3f0c2573be3b325f78d4818135df1ac7"
+    },
+    {
+      "name": "parse",
+      "version": "1.22.4",
+      "registry": "Pypi",
+      "digest": "ae430a4477316eed4a9710f642b2db968ec89d5d82e6b0908b8169673b476847"
+    },
+    {
+      "name": "pydantic",
+      "version": "1.10.27",
+      "registry": "Pypi",
+      "digest": "75b333b79e8651199a77d7d2e113595ed1c0922d3739208397190f0debff5627"
+    },
+    {
+      "name": "tomli",
+      "version": "2.5.0",
+      "registry": "Pypi",
+      "digest": "6cf74416bdc94ae458b14e37286c1073081850ac8459a00d0c5efef5d44294c6"
     }
   ],
   "artifact_metadata": [
@@ -4546,6 +4582,42 @@
     },
     {
       "filename": "libsqlite-3.55.0-h0737f62_100.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "click-8.5.1-py3-none-any.whl",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "gherkin_official-43.1.2-py3-none-any.whl",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "gherlint-0.5.0-py3-none-any.whl",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "parse-1.22.4-py2.py3-none-any.whl",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "pydantic-1.10.27-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "tomli-2.5.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
       "subdir": null,
       "registry_metadata": null,
       "requires_python": null

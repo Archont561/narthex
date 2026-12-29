@@ -1,0 +1,89 @@
+{
+  "schema-version": 1,
+  "artifacts": [
+    {
+      "registry": "pypi",
+      "name": "click",
+      "version": "8.5.1",
+      "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+      "filename": "click-8.5.1-py3-none-any.whl",
+      "source": "https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "gherkin-official",
+      "version": "43.1.2",
+      "sha256": "be0281f8e393bdfe705a55df2200d91486a2d618f1a250192770f1d03c7a3edd",
+      "filename": "gherkin_official-43.1.2-py3-none-any.whl",
+      "source": "https://files.pythonhosted.org/packages/7c/8e/fd5ae2e761db792621ed43d8a6a608855ff099cb7a885ab0eadca29b0c7f/gherkin_official-43.1.2-py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "gherlint",
+      "version": "0.5.0",
+      "sha256": "da4e54748b88381ca9caa996cb199e2a3f0c2573be3b325f78d4818135df1ac7",
+      "filename": "gherlint-0.5.0-py3-none-any.whl",
+      "source": "https://files.pythonhosted.org/packages/7e/e5/ab51cd252d2c1f1419cf03fc0e5b85af11545cffde08d9f69ca27ebe7972/gherlint-0.5.0-py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "parse",
+      "version": "1.22.4",
+      "sha256": "ae430a4477316eed4a9710f642b2db968ec89d5d82e6b0908b8169673b476847",
+      "filename": "parse-1.22.4-py2.py3-none-any.whl",
+      "source": "https://files.pythonhosted.org/packages/8f/5f/fbe039e06108eefad9e6b1f7d915a9c73ca0451700c7d48ce05eaa3a2833/parse-1.22.4-py2.py3-none-any.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "pydantic",
+      "version": "1.10.27",
+      "sha256": "75b333b79e8651199a77d7d2e113595ed1c0922d3739208397190f0debff5627",
+      "filename": "pydantic-1.10.27-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "source": "https://files.pythonhosted.org/packages/f8/55/894637a1203d06fa8a6d1d0b8519cb1f0f742662c4504416f119751dda27/pydantic-1.10.27-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "pypi",
+      "name": "tomli",
+      "version": "2.5.0",
+      "sha256": "6cf74416bdc94ae458b14e37286c1073081850ac8459a00d0c5efef5d44294c6",
+      "filename": "tomli-2.5.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "source": "https://files.pythonhosted.org/packages/43/90/6090e706ff27a6f89f4a40578e3324b95c3cd8c4150868aabf33a8f414c3/tomli-2.5.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    }
+  ]
+}

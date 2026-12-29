@@ -1,0 +1,14 @@
+{
+  "registry": "pypi",
+  "name": "gherkin-official",
+  "version": "43.1.2",
+  "sha256": "be0281f8e393bdfe705a55df2200d91486a2d618f1a250192770f1d03c7a3edd",
+  "filename": "gherkin_official-43.1.2-py3-none-any.whl",
+  "source": "https://files.pythonhosted.org/packages/7c/8e/fd5ae2e761db792621ed43d8a6a608855ff099cb7a885ab0eadca29b0c7f/gherkin_official-43.1.2-py3-none-any.whl",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}
