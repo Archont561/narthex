@@ -355,6 +355,8 @@ def test_pixi_lock_commit_pushes_the_lock_the_solve_wrote(tmp_path: Path, monkey
     """A pin can only move forward through the workflow that commits the new lock."""
     (tmp_path / "pixi.lock").write_text("version: 7\n", encoding="utf-8")
     monkeypatch.setattr(workflow_tasks, "ROOT", tmp_path)
+    # CI exports GITHUB_HEAD_REF for a pull-request head; the fixture names its own.
+    monkeypatch.delenv("GITHUB_HEAD_REF", raising=False)
     monkeypatch.setenv("GITHUB_REF_NAME", "branch")
     commands: list[list[str]] = []
 
@@ -382,6 +384,8 @@ def test_pixi_lock_commit_leaves_a_matching_lock_alone(tmp_path: Path, monkeypat
     """A solve that changed nothing must not produce an empty commit."""
     (tmp_path / "pixi.lock").write_text("version: 7\n", encoding="utf-8")
     monkeypatch.setattr(workflow_tasks, "ROOT", tmp_path)
+    # CI exports GITHUB_HEAD_REF for a pull-request head; the fixture names its own.
+    monkeypatch.delenv("GITHUB_HEAD_REF", raising=False)
     monkeypatch.setenv("GITHUB_REF_NAME", "branch")
     commands: list[list[str]] = []
 
