@@ -35,7 +35,7 @@ environments:
     - https://pypi.org/simple
     packages:
       linux-64:
-      - conda: https://prefix.dev/archont561/archont561/linux-64/isolock-0.2.2-hb0f4dca_0.conda
+      - conda: https://prefix.dev/archont561/archont561/linux-64/isolock-0.3.0-hb0f4dca_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
       - conda: https://prefix.dev/conda-forge/linux-64/actionlint-1.7.12-h8bc977c_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/ast-serialize-0.13.1-py311hf77984d_0.conda
@@ -629,7 +629,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/e5/a7/3c9b78fd33e9c264b88fb9233dba784eb3516c892386b404f93e4cb5c68b/cryptography-51.0.1.tar.gz
       osx-arm64:
-      - conda: https://prefix.dev/archont561/archont561/osx-arm64/isolock-0.2.2-h60d57d3_0.conda
+      - conda: https://prefix.dev/archont561/archont561/osx-arm64/isolock-0.3.0-h60d57d3_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-doc-0.0.7-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
@@ -819,7 +819,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/c8/71/77379a66986ed848ac60a42ee15f02a2d91366572caa089634fca346afa3/hadolint_py-2.16.1.0-py3-none-macosx_11_0_arm64.whl
       - pypi: https://files.pythonhosted.org/packages/e9/18/65a7ec4ff6adbf837ab74729cecfb78ee31c04954c9c1a2f95d1bb693108/rumdl-0.4.2-py3-none-macosx_11_0_arm64.whl
       win-64:
-      - conda: https://prefix.dev/archont561/archont561/win-64/isolock-0.2.2-h9490d1a_0.conda
+      - conda: https://prefix.dev/archont561/archont561/win-64/isolock-0.3.0-h9490d1a_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-doc-0.0.7-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
@@ -1537,7 +1537,7 @@ environments:
     - https://pypi.org/simple
     packages:
       linux-64:
-      - conda: https://prefix.dev/archont561/archont561/linux-64/isolock-0.2.2-hb0f4dca_0.conda
+      - conda: https://prefix.dev/archont561/archont561/linux-64/isolock-0.3.0-hb0f4dca_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
       - conda: https://prefix.dev/conda-forge/linux-64/actionlint-1.7.12-h8bc977c_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/ast-serialize-0.13.1-py311hf77984d_0.conda
@@ -2131,7 +2131,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/e5/a7/3c9b78fd33e9c264b88fb9233dba784eb3516c892386b404f93e4cb5c68b/cryptography-51.0.1.tar.gz
       osx-arm64:
-      - conda: https://prefix.dev/archont561/archont561/osx-arm64/isolock-0.2.2-h60d57d3_0.conda
+      - conda: https://prefix.dev/archont561/archont561/osx-arm64/isolock-0.3.0-h60d57d3_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-doc-0.0.7-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
@@ -2321,7 +2321,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/c8/71/77379a66986ed848ac60a42ee15f02a2d91366572caa089634fca346afa3/hadolint_py-2.16.1.0-py3-none-macosx_11_0_arm64.whl
       - pypi: https://files.pythonhosted.org/packages/e9/18/65a7ec4ff6adbf837ab74729cecfb78ee31c04954c9c1a2f95d1bb693108/rumdl-0.4.2-py3-none-macosx_11_0_arm64.whl
       win-64:
-      - conda: https://prefix.dev/archont561/archont561/win-64/isolock-0.2.2-h9490d1a_0.conda
+      - conda: https://prefix.dev/archont561/archont561/win-64/isolock-0.3.0-h9490d1a_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-doc-0.0.7-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
@@ -2507,7 +2507,7 @@ environments:
     - https://pypi.org/simple
     packages:
       linux-64:
-      - conda: https://prefix.dev/archont561/archont561/linux-64/isolock-0.2.2-hb0f4dca_0.conda
+      - conda: https://prefix.dev/archont561/archont561/linux-64/isolock-0.3.0-hb0f4dca_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
       - conda: https://prefix.dev/conda-forge/linux-64/ast-serialize-0.13.1-py311hf77984d_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/binutils_impl_linux-64-2.46.1-bootstrap_h59bd682_3.conda
@@ -3070,7 +3070,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/e5/a7/3c9b78fd33e9c264b88fb9233dba784eb3516c892386b404f93e4cb5c68b/cryptography-51.0.1.tar.gz
       osx-arm64:
-      - conda: https://prefix.dev/archont561/archont561/osx-arm64/isolock-0.2.2-h60d57d3_0.conda
+      - conda: https://prefix.dev/archont561/archont561/osx-arm64/isolock-0.3.0-h60d57d3_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-doc-0.0.7-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
@@ -3249,7 +3249,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl
       win-64:
-      - conda: https://prefix.dev/archont561/archont561/win-64/isolock-0.2.2-h9490d1a_0.conda
+      - conda: https://prefix.dev/archont561/archont561/win-64/isolock-0.3.0-h9490d1a_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-doc-0.0.7-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
@@ -3427,7 +3427,7 @@ environments:
     - https://pypi.org/simple
     packages:
       linux-64:
-      - conda: https://prefix.dev/archont561/archont561/linux-64/isolock-0.2.2-hb0f4dca_0.conda
+      - conda: https://prefix.dev/archont561/archont561/linux-64/isolock-0.3.0-hb0f4dca_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
       - conda: https://prefix.dev/conda-forge/linux-64/ast-serialize-0.13.1-py311hf77984d_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/binutils_impl_linux-64-2.46.1-bootstrap_h59bd682_3.conda
@@ -3990,7 +3990,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/e5/a7/3c9b78fd33e9c264b88fb9233dba784eb3516c892386b404f93e4cb5c68b/cryptography-51.0.1.tar.gz
       osx-arm64:
-      - conda: https://prefix.dev/archont561/archont561/osx-arm64/isolock-0.2.2-h60d57d3_0.conda
+      - conda: https://prefix.dev/archont561/archont561/osx-arm64/isolock-0.3.0-h60d57d3_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-doc-0.0.7-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
@@ -4169,7 +4169,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/cd/95/31b535a9f0220ae9f357de4a08d57ce89cb417653c2fd9f075f50822a388/cffi-2.1.1-cp311-cp311-macosx_11_0_arm64.whl
       win-64:
-      - conda: https://prefix.dev/archont561/archont561/win-64/isolock-0.2.2-h9490d1a_0.conda
+      - conda: https://prefix.dev/archont561/archont561/win-64/isolock-0.3.0-h9490d1a_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-doc-0.0.7-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
@@ -4347,7 +4347,7 @@ environments:
     - https://pypi.org/simple
     packages:
       linux-64:
-      - conda: https://prefix.dev/archont561/archont561/linux-64/isolock-0.2.2-hb0f4dca_0.conda
+      - conda: https://prefix.dev/archont561/archont561/linux-64/isolock-0.3.0-hb0f4dca_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
       - conda: https://prefix.dev/conda-forge/linux-64/ast-serialize-0.13.1-py311hf77984d_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/binutils_impl_linux-64-2.46.1-bootstrap_h59bd682_3.conda
@@ -4903,7 +4903,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/e5/a7/3c9b78fd33e9c264b88fb9233dba784eb3516c892386b404f93e4cb5c68b/cryptography-51.0.1.tar.gz
       osx-arm64:
-      - conda: https://prefix.dev/archont561/archont561/osx-arm64/isolock-0.2.2-h60d57d3_0.conda
+      - conda: https://prefix.dev/archont561/archont561/osx-arm64/isolock-0.3.0-h60d57d3_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-doc-0.0.7-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
@@ -5081,7 +5081,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl
       win-64:
-      - conda: https://prefix.dev/archont561/archont561/win-64/isolock-0.2.2-h9490d1a_0.conda
+      - conda: https://prefix.dev/archont561/archont561/win-64/isolock-0.3.0-h9490d1a_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-doc-0.0.7-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/annotated-types-0.8.0-pyhd8ed1ab_0.conda
@@ -5251,38 +5251,38 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/d9/b5/8d06b35bb675e3c73bf130d043f2d4ba1447bc006555dbe5495fa9a20867/rude-0.1a4-cp311-abi3-win_amd64.whl
 packages:
-- conda: https://prefix.dev/archont561/archont561/linux-64/isolock-0.2.2-hb0f4dca_0.conda
-  sha256: b823a6ba074f855ae2f97b4425d9543cb807885a3f16a4222630c07940704fc1
-  md5: 9e12552170bc715f779c1f6bd1be87f6
-  attestations_sha256: d7e57b631ba448de2fdeb25096a7a8e4a8aabec4e5f01d6ee9d505a2c7dfaf4d
+- conda: https://prefix.dev/archont561/archont561/linux-64/isolock-0.3.0-hb0f4dca_0.conda
+  sha256: 2f4834aa4b482f36ed02b9cc7bcec1e9297d7e8dc0596b0f14194ff7ebf5f7cf
+  md5: a4aea31f51de69ad9144e41c8270dd4e
+  attestations_sha256: 527649d1a3b1ed6c0bde56fa4d3587044fef5069b18261dfb7153451be6d61a5
   depends:
   - libgcc >=16
   constrains:
   - __glibc >=2.17
   license: MIT OR Apache-2.0
   run_exports: {}
-  size: 5194786
-  timestamp: 1797091879861
-- conda: https://prefix.dev/archont561/archont561/osx-arm64/isolock-0.2.2-h60d57d3_0.conda
-  sha256: 7f6bb92d887db8d44c2243dbc34f1c3638331c910f7f64c0a66671fe8ceb2289
-  md5: 63b7714fa55338cda2f3c6c0c968b3f9
-  attestations_sha256: 414ce3ba4986fda3d2d60a728f3c3b7f90c22c3bf5a70d4fbf860d70d2f09ed6
+  size: 5222246
+  timestamp: 1798504016787
+- conda: https://prefix.dev/archont561/archont561/osx-arm64/isolock-0.3.0-h60d57d3_0.conda
+  sha256: 9b6844c1ad6259bd30449c7742ae5d35650bae32eecff9ce9e87c81710e5bcf6
+  md5: 0104281a64c00aa1291b4bfabc90395d
+  attestations_sha256: 5f4e162fbcdc84c935ec1bc4a5dcf5c3aa60035bdbcf9d51e5783c806ede8001
   license: MIT OR Apache-2.0
   run_exports: {}
-  size: 4693803
-  timestamp: 1797091887926
-- conda: https://prefix.dev/archont561/archont561/win-64/isolock-0.2.2-h9490d1a_0.conda
-  sha256: 683e29028c55e5fcecb0bba6f12b906523a4043993530c7122a4cc5736aa43cc
-  md5: 2f1d85fb2a212fcfa7b40e10d65e39a1
-  attestations_sha256: 42ebff6a2f06a75bea4bd008b2c209a75db1d1eaceec6d4981a8a3f495ad30fa
+  size: 4727404
+  timestamp: 1798503975899
+- conda: https://prefix.dev/archont561/archont561/win-64/isolock-0.3.0-h9490d1a_0.conda
+  sha256: 570bbce8c5db2b6e40f20efcffa692573a98f82fdc61f55f8f58b5993c7905ce
+  md5: 6477fb0d3ba0b5f8f9b249c28c422b79
+  attestations_sha256: 8eb3c08e1184aedb648f7c6a434f6ee2409b0e97759f44fbe5a7cbc4b4587fe6
   depends:
   - vc >=14.3,<15
   - vc14_runtime >=14.44.35211
   - ucrt >=10.0.20348.0
   license: MIT OR Apache-2.0
   run_exports: {}
-  size: 4670117
-  timestamp: 1797091920611
+  size: 4700247
+  timestamp: 1798504030672
 - conda: https://prefix.dev/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
   build_number: 20
   sha256: 1dd3fffd892081df9726d7eb7e0dea6198962ba775bd88842135a4ddb4deb3c9
@@ -5639,7 +5639,7 @@ packages:
   license: MPL-2.0
   license_family: MOZILLA
   purls:
-  - pkg:pypi/hypothesis?source=compressed-mapping
+  - pkg:pypi/hypothesis?source=hash-mapping
   run_exports: {}
   size: 940133
   timestamp: 1797555093570
@@ -6194,7 +6194,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/mypy?source=compressed-mapping
+  - pkg:pypi/mypy?source=hash-mapping
   run_exports: {}
   size: 27299538
   timestamp: 1797540832395
@@ -6933,7 +6933,7 @@ packages:
   license: BSD-2-Clause
   license_family: BSD
   purls:
-  - pkg:pypi/wrapt?source=compressed-mapping
+  - pkg:pypi/wrapt?source=hash-mapping
   run_exports: {}
   size: 153549
   timestamp: 1793358802876
@@ -6948,7 +6948,7 @@ packages:
   license: BSD-2-Clause
   license_family: BSD
   purls:
-  - pkg:pypi/wrapt?source=compressed-mapping
+  - pkg:pypi/wrapt?source=hash-mapping
   run_exports: {}
   size: 156433
   timestamp: 1793358801185
@@ -9308,7 +9308,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/jsonschema?source=hash-mapping
+  - pkg:pypi/jsonschema?source=compressed-mapping
   run_exports: {}
   size: 82084
   timestamp: 1787579299493
@@ -10460,7 +10460,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/truststore?source=hash-mapping
+  - pkg:pypi/truststore?source=compressed-mapping
   run_exports: {}
   size: 24467
   timestamp: 1791873594717
@@ -13257,7 +13257,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/rpds-py?source=compressed-mapping
+  - pkg:pypi/rpds-py?source=hash-mapping
   run_exports: {}
   size: 286470
   timestamp: 1795793713411
@@ -13506,7 +13506,7 @@ packages:
   license: BSD-2-Clause
   license_family: BSD
   purls:
-  - pkg:pypi/wrapt?source=compressed-mapping
+  - pkg:pypi/wrapt?source=hash-mapping
   run_exports: {}
   size: 148115
   timestamp: 1793358819791
