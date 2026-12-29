@@ -384,16 +384,16 @@ def test_pixi_lock_commit_leaves_a_matching_lock_alone(tmp_path: Path, monkeypat
     monkeypatch.setattr(workflow_tasks, "ROOT", tmp_path)
     monkeypatch.setenv("GITHUB_REF_NAME", "branch")
     commands: list[list[str]] = []
-    monkeypatch.setattr(
-        workflow_tasks,
-        "_run",
-        lambda command, *, cwd=tmp_path, title="workflow-task": commands.append(command) or completed(command),
-    )
-    monkeypatch.setattr(
-        workflow_tasks,
-        "_run_quietly",
-        lambda command, *, cwd=tmp_path: completed(command, stdout=""),
-    )
+
+    def record_run(command: list[str], *, cwd: Path = tmp_path, title: str = "workflow-task") -> subprocess.CompletedProcess[str]:
+        commands.append(command)
+        return completed(command)
+
+    def clean_status(command: list[str], *, cwd: Path = tmp_path) -> subprocess.CompletedProcess[str]:
+        return completed(command, stdout="")
+
+    monkeypatch.setattr(workflow_tasks, "_run", record_run)
+    monkeypatch.setattr(workflow_tasks, "_run_quietly", clean_status)
 
     workflow_tasks.pixi_lock_commit()
 

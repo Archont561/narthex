@@ -34,7 +34,11 @@ def test_publish_to_local_orphan_ref_and_restore_profile(tmp_path: Path) -> None
     if isolock is None or git is None:
         pytest.skip("the isolated transport test requires the Pixi Isolock and Git executables")
 
-    assert _run([isolock, "--version"], cwd=tmp_path).stdout.strip() == "isolock 0.2.2"
+    reported = _run([isolock, "--version"], cwd=tmp_path).stdout.split()
+    assert reported[:1] == ["isolock"], f"unexpected version banner: {reported}"
+    # The seed the fixture publishes is the CLI under test, whatever Pixi pins,
+    # so the fixture names it with the version that CLI reports.
+    version = reported[1]
     storage = tmp_path / "storage.git"
     source = tmp_path / "source"
     restore = tmp_path / "restore"
@@ -60,7 +64,7 @@ provider = "standalone"
 platforms = ["linux-64"]
 
 [profiles.default.platform-tools.linux-64.seeds.isolock]
-version = "0.2.2"
+version = "{version}"
 platform = "linux-64"
 digest = "{digest}"
 filename = "isolock-linux-x86_64"
@@ -74,7 +78,7 @@ format = "raw"
             {
                 "registry": "generic",
                 "name": "isolock",
-                "version": "0.2.2",
+                "version": version,
                 "sha256": digest,
                 "filename": seed.name,
                 "source": "https://example.invalid/isolock",
@@ -106,7 +110,7 @@ format = "raw"
             "--remote",
             "origin",
             "--",
-            "isolock==0.2.2",
+            f"isolock=={version}",
         ],
         cwd=source,
     )
@@ -143,7 +147,7 @@ format = "raw"
     assert profile_launcher.is_file()
     with restored_seed.open("rb") as restored_file:
         assert hashlib.file_digest(restored_file, "sha256").hexdigest() == digest
-    assert _run([str(profile_launcher), "--version"], cwd=restore).stdout.strip() == "isolock 0.2.2"
+    assert _run([str(profile_launcher), "--version"], cwd=restore).stdout.strip() == f"isolock {version}"
 
     published_root = _git(git, tmp_path, "--git-dir", str(storage), "rev-list", "--max-parents=0", "refs/heads/isolock/v1").stdout.strip()
     assert published_root == root_commit
