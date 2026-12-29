@@ -25,7 +25,7 @@ on:
       packages:
         description: Exact reviewed NAME==VERSION selections; the current manifest has the Isolock and Pixi seeds
         required: false
-        default: isolock==0.2.2 pixi==0.87.0
+        default: isolock==0.3.0 pixi==0.87.0
         type: string
       generic_source:
         description: Download HTTPS originals, or use matching files from the checked-out workspace

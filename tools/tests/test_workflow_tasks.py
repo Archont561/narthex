@@ -5,15 +5,14 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import tomllib
+from pathlib import Path
 from types import SimpleNamespace
-from typing import TYPE_CHECKING
 
 import pytest
+import yaml  # type: ignore[import-untyped]
 
 from narthex_repo import workflow_tasks
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 
 def completed(command: list[str], *, returncode: int = 0, stdout: str = "", stderr: str = "") -> subprocess.CompletedProcess[str]:
@@ -155,7 +154,7 @@ def test_isolock_payload_dispatch_uses_literal_pins_and_downloads_reviewed_sourc
     monkeypatch.setenv("ISOLOCK_MANIFEST", "isolock.ingest.json")
     monkeypatch.setenv("ISOLOCK_REGISTRY", "generic")
     monkeypatch.setenv("ISOLOCK_GENERIC_SOURCE", "download")
-    monkeypatch.setenv("ISOLOCK_PACKAGES", "isolock==0.2.2 pixi==0.87.0")
+    monkeypatch.setenv("ISOLOCK_PACKAGES", "isolock==9.9.9 pixi==9.9.9")
     commands: list[list[str]] = []
 
     def fake_run(command: list[str], *, cwd: Path = tmp_path, title: str = "workflow-task") -> subprocess.CompletedProcess[str]:
@@ -179,8 +178,8 @@ def test_isolock_payload_dispatch_uses_literal_pins_and_downloads_reviewed_sourc
             "generic",
             "--download",
             "--",
-            "isolock==0.2.2",
-            "pixi==0.87.0",
+            "isolock==9.9.9",
+            "pixi==9.9.9",
         ],
         [
             "isolock",
@@ -194,8 +193,8 @@ def test_isolock_payload_dispatch_uses_literal_pins_and_downloads_reviewed_sourc
             "--remote",
             "origin",
             "--",
-            "isolock==0.2.2",
-            "pixi==0.87.0",
+            "isolock==9.9.9",
+            "pixi==9.9.9",
         ],
     ]
 
@@ -449,3 +448,14 @@ def test_isolock_refresh_plan_derives_the_manifest_and_drops_the_superseded_obje
     assert ["git", "add", "-A", "--", ".isolock/plans", "isolock.ingest.json", "isolock.inputs.json"] in commands
     assert ["git", "commit", "-m", "build(isolock): re-plan and re-derive the pinned manifest"] in commands
     assert commands[-1] == ["git", "push", "origin", "HEAD:branch"]
+
+
+def test_isolock_dispatch_default_names_the_seed_the_tree_pins() -> None:
+    """The dispatch default is the seed the config materializes, not a remembered version."""
+    repo = Path(workflow_tasks.__file__).resolve().parents[3]
+    config = tomllib.loads((repo / "isolock.toml").read_text(encoding="utf-8"))
+    seed = config["profiles"]["dev"]["platform-tools"]["linux-64"]["seeds"]["isolock"]
+    workflow = yaml.safe_load((repo / ".github/workflows/isolock.yml").read_text(encoding="utf-8"))
+    # PyYAML reads the `on` key as boolean true; accept either spelling.
+    inputs = (workflow.get("on") or workflow[True])["workflow_dispatch"]["inputs"]
+    assert f"isolock=={seed['version']}" in inputs["packages"]["default"].split()
