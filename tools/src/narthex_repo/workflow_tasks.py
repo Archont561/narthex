@@ -479,12 +479,13 @@ def isolock_refresh_plan() -> None:
     if not plan_file.is_file():
         raise SystemExit(f"Isolock did not write the plan: {plan_file.relative_to(ROOT)}")
 
-    derived = _run_quietly(["isolock", "ingest-pins", "--config", config_path, "--manifest-only"])
-    if derived.returncode:
-        _annotate("isolock-plan", (derived.stdout + derived.stderr).splitlines())
-        raise SystemExit(derived.returncode)
-    manifest = ROOT / "isolock.ingest.json"
-    manifest.write_text(derived.stdout.strip() + "\n", encoding="utf-8")
+    selection = ["--config", config_path, "--profile", profile, "--platform", platform]
+    for derived_name, flags in (("isolock.ingest.json", ()), ("isolock.inputs.json", ("--inputs",))):
+        derived = _run_quietly(["isolock", "ingest-pins", *selection, *flags, "--manifest-only"])
+        if derived.returncode:
+            _annotate("isolock-plan", (derived.stdout + derived.stderr).splitlines())
+            raise SystemExit(derived.returncode)
+        (ROOT / derived_name).write_text(derived.stdout.strip() + "\n", encoding="utf-8")
 
     objects = plan_file.parent / "objects"
     objects.mkdir(parents=True, exist_ok=True)
@@ -494,7 +495,7 @@ def isolock_refresh_plan() -> None:
             stale.unlink()
 
     _commit_paths(
-        [".isolock/plans", "isolock.ingest.json"],
+        [".isolock/plans", "isolock.ingest.json", "isolock.inputs.json"],
         "build(isolock): re-plan and re-derive the pinned manifest",
         label="the plan",
     )
