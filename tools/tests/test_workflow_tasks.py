@@ -349,3 +349,52 @@ def test_a_refused_operation_annotates_its_reason(monkeypatch: pytest.MonkeyPatc
         workflow_tasks.main()
 
     assert "::error title=isolock-publish-payloads::Provide at least one exact NAME==VERSION selection." in capsys.readouterr().out
+
+
+def test_pixi_lock_commit_pushes_the_lock_the_solve_wrote(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A pin can only move forward through the workflow that commits the new lock."""
+    (tmp_path / "pixi.lock").write_text("version: 7\n", encoding="utf-8")
+    monkeypatch.setattr(workflow_tasks, "ROOT", tmp_path)
+    monkeypatch.setenv("GITHUB_REF_NAME", "branch")
+    commands: list[list[str]] = []
+
+    def fake_run(command: list[str], *, cwd: Path = tmp_path, title: str = "workflow-task") -> subprocess.CompletedProcess[str]:
+        commands.append(command)
+        return completed(command)
+
+    def fake_quietly(command: list[str], *, cwd: Path = tmp_path) -> subprocess.CompletedProcess[str]:
+        commands.append(command)
+        return completed(command, stdout=" M pixi.lock\n")
+
+    monkeypatch.setattr(workflow_tasks, "_run", fake_run)
+    monkeypatch.setattr(workflow_tasks, "_run_quietly", fake_quietly)
+
+    workflow_tasks.pixi_lock_commit()
+
+    assert commands[0] == ["git", "status", "--porcelain", "--", "pixi.lock"]
+    assert commands[1] == ["git", "config", "user.name", "github-actions[bot]"]
+    assert ["git", "add", "--", "pixi.lock"] in commands
+    assert ["git", "commit", "-m", "build(pixi): resolve and commit pixi.lock"] in commands
+    assert commands[-1] == ["git", "push", "origin", "HEAD:branch"]
+
+
+def test_pixi_lock_commit_leaves_a_matching_lock_alone(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A solve that changed nothing must not produce an empty commit."""
+    (tmp_path / "pixi.lock").write_text("version: 7\n", encoding="utf-8")
+    monkeypatch.setattr(workflow_tasks, "ROOT", tmp_path)
+    monkeypatch.setenv("GITHUB_REF_NAME", "branch")
+    commands: list[list[str]] = []
+    monkeypatch.setattr(
+        workflow_tasks,
+        "_run",
+        lambda command, *, cwd=tmp_path, title="workflow-task": commands.append(command) or completed(command),
+    )
+    monkeypatch.setattr(
+        workflow_tasks,
+        "_run_quietly",
+        lambda command, *, cwd=tmp_path: completed(command, stdout=""),
+    )
+
+    workflow_tasks.pixi_lock_commit()
+
+    assert commands == []

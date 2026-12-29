@@ -573,6 +573,15 @@ inputs = ["tools/src/narthex_repo/workflow_tasks.py"]
 cache = false
 tags = ["rust", "ci"]
 
+# The same write-back for the other lockfile. Every other run step is
+# `--locked`, so a pin that moves forward is only adoptable by a workflow that
+# installs unlocked and commits the pixi.lock the solve wrote.
+[tasks.workflow-pixi-lock-commit]
+command = '''python -c "import os, subprocess, sys; from pathlib import Path; root = Path.cwd().resolve(); env = os.environ.copy(); env['PYTHONPATH'] = os.pathsep.join([p for p in [str(root / 'tools' / 'src'), env.get('PYTHONPATH', '')] if p]); raise SystemExit(subprocess.run([sys.executable, '-m', 'narthex_repo.workflow_tasks', 'pixi-lock-commit'], env=env, cwd=root, check=False).returncode)"'''
+inputs = ["tools/src/narthex_repo/workflow_tasks.py", "pixi.toml"]
+cache = false
+tags = ["pixi", "ci"]
+
 [tasks.workflow-python-compatibility]
 command = '''python -c "import os, subprocess, sys; from pathlib import Path; root = Path.cwd().resolve(); env = os.environ.copy(); env['PYTHONPATH'] = os.pathsep.join([p for p in [str(root / 'tools' / 'src'), env.get('PYTHONPATH', '')] if p]); raise SystemExit(subprocess.run([sys.executable, '-m', 'narthex_repo.workflow_tasks', 'ci-python-compatibility'], env=env, cwd=root, check=False).returncode)"'''
 inputs = [

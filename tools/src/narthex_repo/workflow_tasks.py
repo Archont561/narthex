@@ -417,29 +417,45 @@ def isolock_publish_profile() -> None:
     )
 
 
-def cargo_lock_commit() -> None:
-    """Commit and push Cargo.lock when resolution changed it: the lock workflow's write-back.
+def _commit_lock(lock: str, message: str) -> None:
+    """Commit a lockfile the solve rewrote and push it back to the branch the run came from.
 
     The artifact channel is not fetchable from every consumer of this repository, so
     the workflow commits the resolved lock to the branch it ran on instead, where the
     pull request reviews it exactly where it lands.
     """
-    lock = ROOT / "Cargo.lock"
-    if not lock.is_file():
-        raise SystemExit("Cargo.lock is missing after resolution")
-    status = _run_quietly(["git", "status", "--porcelain", "--", "Cargo.lock"])
+    path = ROOT / lock
+    if not path.is_file():
+        raise SystemExit(f"{lock} is missing after the solve")
+    status = _run_quietly(["git", "status", "--porcelain", "--", lock])
     if not status.stdout.strip():
-        print("Cargo.lock already matches the branch")
+        print(f"{lock} already matches the branch")
         return
     branch = os.environ.get("GITHUB_HEAD_REF") or os.environ.get("GITHUB_REF_NAME")
     if not branch:
-        raise SystemExit("No branch to write Cargo.lock back to (GITHUB_HEAD_REF/GITHUB_REF_NAME unset)")
+        raise SystemExit(f"No branch to write {lock} back to (GITHUB_HEAD_REF/GITHUB_REF_NAME unset)")
     _run(["git", "config", "user.name", "github-actions[bot]"])
     _run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"])
-    _run(["git", "add", "--", "Cargo.lock"])
-    _run(["git", "commit", "-m", "build(rust): resolve and commit Cargo.lock"])
+    _run(["git", "add", "--", lock])
+    _run(["git", "commit", "-m", message])
     _run(["git", "push", "origin", f"HEAD:{branch}"])
-    print(f"Cargo.lock written back to {branch}")
+    print(f"{lock} written back to {branch}")
+
+
+def cargo_lock_commit() -> None:
+    """Commit and push Cargo.lock when resolution changed it: the lock workflow's write-back."""
+    _commit_lock("Cargo.lock", "build(rust): resolve and commit Cargo.lock")
+
+
+def pixi_lock_commit() -> None:
+    """Commit and push pixi.lock when the solve changed it: the channel's write-back.
+
+    Every other workflow runs `pixi run --locked`, which by definition cannot name a
+    dependency the committed lock does not already carry -- so a pin moving forward
+    (the airlock CLI, a toolchain) can only be adopted by a workflow that installs
+    unlocked and commits what the solve wrote.
+    """
+    _commit_lock("pixi.lock", "build(pixi): resolve and commit pixi.lock")
 
 
 def main() -> int:
@@ -447,6 +463,7 @@ def main() -> int:
     operations = {
         "ci-python-compatibility": ci_python_compatibility,
         "cargo-lock-commit": cargo_lock_commit,
+        "pixi-lock-commit": pixi_lock_commit,
         "release-check-ancestry": release_check_ancestry,
         "release-clean-artifacts": release_clean_artifacts,
         "release-stage-artifacts": release_stage_artifacts,
