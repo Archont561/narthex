@@ -36,6 +36,40 @@ target = "x86_64-unknown-linux-gnu"
 # `isolock-offline` crossgrain task builds against the profile copy
 # instead, proving the toolchain needs no Pixi at all.
 
+# The `lint` environment is the same solve group with the lint feature on top, so
+# its closure is a superset of `py`'s: the union is what the store publishes, and
+# each profile's plan then finds every member of its own closure already there.
+# Restoring it is how a checkout runs `taplo`, `vale`, `alint`, `hadolint`,
+# `lychee` and `rumdl` without reaching a channel -- the tools are artifacts like
+# any other, not something a task may download on first use.
+[profiles.lint]
+provider = "pixi"
+platforms = ["linux-64"]
+environment = "lint"
+pixi-lock = "pixi.lock"
+pixi-manifest = "pixi.toml"
+# No `cargo-lock`: this profile materializes tools, not a vendored build
+# closure. The `dev` profile carries the Cargo roots, so the union the store
+# publishes still covers them.
+
+# Seeds are declared per profile: the schema has no inheritance, and a profile
+# that must materialize without Pixi has to name the Pixi it materializes with.
+[profiles.lint.platform-tools.linux-64.seeds.isolock]
+version = "0.3.0"
+platform = "linux-64"
+digest = "52ab1530dba2aee4efc44b7e06df04316582bcb20cb5e15ada5fa589ea8aee36"
+filename = "isolock-linux-x86_64"
+source = "https://github.com/Archont561/isolock/releases/download/v0.3.0/isolock-linux-x86_64"
+format = "raw"
+
+[profiles.lint.platform-tools.linux-64.seeds.pixi]
+version = "0.87.0"
+platform = "linux-64"
+digest = "51d801ebdaec6e04d8f3c50bc1d011b3781124314d9847ad46ce84034d9f4723"
+filename = "pixi-x86_64-unknown-linux-musl"
+source = "https://github.com/prefix-dev/pixi/releases/download/v0.87.0/pixi-x86_64-unknown-linux-musl"
+format = "raw"
+
 [profiles.dev.platform-tools.linux-64.seeds.isolock]
 version = "0.3.0"
 platform = "linux-64"

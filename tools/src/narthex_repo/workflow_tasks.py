@@ -457,41 +457,78 @@ def _plan_digest(plan: Path) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-def isolock_refresh_plan() -> None:
-    """Re-derive the plan and the pinned manifest from the locks, and commit both.
+#: The identity a manifest record is published under: a Conda or wheel build is
+#: part of what the bytes are, so two builds of one version are two records.
+def _record_key(record: dict[str, str]) -> tuple[str, ...]:
+    return (record["registry"], record["name"], record["version"], str(record.get("filename")))
 
-    Neither is hand-written: the plan is a function of the locks the tree carries
-    and the manifest is `ingest-pins --manifest-only` over that plan, so both go
-    stale the moment a lock moves. Deriving them needs the resolved closure, which
-    only a networked runner has -- hence the write-back. Isolock writes the plan
-    object beside the plan; the ones it superseded are dropped here, so the
-    reviewed diff carries exactly one plan rather than a growing pile.
+
+def isolock_refresh_plan() -> None:
+    """Re-derive every profile's plan and the manifests from the locks, and commit them.
+
+    None of it is hand-written: a plan is a function of the locks the tree
+    carries, and the manifests are `ingest-pins` over those plans, so all of it
+    goes stale the moment a lock moves. Deriving needs the resolved closure,
+    which only a networked runner has -- hence the write-back. Isolock writes a
+    plan object beside each plan; the ones the new plans superseded are dropped
+    here, so the reviewed diff carries exactly the live plans.
+
+    The manifests hold the union of the profiles' closures, because publication
+    is per exact pin: filling the store from the union means each profile's plan
+    finds every member of its own closure already published. A pin two profiles
+    spell differently is a configuration bug, not a merge order to pick, so it
+    aborts instead.
     """
     config_path = _required_env("ISOLOCK_CONFIG")
-    profile = _required_env("ISOLOCK_PROFILE")
+    profiles = _required_env("ISOLOCK_PROFILES").split()
     platform = _required_env("ISOLOCK_PLATFORM")
+    if not profiles:
+        raise SystemExit("ISOLOCK_PROFILES names no profile to derive")
 
-    _run(
-        ["isolock", "plan", "--config", config_path, "--profile", profile, "--platform", platform],
-        title="isolock-plan",
-    )
-    plan_file = ROOT / ".isolock" / "plans" / f"{profile}-{platform}.lock"
-    if not plan_file.is_file():
-        raise SystemExit(f"Isolock did not write the plan: {plan_file.relative_to(ROOT)}")
+    plans: list[Path] = []
+    for profile in profiles:
+        _run(
+            ["isolock", "plan", "--config", config_path, "--profile", profile, "--platform", platform],
+            title=f"isolock-plan-{profile}",
+        )
+        plan_file = ROOT / ".isolock" / "plans" / f"{profile}-{platform}.lock"
+        if not plan_file.is_file():
+            raise SystemExit(f"Isolock did not write the plan: {plan_file.relative_to(ROOT)}")
+        plans.append(plan_file)
 
-    selection = ["--config", config_path, "--profile", profile, "--platform", platform]
     for derived_name, flags in (("isolock.ingest.json", ()), ("isolock.inputs.json", ("--inputs",))):
-        derived = _run_quietly(["isolock", "ingest-pins", *selection, *flags, "--manifest-only"])
-        if derived.returncode:
-            _annotate("isolock-plan", (derived.stdout + derived.stderr).splitlines())
-            raise SystemExit(derived.returncode)
-        (ROOT / derived_name).write_text(derived.stdout.strip() + "\n", encoding="utf-8")
+        merged: dict[tuple[str, ...], object] = {}
+        for profile in profiles:
+            derived = _run_quietly(
+                [
+                    "isolock",
+                    "ingest-pins",
+                    "--config",
+                    config_path,
+                    "--profile",
+                    profile,
+                    "--platform",
+                    platform,
+                    *flags,
+                    "--manifest-only",
+                ]
+            )
+            if derived.returncode:
+                _annotate("isolock-plan", (derived.stdout + derived.stderr).splitlines())
+                raise SystemExit(derived.returncode)
+            for record in json.loads(derived.stdout)["artifacts"]:
+                key = _record_key(record)
+                if key in merged and merged[key] != record:
+                    raise SystemExit(f"two profiles pin {key[0]}/{key[1]}=={key[2]} {key[3]} to different digests")
+                merged[key] = record
+        manifest = {"schema-version": 1, "artifacts": [merged[key] for key in sorted(merged)]}
+        (ROOT / derived_name).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
-    objects = plan_file.parent / "objects"
+    objects = plans[0].parent / "objects"
     objects.mkdir(parents=True, exist_ok=True)
-    live = f"{_plan_digest(plan_file)}.json"
+    live = {f"{_plan_digest(plan)}.json" for plan in plans}
     for stale in objects.glob("*.json"):
-        if stale.name != live:
+        if stale.name not in live:
             stale.unlink()
 
     _commit_paths(

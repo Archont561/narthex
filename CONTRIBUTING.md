@@ -155,6 +155,34 @@ The `profile` operation is the second phase: it requires the tracked
 `isolock/v1`; it verifies the locked plan before publishing the profile. `isolock fetch`
 then `isolock sync --locked --offline` materializes the activation a checkout builds with.
 
+Two profiles are declared, so every command names one: `dev` materializes the `py`
+environment the gate and the Rust toolchain run in, and `lint` materializes `lint`, whose
+closure is what a task needs for `taplo`, `vale`, `alint`, `hadolint`, `lychee`, `convco`
+and `rumdl` to be present. The manifests hold the union of both closures, so publishing
+the pins once fills the store for either profile.
+
+```console
+$ isolock fetch --profile dev && isolock sync --profile dev --locked --offline
+$ isolock fetch --profile lint && isolock sync --profile lint --locked --offline
+$ . .isolock/activate/dev-linux-64     # or lint-linux-64
+```
+
+Running tasks from the restored activation does not pass flags down: Crossgrain re-enters
+Pixi itself, as `pixi run --locked --environment=<env> -- <command>`, and carries nothing
+else from the invocation that started it. So an outer `--offline` protects only the outer
+call, and a task needing another environment still reaches for a channel. `--offline` has
+an environment variable and children inherit it:
+
+```console
+$ export PIXI_OFFLINE=1
+$ pixi run --locked --offline --as-is -e py crossgrain run check
+```
+
+`--as-is` is `--no-install --frozen`: a missing environment then fails at once with what is
+absent, instead of retrying a channel that may not be reachable. Inside the activation
+`crossgrain` alone is enough when the task stays in its own environment -- with no
+`PIXI_EXE` it refuses the ones that do not, naming the environment they require.
+
 ## Workflow commands
 
 Every GitHub Actions `run:` step must be a single inline command of the form
