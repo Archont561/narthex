@@ -117,13 +117,13 @@ mcp = ">=2.3"
 # Isolock is the one Linux-64 airlock CLI. The channel currently publishes
 # native packages for Linux x86-64, macOS arm64, and Windows x86-64 only.
 [feature.airlock.target.linux-64.dependencies]
-isolock = "==0.2.2"
+isolock = "==0.3.0"
 
 [feature.airlock.target.osx-arm64.dependencies]
-isolock = "==0.2.2"
+isolock = "==0.3.0"
 
 [feature.airlock.target.win-64.dependencies]
-isolock = "==0.2.2"
+isolock = "==0.3.0"
 
 # ---------------------------------------------------------------------------
 # Split environments — normal task environments add `py` for Crossgrain; the

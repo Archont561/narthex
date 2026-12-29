@@ -1,0 +1,48 @@
+name: pixi-lock
+
+# The lock resolves against the channel the tree pins, which only a networked
+# runner can read. Every other step in this repository is `pixi run --locked`,
+# and that is the point: a dependency the committed lock does not already name
+# can never be reached through it. So adopting a pin that moved forward -- the
+# Isolock CLI, a toolchain -- is this workflow's job, and only this one installs
+# unlocked: Pixi solves, writes pixi.lock, and the task commits it back to the
+# branch the run came from, where the pull request reviews it where it lands.
+# The pull_request trigger is how a branch-only copy of this workflow first
+# reaches a runner; workflow_dispatch refreshes on demand.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "pixi.toml"
+      - "pixi.lock"
+      - ".github/workflows/pixi-lock.yml"
+
+concurrency:
+  group: pixi-lock-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lock:
+    name: Resolve and commit pixi.lock
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    # contents: write is the write-back: committing pixi.lock to the reviewed
+    # branch. Read-only stays the workflow default; the grant is per job.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.11.4
+        with:
+          pixi-version: v0.87.0
+          environments: py
+          # The one place unlocked is correct: the solve is what produces the
+          # lock this workflow exists to update.
+          locked: false
+      - name: commit the resolved lock to the reviewed branch
+        run: pixi run --locked -e py crossgrain run workflow-pixi-lock-commit
