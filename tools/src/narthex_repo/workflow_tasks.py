@@ -131,10 +131,13 @@ def ci_python_compatibility() -> None:
         ]
         for name, working_directory, arguments in suites:
             print(f"\n=== {name} ===", flush=True)
-            result = subprocess.run([sys.executable, *arguments], cwd=working_directory, check=False, text=True)
-            if result.returncode:
-                _report("error", f"{name} failed with exit code {result.returncode}")
-                raise SystemExit(result.returncode)
+            try:
+                _run([sys.executable, *arguments], cwd=working_directory, title=name)
+            except SystemExit as failed:
+                # The annotation carries the suite's own tail: which test failed,
+                # in its own words, is the part a log-less reader needs.
+                _report("error", f"{name} failed with exit code {failed.code}")
+                raise
     except SystemExit as exc:
         if isinstance(exc.code, str):
             _report("error", exc.code)
