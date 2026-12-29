@@ -2183,6 +2183,30 @@
       "version": "1.55.1",
       "registry": "Cargo",
       "digest": "a24fcb985fb3225094813ef0a31bf46ac93c9cae3c875f0930cf111b55c347ec"
+    },
+    {
+      "name": "binutils_impl_linux-64",
+      "version": "2.46.1",
+      "registry": "Conda",
+      "digest": "25fda232057382eae721adf516d236b34cd40449f54e386501af2c5b34dfeb7e"
+    },
+    {
+      "name": "fastar",
+      "version": "0.12.0",
+      "registry": "Conda",
+      "digest": "dcb5ed593d124bee3835b27fda58302fe6071fcb58a8fa4c6c68b2c01e050a88"
+    },
+    {
+      "name": "isolock",
+      "version": "0.3.0",
+      "registry": "Conda",
+      "digest": "2f4834aa4b482f36ed02b9cc7bcec1e9297d7e8dc0596b0f14194ff7ebf5f7cf"
+    },
+    {
+      "name": "ld_impl_linux-64",
+      "version": "2.46.1",
+      "registry": "Conda",
+      "digest": "c3111ef2fcc5372d3c9fc36116f571107f7cd5de94a0f443a803fc037a5aeea7"
     }
   ],
   "artifact_metadata": [
@@ -4366,6 +4390,30 @@
     },
     {
       "filename": "tokio-1.55.1.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "binutils_impl_linux-64-2.46.1-bootstrap_h59bd682_3.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "fastar-0.12.0-py312hbebf50a_4.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "isolock-0.3.0-hb0f4dca_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "ld_impl_linux-64-2.46.1-bootstrap_ha15bf96_3.conda",
       "subdir": null,
       "registry_metadata": null,
       "requires_python": null
