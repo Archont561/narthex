@@ -1,0 +1,103 @@
+{
+  "schema-version": 1,
+  "artifacts": [
+    {
+      "registry": "conda",
+      "name": "actionlint",
+      "version": "1.7.12",
+      "sha256": "1fff5ee0d83045ef90104ca83f52b4c44feb4ab2036fc7903fe9733f50721209",
+      "filename": "actionlint-1.7.12-h8bc977c_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/actionlint-1.7.12-h8bc977c_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "convco",
+      "version": "0.7.2",
+      "sha256": "e6b3e61618a1fc545dd2c8401606fbb620aee978b63bcede7a0b8d3baa64b634",
+      "filename": "convco-0.7.2-hf473dc7_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/convco-0.7.2-hf473dc7_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "lefthook",
+      "version": "2.3.3",
+      "sha256": "ead214cf81455142289c7ec9573c131c322787a1dd73afffa9f69d28ed6d4807",
+      "filename": "lefthook-2.3.3-hfc2019e_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/lefthook-2.3.3-hfc2019e_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "lychee",
+      "version": "0.24.2",
+      "sha256": "59a5afe396a93269ddc4b67262412f0cb707d1294393944d461b2f29164ab5dc",
+      "filename": "lychee-0.24.2-h39d0f39_1.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/lychee-0.24.2-h39d0f39_1.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "shellcheck",
+      "version": "0.11.0",
+      "sha256": "0f2a8f55cd54eefdc428cb9699d14725502e4a61d9aecb6f3bc2f22e3bb7ba96",
+      "filename": "shellcheck-0.11.0-hfc2019e_2.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/shellcheck-0.11.0-hfc2019e_2.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "taplo",
+      "version": "0.10.0",
+      "sha256": "712373761f69efc4f5c6752210f73d508c1ea77df39b6cee8f83e11aed32fcae",
+      "filename": "taplo-0.10.0-h2d90d6e_2.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/taplo-0.10.0-h2d90d6e_2.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
+      "name": "vale",
+      "version": "3.32.0",
+      "sha256": "6b570235d9115294668bbe5f299c3a006393e51c5e4264281a1926e28d10c273",
+      "filename": "vale-3.32.0-hfc2019e_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/vale-3.32.0-hfc2019e_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    }
+  ]
+}

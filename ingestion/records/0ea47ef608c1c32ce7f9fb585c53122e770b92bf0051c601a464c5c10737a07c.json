@@ -1,0 +1,14 @@
+{
+  "registry": "conda",
+  "name": "taplo",
+  "version": "0.10.0",
+  "sha256": "712373761f69efc4f5c6752210f73d508c1ea77df39b6cee8f83e11aed32fcae",
+  "filename": "taplo-0.10.0-h2d90d6e_2.conda",
+  "source": "https://prefix.dev/conda-forge/linux-64/taplo-0.10.0-h2d90d6e_2.conda",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

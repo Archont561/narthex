@@ -2207,6 +2207,48 @@
       "version": "2.46.1",
       "registry": "Conda",
       "digest": "c3111ef2fcc5372d3c9fc36116f571107f7cd5de94a0f443a803fc037a5aeea7"
+    },
+    {
+      "name": "actionlint",
+      "version": "1.7.12",
+      "registry": "Conda",
+      "digest": "1fff5ee0d83045ef90104ca83f52b4c44feb4ab2036fc7903fe9733f50721209"
+    },
+    {
+      "name": "convco",
+      "version": "0.7.2",
+      "registry": "Conda",
+      "digest": "e6b3e61618a1fc545dd2c8401606fbb620aee978b63bcede7a0b8d3baa64b634"
+    },
+    {
+      "name": "lefthook",
+      "version": "2.3.3",
+      "registry": "Conda",
+      "digest": "ead214cf81455142289c7ec9573c131c322787a1dd73afffa9f69d28ed6d4807"
+    },
+    {
+      "name": "lychee",
+      "version": "0.24.2",
+      "registry": "Conda",
+      "digest": "59a5afe396a93269ddc4b67262412f0cb707d1294393944d461b2f29164ab5dc"
+    },
+    {
+      "name": "shellcheck",
+      "version": "0.11.0",
+      "registry": "Conda",
+      "digest": "0f2a8f55cd54eefdc428cb9699d14725502e4a61d9aecb6f3bc2f22e3bb7ba96"
+    },
+    {
+      "name": "taplo",
+      "version": "0.10.0",
+      "registry": "Conda",
+      "digest": "712373761f69efc4f5c6752210f73d508c1ea77df39b6cee8f83e11aed32fcae"
+    },
+    {
+      "name": "vale",
+      "version": "3.32.0",
+      "registry": "Conda",
+      "digest": "6b570235d9115294668bbe5f299c3a006393e51c5e4264281a1926e28d10c273"
     }
   ],
   "artifact_metadata": [
@@ -4414,6 +4456,48 @@
     },
     {
       "filename": "ld_impl_linux-64-2.46.1-bootstrap_ha15bf96_3.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "actionlint-1.7.12-h8bc977c_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "convco-0.7.2-hf473dc7_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "lefthook-2.3.3-hfc2019e_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "lychee-0.24.2-h39d0f39_1.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "shellcheck-0.11.0-hfc2019e_2.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "taplo-0.10.0-h2d90d6e_2.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "vale-3.32.0-hfc2019e_0.conda",
       "subdir": null,
       "registry_metadata": null,
       "requires_python": null
