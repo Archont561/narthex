@@ -638,6 +638,16 @@ inputs = ["tools/src/narthex_repo/workflow_tasks.py", "isolock.toml"]
 cache = false
 tags = ["ci", "isolock", "publish"]
 
+# The plan and the pinned manifest are derived, not written: `isolock plan` reads
+# the locks, and `ingest-pins --manifest-only` reads the plan. A lock that moves
+# therefore needs both regenerated, which needs the resolved closure -- so the
+# derivation lives on a runner and commits its result to the reviewed branch.
+[tasks.workflow-isolock-refresh-plan]
+command = '''python -c "import os, subprocess, sys; from pathlib import Path; root = Path.cwd().resolve(); env = os.environ.copy(); env['PYTHONPATH'] = os.pathsep.join([p for p in [str(root / 'tools' / 'src'), env.get('PYTHONPATH', '')] if p]); raise SystemExit(subprocess.run([sys.executable, '-m', 'narthex_repo.workflow_tasks', 'isolock-refresh-plan'], env=env, cwd=root, check=False).returncode)"'''
+inputs = ["tools/src/narthex_repo/workflow_tasks.py", "isolock.toml", ".isolock/plans/**/*.lock"]
+cache = false
+tags = ["ci", "isolock", "plan"]
+
 [tasks.workflow-isolock-publish-payloads]
 command = '''python -c "import os, subprocess, sys; from pathlib import Path; root = Path.cwd().resolve(); env = os.environ.copy(); env['PYTHONPATH'] = os.pathsep.join([p for p in [str(root / 'tools' / 'src'), env.get('PYTHONPATH', '')] if p]); raise SystemExit(subprocess.run([sys.executable, '-m', 'narthex_repo.workflow_tasks', 'isolock-publish-payloads'], env=env, cwd=root, check=False).returncode)"'''
 inputs = ["tools/src/narthex_repo/workflow_tasks.py", "isolock.toml", "isolock.ingest.json"]

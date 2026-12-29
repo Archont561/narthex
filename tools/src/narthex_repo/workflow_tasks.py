@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import re
 import shutil
@@ -420,29 +422,82 @@ def isolock_publish_profile() -> None:
     )
 
 
-def _commit_lock(lock: str, message: str) -> None:
-    """Commit a lockfile the solve rewrote and push it back to the branch the run came from.
+def _commit_paths(paths: list[str], message: str, *, label: str) -> None:
+    """Commit what a networked solve wrote and push it back to the branch the run came from.
 
     The artifact channel is not fetchable from every consumer of this repository, so
-    the workflow commits the resolved lock to the branch it ran on instead, where the
+    the workflow commits the resolved output to the branch it ran on instead, where the
     pull request reviews it exactly where it lands.
     """
-    path = ROOT / lock
-    if not path.is_file():
-        raise SystemExit(f"{lock} is missing after the solve")
-    status = _run_quietly(["git", "status", "--porcelain", "--", lock])
+    status = _run_quietly(["git", "status", "--porcelain", "--", *paths])
     if not status.stdout.strip():
-        print(f"{lock} already matches the branch")
+        print(f"{label} already matches the branch")
         return
     branch = os.environ.get("GITHUB_HEAD_REF") or os.environ.get("GITHUB_REF_NAME")
     if not branch:
-        raise SystemExit(f"No branch to write {lock} back to (GITHUB_HEAD_REF/GITHUB_REF_NAME unset)")
+        raise SystemExit(f"No branch to write {label} back to (GITHUB_HEAD_REF/GITHUB_REF_NAME unset)")
     _run(["git", "config", "user.name", "github-actions[bot]"])
     _run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"])
-    _run(["git", "add", "--", lock])
+    _run(["git", "add", "-A", "--", *paths])
     _run(["git", "commit", "-m", message])
     _run(["git", "push", "origin", f"HEAD:{branch}"])
-    print(f"{lock} written back to {branch}")
+    print(f"{label} written back to {branch}")
+
+
+def _commit_lock(lock: str, message: str) -> None:
+    """Commit the lockfile a solve rewrote, when it changed anything."""
+    if not (ROOT / lock).is_file():
+        raise SystemExit(f"{lock} is missing after the solve")
+    _commit_paths([lock], message, label=lock)
+
+
+def _plan_digest(plan: Path) -> str:
+    """The content address Isolock names a plan by: its canonical form, sorted and compact."""
+    canonical = json.dumps(json.loads(plan.read_text(encoding="utf-8")), sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def isolock_refresh_plan() -> None:
+    """Re-derive the plan and the pinned manifest from the locks, and commit both.
+
+    Neither is hand-written: the plan is a function of the locks the tree carries
+    and the manifest is `ingest-pins --manifest-only` over that plan, so both go
+    stale the moment a lock moves. Deriving them needs the resolved closure, which
+    only a networked runner has -- hence the write-back. Isolock writes the plan
+    object beside the plan; the ones it superseded are dropped here, so the
+    reviewed diff carries exactly one plan rather than a growing pile.
+    """
+    config_path = _required_env("ISOLOCK_CONFIG")
+    profile = _required_env("ISOLOCK_PROFILE")
+    platform = _required_env("ISOLOCK_PLATFORM")
+
+    _run(
+        ["isolock", "plan", "--config", config_path, "--profile", profile, "--platform", platform],
+        title="isolock-plan",
+    )
+    plan_file = ROOT / ".isolock" / "plans" / f"{profile}-{platform}.lock"
+    if not plan_file.is_file():
+        raise SystemExit(f"Isolock did not write the plan: {plan_file.relative_to(ROOT)}")
+
+    derived = _run_quietly(["isolock", "ingest-pins", "--config", config_path, "--manifest-only"])
+    if derived.returncode:
+        _annotate("isolock-plan", (derived.stdout + derived.stderr).splitlines())
+        raise SystemExit(derived.returncode)
+    manifest = ROOT / "isolock.ingest.json"
+    manifest.write_text(derived.stdout.strip() + "\n", encoding="utf-8")
+
+    objects = plan_file.parent / "objects"
+    objects.mkdir(parents=True, exist_ok=True)
+    live = f"{_plan_digest(plan_file)}.json"
+    for stale in objects.glob("*.json"):
+        if stale.name != live:
+            stale.unlink()
+
+    _commit_paths(
+        [".isolock/plans", "isolock.ingest.json"],
+        "build(isolock): re-plan and re-derive the pinned manifest",
+        label="the plan",
+    )
 
 
 def cargo_lock_commit() -> None:
@@ -467,6 +522,7 @@ def main() -> int:
         "ci-python-compatibility": ci_python_compatibility,
         "cargo-lock-commit": cargo_lock_commit,
         "pixi-lock-commit": pixi_lock_commit,
+        "isolock-refresh-plan": isolock_refresh_plan,
         "release-check-ancestry": release_check_ancestry,
         "release-clean-artifacts": release_clean_artifacts,
         "release-stage-artifacts": release_stage_artifacts,

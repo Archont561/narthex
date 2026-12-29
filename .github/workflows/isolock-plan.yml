@@ -1,0 +1,56 @@
+name: isolock-plan
+
+# The plan and `isolock.ingest.json` are derived: `isolock plan` reads the locks
+# the tree carries, and `ingest-pins --manifest-only` reads the plan. Both go
+# stale the moment a lock moves, and neither can be regenerated where the
+# closure cannot be resolved -- so this derives them on a runner and commits the
+# result to the branch under review, the same write-back shape the lock
+# workflows use. It never publishes: reviewed payloads go out through
+# `isolock.yml`, one registry at a time.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "Cargo.lock"
+      - "pixi.toml"
+      - "pixi.lock"
+      - "isolock.toml"
+      - ".isolock/plans/**"
+      - "isolock.ingest.json"
+      - ".github/workflows/isolock-plan.yml"
+
+concurrency:
+  group: isolock-plan-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Re-derive the plan and the pinned manifest
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.11.4
+        with:
+          pixi-version: v0.87.0
+          environments: lint
+          locked: true
+      - name: Validate the storage destination and configure the committer identity
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          STORAGE_CONFIG: isolock.toml
+        run: pixi run --locked -e lint crossgrain run workflow-isolock-preflight
+      - name: derive the plan and the manifest, then commit them
+        env:
+          ISOLOCK_CONFIG: isolock.toml
+          ISOLOCK_PROFILE: dev
+          ISOLOCK_PLATFORM: linux-64
+        run: pixi run --locked -e lint crossgrain run workflow-isolock-refresh-plan
