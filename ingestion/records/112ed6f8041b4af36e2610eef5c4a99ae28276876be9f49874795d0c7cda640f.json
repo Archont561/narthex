@@ -1,0 +1,14 @@
+{
+  "registry": "generic",
+  "name": "pixi-lock",
+  "version": "0274aa40392b",
+  "sha256": "0274aa40392bb2d67de9f30dc03f5a75800723aba36ec9e6da6a4287c98e48df",
+  "filename": "pixi.lock",
+  "source": "file://pixi.lock",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

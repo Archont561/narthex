@@ -1,0 +1,14 @@
+{
+  "registry": "generic",
+  "name": "pixi-toml",
+  "version": "76ac649fd66a",
+  "sha256": "76ac649fd66a2f595280655b4bcdb367e94e92f9d6fc7e2a9de5fee42e97ecfe",
+  "filename": "pixi.toml",
+  "source": "file://pixi.toml",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}
