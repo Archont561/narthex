@@ -321,7 +321,34 @@ async fn run_command<H: Host>(
                     error = Some(failure);
                 }
             }
-            Err(failure) => error = Some(failure),
+            Err(failure) => {
+                // A silent exit may carry records that the command has already
+                // decided to produce (for example, a check report followed by
+                // status 1). Write them through the ordinary renderer before
+                // suppressing the failure report.
+                let pending = failure.records.clone();
+                for value in pending {
+                    if let Err(emit_failure) = emit(
+                        &mut records,
+                        value,
+                        &options,
+                        caps,
+                        config.layout,
+                        host,
+                        Some(&desc.returns),
+                        &chain_nodes,
+                        &cx,
+                    )
+                    .await
+                    {
+                        error = Some(emit_failure);
+                        break;
+                    }
+                }
+                if error.is_none() {
+                    error = Some(failure);
+                }
+            }
         }
     }
 

@@ -32,6 +32,10 @@ pub struct Failure {
     /// True for a failure the framework did not raise: its text report
     /// labels the message with the type's name.
     pub foreign: bool,
+    /// Records a silent exit has already decided to emit before reporting its
+    /// status. This is used by commands that produce a report and then exit
+    /// nonzero; ordinary failures leave it empty.
+    pub records: Vec<Value>,
 }
 
 impl Failure {
@@ -46,6 +50,7 @@ impl Failure {
             cause: None,
             startup: None,
             foreign: false,
+            records: Vec::new(),
         }
     }
 
@@ -106,6 +111,15 @@ impl Failure {
     /// status is the answer here (the fixtures pin just that).
     pub fn exiting(exit_code: i32) -> Self {
         Self::of("internal", "SystemExit", "", exit_code)
+    }
+
+    /// A plain `SystemExit` with records to write before the status is
+    /// returned. The pipeline emits these through the command's normal output
+    /// path, then suppresses the failure report just as it does for `SystemExit`.
+    pub fn exiting_with_records(exit_code: i32, records: Vec<Value>) -> Self {
+        let mut failure = Self::exiting(exit_code);
+        failure.records = records;
+        failure
     }
 
     /// An app's own failure: any status the engine does not own. A status it

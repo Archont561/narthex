@@ -145,6 +145,26 @@ impl App {
         }
     }
 
+    /// The builder of a command group that can be mounted with
+    /// [`Builder::include`]. Groups have the same commands and inputs as an
+    /// app, but no root-only settings body or automatically mounted shell.
+    /// This is the Rust spelling of Python's `CommandGroup`.
+    pub fn group(name: impl Into<String>) -> Builder {
+        Builder {
+            kind: "group",
+            name: name.into(),
+            help: String::new(),
+            version: None,
+            hooks: Vec::new(),
+            commands: Vec::new(),
+            default_command: None,
+            apps: Vec::new(),
+            providers: Vec::new(),
+            renderers: Vec::new(),
+            layout: Layout::default(),
+        }
+    }
+
     /// The document of this app: the manifest `--help` answers from and
     /// the tree the binder walks.
     pub fn document(&self) -> &Document {
@@ -369,7 +389,9 @@ impl Builder {
         // on every root, appended after the author's own sub-apps. Its
         // bodies belong to the host that owns the session — the group's
         // IR is here so the document and the help it renders match.
-        self.apps.push(shell());
+        if self.kind == "app" {
+            self.apps.push(shell());
+        }
         let version = self.version.take();
         let layout = self.layout;
         let mut bodies = HashMap::new();

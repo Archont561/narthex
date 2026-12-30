@@ -225,6 +225,7 @@ fn failure_from_value(value: &Value) -> Option<Failure> {
             .get("foreign")
             .and_then(Value::as_bool)
             .unwrap_or(false),
+        records: Vec::new(),
     };
     Some(failure)
 }

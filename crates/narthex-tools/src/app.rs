@@ -1,10 +1,9 @@
-//! The authoring surface and composition root used by `cargo-narthex`.
+//! The authoring surface and composition roots used by `cargo-narthex`.
 //!
-//! The application retains the logical name `narthex`; only the installed Cargo
-//! subcommand executable is renamed. This crate dogfoods the public macro APIs:
-//! `#[app]` declares the application, while `#[commands]`, `#[command]`,
-//! `#[option]`, `#[argument]`, and the `Schema` derive declare commands and
-//! their inputs. Command behavior is provided through the provider boundary.
+//! `ToolsApp` is the installed toolkit: its top-level commands are the same
+//! fifteen names as the Python tools. `DogfoodApp` is a separate, test-only
+//! composition root for the older macro examples; those examples are not
+//! hidden aliases or extra commands on the public command line.
 
 use narthex::{Builder, Commands, Schema, app, commands, ir};
 
@@ -18,19 +17,38 @@ use crate::{commands as command_declarations, providers, settings};
 )]
 pub struct ToolsApp;
 
+/// The old authoring examples, kept outside the installed toolkit so the
+/// public command set remains command-for-command identical to Python's.
+#[app(
+    name = "dogfood",
+    help = "Exercise the Rust authoring macros.",
+    commands
+)]
+pub struct DogfoodApp;
+
 /// A custom input type whose name and conversion come from the derive.
 #[derive(Schema)]
 struct Filter {
     tag: String,
 }
 
-/// The attribute-macro command declarations. Keeping this marker separate
-/// lets the `Commands for ToolsApp` impl add Cargo's version without
-/// duplicating it as a literal in `#[app]`.
-struct ToolsCommands;
+/// The installed toolkit's macro-declared version command.
+struct ToolkitCommands;
 
 #[commands]
-impl ToolsCommands {
+impl ToolkitCommands {
+    /// The installed version of narthex.
+    #[command]
+    async fn version(&self) -> Result<Value, Failure> {
+        providers::version()
+    }
+}
+
+/// The separate macro dogfood application's commands.
+struct DogfoodCommands;
+
+#[commands]
+impl DogfoodCommands {
     /// The installed version of narthex.
     #[command]
     async fn version(&self) -> Result<Value, Failure> {
@@ -63,16 +81,23 @@ impl ToolsCommands {
         providers::failure(kind)
     }
 
-    /// Emit this application's contract-1 IR through `ir!`.
+    /// Emit this dogfood application's contract-1 IR through `ir!`.
     #[command]
     async fn ir(&self) -> Result<Value, Failure> {
-        Ok(ir!(<ToolsApp as narthex::Application>::app()))
+        Ok(ir!(<DogfoodApp as narthex::Application>::app()))
     }
 }
 
 impl Commands for ToolsApp {
     fn commands(builder: Builder) -> Builder {
-        <ToolsCommands as Commands>::commands(
+        let builder = <ToolkitCommands as Commands>::commands(builder.version(settings::VERSION));
+        command_declarations::toolkit(builder)
+    }
+}
+
+impl Commands for DogfoodApp {
+    fn commands(builder: Builder) -> Builder {
+        <DogfoodCommands as Commands>::commands(
             builder
                 .version(settings::VERSION)
                 .command(command_declarations::declare(module_path!())),

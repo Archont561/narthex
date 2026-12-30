@@ -6,17 +6,17 @@
 // The app uses the facade's public `Result<_, Failure>` handlers.
 #![allow(clippy::result_large_err)]
 
-use cargo_narthex::app::ToolsApp;
+use cargo_narthex::app::DogfoodApp;
 use narthex::serde_json::{Value, json};
 
 fn run(argv: &[&str]) -> (i32, Vec<Value>, String, String) {
-    narthex::assert_run!(<ToolsApp as narthex::Application>::app(), argv)
+    narthex::assert_run!(<DogfoodApp as narthex::Application>::app(), argv)
 }
 
 #[test]
 fn assert_run_checks_the_macro_declared_version_command() {
     narthex::assert_run!(
-        <ToolsApp as narthex::Application>::app(),
+        <DogfoodApp as narthex::Application>::app(),
         ["version"],
         0,
         vec![json!(env!("CARGO_PKG_VERSION"))],
