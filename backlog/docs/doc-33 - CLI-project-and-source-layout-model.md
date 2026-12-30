@@ -25,9 +25,11 @@ The names need to be kept distinct. `narthex` is the Python library. `narthex-to
 
 | Owner | Responsibilities | Explicitly not its job |
 | --- | --- | --- |
-| `narthex` library | Declare apps, commands, groups, inputs, hooks and renderers; build and serialize the runtime IR; execute invocations; provide `AppContext`, dependency injection, settings, output and generic template primitives. | Know `NarthexProject`, `src/<app_name>/` conventions, scaffold files, project asset discovery or `narthex-tools` services. |
-| `narthex-tools` CLI | Load and validate `NarthexProject`; inspect source layout and settings; scaffold and check projects; implement project asset loading and the project template service; provide adapters for neutral ports. | Declare or execute the user application's command tree, or replace the library's runtime IR and invocation engine. |
+| `narthex` library | Declare apps, commands, groups, inputs, hooks and renderers; build and serialize the runtime IR; execute invocations; provide native output, codecs, `AppContext`, dependency injection, settings and generic template primitives. | Know `NarthexProject`, `src/<app_name>/` conventions, scaffold files, project asset discovery or `narthex-tools` services. |
+| `narthex-tools` CLI | Load and validate `NarthexProject`; inspect source layout and settings; scaffold and check projects; implement project asset loading and the project template service; wire native presentation and wrap external APIs or processes through adapters. | Declare or execute the user application's command tree, or replace the library's runtime IR and invocation engine. |
 | User application | Own the composition root, command registration, context subclass, settings schema, business services, assets and output templates. | Depend on tool-specific layout rules unless it deliberately opts in. |
+
+An adapter wraps an external API or process, such as an HTTP service or a CLI subprocess using stdio. Native renderers and codecs are framework implementation, not adapters. In `narthex-tools`, the composition root registers the package-root `renderers.py` and `codecs.py`; import-linter keeps those presentation modules higher in the layer order than commands and providers.
 
 For assets, the proposed boundary is:
 
@@ -44,7 +46,7 @@ Do not use one tree for both the tools distribution and an application built wit
 
 ### `narthex-tools` itself
 
-Apply the same model to the tools distribution. A proposed target is:
+Native renderers and codecs belong beside the composition root, not under `adapters/`. Apply the same model to the tools distribution. A proposed target is:
 
 ```text
 src/narthex_tools/
@@ -56,6 +58,7 @@ src/narthex_tools/
 ├── adapters/            # only when needed
 ├── domain/              # project and domain models, if needed
 ├── renderers.py
+├── codecs.py
 ├── assets/              # optional tool-owned resources
 └── __main__.py
 ```
@@ -78,7 +81,8 @@ src/<app_name>/
 ├── contracts/           # only when ports are needed
 ├── adapters/            # only when needed
 ├── domain/              # only when domain rules exist
-└── renderers.py         # only when needed
+├── renderers.py         # only when needed
+└── codecs.py            # only when needed
 ```
 
 A larger application may use an optional `cli/` package instead of flattening those modules. Tool-specific generator and command-group directories are not application conventions. Templates, if needed, are user-owned assets whose keys and locations are declared by the project model; no top-level `templates/` directory is mandated.
@@ -93,7 +97,7 @@ A larger application may use an optional `cli/` package instead of flattening th
 
 - A `cli/` directory is optional. Small applications can flatten `app.py`, `settings.py`, `commands.py`, and `services.py` into the package root; larger applications can keep commands in a separate `cli/` package.
 - Command modules can be explicit and registered through one composition point. Filesystem names do not themselves determine command paths; `CommandGroup` and `include`/`flatten` determine the runtime tree.
-- Services implement use cases, contracts define ports and data shapes, adapters implement infrastructure, and domain code contains business entities and rules. Templates are resources consumed by services or rendering adapters, not a separate architectural layer by themselves.
+- Services implement use cases, contracts define ports and data shapes, and domain code contains business entities and rules. Adapters wrap external APIs or processes; native renderers and codecs are framework implementation, not adapters. Templates are resources consumed by services or rendering code, not a separate architectural layer by themselves.
 - App settings can live in `settings.py` or a `settings/` package and are wired through `App(settings=Settings(Config))`. They are part of the app declaration and should be checked, not ignored.
 - `__main__.py` and public `__init__.py` files can be thin generated shims. Internal package initializers may be docstring-only, while public re-exports and registration imports remain explicit.
 - A target-aware doctor could report the settings model and config-file presence. An absent optional config file is not necessarily a failure; invalid settings and required layout violations belong in `check`.

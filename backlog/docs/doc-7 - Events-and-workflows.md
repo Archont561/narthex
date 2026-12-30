@@ -64,7 +64,7 @@ A worker has no terminal, so the interaction policy cannot prompt. The order of 
 ## 5. Workflows
 
 - A workflow is a declaration: steps, retries, timers, approvals, compensation.
-- The runner journals every step. The `WorkflowEngine` port has adapters for Temporal, Restate, DBOS, Inngest and Hatchet; the in-process runner is the local adapter.
+- The runner journals every step. The `WorkflowEngine` port has adapters for Temporal, Restate, DBOS, Inngest and Hatchet; the in-process runner is the framework's native implementation.
 - One append-only journal holds events, steps and approvals.
 - CLI, TUI and HTTP are views over the journal. Resume by offset is the same thing as SSE `Last-Event-ID`.
 

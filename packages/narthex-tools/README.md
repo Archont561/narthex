@@ -8,6 +8,12 @@ The separate developer-tools distribution supplies the `narthex` command,
 project checks, scaffolding, inspection, and Python, TypeScript, and Rust client
 generation. It depends on the `narthex` runtime package.
 
+## Native and external boundaries
+
+Narthex handles renderers and codecs natively. The tools composition root is `narthex_tools.app`; its native `renderers.py` and `codecs.py` modules live beside it, not under `adapters/`.
+
+Adapters wrap external APIs or processes, such as HTTP clients and CLI subprocesses using stdio. The import-linter contract keeps presentation modules higher in the layer order than commands and providers, and the runtime last.
+
 ## Install
 
 ```console
