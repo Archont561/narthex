@@ -14,7 +14,7 @@ projects = [
 [[release.units]]
 name = "narthex"
 strategy = "fixed"
-version = "0.1.0"
+version = "0.2.0"
 manifests = [
   { path = "packages/narthex/pyproject.toml", kind = "pyproject" },
   { path = "pixi.toml", kind = "toml", key = "workspace.version" },
@@ -23,7 +23,7 @@ manifests = [
 [[release.units]]
 name = "narthex-tools"
 strategy = "fixed"
-version = "0.1.0"
+version = "0.2.0"
 manifests = [{ path = "packages/narthex-tools/pyproject.toml", kind = "pyproject" }]
 
 # Workspace tasks cover repository-wide checks and automation. The runtime and tools

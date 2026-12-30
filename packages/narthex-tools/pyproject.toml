@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "narthex-tools"
-version = "0.1.0"
+version = "0.2.0"
 description = "The developer command line and code-generation tools for Narthex"
 readme = "README.md"
 license = "MIT"
@@ -24,7 +24,7 @@ classifiers = [
   "Programming Language :: Python :: 3 :: Only",
   "Topic :: Software Development :: Build Tools",
 ]
-dependencies = ["narthex[templates,rich,agents]>=0.1.0,<0.2.0"]
+dependencies = ["narthex[templates,rich,agents]>=0.2.0,<0.3.0"]
 
 [project.urls]
 Homepage = "https://github.com/Archont561/narthex"
