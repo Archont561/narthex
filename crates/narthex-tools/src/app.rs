@@ -1,28 +1,34 @@
 //! The authoring surface used by the `narthex-tools` binary.
 //!
-//! The binary is a consumer of the public `narthex` API: declarations are
-//! assembled with the builder and the process entry runs that same app. The
-//! first command is deliberately small so this crate also dogfoods the
-//! handler and runner seams without pulling in another workspace crate.
+//! The command declaration uses the TASK-36 attribute macros, whose expansion
+//! remains a builder call. App metadata stays on the explicit builder so the
+//! package version continues to come from Cargo rather than a duplicated
+//! literal. The binary is a consumer of the public `narthex` API, never of
+//! `narthex-core` directly.
 
-use narthex::serde_json::json;
-use narthex::{App, Application, Command};
+use narthex::failures::Failure;
+use narthex::serde_json::{Value, json};
+use narthex::{App, Application, Commands, commands};
 
 /// The command-line application shipped by `narthex-tools`.
 pub struct ToolsApp;
 
+#[commands]
+impl ToolsApp {
+    /// The installed version of narthex.
+    #[command]
+    async fn version(&self) -> Result<Value, Failure> {
+        Ok(json!(env!("CARGO_PKG_VERSION")))
+    }
+}
+
 impl Application for ToolsApp {
     fn app() -> App {
-        App::builder("narthex")
-            .version(env!("CARGO_PKG_VERSION"))
-            .help("Build command-line tools: check one, start one, run one.")
-            .command(
-                Command::new("version")
-                    .summary("The installed version of narthex.")
-                    .handler(module_path!(), "version", |_| async {
-                        Ok(json!(env!("CARGO_PKG_VERSION")))
-                    }),
-            )
-            .build()
+        <Self as Commands>::commands(
+            App::builder("narthex")
+                .version(env!("CARGO_PKG_VERSION"))
+                .help("Build command-line tools: check one, start one, run one."),
+        )
+        .build()
     }
 }
