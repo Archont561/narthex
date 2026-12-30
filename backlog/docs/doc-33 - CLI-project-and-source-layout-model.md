@@ -3,7 +3,7 @@ id: doc-33
 title: CLI project and source-layout model
 type: guide
 created_date: '2026-12-30T15:00:01Z'
-updated_date: '2026-12-30T15:04:33Z'
+updated_date: '2026-12-30T15:35:11Z'
 ---
 
 # CLI project and source-layout model
@@ -18,6 +18,70 @@ This is a summary of an architecture discussion, not an accepted runtime specifi
 - The discussion proposed a non-runtime `NarthexProject` (also considered as `NarthexToolApp` or `NarthexCliApp`) to describe `src/<app_name>/**`, including packaging, entry points, expected layout, settings, and generated files.
 - The preferred ownership discussed was `narthex-tools`, because scaffolding, project checking, and doctor are tooling concerns. Runtime `narthex` should remain independent of tool-specific directory conventions.
 - A static project model must be independent of the current filesystem tree. It can project required, optional, generated, and user-owned files; checking the tree against an inferred copy of itself would not validate anything.
+
+## Responsibility split
+
+The names need to be kept distinct. `narthex` is the Python library. `narthex-tools` implements the `narthex` command-line executable, and that executable is itself an application built with `narthex`. A user application built with `narthex` is a third kind of code and owns its own commands and business rules.
+
+| Owner | Responsibilities | Explicitly not its job |
+| --- | --- | --- |
+| `narthex` library | Declare apps, commands, groups, inputs, hooks and renderers; build and serialize the runtime IR; execute invocations; provide `AppContext`, dependency injection, settings, output and generic template primitives. | Know `NarthexProject`, `src/<app_name>/` conventions, scaffold files, project asset discovery or `narthex-tools` services. |
+| `narthex-tools` CLI | Load and validate `NarthexProject`; inspect source layout and settings; scaffold and check projects; implement project asset loading and the project template service; provide adapters for neutral ports. | Declare or execute the user application's command tree, or replace the library's runtime IR and invocation engine. |
+| User application | Own the composition root, command registration, context subclass, settings schema, business services, assets and output templates. | Depend on tool-specific layout rules unless it deliberately opts in. |
+
+For assets, the proposed boundary is:
+
+- The library may expose a neutral `AssetRegistry` or `AssetProvider` through `ctx.assets`; it must not scan `assets/*` or import project tooling.
+- `NarthexProject` in `narthex-tools` declares the assets root and builds the registry from project files.
+- The tools template service consumes that registry by key. It does not become a global runtime service.
+- If runtime API changes are undesirable, the user application can expose `ctx.assets` on its own context subclass instead.
+
+For templates, the library supplies generic rendering primitives. The tools package owns project and scaffold template services; the user application owns its output templates.
+
+## Two layouts, kept separate
+
+Do not use one tree for both the tools distribution and an application built with it.
+
+### `narthex-tools` itself
+
+Apply the same model to the tools distribution. A proposed target is:
+
+```text
+src/narthex_tools/
+├── app.py
+├── settings.py          # optional
+├── commands.py          # or commands/ when it grows
+├── services.py          # or services/ when it grows
+├── contracts/           # ports and DTOs
+├── adapters/            # only when needed
+├── domain/              # project and domain models, if needed
+├── renderers.py
+├── assets/              # optional tool-owned resources
+└── __main__.py
+```
+
+This is a proposal, not the current layout. `command_groups/`, `clientgen/`, `templates/`, and `project/` are not required. Generator implementations and template resources remain behind services, adapters, or assets; no separate public directories are mandated. The `NarthexProject` model may use the domain layer when project rules justify it, but its internal module organization is not a public application convention.
+
+The current entry point is `narthex_tools.cli:main`. Changing to the proposed root layout would require an entry-point and packaging migration; this note does not perform that migration.
+
+### Application built with `narthex`
+
+A small application can use package-root modules:
+
+```text
+src/<app_name>/
+├── app.py
+├── settings.py          # optional
+├── commands.py          # or commands/ when it grows
+├── services.py          # or services/ when needed
+├── assets/              # optional project assets
+├── contracts/           # only when ports are needed
+├── adapters/            # only when needed
+├── domain/              # only when domain rules exist
+└── renderers.py         # only when needed
+```
+
+A larger application may use an optional `cli/` package instead of flattening those modules. Tool-specific generator and command-group directories are not application conventions. Templates, if needed, are user-owned assets whose keys and locations are declared by the project model; no top-level `templates/` directory is mandated.
 
 ## Current observations
 
@@ -36,7 +100,7 @@ This is a summary of an architecture discussion, not an accepted runtime specifi
 
 ## Open decisions and follow-up
 
-- Final name and location of the static project model: top-level `project.py`/`project/`, or `domain/project.py`/`domain/project/` when projects have domain rules.
+- The tools-internal module organization for `NarthexProject` is an implementation detail; it must not become a required application directory or public layout.
 - Whether the model is code, a manifest, or both, and how much of the source layout should be enforced versus merely reported.
 - Whether command registration remains explicit, whether `narthex add` updates a registry, and whether any discovery mechanism is introduced.
 - How generated files are marked and how user edits are preserved.
