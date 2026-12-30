@@ -489,7 +489,7 @@ pub fn wrap(text: &str, width: usize) -> String {
 /// One source line, wrapped: words keep the spaces that follow them, a word
 /// that will not fit starts the next line, and one longer than the width is
 /// folded at it.
-fn wrap_line(source: &str, width: usize) -> Vec<String> {
+pub(crate) fn wrap_line(source: &str, width: usize) -> Vec<String> {
     if source.chars().count() <= width {
         return vec![source.to_string()];
     }

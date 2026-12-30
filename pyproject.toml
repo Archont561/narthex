@@ -68,6 +68,7 @@ strict = true
 warn_unreachable = true
 explicit_package_bases = true
 mypy_path = [
+  "types",
   "packages/narthex/src",
   "packages/narthex-tools/src",
   "examples/invoice-py",

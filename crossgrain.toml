@@ -580,6 +580,24 @@ locked = true
 
 # GitHub Actions steps call these repository tasks through Pixi and Crossgrain.
 # The operation script carries the shell/Git/API details behind a testable boundary.
+
+# Build the private PyO3 extension in the caller's Python environment. The
+# compatibility matrix invokes this same task under py311 and py313, so each
+# interpreter gets a native module rather than silently skipping its differential
+# tests. Deliberately no task-level Pixi environment: the workflow selects it.
+[tasks.workflow-native-extension]
+command = "python -m pip install --no-deps -e ./packages/narthex"
+inputs = [
+  "packages/narthex/pyproject.toml",
+  "packages/narthex/src/**/*",
+  "crates/narthex-py/**/*",
+  "crates/narthex-core/**/*",
+  "Cargo.toml",
+  "Cargo.lock",
+]
+cache = false
+tags = ["ci", "test", "python", "rust"]
+
 # The lock workflow's write-back: commit the resolved Cargo.lock to the branch
 # the run came from -- the artifact channel is not fetchable from every consumer
 # of this repository, and a commit on the pull request is reviewable where it lands.

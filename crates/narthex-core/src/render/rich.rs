@@ -297,7 +297,14 @@ impl Rich {
         for node in &nodes(value) {
             // The hidden root's own children stand at the margin, so only
             // their children carry a guide.
-            draw(node, String::new(), None, &mut lines);
+            draw(
+                node,
+                String::new(),
+                None,
+                self.unicode,
+                self.width,
+                &mut lines,
+            );
         }
         lines.join("\n")
     }
@@ -373,28 +380,46 @@ fn titled(label: &str) -> String {
 /// One node and its children as lines: `prefix` is what stands before this
 /// node's own guide, `edge` the guide itself — absent for a child of the
 /// hidden root, which Rich draws at the margin.
-fn draw(node: &Node, prefix: String, edge: Option<&str>, out: &mut Vec<String>) {
+fn draw(
+    node: &Node,
+    prefix: String,
+    edge: Option<&str>,
+    unicode: bool,
+    width: usize,
+    out: &mut Vec<String>,
+) {
     let head = match edge {
         Some(edge) => format!("{prefix}{edge}"),
         None => prefix.clone(),
     };
-    // What this node's own children stand after: the margin for the hidden
-    // root's, otherwise the guide continued or blanked.
+    let (last_edge, other_edge, vertical) = if unicode {
+        ("└── ", "├── ", "│   ")
+    } else {
+        ("`-- ", "+-- ", "|   ")
+    };
+    // What this node's own children and continuation lines stand after: the
+    // margin for the hidden root's, otherwise the guide continued or blanked.
     let under = match edge {
-        Some("└── ") => format!("{prefix}    "),
-        Some(_) => format!("{prefix}│   "),
+        Some(edge) if edge == last_edge => format!("{prefix}    "),
+        Some(_) => format!("{prefix}{vertical}"),
         None => prefix,
     };
-    match node {
-        Node::Leaf(label) => out.push(format!("{head}{label}")),
-        Node::Branch(label, children) => {
-            out.push(format!("{head}{label}"));
-            for (index, child) in children.iter().enumerate() {
-                let last = index + 1 == children.len();
-                let edge = if last { "└── " } else { "├── " };
-                draw(child, under.clone(), Some(edge), out);
-            }
-        }
+    let label = match node {
+        Node::Leaf(label) | Node::Branch(label, _) => label,
+    };
+    let children: &[Node] = match node {
+        Node::Leaf(_) => &[],
+        Node::Branch(_, children) => children,
+    };
+    let available = width.saturating_sub(display_width(&head)).max(1);
+    for (index, line) in crate::help::wrap_line(label, available).iter().enumerate() {
+        let line_head = if index == 0 { &head } else { &under };
+        out.push(format!("{line_head}{}", line.trim_end()));
+    }
+    for (index, child) in children.iter().enumerate() {
+        let last = index + 1 == children.len();
+        let edge = if last { last_edge } else { other_edge };
+        draw(child, under.clone(), Some(edge), unicode, width, out);
     }
 }
 
@@ -528,6 +553,42 @@ mod tests {
         ]
         .join("\n");
         assert_eq!(drawn().tree(&value), want);
+    }
+
+    #[test]
+    fn a_terminal_without_unicode_gets_ascii_tree_guides() {
+        let ascii = Rich {
+            width: 80,
+            unicode: false,
+        };
+        let failure = record(vec![("error", text("bad")), ("hint", text("try again"))]);
+        let value = record(vec![("demo", failure)]);
+        let want = ["demo:", "+-- error: bad", "`-- hint: try again"].join("\n");
+        assert_eq!(ascii.tree(&value), want);
+    }
+
+    #[test]
+    fn long_tree_labels_wrap_with_their_guide() {
+        let ascii = Rich {
+            width: 80,
+            unicode: false,
+        };
+        let failure = record(vec![
+            (
+                "error",
+                text("invalid value for <token>: invalid literal for int() with base 10: 'eighty'"),
+            ),
+            ("hint", text("try again")),
+        ]);
+        let value = record(vec![("demo", failure)]);
+        let want = [
+            "demo:",
+            "+-- error: invalid value for <token>: invalid literal for int() with base 10:",
+            "|   'eighty'",
+            "`-- hint: try again",
+        ]
+        .join("\n");
+        assert_eq!(ascii.tree(&value), want);
     }
 
     #[test]

@@ -4,14 +4,17 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 ROOT = Path(__file__).resolve().parents[2]
 MATRIX = ROOT / "conformance" / "feature-matrix.json"
 
 
 def rows() -> list[dict[str, Any]]:
-    return json.loads(MATRIX.read_text(encoding="utf-8"))["rows"]
+    rows = json.loads(MATRIX.read_text(encoding="utf-8"))["rows"]
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise TypeError("the feature matrix rows must be a list of objects")
+    return cast("list[dict[str, Any]]", rows)
 
 
 def test_matrix_is_versioned_and_has_unique_complete_rows() -> None:
