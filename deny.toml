@@ -16,9 +16,12 @@ allow = ["Apache-2.0", "MIT"]
 # - target-lexicon is Apache-2.0 with LLVM's patent and termination terms,
 #   reached through pyo3-ffi; permissive, and named rather than allowed
 #   globally because "Apache-2.0" alone is a different grant.
+# - foldhash 0.2.0 declares Zlib (OSI-approved, FSF Free/Libre), reached
+#   through serde_json; permissive, and scoped to the reviewed locked crate.
 exceptions = [
   { name = "unicode-ident", version = "=1.0.27", allow = ["MIT", "Apache-2.0", "Unicode-3.0"] },
   { name = "target-lexicon", version = "=0.13.6", allow = ["Apache-2.0 WITH LLVM-exception"] },
+  { name = "foldhash", version = "=0.2.0", allow = ["Zlib"] },
 ]
 
 [bans]
