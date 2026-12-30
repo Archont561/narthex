@@ -3,6 +3,12 @@
 //! These functions contain command behavior without depending on the
 //! composition root, command declarations, or process adapter.
 
+pub(crate) mod clients;
+pub(crate) mod diagnostics;
+pub(crate) mod ir;
+pub(crate) mod process;
+pub(crate) mod scaffold;
+
 use crate::context::{CommandResult, json};
 use crate::settings;
 

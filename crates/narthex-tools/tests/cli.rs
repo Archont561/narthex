@@ -57,3 +57,371 @@ fn help_declares_the_version_command() {
         "help omitted the command summary: {stdout:?}"
     );
 }
+
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use narthex::serde_json::Value;
+
+static NEXT_DIRECTORY: AtomicU64 = AtomicU64::new(0);
+
+fn temporary_directory(label: &str) -> PathBuf {
+    let sequence = NEXT_DIRECTORY.fetch_add(1, Ordering::Relaxed);
+    let directory = std::env::temp_dir().join(format!(
+        "narthex-tools-{label}-{}-{sequence}",
+        std::process::id()
+    ));
+    std::fs::create_dir_all(&directory).expect("create a temporary project");
+    directory
+}
+
+fn run_in(directory: &Path, args: &[&str]) -> std::process::Output {
+    std::process::Command::new(BINARY)
+        .args(args)
+        .current_dir(directory)
+        .output()
+        .expect("run the cargo-narthex binary")
+}
+
+fn json_output(output: &std::process::Output) -> Value {
+    narthex::serde_json::from_slice(&output.stdout).unwrap_or_else(|error| {
+        panic!(
+            "invalid JSON output: {error}: {}",
+            String::from_utf8_lossy(&output.stdout)
+        )
+    })
+}
+
+fn write_native_ir(directory: &Path) -> PathBuf {
+    let app = narthex::App::builder("demo")
+        .help("A native demo.")
+        .command(
+            narthex::Command::new("hello")
+                .summary("Say hello.")
+                .param(
+                    narthex::Param::option("name")
+                        .default("world")
+                        .help("Who to greet"),
+                )
+                .located("demo", "hello"),
+        )
+        .build();
+    let manifest = directory.join("narthex.json");
+    std::fs::write(&manifest, app.document().to_manifest()).expect("write native IR");
+    manifest
+}
+
+#[test]
+fn the_public_toolkit_has_the_python_command_names() {
+    let output = run(&["--json", "commands"]);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let paths = json_output(&output);
+    let names = paths
+        .as_array()
+        .expect("commands returns an array")
+        .iter()
+        .filter_map(Value::as_str)
+        .filter_map(|path| path.strip_prefix("narthex "))
+        .filter(|name| !name.contains(' ') && *name != "shell")
+        .collect::<std::collections::BTreeSet<_>>();
+    let expected = [
+        "add", "check", "clients", "commands", "deps", "docs", "doctor", "explain", "ir",
+        "manifest", "new", "routes", "run", "test", "version",
+    ]
+    .into_iter()
+    .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(names, expected);
+}
+
+#[test]
+fn native_ir_drives_routes_manifest_docs_and_explain() {
+    let directory = temporary_directory("ir");
+    let manifest = write_native_ir(&directory);
+    let target = manifest.to_str().expect("UTF-8 target");
+    let path = directory.to_str().expect("UTF-8 path");
+
+    let routes = run_in(
+        &directory,
+        &["--json", "routes", "--target", target, "--path", path],
+    );
+    assert!(
+        routes.status.success(),
+        "{}",
+        String::from_utf8_lossy(&routes.stderr)
+    );
+    let routes = json_output(&routes);
+    assert!(
+        routes
+            .as_array()
+            .is_some_and(|items| items.iter().any(|route| {
+                route["path"] == narthex::serde_json::json!(["demo", "hello"])
+                    && route["flags"].as_array().is_some_and(|flags| {
+                        flags.contains(&narthex::serde_json::json!("--name <name>"))
+                    })
+            }))
+    );
+
+    let explained = run_in(
+        &directory,
+        &[
+            "--json", "explain", "--target", target, "--path", path, "--", "hello", "--name", "Ada",
+        ],
+    );
+    assert!(
+        explained.status.success(),
+        "{}",
+        String::from_utf8_lossy(&explained.stderr)
+    );
+    let explained = json_output(&explained);
+    assert_eq!(explained["values"]["name"], "Ada");
+
+    let docs = run_in(&directory, &["docs", "--target", target, "--path", path]);
+    assert!(
+        docs.status.success(),
+        "{}",
+        String::from_utf8_lossy(&docs.stderr)
+    );
+    assert!(String::from_utf8_lossy(&docs.stdout).contains("# demo"));
+
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
+fn a_failing_check_writes_its_report_and_exits_one() {
+    let directory = temporary_directory("check");
+    let manifest = write_native_ir(&directory);
+    let mut document: Value =
+        narthex::serde_json::from_str(&std::fs::read_to_string(&manifest).expect("read native IR"))
+            .expect("parse native IR");
+    document["commands"][0]["command"]["summary"] = Value::String(String::new());
+    document["commands"][0]["command"]["params"][0]["help"] = Value::Null;
+    let bad = directory.join("bad.json");
+    std::fs::write(
+        &bad,
+        narthex::serde_json::to_string_pretty(&document).unwrap(),
+    )
+    .unwrap();
+    std::fs::remove_file(&manifest).unwrap();
+
+    let output = run_in(
+        &directory,
+        &[
+            "--json",
+            "check",
+            "--target",
+            bad.to_str().unwrap(),
+            "--path",
+            directory.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(
+        output.status.code(),
+        Some(1),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let report = json_output(&output);
+    assert_eq!(report["ok"], false);
+    let rules = report["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|finding| finding["rule"].as_str().unwrap())
+        .collect::<std::collections::BTreeSet<_>>();
+    assert!(rules.contains("docstring"));
+    assert!(rules.contains("input-help"));
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
+fn scaffolding_add_and_clients_are_native_file_operations() {
+    let directory = temporary_directory("files");
+    let new = run_in(&directory, &["new", "demo-tool"]);
+    assert!(
+        new.status.success(),
+        "{}",
+        String::from_utf8_lossy(&new.stderr)
+    );
+    let project = directory.join("demo-tool");
+    assert!(project.join("Cargo.toml").is_file());
+    assert!(project.join("narthex.json").is_file());
+    assert!(project.join("src/lib.rs").is_file());
+
+    let dry = run_in(&directory, &["new", "dry-tool", "--dry-run"]);
+    assert!(
+        dry.status.success(),
+        "{}",
+        String::from_utf8_lossy(&dry.stderr)
+    );
+    assert!(!directory.join("dry-tool").exists());
+
+    let add = run_in(&project, &["add", "users/search"]);
+    assert!(
+        add.status.success(),
+        "{}",
+        String::from_utf8_lossy(&add.stderr)
+    );
+    let command_module = project.join("src/commands/users/search.rs");
+    assert!(command_module.is_file());
+    assert!(
+        std::fs::read_to_string(command_module)
+            .unwrap()
+            .contains("Hello, {name}!")
+    );
+    let registry = std::fs::read_to_string(project.join("src/commands/mod.rs")).unwrap();
+    assert!(registry.contains("App::group(\"users\")"));
+    assert!(registry.contains("users::search::command()"));
+    let second = run_in(&project, &["add", "users/list"]);
+    assert!(
+        second.status.success(),
+        "{}",
+        String::from_utf8_lossy(&second.stderr)
+    );
+    let registry = std::fs::read_to_string(project.join("src/commands/mod.rs")).unwrap();
+    assert!(
+        registry.find("users::search::command()").unwrap()
+            < registry.find("users::list::command()").unwrap()
+    );
+    let commands = run_in(&project, &["--json", "commands", "--path", "."]);
+    assert!(
+        commands.status.success(),
+        "{}",
+        String::from_utf8_lossy(&commands.stderr)
+    );
+    let paths = json_output(&commands);
+    assert!(
+        paths
+            .as_array()
+            .unwrap()
+            .contains(&narthex::serde_json::json!("demo-tool users search"))
+    );
+    assert!(
+        paths
+            .as_array()
+            .unwrap()
+            .contains(&narthex::serde_json::json!("demo-tool users list"))
+    );
+
+    let clients = run_in(
+        &project,
+        &["clients", "--lang", "typescript", "--out", "generated"],
+    );
+    assert!(
+        clients.status.success(),
+        "{}",
+        String::from_utf8_lossy(&clients.stderr)
+    );
+    let client = std::fs::read_to_string(project.join("generated/client.ts")).unwrap();
+    assert!(client.contains("export class Client"));
+    assert!(client.contains("Promise<string>"));
+
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
+fn scaffold_conflicts_and_dry_runs_are_safe() {
+    let directory = temporary_directory("scaffold-safety");
+    let new = run_in(&directory, &["new", "demo-tool"]);
+    assert!(
+        new.status.success(),
+        "{}",
+        String::from_utf8_lossy(&new.stderr)
+    );
+    let project = directory.join("demo-tool");
+
+    let duplicate = run_in(&directory, &["new", "demo-tool"]);
+    assert_eq!(duplicate.status.code(), Some(5));
+    let dry_new = run_in(&directory, &["new", "dry-tool", "--dry-run"]);
+    assert!(
+        dry_new.status.success(),
+        "{}",
+        String::from_utf8_lossy(&dry_new.stderr)
+    );
+    assert!(!directory.join("dry-tool").exists());
+
+    let add = run_in(&project, &["add", "users/search"]);
+    assert!(
+        add.status.success(),
+        "{}",
+        String::from_utf8_lossy(&add.stderr)
+    );
+    let duplicate_add = run_in(&project, &["add", "users/search"]);
+    assert_eq!(duplicate_add.status.code(), Some(5));
+    let dry_add = run_in(&project, &["add", "users/dry", "--dry-run"]);
+    assert!(
+        dry_add.status.success(),
+        "{}",
+        String::from_utf8_lossy(&dry_add.stderr)
+    );
+    assert!(!project.join("src/commands/users/dry.rs").exists());
+    let forced = run_in(&project, &["add", "users/search", "--force"]);
+    assert!(
+        forced.status.success(),
+        "{}",
+        String::from_utf8_lossy(&forced.stderr)
+    );
+    let deep = run_in(&project, &["add", "admin/reports/daily"]);
+    assert!(
+        deep.status.success(),
+        "{}",
+        String::from_utf8_lossy(&deep.stderr)
+    );
+    assert!(
+        project
+            .join("src/commands/admin/reports/daily.rs")
+            .is_file()
+    );
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
+fn native_run_preserves_output_and_exit_status() {
+    let success = run(&["run", BINARY, "--args", "version"]);
+    assert!(
+        success.status.success(),
+        "{}",
+        String::from_utf8_lossy(&success.stderr)
+    );
+    assert!(String::from_utf8_lossy(&success.stdout).contains(env!("CARGO_PKG_VERSION")));
+
+    let failure = run(&["run", BINARY, "--args", "nope"]);
+    assert_eq!(failure.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&failure.stderr).contains("unknown command 'nope'"));
+}
+
+#[test]
+fn manifest_check_detects_a_stale_stored_document() {
+    let directory = temporary_directory("stale");
+    let current = write_native_ir(&directory);
+    let stored = directory.join("stored.json");
+    let mut old: Value =
+        narthex::serde_json::from_str(&std::fs::read_to_string(&current).unwrap()).unwrap();
+    old["commands"][0]["command"]["summary"] = Value::String("Old".to_string());
+    std::fs::write(
+        &stored,
+        narthex::serde_json::to_string_pretty(&old).unwrap(),
+    )
+    .unwrap();
+    let stored_project = directory.join("stored-project");
+    std::fs::create_dir(&stored_project).unwrap();
+    std::fs::rename(&stored, stored_project.join("narthex.json")).unwrap();
+
+    let output = run_in(
+        &directory,
+        &[
+            "manifest",
+            "--check",
+            "--target",
+            current.to_str().unwrap(),
+            "--path",
+            stored_project.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(output.status.code(), Some(5));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("the manifest is stale"));
+    let _ = std::fs::remove_dir_all(directory);
+}

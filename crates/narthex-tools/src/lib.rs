@@ -13,6 +13,7 @@ mod context;
 mod providers;
 mod services;
 mod settings;
+mod target;
 
 pub use app::ToolsApp;
 
