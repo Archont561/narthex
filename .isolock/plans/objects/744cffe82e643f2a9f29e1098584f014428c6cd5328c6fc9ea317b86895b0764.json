@@ -2,7 +2,7 @@
   "schema-version": 1,
   "profile": "gherkin",
   "platform": "linux-64",
-  "configuration-digest": "10352d99e3dbb4fe718d1e5901f2d519579fee92c4bd8c6c84daabaf950ec1a3",
+  "configuration-digest": "271bd933c472460400a5db87579700d17dd828b751a0b9eaab52484a51a686f2",
   "specification": {
     "provider": "pixi",
     "platforms": [
@@ -53,8 +53,8 @@
     "commit": "750a3ed9720c138d577e6c9ed6902f4ff568f08a"
   },
   "inputs": {
-    "pixi.lock": "b25ad67260e588841a41d5a385929ae60e1d17147f8a75a895795bd4d86816b0",
-    "pixi.toml": "93819f3dd6ec482758efcbfd953083693a0aafc4097c607a0439cf8c57a17648"
+    "pixi.lock": "03e538d8ed5c7527258ffb3836aa295160959985b0d03c143be6a9b01b864d34",
+    "pixi.toml": "a993037997f1d42d042b235229526fd9b90aa5d422c2ab87526c5847a3bfd7b7"
   },
   "artifacts": [
     {

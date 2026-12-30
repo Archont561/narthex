@@ -2,7 +2,7 @@
   "schema-version": 1,
   "profile": "dev",
   "platform": "linux-64",
-  "configuration-digest": "b446dead47f285574056a3442012431cf8362e90b04a06434cd75aa8f36b5795",
+  "configuration-digest": "b95e6a6ca90ad0c29bffa1ce9030ae13595894958ceebd6bab8d5a5fd4783d50",
   "specification": {
     "provider": "pixi",
     "platforms": [
@@ -60,8 +60,8 @@
   },
   "inputs": {
     "Cargo.lock": "79290e86d277014e8053fdac15ca0d75314cbd2d9dd06702e1b80fd6587d9ea4",
-    "pixi.lock": "b25ad67260e588841a41d5a385929ae60e1d17147f8a75a895795bd4d86816b0",
-    "pixi.toml": "93819f3dd6ec482758efcbfd953083693a0aafc4097c607a0439cf8c57a17648"
+    "pixi.lock": "03e538d8ed5c7527258ffb3836aa295160959985b0d03c143be6a9b01b864d34",
+    "pixi.toml": "a993037997f1d42d042b235229526fd9b90aa5d422c2ab87526c5847a3bfd7b7"
   },
   "artifacts": [
     {
@@ -2152,33 +2152,33 @@
     {
       "kind": "conda",
       "name": "cargo-deny",
-      "version": "0.20.2",
+      "version": "0.22.3",
       "platform": "linux-64",
-      "digest": "98d4e0adbb07cff3891078d411c7b7871508c03c1830ba9be2e8c835529bc36a",
-      "filename": "cargo-deny-0.20.2-hb17b654_0.conda",
-      "source": "https://prefix.dev/conda-forge/linux-64/cargo-deny-0.20.2-hb17b654_0.conda",
+      "digest": "f5b357d6e0ad64abfef84ac867776d5009e27f7fe6e6428a3fff8819aab5f748",
+      "filename": "cargo-deny-0.22.3-hf19af3b_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/cargo-deny-0.22.3-hf19af3b_0.conda",
       "metadata": {
         "arch": "x86_64",
-        "build": "hb17b654_0",
+        "build": "hf19af3b_0",
         "build_number": 0,
         "constrains": [
           "__glibc >=2.17"
         ],
         "depends": [
-          "libgcc >=14",
-          "__glibc >=2.17,<3.0.a0"
+          "__glibc >=2.17,<3.0.a0",
+          "libgcc >=15"
         ],
         "license": "Apache-2.0 OR MIT",
-        "md5": "0b977c2b9739d1c0cc3e6b0621934191",
+        "md5": "cfd4b82fc25ab76e0d8555f72741e76c",
         "name": "cargo-deny",
         "platform": "linux",
         "purls": [],
         "run_exports": {},
-        "sha256": "98d4e0adbb07cff3891078d411c7b7871508c03c1830ba9be2e8c835529bc36a",
-        "size": 4507012,
+        "sha256": "f5b357d6e0ad64abfef84ac867776d5009e27f7fe6e6428a3fff8819aab5f748",
+        "size": 4587691,
         "subdir": "linux-64",
-        "timestamp": 1783637133529,
-        "version": "0.20.2"
+        "timestamp": 1796300624988,
+        "version": "0.22.3"
       },
       "integrity": null,
       "destinations": []
