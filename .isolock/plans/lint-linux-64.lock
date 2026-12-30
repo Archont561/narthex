@@ -2,7 +2,7 @@
   "schema-version": 1,
   "profile": "lint",
   "platform": "linux-64",
-  "configuration-digest": "a9a339b637ed406041f82093f462d1db3bf7d16b69a369fc759bfb0cf2d0228d",
+  "configuration-digest": "0e2f0c4bd78ffba3719146816a2d763c785dc6293147c091dbc9d01a6cc1b881",
   "specification": {
     "provider": "pixi",
     "platforms": [
@@ -50,11 +50,11 @@
     "kind": "git",
     "repository": "https://github.com/Archont561/narthex.git",
     "reference": "isolock/v1",
-    "commit": "751baa928083603cd93138d846da99d6b0fd6ff0"
+    "commit": "750a3ed9720c138d577e6c9ed6902f4ff568f08a"
   },
   "inputs": {
-    "pixi.lock": "0274aa40392bb2d67de9f30dc03f5a75800723aba36ec9e6da6a4287c98e48df",
-    "pixi.toml": "76ac649fd66a2f595280655b4bcdb367e94e92f9d6fc7e2a9de5fee42e97ecfe"
+    "pixi.lock": "b25ad67260e588841a41d5a385929ae60e1d17147f8a75a895795bd4d86816b0",
+    "pixi.toml": "93819f3dd6ec482758efcbfd953083693a0aafc4097c607a0439cf8c57a17648"
   },
   "artifacts": [
     {
@@ -601,6 +601,109 @@
         "subdir": "noarch",
         "timestamp": 1797046729836,
         "version": "8.0.5"
+      },
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "conda",
+      "name": "cargo-audit",
+      "version": "0.22.1",
+      "platform": "linux-64",
+      "digest": "dc0d51012c6ef6b1f5e2e41ab38700692493113e37591b71b69c0536e44492a5",
+      "filename": "cargo-audit-0.22.1-hb17b654_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/cargo-audit-0.22.1-hb17b654_0.conda",
+      "metadata": {
+        "arch": "x86_64",
+        "build": "hb17b654_0",
+        "build_number": 0,
+        "constrains": [
+          "__glibc >=2.17"
+        ],
+        "depends": [
+          "__glibc >=2.17,<3.0.a0",
+          "libgcc >=14"
+        ],
+        "license": "Apache-2.0 OR MIT",
+        "md5": "2619739164c9edb4a6cbd41a4455eb6b",
+        "name": "cargo-audit",
+        "platform": "linux",
+        "purls": [],
+        "run_exports": {},
+        "sha256": "dc0d51012c6ef6b1f5e2e41ab38700692493113e37591b71b69c0536e44492a5",
+        "size": 5318095,
+        "subdir": "linux-64",
+        "timestamp": 1771402755844,
+        "version": "0.22.1"
+      },
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "conda",
+      "name": "cargo-deny",
+      "version": "0.20.2",
+      "platform": "linux-64",
+      "digest": "98d4e0adbb07cff3891078d411c7b7871508c03c1830ba9be2e8c835529bc36a",
+      "filename": "cargo-deny-0.20.2-hb17b654_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/cargo-deny-0.20.2-hb17b654_0.conda",
+      "metadata": {
+        "arch": "x86_64",
+        "build": "hb17b654_0",
+        "build_number": 0,
+        "constrains": [
+          "__glibc >=2.17"
+        ],
+        "depends": [
+          "libgcc >=14",
+          "__glibc >=2.17,<3.0.a0"
+        ],
+        "license": "Apache-2.0 OR MIT",
+        "md5": "0b977c2b9739d1c0cc3e6b0621934191",
+        "name": "cargo-deny",
+        "platform": "linux",
+        "purls": [],
+        "run_exports": {},
+        "sha256": "98d4e0adbb07cff3891078d411c7b7871508c03c1830ba9be2e8c835529bc36a",
+        "size": 4507012,
+        "subdir": "linux-64",
+        "timestamp": 1783637133529,
+        "version": "0.20.2"
+      },
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "conda",
+      "name": "cargo-llvm-cov",
+      "version": "0.9.4",
+      "platform": "linux-64",
+      "digest": "118d3507bffa83b62ba2ddc45d1b20cb9829d6dd08e62bc55973d865108751f9",
+      "filename": "cargo-llvm-cov-0.9.4-h8569b68_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/cargo-llvm-cov-0.9.4-h8569b68_0.conda",
+      "metadata": {
+        "arch": "x86_64",
+        "build": "h8569b68_0",
+        "build_number": 0,
+        "constrains": [
+          "__glibc >=2.17"
+        ],
+        "depends": [
+          "__glibc >=2.17,<3.0.a0",
+          "libgcc >=15"
+        ],
+        "license": "Apache-2.0",
+        "license_family": "Apache",
+        "md5": "9d36b5ea7483f3f726a77c1e7628109c",
+        "name": "cargo-llvm-cov",
+        "platform": "linux",
+        "purls": [],
+        "run_exports": {},
+        "sha256": "118d3507bffa83b62ba2ddc45d1b20cb9829d6dd08e62bc55973d865108751f9",
+        "size": 1383250,
+        "subdir": "linux-64",
+        "timestamp": 1796581940545,
+        "version": "0.9.4"
       },
       "integrity": null,
       "destinations": []
@@ -2205,7 +2308,7 @@
         "name": "jsonschema",
         "noarch": "python",
         "purls": [
-          "pkg:pypi/jsonschema?source=compressed-mapping"
+          "pkg:pypi/jsonschema?source=hash-mapping"
         ],
         "run_exports": {},
         "sha256": "328756a4555941d57af4a5f553e5d8598e9f3b37db028f557e30f9f0b3086db6",
@@ -5961,7 +6064,7 @@
         "name": "truststore",
         "noarch": "python",
         "purls": [
-          "pkg:pypi/truststore?source=compressed-mapping"
+          "pkg:pypi/truststore?source=hash-mapping"
         ],
         "run_exports": {},
         "sha256": "4c7ef6ecf5304b1b2f6ead87b6b4baf4b47df3183915c60fe4d186fbe76388bc",
