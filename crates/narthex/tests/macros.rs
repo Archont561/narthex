@@ -7,15 +7,20 @@
 
 // A `Failure` travels by value through every Result a body answers with
 // — the same reason narthex allows it crate-wide.
+#![cfg(feature = "macros")]
 #![allow(clippy::result_large_err)]
 
+#[cfg(feature = "cli")]
 use std::collections::HashMap;
 
+use narthex::Application;
 use narthex::failures::Failure;
+#[cfg(feature = "cli")]
 use narthex::host::BufferSink;
 use narthex::serde_json::{Value, json, to_string};
-use narthex::{App, Command, Line, Native, Param, Schema, app, commands};
-use narthex::{Application, run_with};
+use narthex::{App, Command, Param, Schema, app, commands};
+#[cfg(feature = "cli")]
+use narthex::{Line, Native, run_with};
 
 /// One line of failure detail straight to the Actions annotation
 /// channel, and the runway that shifts it into the gate's visible
@@ -172,6 +177,7 @@ struct Bare;
 /// AC#3's runtime half: the macro-declared command runs — its option,
 /// its argument and its absent `Option` all through the binder and the
 /// body the expansion filed.
+#[cfg(feature = "cli")]
 #[test]
 fn the_macro_app_runs_its_command() {
     guarded("run", || {

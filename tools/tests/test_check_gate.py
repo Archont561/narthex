@@ -14,7 +14,7 @@ def test_the_checks_come_from_the_toml() -> None:
     checks = check_gate.checks_from(MANIFEST)
     assert checks[0] == "repo-alint"
     found = set(checks)
-    assert {"rust-lock", "rust-lint", "rust-strata", "rust-test", "parity-check"} <= found
+    assert {"rust-features", "rust-lock", "rust-lint", "rust-strata", "rust-test", "parity-check"} <= found
     # The audits have one home: security.yml. The gate carries neither.
     assert "security-audit" not in found
     assert "rust-audit" not in found

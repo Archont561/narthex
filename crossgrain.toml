@@ -58,6 +58,7 @@ depends = [
   "rust-strata",
   "rust-lock",
   "rust-lint",
+  "rust-features",
   "rust-test",
   "parity-check",
   "invoices-parity",
@@ -174,6 +175,16 @@ cache = false
 tags = ["check", "test", "rust"]
 
 [tasks.rust-test.pixi]
+environment = "py"
+locked = true
+
+# The metacrate's feature boundary: library only, cli only and macros only.
+[tasks.rust-features]
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.rust_gate import main; raise SystemExit(main(['features']))\""
+cache = false
+tags = ["check", "test", "rust"]
+
+[tasks.rust-features.pixi]
 environment = "py"
 locked = true
 

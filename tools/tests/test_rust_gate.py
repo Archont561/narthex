@@ -20,6 +20,7 @@ def test_every_leg_of_the_workspace_surface_is_declared() -> None:
         "clippy",
         "coverage",
         "deny",
+        "features",
         "fmt",
         "lock",
         "lock-generate",
@@ -31,6 +32,23 @@ def test_every_leg_of_the_workspace_surface_is_declared() -> None:
 def test_clippy_and_test_take_the_committed_lock() -> None:
     assert "--locked" in rust_gate.SIMPLE_LEGS["clippy"]
     assert "--locked" in rust_gate.SIMPLE_LEGS["test"]
+
+
+def test_features_test_every_non_default_mode_with_the_committed_lock() -> None:
+    with mock.patch.object(rust_gate, "_run", return_value=0) as run:
+        assert rust_gate.main(["features"]) == 0
+    assert run.call_args_list == [
+        call(
+            "features",
+            ["cargo", "test", "--locked", "-p", "narthex", *features],
+        )
+        for features in rust_gate.FEATURE_MATRIX
+    ]
+    assert rust_gate.FEATURE_MATRIX == (
+        ("--no-default-features",),
+        ("--no-default-features", "--features", "cli"),
+        ("--no-default-features", "--features", "macros"),
+    )
 
 
 def test_coverage_lands_where_the_gitignore_still_covers_it() -> None:

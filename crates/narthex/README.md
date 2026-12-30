@@ -27,9 +27,11 @@ impl Demo {
 ```
 
 The crate documentation covers the builder, the macros and the `Host` trait,
-each with an example the test suite runs. The features are a boundary, not a
-set of extras: `default-features = false` carries the library surface (the IR,
-the builder, the Host trait) with no runner in it.
+each with an example the test suite runs. The default features are `cli` and
+`macros`: `cli` exports the process entry, `run`, `run_with`, `Line` and
+`Native`; `macros` exports the attribute macros. The features are a boundary,
+not a set of extras: `default-features = false` carries the library surface
+(the IR, the builder, the Host trait) with neither the runner nor the macros.
 
 Two worked examples live in the repository, and both are runnable:
 [`examples/invoice-py`](../../examples/invoice-py/README.md) is the reference
