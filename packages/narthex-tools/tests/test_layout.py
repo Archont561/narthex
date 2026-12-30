@@ -144,10 +144,12 @@ class TestCliSupportLayout:
         adapters = TOOLS / "adapters"
         assert {path.stem for path in contracts.glob("*.py")} == {"__init__", "ports", "records"}
         assert {path.stem for path in services.glob("*.py")} == {"__init__", "ir", "linter", "manifest", "opencli", "reference"}
-        assert {"analysis", "diagnostics", "linting", "load", "renderers", "scaffold", "template"}.issubset(
-            {path.stem for path in adapters.glob("*.py")}
-        )
+        assert {"analysis", "diagnostics", "linting", "load", "scaffold", "template"}.issubset({path.stem for path in adapters.glob("*.py")})
         assert (TOOLS / "app.py").is_file()
+        assert (TOOLS / "renderers.py").is_file()
+        assert (TOOLS / "codecs.py").is_file()
+        assert not (adapters / "renderers.py").exists()
+        assert not (adapters / "codecs.py").exists()
         assert (TOOLS / "providers.py").is_file()
         assert (TOOLS / "context.py").is_file()
         assert (TOOLS / "settings.py").is_file()

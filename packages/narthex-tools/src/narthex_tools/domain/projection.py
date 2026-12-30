@@ -163,6 +163,7 @@ def _conventional_paths(package: str, cli_separated: bool | None) -> tuple[str, 
         "adapters/__init__.py",
         "domain/__init__.py",
         "renderers.py",
+        "codecs.py",
     )
     modular = (
         "cli/__init__.py",
@@ -186,6 +187,7 @@ def _conventional_paths(package: str, cli_separated: bool | None) -> tuple[str, 
         "adapters/__init__.py",
         "domain/__init__.py",
         "renderers.py",
+        "codecs.py",
     )
     names: tuple[str, ...]
     if cli_separated is False:
@@ -212,6 +214,11 @@ CANONICAL_PACKAGE_FILES = (
     "services/__init__.py",
     "adapters/__init__.py",
 )
+
+#: Package-level presentation modules are allowed, but not required, in a
+#: canonical application. Small apps need not create empty renderers.py or
+#: codecs.py files just to satisfy the layout checker.
+CANONICAL_OPTIONAL_PACKAGE_FILES = ("renderers.py", "codecs.py")
 
 
 def _canonical_base(project: NarthexProject) -> str:
@@ -276,6 +283,10 @@ def project_layout(
                 files[path] = ProjectedFile(path, required=True, declared=False)
             else:
                 files[path] = replace(existing, required=True)
+        for name in CANONICAL_OPTIONAL_PACKAGE_FILES:
+            path = f"{package_root}/{name}"
+            if path not in files:
+                files[path] = ProjectedFile(path, declared=False)
     else:
         for path in _conventional_paths(project.package, cli_separated):
             if path not in files:

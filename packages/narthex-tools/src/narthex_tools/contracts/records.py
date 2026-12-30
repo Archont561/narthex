@@ -391,6 +391,17 @@ class NewCommand:
         return (self.root / self.relative).exists()
 
 
+def finding_record(finding: Finding) -> dict[str, Any]:
+    """Convert one finding to the stable JSON record used by the CLI."""
+    return {
+        "rule": finding.rule,
+        "path": list(finding.path),
+        "where": finding.where,
+        "location": finding.location,
+        "message": finding.message,
+    }
+
+
 def report_record(report: Report) -> dict[str, Any]:
     """Convert a report to the JSON record used by the CLI."""
     return {
@@ -398,16 +409,7 @@ def report_record(report: Report) -> dict[str, Any]:
         "ok": report.ok,
         "commands": report.commands,
         "params": report.params,
-        "findings": [
-            {
-                "rule": item.rule,
-                "path": list(item.path),
-                "where": item.where,
-                "location": item.location,
-                "message": item.message,
-            }
-            for item in report.findings
-        ],
+        "findings": [finding_record(item) for item in report.findings],
     }
 
 
@@ -425,6 +427,7 @@ __all__ = [
     "Source",
     "ToolConflict",
     "ToolError",
+    "finding_record",
     "relative",
     "report_record",
     "valid_name",

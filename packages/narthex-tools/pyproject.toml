@@ -80,13 +80,16 @@ root_packages = ["narthex_tools", "narthex"]
 include_external_packages = true
 exclude_type_checking_imports = true
 
-# The composition root is above commands.  The remaining order is the public
-# dependency order; narthex is last so the runtime cannot import the tools.
+# The composition root and its presentation modules are above commands. The
+# remaining order is the public dependency order; narthex is last so the runtime
+# cannot import the tools.
 [[tool.importlinter.contracts]]
 name = "tools layering and runtime boundary"
 type = "layers"
 layers = [
   "narthex_tools.app",
+  "narthex_tools.renderers",
+  "narthex_tools.codecs",
   "narthex_tools.commands",
   "narthex_tools.providers",
   "narthex_tools.adapters",

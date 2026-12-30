@@ -8,7 +8,9 @@ updated_date: '2026-12-03T22:58:45Z'
 
 # Ports and adapters
 
-The rule: own the contract, rent the durability. The framework keeps ids, envelopes, step graphs and a handful of ports; retries, ordering, timers, history, locks and storage stay in systems that already do them well. "Local mode" is just the embedded adapter, so app code stays the same.
+The rule: own the contract, rent the durability. The framework keeps ids, envelopes, step graphs and a handful of ports; retries, ordering, timers, history, locks and storage stay in systems that already do them well. "Local mode" uses the framework's native in-process implementation, so app code stays the same.
+
+An adapter wraps an external API or process, such as an HTTP service or a CLI subprocess using stdio. Native renderers and codecs are framework implementation, not adapters.
 
 ## 1. What you do not build
 
@@ -52,7 +54,7 @@ pub trait WorkflowEngine: Send + Sync {
 }
 ```
 
-Each adapter reports `caps()`, and a declaration that needs more is refused at startup rather than downgraded. The framework's own worker loop is one adapter among many, so someone already running Celery, BullMQ or arq keeps it.
+Each adapter reports `caps()`, and a declaration that needs more is refused at startup rather than downgraded. The framework's own worker loop is its native in-process implementation; adapters wrap external engines such as Celery, BullMQ or arq.
 
 ```toml
 [profiles.worker]
