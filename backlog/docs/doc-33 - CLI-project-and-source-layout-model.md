@@ -3,7 +3,7 @@ id: doc-33
 title: CLI project and source-layout model
 type: guide
 created_date: '2026-12-30T15:00:01Z'
-updated_date: '2026-12-30T15:00:51Z'
+updated_date: '2026-12-30T15:04:33Z'
 ---
 
 # CLI project and source-layout model
@@ -27,7 +27,7 @@ This is a summary of an architecture discussion, not an accepted runtime specifi
 
 ## Conventions discussed
 
-- A `cli/` directory is optional. Small applications can flatten `app.py`, `settings.py`, `commands.py`, and `services.py` into the package root; larger applications can use a `cli/` subpackage.
+- A `cli/` directory is optional. Small applications can flatten `app.py`, `settings.py`, `commands.py`, and `services.py` into the package root; larger applications can keep commands in a separate `cli/` package.
 - Command modules can be explicit and registered through one composition point. Filesystem names do not themselves determine command paths; `CommandGroup` and `include`/`flatten` determine the runtime tree.
 - Services implement use cases, contracts define ports and data shapes, adapters implement infrastructure, and domain code contains business entities and rules. Templates are resources consumed by services or rendering adapters, not a separate architectural layer by themselves.
 - App settings can live in `settings.py` or a `settings/` package and are wired through `App(settings=Settings(Config))`. They are part of the app declaration and should be checked, not ignored.
