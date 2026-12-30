@@ -4,6 +4,7 @@ title: Define source-layout projection and generated entry points
 status: To Do
 assignee: []
 created_date: '2026-12-30T15:00:31Z'
+updated_date: '2026-12-30T15:07:39Z'
 labels:
   - python
   - cli
@@ -19,7 +20,7 @@ ordinal: 2000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Define how the static project model projects required, optional, generated, and user-owned files. Cover flattened apps without cli/, modular command registries, services, contracts, adapters, domain code, settings, templates, and thin generated __main__.py and __init__.py shims. Preserve user edits and avoid a closed filesystem whitelist.
+Define how the static project model projects required, optional, generated, and user-owned files. Cover flattened apps without `cli/`, modular command registries, services, contracts, adapters, domain code, settings, templates, and thin generated `__main__.py` and `__init__.py` shims. Preserve user edits and avoid a closed filesystem whitelist.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
