@@ -63,12 +63,12 @@ client generation remain Python-owned; their rows do not claim a second Rust
 implementation. In particular, `narthex.agents.mcp` still uses the Python
 `run_command` service.
 
-The [consolidated differential report](<../../target/parity/final-report.json>)
+The consolidated differential report `target/parity/final-report.json`
 contains the complete pipeline and invoice reports. Its summary is **68/68
-identical**: the [pipeline report](<../../target/parity/report.json>) is
+identical**: the pipeline report `target/parity/report.json` is
 **22/22 identical** over `exit_code`, `records`, `stdout`, `stderr`, `trace`,
 and `document` (including the real dry-run plan case), and the
-[invoice report](<../../target/invoices/report.json>) is **46/46 identical**.
+invoice report `target/invoices/report.json` is **46/46 identical**.
 There are no differing, stale, or unknown cases.
 
 The private-engine proof is in
@@ -80,21 +80,21 @@ crossings, async draining, and exception mapping. The tools console proof is
 
 Current full-suite results are:
 
-- Runtime: [`target/full-package-native-final.log`](<../../target/full-package-native-final.log>) —
+- Runtime: `target/full-package-native-final.log` —
   1381 passed, 2 skipped.
-- Tools: [`target/full-tools-native-final.log`](<../../target/full-tools-native-final.log>) —
+- Tools: `target/full-tools-native-final.log` —
   246 passed, 12 skipped.
-- Repository examples/tools: [`target/root-native-final.log`](<../../target/root-native-final.log>) —
+- Repository examples/tools: `target/root-native-final.log` —
   169 passed, 1 skipped.
-- Rust workspace: [`target/rust-workspace-native-final2.log`](<../../target/rust-workspace-native-final2.log>) —
+- Rust workspace: `target/rust-workspace-native-final2.log` —
   exit 0 across all workspace targets.
-- Focused native and matrix gates: [`target/native-current.log`](<../../target/native-current.log>) —
-  43 passed; [`target/matrix-current.log`](<../../target/matrix-current.log>) — 3 passed.
+- Focused native and matrix gates: `target/native-current.log` —
+  43 passed; `target/matrix-current.log` — 3 passed.
 
 `crates/narthex-py/Cargo.toml` remains `publish = false`. The current offline
 release set is in `target/release-candidate-offline/`; its build and smoke logs
-are [`target/release-build-offline-current.log`](<../../target/release-build-offline-current.log>)
-and [`target/release-smoke-offline-current.log`](<../../target/release-smoke-offline-current.log>).
+are `target/release-build-offline-current.log`
+and `target/release-smoke-offline-current.log`.
 Both wheel and sdist pairs install and pass native import, CLI, and invoice
 renderer probes. The offline rebuild used the provisioned build backend with
 `--no-isolation` because the local package mirror has no Maturin wheel; the
