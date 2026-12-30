@@ -69,11 +69,7 @@ class Scaffold:
             "features/hello.feature": "features/hello.feature.j2",
         }
         context: dict[str, Any] = {"overrides": self.overrides, "name": name, "package": import_name, "feature": "hello"}
-        files = {
-            path: render(f"cli/scaffold/{template}", **context)
-            for path, template in templates.items()
-            if path != "pyproject.toml"
-        }
+        files = {path: render(f"cli/scaffold/{template}", **context) for path, template in templates.items() if path != "pyproject.toml"}
         generated = {
             path: GeneratedFile(
                 path=path,
