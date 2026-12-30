@@ -1,13 +1,21 @@
 //! The narthex facade (decision-28): the one crate a Rust author names.
 //!
-//! It re-exports the engine (`narthex_core`) and the attribute macros
-//! (`narthex_macros`) the way `serde` is serde_core plus serde_derive,
-//! and owns the authoring surface of task-35: [`App::builder`] assembles
-//! an app, [`Application`] is what a macro's expansion implements, and —
-//! behind the `cli` feature — [`run`] puts one on this process's line and
-//! answers with its [`std::process::ExitCode`]. The feature boundary is
-//! drawn where `run` is born (doc-30 §4): `default-features = false`
-//! carries the library surface (IR, builder, Host) with no runner in it.
+//! With the default features (`cli` and `macros`), it re-exports the engine
+//! (`narthex_core`) and the attribute macros (`narthex_macros`) the way
+//! `serde` is serde_core plus serde_derive, and owns the authoring surface
+//! of task-35: [`App::builder`] assembles an app, [`Application`] is what a
+//! macro's expansion implements, and `run` puts one on this process's line
+//! and answers with its [`std::process::ExitCode`].
+//!
+//! # Feature modes
+//!
+//! The feature boundary is drawn where `run` is born (doc-30 §4). Default
+//! features provide both modes: the `cli` feature exports `run`, `run_with`,
+//! `Line`, `Native`, and the process's [`std::process::ExitCode`] entry;
+//! `macros` re-exports the attribute macros. With `default-features = false`,
+//! the library surface (IR, builder, and Host) remains available, while the
+//! runner and attribute macros are both omitted. Enable only `cli` or only
+//! `macros` by name when a consumer needs one mode without the defaults.
 //!
 //! # The builder
 //!
@@ -19,6 +27,8 @@
 //! surface, and the macros expand to it (doc-30 §6's embedder rule).
 //!
 //! ```
+//! # #[cfg(feature = "cli")]
+//! # fn main() {
 //! use std::collections::HashMap;
 //!
 //! use narthex::failures::Failure;
@@ -47,6 +57,9 @@
 //!
 //! assert_eq!(report.exit_code, 0, "{}", err.text());
 //! assert_eq!(report.records, vec![json!({ "greeting": "hello" })]);
+//! # }
+//! # #[cfg(not(feature = "cli"))]
+//! # fn main() {}
 //! ```
 //!
 //! # The macros
@@ -60,6 +73,8 @@
 //! to the same bytes — the crate's own tests assert exactly that.
 //!
 //! ```
+//! # #[cfg(feature = "macros")]
+//! # fn main() {
 //! use narthex::failures::Failure;
 //! use narthex::serde_json::{Value, json};
 //! use narthex::{Application, app, commands};
@@ -79,6 +94,9 @@
 //! let document = <Demo as Application>::app().document().to_value();
 //! assert_eq!(document["commands"][0]["name"], "hello");
 //! assert_eq!(document["commands"][0]["command"]["params"][0]["name"], "name");
+//! # }
+//! # #[cfg(not(feature = "macros"))]
+//! # fn main() {}
 //! ```
 //!
 //! # The Host trait
@@ -86,10 +104,10 @@
 //! The core owns the pipeline; the host owns the bodies. Every piece of
 //! work a run hands out crosses the [`host::Host`] trait — [`host::Host::call`] for a
 //! handler or a hook, [`host::Host::provide`] for a provider, [`host::Host::ask`] for
-//! a prompt — and nothing else reaches out of the engine. [`Native`] is
-//! the host this crate runs with: the bodies an [`App`] registered,
+//! a prompt — and nothing else reaches out of the engine. With `cli`, `Native`
+//! is the host this crate runs with: the bodies an [`App`] registered,
 //! behind those three crossings, over the streams a caller gives it, and
-//! [`run_with`] is the seam that drives one line through it. `narthex-py`
+//! `run_with` is the seam that drives one line through it. `narthex-py`
 //! implements the same trait over Python callables, which is how the two
 //! authoring languages run one engine.
 

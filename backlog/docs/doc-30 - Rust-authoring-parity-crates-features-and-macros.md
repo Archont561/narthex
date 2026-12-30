@@ -22,7 +22,7 @@ guarantee is mechanical: the macros and the builder emit the same IR
 | `@app.cmd def invoice_list(...)` | `#[app]` / `#[commands]` / `#[command]` **or** the builder — both expand to the same IR |
 | console script `narthex` shipped by `narthex-tools` | a `narthex` **binary** shipped by the `narthex-tools` crate |
 | entry point calls into the runtime | `fn main() -> ExitCode { narthex::run::<MyApp>() }` (TASK-35) |
-| `narthex.testing.run(app, *argv)` | `narthex::testing` seam: same pipeline, buffers instead of a terminal |
+| `narthex.testing.run(app, *argv)` | `narthex::run_with` under `cli`: same pipeline, buffers instead of a terminal |
 | extras (`pip install narthex[agents]`) | cargo features (section 4) |
 
 ## 2. Crate responsibilities
@@ -81,8 +81,8 @@ crates/
 ├── narthex/src/
 │   ├── lib.rs                pub use narthex_core::*; macro re-exports
 │   ├── macros.rs             the five declarative macros     (TASK-69)
-│   ├── cli.rs                #[cfg(feature = "cli")] run(), ExitCode, argv entry
-│   └── testing.rs            run(app, argv, buffers…) — same pipeline, no process
+│   └── cli.rs                #[cfg(feature = "cli")] run(), run_with(), Native,
+│                               ExitCode, argv entry; tests use the same pipeline
 ├── narthex-macros/src/       #[app] #[commands] … + Schema   (TASK-36)
 │   └── tests/ui/             trybuild compile-fail fixtures
 ├── narthex-tools/src/        [[bin]] name = "narthex"         (TASK-68)
@@ -145,7 +145,7 @@ Rust has no reflection, so the dividing line is mechanical:
 | Where | What |
 | --- | --- |
 | `narthex-macros` (procedural) | `#[app]`, `#[commands]`, `#[command]`, `#[option]`, `#[argument]`, `Schema` derive — TASK-36, with trybuild fixtures whose errors point at the author's code |
-| `narthex` (declarative, `src/macros.rs`) | `cli_main!` (under `cli`), the failure constructors (`usage_error!`, `refused!`, `not_found!`, `conflict!`), the IR data sugar (`ir!`, `option!`, `argument!`), `assert_run!` over the testing seam, and the interim `command!` staging that retires when TASK-36 lands — TASK-69 |
+| `narthex` (declarative, `src/macros.rs`) | `cli_main!` (under `cli`), the failure constructors (`usage_error!`, `refused!`, `not_found!`, `conflict!`), the IR data sugar (`ir!`, `option!`, `argument!`), `assert_run!` over `run_with`, and the interim `command!` staging that retires when TASK-36 lands — TASK-69 |
 
 Rules that keep the split honest:
 

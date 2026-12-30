@@ -47,8 +47,8 @@ pub type Answer = BoxFuture<'static, Result<Value, Failure>>;
 ///
 /// The plan comes first because both crossings are handed the invocation's
 /// one (Python's `plan: Plan` annotation): a body that does not write takes
-/// [`Builder::handler`] and never sees it, and one that does takes a
-/// `_plan` parameter — [`Builder::handler_plan`] — where it declares its
+/// [`Command::handler`] and never sees it, and one that does takes a
+/// `_plan` parameter — [`Command::handler_plan`] — where it declares its
 /// steps.
 pub type Body = Box<dyn Fn(Plan, Map<String, Value>) -> Answer + Send + Sync>;
 
@@ -78,6 +78,9 @@ where
 }
 
 /// One registered body: a `call` body, or a provider's plan plus run.
+/// The `cli` host reads these fields; without it they remain stored with the
+/// assembled application for hosts that use the library surface directly.
+#[cfg_attr(not(feature = "cli"), allow(dead_code))]
 pub(crate) enum Entry {
     /// A handler or hook, reached through `call`.
     Function(Body),
@@ -117,6 +120,7 @@ pub trait Commands {
 /// does not carry — declarations, not runs; doc-19 §9.8).
 pub struct App {
     document: Document,
+    #[cfg_attr(not(feature = "cli"), allow(dead_code))]
     bodies: HashMap<String, Entry>,
     version: Option<String>,
     layout: Layout,
@@ -159,6 +163,7 @@ impl App {
     }
 
     /// The body a crossing looks up under `module:qualname`.
+    #[cfg_attr(not(feature = "cli"), allow(dead_code))]
     pub(crate) fn entry(&self, key: &str) -> Option<&Entry> {
         self.bodies.get(key)
     }

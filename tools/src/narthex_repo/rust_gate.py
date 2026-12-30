@@ -6,8 +6,10 @@ carrying the leg's name and the last lines of its output. Gated on
 ``GITHUB_ACTIONS``: locally the task is cargo with a passthrough.
 
 The vocabulary is the workspace's cargo surface: ``fmt``, ``clippy`` and
-``test`` are single invocations of the committed ``Cargo.lock``; ``lock``
-regenerates that lock and fails when the committed copy has drifted;
+``test`` are single invocations of the committed ``Cargo.lock``; ``features``
+tests the metacrate with no defaults, with only ``cli``, and with only
+``macros``; ``lock`` regenerates that lock and fails when the committed copy
+has drifted;
 ``lock-generate`` rewrites it for the workflow that publishes the artifact;
 ``coverage`` runs the environment's ``cargo-llvm-cov`` and leaves lcov where
 the gitignore already keeps it; ``strata`` restores the pinned
@@ -35,8 +37,16 @@ SIMPLE_LEGS: dict[str, list[str]] = {
     "lock-generate": ["cargo", "generate-lockfile"],
 }
 
+#: The metacrate's non-default feature modes. Each test invocation also checks
+#: its integration tests, required-feature examples and doctests.
+FEATURE_MATRIX: tuple[tuple[str, ...], ...] = (
+    ("--no-default-features",),
+    ("--no-default-features", "--features", "cli"),
+    ("--no-default-features", "--features", "macros"),
+)
+
 #: Every leg ``main`` accepts: the simple ones plus the composed ones.
-ALL_LEGS: tuple[str, ...] = (*SIMPLE_LEGS, "lock", "coverage", "strata", "audit", "deny")
+ALL_LEGS: tuple[str, ...] = (*SIMPLE_LEGS, "features", "lock", "coverage", "strata", "audit", "deny")
 
 #: Where coverage lands: under ``coverage/``, which .gitignore already carries.
 COVERAGE_OUTPUT = Path("coverage/rust/lcov.info")
@@ -70,6 +80,18 @@ def _run(leg: str, cmd: list[str]) -> int:
         tail = [line for line in out.splitlines() if line.strip()][-15:]
         _annotate(leg, leg, [f"{' '.join(cmd)} failed with exit {done.returncode}", *tail])
     return done.returncode
+
+
+def _features() -> int:
+    """Test the metacrate's library-only, cli-only and macros-only modes."""
+    for features in FEATURE_MATRIX:
+        code = _run(
+            "features",
+            ["cargo", "test", "--locked", "-p", "narthex", *features],
+        )
+        if code != 0:
+            return code
+    return 0
 
 
 def _lock() -> int:
@@ -125,6 +147,8 @@ def main(argv: list[str]) -> int:
     if leg is None or leg not in ALL_LEGS:
         print(f"rust-gate: expected one of {', '.join(sorted(ALL_LEGS))}", file=sys.stderr)
         return 2
+    if leg == "features":
+        return _features()
     if leg == "lock":
         return _lock()
     if leg == "coverage":

@@ -1,7 +1,7 @@
 ---
 id: TASK-67
 title: Introduce the cli feature on the metacrate
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-20T00:00:00Z'
 updated_date: '2026-12-20T00:00:00Z'
@@ -32,8 +32,8 @@ one-directional the way decision-28 keeps Python and Rust apart.
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 `default = ["cli", "macros"]`, and a `default-features = false` build compiles the library surface (IR, builder, Host) with no runner in it
-- [ ] #2 `narthex::run`, `run_with` and the `ExitCode` entry exist only under `cli`; both modes appear in the crate docs
-- [ ] #3 `narthex-core`'s manifest names no dependency on the metacrate or its features -- the edge is `narthex-tools -> narthex -> core`, never reversed
-- [ ] #4 the testing seam consumes `run_with` through the feature rather than around it: one pipeline, no test-only runner
+- [x] #1 `default = ["cli", "macros"]`, and a `default-features = false` build compiles the library surface (IR, builder, Host) with no runner in it
+- [x] #2 `narthex::run`, `run_with` and the `ExitCode` entry exist only under `cli`; both modes appear in the crate docs
+- [x] #3 `narthex-core`'s manifest names no dependency on the metacrate or its features -- the edge is `narthex-tools -> narthex -> core`, never reversed
+- [x] #4 the testing seam consumes `run_with` through the feature rather than around it: one pipeline, no test-only runner
 <!-- AC:END -->

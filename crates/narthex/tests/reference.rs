@@ -11,6 +11,7 @@
 
 // A `Failure` travels by value through every Result these bodies answer
 // with — the same reason narthex-core and the facade allow it crate-wide.
+#![cfg(feature = "cli")]
 #![allow(clippy::result_large_err)]
 
 mod support;
