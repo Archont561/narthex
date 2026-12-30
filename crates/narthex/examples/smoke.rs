@@ -2,8 +2,6 @@
 //! answers this process's line with the run's own exit status — a
 //! command that runs exits 0, a line nothing admits exits 2.
 
-use std::process::ExitCode;
-
 use narthex::serde_json::json;
 use narthex::{App, Application, Command};
 
@@ -22,6 +20,4 @@ impl Application for Smoke {
     }
 }
 
-fn main() -> ExitCode {
-    narthex::run::<Smoke>()
-}
+narthex::cli_main!(Smoke);

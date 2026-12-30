@@ -538,6 +538,25 @@ fn descriptor(command: Command, bodies: &mut HashMap<String, Entry>) -> Descript
     }
 }
 
+/// The descriptor data of a borrowed command, without taking its body.
+pub(crate) fn command_ir_ref(command: &Command) -> Value {
+    let declaration = Command {
+        name: command.name.clone(),
+        summary: command.summary.clone(),
+        description: command.description.clone(),
+        returns: command.returns.clone(),
+        builtin: command.builtin,
+        context: command.context,
+        params: command.params.clone(),
+        depends: command.depends.clone(),
+        module: command.module.clone(),
+        qualname: command.qualname.clone(),
+        body: None,
+    };
+    let mut bodies = HashMap::new();
+    descriptor(declaration, &mut bodies).to_value()
+}
+
 /// One input's IR: the shape every declared parameter takes.
 fn input(param: Param) -> Input {
     Input {
@@ -556,6 +575,11 @@ fn input(param: Param) -> Input {
         declared: param.declared,
         variadic: param.variadic,
     }
+}
+
+/// The contract-1 data of one parameter declaration.
+pub(crate) fn param_ir(param: Param) -> Value {
+    input(param).to_value()
 }
 
 /// One dependency's IR: the provider, named by the provider.
@@ -714,6 +738,7 @@ impl Command {
 
 /// One input of a command: a flag, a positional, or a prompted field —
 /// the three Python spells `Option`, `Argument` and `Field`.
+#[derive(Clone)]
 pub struct Param {
     name: String,
     positional: bool,
@@ -873,7 +898,7 @@ impl Param {
 
 /// One dependency of a command: a provider, named by the provider, with
 /// the cache the slot asks for and the type the provider answers with.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Depend {
     name: String,
     module: String,

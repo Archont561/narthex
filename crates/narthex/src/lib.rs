@@ -99,6 +99,17 @@
 //! # fn main() {}
 //! ```
 //!
+//! # Declarative macros
+//!
+//! The `macro_rules!` family in `src/macros.rs` provides expression and
+//! literal-token sugar without reading Rust signatures. `cli_main!` spells
+//! the process entry over [`run`]; `usage_error!`, `refused!`, `not_found!`,
+//! and `conflict!` spell the corresponding [`failures::Failure`] constructors;
+//! `option!`, `argument!`, and the interim `command!` spell builder calls;
+//! `ir!` converts builder declarations or literal objects to contract-1 JSON;
+//! and `assert_run!` asserts the [`run_with`] testing seam. The underlying
+//! builder and runner APIs remain usable without any of these macros.
+//!
 //! # The Host trait
 //!
 //! The core owns the pipeline; the host owns the bodies. Every piece of
@@ -123,11 +134,13 @@ pub use narthex_macros::*;
 mod app;
 #[cfg(feature = "cli")]
 mod cli;
+mod macros;
 mod schema;
 
 pub use crate::app::{
     Answer, App, Application, Body, Builder, Command, Commands, Depend, Param, Produces, Provider,
 };
+pub use crate::macros::IntoIr;
 pub use crate::schema::{FromValue, Schema, arg};
 #[cfg(feature = "cli")]
 pub use cli::{Line, Native, run, run_with};
