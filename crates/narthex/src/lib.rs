@@ -105,8 +105,8 @@
 //! literal-token sugar without reading Rust signatures. `cli_main!` spells
 //! the process entry over [`run`]; `usage_error!`, `refused!`, `not_found!`,
 //! and `conflict!` spell the corresponding [`failures::Failure`] constructors;
-//! `option!`, `argument!`, and the interim `command!` spell builder calls;
-//! `ir!` converts builder declarations or literal objects to contract-1 JSON;
+//! `option!` and `argument!` spell builder calls; `ir!` converts builder
+//! declarations or literal objects to contract-1 JSON;
 //! and `assert_run!` asserts the [`run_with`] testing seam. The underlying
 //! builder and runner APIs remain usable without any of these macros.
 //!

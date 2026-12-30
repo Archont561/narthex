@@ -8,17 +8,18 @@ use std::collections::HashMap;
 use narthex::failures::Failure;
 use narthex::host::BufferSink;
 use narthex::serde_json::{Value, json};
-use narthex::{App, Application, Line, Native, command, run_with};
+use narthex::{App, Application, Command, Line, Native, run_with};
 
 struct Demo;
 
 impl Application for Demo {
     fn app() -> App {
         App::builder("demo")
-            .command(command!(
-                "greet",
-                handler = |_| async { Ok::<Value, Failure>(json!("hi")) }
-            ))
+            .command(
+                Command::new("greet").handler(module_path!(), "greet", |_| async {
+                    Ok::<Value, Failure>(json!("hi"))
+                }),
+            )
             .build()
     }
 }
