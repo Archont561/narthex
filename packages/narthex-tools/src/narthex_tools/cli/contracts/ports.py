@@ -85,7 +85,7 @@ class ScaffoldPort(Protocol):
         ...
 
     def write(self, tool: NewTool) -> list[Path]:
-        """Write the files of ``tool`` under its root; returns the paths written."""
+        """Write missing files, or differing files when ``tool.force`` is true; skip identical files."""
         ...
 
     def plan_command(self, path: str, *, root: Path, package: str) -> NewCommand:

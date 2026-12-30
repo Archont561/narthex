@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from narthex.core.problems import Finding
+    from narthex_tools.domain.models import GeneratedFile
 
 
 @dataclass
@@ -28,18 +29,24 @@ class Report:
 
 @dataclass(frozen=True)
 class NewTool:
-    """What ``narthex new`` would write: the command name, the import package, the project root and its files."""
+    """A planned scaffold, its generated-file hashes, and its explicit overwrite choice."""
 
     name: str
     package: str
     directory: str
     root: Path
     files: dict[str, str]
+    generated: dict[str, GeneratedFile] = field(default_factory=dict)
+    force: bool = False
 
     @property
     def existing(self) -> list[str]:
         """The files that are already there, by their path relative to the root."""
         return [relative for relative in self.files if (self.root / relative).exists()]
+
+    def with_force(self, force: bool) -> NewTool:
+        """Return the same plan with an explicit overwrite choice."""
+        return replace(self, force=force)
 
 
 @dataclass(frozen=True)

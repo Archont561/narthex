@@ -14,14 +14,16 @@ it, and no dependencies beyond narthex.
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from narthex.core.errors import NarthexError
+from narthex.core.errors import Conflict, NarthexError
 from narthex.core.vocabulary import valid_name
 from narthex.runtime.context import AppContext  # noqa: TC001  # get_scaffold is a reflected dependency
 from narthex_tools.cli.contracts.models import NewCommand, NewTool
 from narthex_tools.cli.contracts.ports import ScaffoldPort  # noqa: TC001  # get_scaffold is a reflected dependency
+from narthex_tools.domain.models import GeneratedFile
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -66,17 +68,29 @@ class Scaffold:
             "tests/test_features.py": "test_features.py.j2",
             "features/hello.feature": "features/hello.feature.j2",
         }
+        context: dict[str, Any] = {"overrides": self.overrides, "name": name, "package": import_name, "feature": "hello"}
         files = {
-            path: render(
-                f"cli/scaffold/{template}",
-                overrides=self.overrides,
-                name=name,
-                package=import_name,
-                feature="hello",
-            )
+            path: render(f"cli/scaffold/{template}", **context)
             for path, template in templates.items()
+            if path != "pyproject.toml"
         }
-        return NewTool(name, import_name, directory or name, cwd / (directory or name), files)
+        generated = {
+            path: GeneratedFile(
+                path=path,
+                template=f"cli/scaffold/{templates[path]}",
+                sha256=hashlib.sha256(files[path].encode("utf-8")).hexdigest(),
+            )
+            for path in (f"src/{import_name}/__init__.py", f"src/{import_name}/__main__.py")
+        }
+        pyproject = render("cli/scaffold/pyproject.toml.j2", generated=tuple(generated.values()), **context)
+        return NewTool(
+            name,
+            import_name,
+            directory or name,
+            cwd / (directory or name),
+            {"pyproject.toml": pyproject, **files},
+            generated,
+        )
 
     def plan_command(self, path: str, *, root: Path, package: str) -> NewCommand:
         """What ``narthex add`` would write for ``path`` under ``root``.
@@ -107,13 +121,35 @@ class Scaffold:
         written.write_text(command.text, encoding="utf-8")
         return written
 
-    def write(self, tool: NewTool) -> list[Path]:
-        """Write the files of ``tool`` under its root, creating the directories they need; returns the paths written."""
-        written: list[Path] = []
+    def write(self, tool: NewTool, *, force: bool | None = None) -> list[Path]:
+        """Write missing or explicitly forced files, returning the paths actually written.
+
+        Identical files are left untouched. A differing existing file is refused
+        before any write unless ``force=True`` (or ``tool.force`` is true), so user
+        edits survive a direct service call as well as the CLI's existing-file check.
+        The optional keyword is a convenience for direct callers; the port remains
+        compatible with implementations that only accept ``write(tool)``.
+        """
+        overwrite = tool.force if force is None else force
+        pending: list[tuple[Path, str]] = []
         for relative, text in tool.files.items():
             path = tool.root / relative
+            if path.exists():
+                if path.is_dir():
+                    raise Conflict(f"{path} is a directory")
+                try:
+                    current = path.read_bytes()
+                except OSError as exc:
+                    raise Conflict(f"{path} cannot be read", hint="pass --force to overwrite it") from exc
+                if current == text.encode("utf-8"):
+                    continue
+                if not overwrite:
+                    raise Conflict(f"{path} has different content", hint="pass --force to overwrite it")
+            pending.append((path, text))
+        written: list[Path] = []
+        for path, text in pending:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
+            path.write_bytes(text.encode("utf-8"))
             written.append(path)
         return written
 

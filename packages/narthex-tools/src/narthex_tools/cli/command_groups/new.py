@@ -36,14 +36,16 @@ def handle_new(
     existing = tool.existing
     if existing and not force:
         raise Conflict(f"{tool.root / existing[0]} already exists", hint="pass --force to overwrite it")
+    written_count = 0
     with plan:
 
         def write() -> None:
-            scaffold.write(tool)
+            nonlocal written_count
+            written_count = len(scaffold.write(tool.with_force(force)))
 
         plan.step(f"write {len(tool.files)} file(s) under {tool.root}", write)
     if not ctx.dry:
-        ctx.console.print(f"wrote {len(tool.files)} files under {tool.root}")
+        ctx.console.print(f"wrote {written_count} files under {tool.root}")
         ctx.console.print(f"  cd {tool.directory} && pip install -e .")
         ctx.console.print(f"  {tool.name} hello --name Ada")
     return {"name": tool.name, "package": tool.package, "directory": str(tool.root), "files": sorted(tool.files)}

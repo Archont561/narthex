@@ -41,6 +41,7 @@ package-dir = { "narthex_tools" = "src/narthex_tools" }
 # can see their package-data files without an implicit-namespace warning.
 packages = [
   "narthex_tools",
+  "narthex_tools.domain",
   "narthex_tools.cli",
   "narthex_tools.cli.contracts",
   "narthex_tools.cli.services",
