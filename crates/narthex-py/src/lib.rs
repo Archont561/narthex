@@ -175,12 +175,12 @@ fn failure_from_pyerr(py: Python<'_>, error: PyErr) -> Failure {
             .and_then(|json| json.getattr("dumps"))
             .and_then(|dumps| dumps.call1((marker,)))
             .and_then(|text| text.extract::<String>());
-        if let Ok(encoded) = encoded {
-            if let Ok(parsed) = serde_json::from_str::<Value>(&encoded) {
-                if let Some(failure) = failure_from_value(&parsed) {
-                    return failure;
-                }
-            }
+        if let Some(failure) = encoded
+            .ok()
+            .and_then(|encoded| serde_json::from_str::<Value>(&encoded).ok())
+            .and_then(|parsed| failure_from_value(&parsed))
+        {
+            return failure;
         }
     }
     let type_name = value

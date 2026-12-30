@@ -52,6 +52,8 @@ jobs:
         run: pixi run --locked -e lint crossgrain run check
       - name: validate the Isolock configuration
         run: pixi run --locked -e lint crossgrain run isolock-config-check
+      - name: build the private native extension
+        run: pixi run --locked -e py crossgrain run workflow-native-extension
       - name: tests, with coverage
         run: pixi run --locked -e py crossgrain run python-coverage
 
@@ -110,6 +112,8 @@ jobs:
       - uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.11.4
         with:
           environments: py
+      - name: build the private native extension
+        run: pixi run --locked -e py crossgrain run workflow-native-extension
       - name: the golden contract
         run: pixi run --locked -e py crossgrain run narthex:goldens
       - name: the tools golden contract
@@ -131,6 +135,8 @@ jobs:
       - uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.11.4
         with:
           environments: ${{ matrix.pixi-environment }}
+      - name: build the private native extension
+        run: pixi run --locked -e ${{ matrix.pixi-environment }} crossgrain run workflow-native-extension
       - name: confirm the matrix interpreter and run compatibility suites
         env:
           EXPECTED_PYTHON: ${{ matrix.python-version }}

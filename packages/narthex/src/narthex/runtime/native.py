@@ -41,7 +41,7 @@ import json
 import math
 from dataclasses import dataclass
 from datetime import timedelta
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from ..core.codecs import codec
 from ..core.conversion import converter, validate
@@ -60,7 +60,7 @@ from ..core.errors import (
     failure_body,
     first_leaf,
 )
-from ..core.origin import Origin
+from ..core.origin import Origin, Source
 from ..core.reflect import hints_of, is_context, is_plan
 from ..core.secret import Secret, redacted
 from ..output.shapes import as_mapping
@@ -77,6 +77,8 @@ if TYPE_CHECKING:
     from .ports import Host
 
 __all__ = ["CrossingFailure", "NativeResult", "run_native"]
+
+T = TypeVar("T")
 
 
 # ------------------------------------------------------------------ failures
@@ -473,7 +475,7 @@ class HostAdapter:
             if source == "argv":
                 source = "token"
             param = params.get(name)
-            invocation.origins.append(Origin(name, source, bool(param.secret) if param is not None else False))
+            invocation.origins.append(Origin(name, cast("Source", source), bool(param.secret) if param is not None else False))
 
     def _sync_plan(self) -> None:
         if self._forwarder is not None:
@@ -626,7 +628,7 @@ class HostAdapter:
             return RuntimeError(message)
         return NarthexError(message, hint=hint)
 
-    def _cross(self, body: Callable[[], Any]) -> Any:
+    def _cross(self, body: Callable[[], T]) -> T:
         """Run one crossing body, translating any exception into a ``CrossingFailure``."""
         try:
             return body()
@@ -742,7 +744,7 @@ class HostAdapter:
         converted = converter.convert_json(param.type, value, what=param.what, converter=param.convert)
         return validate(converted, what=param.what, validator=param.validate)
 
-    def _origin(self, param: Input, source: str) -> None:
+    def _origin(self, param: Input, source: Source) -> None:
         """Record where an input's value came from, once, in declaration order."""
         invocation = self._inv
         if invocation is None:
@@ -975,7 +977,7 @@ class HostAdapter:
         invocation = self._inv
         if invocation is None or what is None:
             return None
-        command: Command = invocation.node.command
+        command: Command | None = invocation.node.command
         if command is None:
             return None
         for param in command.inputs:
@@ -991,7 +993,7 @@ class HostAdapter:
 
     def _view(self, value_json: str, cx: Mapping[str, Any]) -> str:
         invocation = self._context(cx)
-        return invocation.output.view(self._decode(json.loads(value_json)))
+        return cast("str", invocation.output.view(self._decode(json.loads(value_json))))
 
     def help(self, path: list[str], asked: bool, cx: Mapping[str, Any]) -> str:
         """Render help with the templates and output port of its node."""
