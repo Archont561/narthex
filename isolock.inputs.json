@@ -4540,8 +4540,8 @@
     {
       "registry": "generic",
       "name": "pixi-toml",
-      "version": "93819f3dd6ec",
-      "sha256": "93819f3dd6ec482758efcbfd953083693a0aafc4097c607a0439cf8c57a17648",
+      "version": "b10a1c8d36aa",
+      "sha256": "b10a1c8d36aa581c52e2366914c8d681db2ff2f40acf282bcc4036d37a2af925",
       "filename": "pixi.toml",
       "source": "file://pixi.toml",
       "metadata": {
