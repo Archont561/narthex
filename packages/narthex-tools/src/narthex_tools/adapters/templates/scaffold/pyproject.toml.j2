@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "{{ name }}"
+version = "0.1.0"
+description = "Say what this tool does in one line."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["narthex"]
+
+[project.optional-dependencies]
+test = ["pytest", "pytest-bdd"]
+
+[project.scripts]
+{{ name }} = "{{ package }}.app:main"
+
+[tool.narthex]
+codegen = true
+{% for file in generated %}
+[[tool.narthex.generated]]
+path = "{{ file.path }}"
+template = "{{ file.template }}"
+sha256 = "{{ file.sha256 }}"
+overwrite = "protect"
+required = true
+{% endfor %}
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/{{ package }}"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The package is under src/, which is not importable until the project is installed.
+pythonpath = ["src"]

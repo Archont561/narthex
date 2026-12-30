@@ -1,20 +1,15 @@
-//! The authoring surface used by the `cargo-narthex` binary. The application
-//! retains the logical name `narthex`; only the installed Cargo subcommand
-//! executable is renamed.
+//! The authoring surface and composition root used by `cargo-narthex`.
 //!
-//! This crate dogfoods the public macro APIs. `#[app]` declares the application,
-//! while `#[commands]`, `#[command]`, `#[option]`, `#[argument]`, and the
-//! `Schema` derive declare commands and their inputs. The expansions remain
-//! builder calls. Declarative macros cover parameter construction, IR output,
-//! failures, the process entry, and the buffered integration tests in
-//! `tests/macros.rs`.
+//! The application retains the logical name `narthex`; only the installed Cargo
+//! subcommand executable is renamed. This crate dogfoods the public macro APIs:
+//! `#[app]` declares the application, while `#[commands]`, `#[command]`,
+//! `#[option]`, `#[argument]`, and the `Schema` derive declare commands and
+//! their inputs. Command behavior is provided through the provider boundary.
 
-use narthex::failures::Failure;
-use narthex::serde_json::{Value, json};
-use narthex::{
-    Builder, Command, Commands, Schema, app, argument, commands, conflict, ir, not_found, option,
-    refused, usage_error,
-};
+use narthex::{Builder, Commands, Schema, app, commands, ir};
+
+use crate::context::{Failure, Value};
+use crate::{commands as command_declarations, providers, settings};
 
 #[app(
     name = "narthex",
@@ -39,7 +34,7 @@ impl ToolsCommands {
     /// The installed version of narthex.
     #[command]
     async fn version(&self) -> Result<Value, Failure> {
-        Ok(json!(env!("CARGO_PKG_VERSION")))
+        providers::version()
     }
 
     /// Echo text with an attribute-declared option.
@@ -47,30 +42,25 @@ impl ToolsCommands {
     async fn echo(
         &self,
         #[argument] text: String,
-        #[option(default = "world")] punctuation: String,
+        #[option(default = crate::settings::DEFAULT_PUNCTUATION)] punctuation: String,
     ) -> Result<Value, Failure> {
-        Ok(json!({ "text": text, "punctuation": punctuation }))
+        providers::echo(text, punctuation)
     }
 
     /// Read a custom type through the Schema derive.
     #[command]
     async fn schema(
         &self,
-        #[option(default = narthex::serde_json::json!({ "tag": "default" }))] filter: Filter,
+        #[option(default = narthex::serde_json::json!({ "tag": crate::settings::DEFAULT_FILTER_TAG }))]
+        filter: Filter,
     ) -> Result<Value, Failure> {
-        Ok(json!({ "tag": filter.tag }))
+        providers::schema(filter.tag)
     }
 
     /// Return one of the framework's four public failure kinds.
     #[command]
     async fn failure(&self, #[argument] kind: String) -> Result<Value, Failure> {
-        match kind.as_str() {
-            "usage" => Err(usage_error!("usage failure")),
-            "refused" => Err(refused!("refused failure")),
-            "not_found" => Err(not_found!("not found failure")),
-            "conflict" => Err(conflict!("conflict failure")),
-            _ => Err(usage_error!("unknown failure kind: {}", kind)),
-        }
+        providers::failure(kind)
     }
 
     /// Emit this application's contract-1 IR through `ir!`.
@@ -83,17 +73,9 @@ impl ToolsCommands {
 impl Commands for ToolsApp {
     fn commands(builder: Builder) -> Builder {
         <ToolsCommands as Commands>::commands(
-            builder.version(env!("CARGO_PKG_VERSION")).command(
-                Command::new("declare")
-                    .summary("Demonstrate declarative parameter macros.")
-                    .param(option!("count", r#type = "int", default = 1))
-                    .param(argument!("text", "str"))
-                    .handler(module_path!(), "declare", |args| async move {
-                        let text = narthex::arg::<String>(&args, "text")?;
-                        let count = narthex::arg::<u32>(&args, "count")?;
-                        Ok::<Value, Failure>(json!({ "text": text, "count": count }))
-                    }),
-            ),
+            builder
+                .version(settings::VERSION)
+                .command(command_declarations::declare(module_path!())),
         )
     }
 }

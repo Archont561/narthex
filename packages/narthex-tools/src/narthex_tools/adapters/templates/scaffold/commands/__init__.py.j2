@@ -1,0 +1,8 @@
+"""Command registration for {{ name}}."""
+
+from .hello import group
+
+
+def register(app):
+    """Attach the command groups to the root app."""
+    app.include(group, flatten=True)

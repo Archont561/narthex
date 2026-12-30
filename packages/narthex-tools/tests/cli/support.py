@@ -10,13 +10,47 @@ from typing import TYPE_CHECKING, Any
 
 from tests.support import ROOT
 
-from narthex_tools.cli import app
+from narthex_tools.app import app
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
     from pathlib import Path
 
 GOLDEN = ROOT / "tests" / "golden"
+
+
+CANONICAL_PACKAGE_FILES = (
+    "__init__.py",
+    "__main__.py",
+    "app.py",
+    "providers.py",
+    "context.py",
+    "settings.py",
+    "commands/__init__.py",
+    "contracts/__init__.py",
+    "contracts/ports.py",
+    "contracts/records.py",
+    "domain/__init__.py",
+    "services/__init__.py",
+    "adapters/__init__.py",
+)
+
+
+def canonical_project(
+    package: str,
+    source: str,
+    *,
+    module: str = "app",
+    src: bool = False,
+    extra: dict[str, str] | None = None,
+) -> dict[str, str]:
+    """A loadable application with the complete canonical package tree."""
+    base = f"src/{package}" if src else package
+    files = {f"{base}/{name}": "" for name in CANONICAL_PACKAGE_FILES}
+    files[f"{base}/{module}.py"] = source
+    if extra:
+        files.update(extra)
+    return files
 
 
 TOOL = '''\

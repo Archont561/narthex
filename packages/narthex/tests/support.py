@@ -69,7 +69,7 @@ class Sandbox:
 
     def load(self, target: str, path: Path | None = None) -> App[Any]:
         """The app that ``target`` names, looked up in the sandbox unless ``path`` says otherwise."""
-        from narthex_tools.cli.services.load import load_app
+        from narthex_tools.adapters.load import load_app
 
         return load_app(target, path=self.tmp if path is None else path)
 

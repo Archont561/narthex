@@ -13,7 +13,9 @@ from contextlib import suppress
 from pathlib import Path
 
 import pytest
-from dockerish import cli, tool
+from dockerish.app import app as cli
+from dockerish.app import get_tool
+from dockerish.services import tool
 
 from narthex.testing import run
 
@@ -46,36 +48,36 @@ class TestWhatReachesTheTool:
 
     def test_words_arrive_in_order(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         fake("faketool", FAKE, tmp_path, monkeypatch)
-        assert run(cli.app, "run", "a", "b", "c").out == "out:a b c\n"
+        assert run(cli, "run", "a", "b", "c").out == "out:a b c\n"
 
     def test_no_words_is_an_empty_argument_list(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         fake("faketool", FAKE, tmp_path, monkeypatch)
-        assert run(cli.app, "run").out == "out:\n"
+        assert run(cli, "run").out == "out:\n"
 
     def test_an_option_the_wrapper_does_not_declare_is_a_word_once_the_line_has_begun(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         """The tool's flags are the tool's: a wrapper cannot declare them all."""
         fake("faketool", FAKE, tmp_path, monkeypatch)
-        assert run(cli.app, "run", "ps", "-a", "--format", "json").out == "out:ps -a --format json\n"
+        assert run(cli, "run", "ps", "-a", "--format", "json").out == "out:ps -a --format json\n"
 
     def test_before_the_line_has_begun_an_option_is_the_wrappers_own(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         fake("faketool", FAKE, tmp_path, monkeypatch)
-        result = run(cli.app, "run", "-x")
+        result = run(cli, "run", "-x")
         assert result.code == 2
         assert result.out == ""
 
     def test_after_a_double_dash_options_belong_to_the_tool(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         fake("faketool", FAKE, tmp_path, monkeypatch)
-        assert run(cli.app, "run", "--", "-x", "--tag=3").out == "out:-x --tag=3\n"
+        assert run(cli, "run", "--", "-x", "--tag=3").out == "out:-x --tag=3\n"
 
     @pytest.mark.parametrize("word", ["-5", "-2", "-0.5"])
     def test_negative_numbers_are_words(self, word: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         fake("faketool", FAKE, tmp_path, monkeypatch)
-        assert run(cli.app, "run", word).out == f"out:{word}\n"
+        assert run(cli, "run", word).out == f"out:{word}\n"
 
     def test_the_frameworks_own_flags_still_mean_what_they_mean(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         """``--json`` has no other spelling, so a variadic can never take it away."""
         fake("faketool", FAKE, tmp_path, monkeypatch)
-        result = run(cli.app, "--json", "run", "ps", "-a")
+        result = run(cli, "--json", "run", "ps", "-a")
         assert result.code == 0
         assert result.records == []  # run renders nothing; the tool's words are the output
 
@@ -86,11 +88,11 @@ class TestTheExitStatus:
     @pytest.mark.parametrize("status", [0, 1, 2, 7, 42])
     def test_the_status_is_the_tools_own(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, status: int) -> None:
         exiter("t", status, tmp_path, monkeypatch)
-        assert run(cli.app, "run", "a").code == status
+        assert run(cli, "run", "a").code == status
 
     def test_an_error_status_prints_nothing_of_its_own(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         exiter("t", 7, tmp_path, monkeypatch)
-        result = run(cli.app, "run", "a")
+        result = run(cli, "run", "a")
         assert result.code == 7
         # no framework error report: the tool already said what it wanted
         assert "error:" not in result.err.lower()
@@ -102,28 +104,28 @@ class TestTheStreams:
 
     def test_stdout_carries_only_the_tools_words(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         fake("faketool", FAKE, tmp_path, monkeypatch)
-        assert run(cli.app, "run", "a").out == "out:a\n"
+        assert run(cli, "run", "a").out == "out:a\n"
 
     def test_the_tools_errors_stay_the_tools(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         fake("faketool", FAKE, tmp_path, monkeypatch)
-        assert "err:a" in run(cli.app, "run", "a").err
+        assert "err:a" in run(cli, "run", "a").err
 
     def test_the_line_for_a_human_goes_to_stderr(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         fake("faketool", FAKE, tmp_path, monkeypatch)
-        result = run(cli.app, "run", "a")
+        result = run(cli, "run", "a")
         assert "$ " in result.err
         assert "$ " not in result.out
 
     def test_quiet_drops_the_line_but_not_the_output(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         fake("faketool", FAKE, tmp_path, monkeypatch)
-        result = run(cli.app, "run", "--quiet", "a")
+        result = run(cli, "run", "--quiet", "a")
         assert result.out == "out:a\n"
         assert "$ " not in result.err
 
     def test_the_same_bytes_piped_or_not(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         fake("faketool", FAKE, tmp_path, monkeypatch)
         for tty in (True, False):
-            assert run(cli.app, "run", "a", tty=tty).out == "out:a\n"
+            assert run(cli, "run", "a", tty=tty).out == "out:a\n"
 
 
 class TestTheOutputIsLive:
@@ -137,7 +139,7 @@ class TestTheOutputIsLive:
             tmp_path,
             monkeypatch,
         )
-        assert run(cli.app, "run", stdin="yes\n").out == "you said yes\n"
+        assert run(cli, "run", stdin="yes\n").out == "you said yes\n"
 
     def test_the_first_line_reaches_a_pipe_before_the_tool_exits(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         """A live caller sees output while the tool is still waiting to finish."""
@@ -190,7 +192,7 @@ class TestTheDryRun:
 
     def test_it_says_what_it_would_run(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         script = fake("faketool", FAKE, tmp_path, monkeypatch)
-        result = run(cli.app, "--dry-run", "run", "a", "b")
+        result = run(cli, "--dry-run", "run", "a", "b")
         assert result.code == 0
         (record,) = result.records
         assert record["dry_run"] is True
@@ -199,14 +201,14 @@ class TestTheDryRun:
     def test_nothing_runs(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         marker = tmp_path / "marker"
         fake("touching", f'from pathlib import Path\nPath("{marker}").touch()\n', tmp_path, monkeypatch)
-        assert run(cli.app, "--dry-run", "run").code == 0
+        assert run(cli, "--dry-run", "run").code == 0
         assert not marker.exists()
 
     def test_a_real_run_does(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         """The other half of the same claim: outside a dry run, the body is the body."""
         marker = tmp_path / "marker"
         fake("touching", f'from pathlib import Path\nPath("{marker}").touch()\n', tmp_path, monkeypatch)
-        assert run(cli.app, "run").code == 0
+        assert run(cli, "run").code == 0
         assert marker.exists()
 
 
@@ -215,18 +217,18 @@ class TestFindingTheTool:
 
     def test_a_missing_tool_is_a_usage_error_with_a_hint(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("DOCKERISH_TOOL", "no-such-tool-xyz")
-        result = run(cli.app, "run", "a")
+        result = run(cli, "run", "a")
         assert result.code == 4
         assert "no-such-tool-xyz" in result.err
         assert "DOCKERISH_TOOL" in result.err
 
     def test_which_says_where_it_is(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         script = fake("faketool", FAKE, tmp_path, monkeypatch)
-        assert run(cli.app, "which").records == [{"tool": script, "path": script}]
+        assert run(cli, "which").records == [{"tool": script, "path": script}]
 
     def test_the_name_comes_from_the_environment(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("DOCKERISH_TOOL", "echo")
-        assert cli.get_tool() == "echo"
+        assert get_tool() == "echo"
 
     def test_the_path_is_the_one_the_shell_would_use(self) -> None:
         assert Path(tool.find("echo")).is_absolute()
@@ -236,16 +238,16 @@ class TestTheRestOfTheApp:
     """The other commands still behave, so the example is a whole app, not a trick."""
 
     def test_help_lists_the_commands(self) -> None:
-        out = run(cli.app, "--help").out
+        out = run(cli, "--help").out
         for word in ("run", "which", "version"):
             assert word in out
 
     def test_an_unknown_command_is_a_usage_error(self) -> None:
-        assert run(cli.app, "nope").code == 2
+        assert run(cli, "nope").code == 2
 
     def test_version_lets_the_tool_say_it(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         fake("v", 'import sys\nprint("v1.2.3")\nsys.exit(0)\n', tmp_path, monkeypatch)
-        result = run(cli.app, "version")
+        result = run(cli, "version")
         assert result.out == "v1.2.3\n"
         assert result.records == []  # the tool's words are the output, not a record
 
@@ -254,6 +256,6 @@ class TestTheVariadicInHelp:
     """Help says the positional takes the rest of the line, and does not claim it is required."""
 
     def test_run_help_names_the_rest_of_the_line(self) -> None:
-        out = run(cli.app, "run", "--help").out
+        out = run(cli, "run", "--help").out
         assert "ARGS ..." in out
         assert "[required]" not in out

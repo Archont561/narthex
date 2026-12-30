@@ -8,10 +8,10 @@ from pathlib import Path
 import jsonschema
 import pytest
 from pytest_bdd import given, parsers, scenarios, then
-from tests.cli.support import GOLDEN, python
+from tests.cli.support import GOLDEN, canonical_project, python
 from tests.support import SRC, Result, Sandbox
 
-from narthex_tools.cli.services import opencli
+from narthex_tools.services import opencli
 
 scenarios("cli/manifest.feature")
 
@@ -78,23 +78,25 @@ class TestManifestQualnames:
 
     def test_a_moved_model_makes_the_manifest_stale(self, sandbox: Sandbox) -> None:
         """The class moves to another module; the stored manifest records that its import path changed."""
-        sandbox.project({"shop/__init__.py": "", "shop/models.py": MODELS, "shop/cli.py": STORE_CLI})
+        source = STORE_CLI.replace("shop.models", "shop.services.models")
+        sandbox.project(canonical_project("shop", source, extra={"shop/services/models.py": MODELS}))
         written = python("narthex_tools", "manifest", "--path", str(sandbox.tmp), cwd=sandbox.tmp, path=str(SRC))
         assert written.returncode == 0, written.stderr
-        assert '"shop.models.Invoice"' in written.stdout
+        assert '"shop.services.models.Invoice"' in written.stdout
         (sandbox.tmp / "narthex.json").write_text(written.stdout, encoding="utf-8")
         fresh = python("narthex_tools", "check", "--path", str(sandbox.tmp), cwd=sandbox.tmp, path=str(SRC))
         assert fresh.returncode == 0, fresh.stdout + fresh.stderr
 
-        models = sandbox.tmp / "shop" / "models.py"
-        moved_to = sandbox.tmp / "shop" / "billing.py"
+        models = sandbox.tmp / "shop" / "services" / "models.py"
+        moved_to = sandbox.tmp / "shop" / "services" / "billing.py"
         moved_to.write_text(models.read_text(encoding="utf-8"), encoding="utf-8")
         models.unlink()
-        sandbox.project({"shop/cli.py": STORE_CLI.replace("shop.models import Invoice", "shop.billing import Invoice")})
+        moved_source = source.replace("shop.services.models", "shop.services.billing")
+        sandbox.project(canonical_project("shop", moved_source))
         moved = python("narthex_tools", "check", "--path", str(sandbox.tmp), cwd=sandbox.tmp, path=str(SRC))
         assert moved.returncode == 1
         assert "the manifest has gone stale" in moved.stdout
-        assert "shop.billing.Invoice" in moved.stdout
+        assert "shop.services.billing.Invoice" in moved.stdout
 
     def test_a_manifest_is_read_by_a_process_that_never_imported_the_app(self, tmp_path: Path, sandbox: Sandbox) -> None:
         """The generated definitions resolve in a process where the app package is unavailable."""

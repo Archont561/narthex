@@ -17,7 +17,7 @@ Feature: narthex docs
   Scenario: the reference says where each command is defined
     When I run "narthex docs"
     Then the exit code is 0
-    And the output says "Defined at `src/narthex_tools/cli/command_groups/check.py:"
+    And the output says "Defined at `src/narthex_tools/commands/check.py:"
 
   Scenario: --out writes the page instead of printing it
     When I run "narthex docs --out docs/commands.md" in a directory of its own

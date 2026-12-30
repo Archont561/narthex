@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from tests.cli.support import DEMO_CLI, DEMO_PYPROJECT
 
-from narthex_tools.cli import app
+from narthex_tools.app import app
 
 if TYPE_CHECKING:
     from tests.support import Sandbox

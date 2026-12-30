@@ -12,7 +12,7 @@ Feature: narthex routes
 
   Scenario: a route says where the command is defined
     When I run "narthex routes"
-    Then the output says "command_groups/routes.py"
+    Then the output says "commands/routes.py"
 
   Scenario: the flags of a route are written as they are typed
     When I run "narthex routes"

@@ -19,6 +19,12 @@ rust-version.workspace = true
 # Allow Cargo to publish this crate when the release process runs it.
 publish = true
 
+# Keep the library crate name aligned with the original binary's IR module
+# paths while exposing the real declarations to integration tests.
+[lib]
+name = "cargo_narthex"
+path = "src/lib.rs"
+
 [[bin]]
 name = "cargo-narthex"
 path = "src/main.rs"

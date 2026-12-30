@@ -245,12 +245,12 @@
       "id": "tools.client-generation",
       "surface": "Python, Rust, and TypeScript client generation",
       "classification": "python_host",
-      "python_owner": "narthex_tools.cli.clientgen",
+      "python_owner": "narthex_tools.adapters.clientgen",
       "rust_owner": "generated Rust client code only; the generator is not reimplemented in Rust",
       "host_spi": "not a runtime Host crossing",
       "evidence": [
         "packages/narthex-tools/tests/cli/test_clients.py",
-        "packages/narthex-tools/src/narthex_tools/cli/clientgen",
+        "packages/narthex-tools/src/narthex_tools/adapters/clientgen",
         "crates/narthex-tools/tests"
       ]
     }

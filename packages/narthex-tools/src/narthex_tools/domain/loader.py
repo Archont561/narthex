@@ -7,9 +7,7 @@ import re
 import tomllib
 from typing import TYPE_CHECKING, Any
 
-from narthex.core.errors import NarthexError
-from narthex.core.problems import Problem
-from narthex.core.vocabulary import valid_name
+from narthex_tools.contracts.records import Problem, ToolError, valid_name
 
 from .models import AssetSpec, GeneratedFile, LayoutExpectation, NarthexProject, ProjectValidationError, SettingsSpec
 
@@ -121,23 +119,23 @@ def load_project(directory: Path) -> NarthexProject | None:
     """Read and validate a project, or return ``None`` without a ``pyproject.toml``."""
     directory = directory.resolve()
     if not directory.is_dir():
-        raise NarthexError(f"{directory} is not a directory")
+        raise ToolError(f"{directory} is not a directory")
     pyproject = directory / "pyproject.toml"
     if not pyproject.is_file():
         return None
     try:
         data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError) as exc:
-        raise NarthexError(f"cannot read {pyproject}: {exc}") from exc
+        raise ToolError(f"cannot read {pyproject}: {exc}") from exc
 
     project_data = _table(data.get("project", {}), "project")
     tools = _table(data.get("tool", {}), "tool")
     narthex = tools.get("narthex", {})
     if not isinstance(narthex, dict):
-        raise NarthexError(f"{pyproject}: [tool.narthex] must be a table")
+        raise ToolError(f"{pyproject}: [tool.narthex] must be a table")
     codegen = narthex.get("codegen", True)
     if type(codegen) is not bool:
-        raise NarthexError(f"{pyproject}: [tool.narthex].codegen must be true or false")
+        raise ToolError(f"{pyproject}: [tool.narthex].codegen must be true or false")
 
     # Older CLI callers could discover an app from a manifest containing only
     # [tool.narthex]. Keep that case usable, while validating a declared name.

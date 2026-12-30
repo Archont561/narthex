@@ -3,7 +3,7 @@
 A rule says which shapes it has something to say about and what it finds in one. The
 declarations it reads are ``narthex.core.declarations.base``; what it reports is
 ``narthex.core.problems``. A rule lives with the linter that uses it
-(``narthex_tools.cli.services.linter``); this is only what one has to be.
+(``narthex_tools.services.linter``); this is only what one has to be.
 """
 
 from __future__ import annotations

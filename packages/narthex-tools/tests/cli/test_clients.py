@@ -43,8 +43,9 @@ from tests.cli.support import GOLDEN, run
 
 from narthex import App, NarthexError
 from narthex.templating.environment import environment
-from narthex_tools.cli import clients
-from narthex_tools.cli.clientgen.schema_names import field_identifiers, identifiers
+from narthex_tools.adapters import clients
+from narthex_tools.adapters.clientgen.schema_names import field_identifiers, identifiers
+from narthex_tools.providers import client_generator
 
 if TYPE_CHECKING:
     from tests.support import Sandbox
@@ -236,9 +237,9 @@ def project_with_matrix(sandbox: Sandbox) -> Path:
 class TestManifestVersion:
     def test_client_generation_requires_the_current_ir_marker(self) -> None:
         with pytest.raises(NarthexError, match="missing IR version"):
-            clients.generate({"name": "shop", "commands": []}, "python")
+            client_generator.generate({"name": "shop", "commands": []}, "python")
         with pytest.raises(NarthexError, match="unsupported IR version 2"):
-            clients.generate({"ir": 2, "name": "shop", "commands": []}, "python")
+            client_generator.generate({"ir": 2, "name": "shop", "commands": []}, "python")
 
 
 def special_types_document() -> dict[str, Any]:
@@ -563,6 +564,8 @@ class TestTheClientTemplates:
     def test_template_renders_each_language_client(self, lang: str, fragments: list[str]) -> None:
         """The per-language Jinja template is the path through the public generator."""
         template = {"python": "client.py.j2", "typescript": "client.ts.j2", "rust": "client.rs.j2"}[lang]
+        # Both public logical prefixes remain aliases for the moved packaged files.
+        environment().get_template(f"cli/clientgen/{template}")
         environment().get_template(f"narthex/cli/clientgen/{template}")
         document = special_types_document()
         generated = clients.generate(document, lang, defs=document.get("$defs")).text

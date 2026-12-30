@@ -14,10 +14,15 @@ RUNTIME_RESOURCE_NAMESPACES = {
     "narthex.shell.templates": RUNTIME / "shell" / "templates",
 }
 RESOURCE_NAMESPACES = {
-    "narthex_tools.cli.templates": TOOLS / "cli" / "templates",
-    "narthex_tools.cli.templates.clientgen": TOOLS / "cli" / "templates" / "clientgen",
-    "narthex_tools.cli.templates.scaffold": TOOLS / "cli" / "templates" / "scaffold",
-    "narthex_tools.cli.templates.scaffold.features": TOOLS / "cli" / "templates" / "scaffold" / "features",
+    "narthex_tools.adapters.templates": TOOLS / "adapters" / "templates",
+    "narthex_tools.adapters.templates.clientgen": TOOLS / "adapters" / "templates" / "clientgen",
+    "narthex_tools.adapters.templates.scaffold": TOOLS / "adapters" / "templates" / "scaffold",
+    "narthex_tools.adapters.templates.scaffold.adapters": TOOLS / "adapters" / "templates" / "scaffold" / "adapters",
+    "narthex_tools.adapters.templates.scaffold.commands": TOOLS / "adapters" / "templates" / "scaffold" / "commands",
+    "narthex_tools.adapters.templates.scaffold.contracts": TOOLS / "adapters" / "templates" / "scaffold" / "contracts",
+    "narthex_tools.adapters.templates.scaffold.domain": TOOLS / "adapters" / "templates" / "scaffold" / "domain",
+    "narthex_tools.adapters.templates.scaffold.services": TOOLS / "adapters" / "templates" / "scaffold" / "services",
+    "narthex_tools.adapters.templates.scaffold.features": TOOLS / "adapters" / "templates" / "scaffold" / "features",
 }
 
 
@@ -87,7 +92,7 @@ class TestFlattenedCommandGroups:
     """One explicit handler per file; the loader flattens every group into the root app."""
 
     def test_each_command_file_declares_one_group_and_handler(self) -> None:
-        directory = TOOLS / "cli" / "command_groups"
+        directory = TOOLS / "commands"
         modules = sorted(path for path in directory.glob("*.py") if path.name != "__init__.py")
         expected = {
             "add",
@@ -117,51 +122,36 @@ class TestFlattenedCommandGroups:
                 offenders[path.name] = "expected one explicit command registration"
             if f"def handle_{path.stem}(" not in source:
                 offenders[path.name] = "expected the handler beside the command declaration"
-            if "narthex_tools.cli.handlers" in source:
+            if "narthex_tools.handlers" in source:
                 offenders[path.name] = "command handler still lives in a separate module"
         assert offenders == {}
-        assert not (TOOLS / "cli" / "handlers").exists()
+        assert not (TOOLS / "handlers").exists()
 
     def test_commands_loader_imports_and_flattens_each_group(self) -> None:
-        modules = {path.stem for path in (TOOLS / "cli" / "command_groups").glob("*.py") if path.name != "__init__.py"}
-        source = (TOOLS / "cli" / "commands.py").read_text(encoding="utf-8")
-        assert all(f"command_groups.{name} import group as {name}" in source for name in modules)
+        modules = {path.stem for path in (TOOLS / "commands").glob("*.py") if path.name != "__init__.py"}
+        source = (TOOLS / "commands" / "__init__.py").read_text(encoding="utf-8")
+        assert all(f"commands.{name} import group as {name}" in source for name in modules)
         assert source.count("app.include(") == 1
         assert "app.include(command_group, flatten=True)" in source
 
 
 class TestCliSupportLayout:
-    """Shared CLI contracts and implementations live in their own packages, without legacy shims."""
+    """The composition root and lower layers live at the package root."""
 
-    def test_contracts_and_services_are_grouped(self) -> None:
-        cli = TOOLS / "cli"
-        contracts = cli / "contracts"
-        services = cli / "services"
-        assert {path.stem for path in contracts.glob("*.py")} == {"__init__", "models", "ports"}
-        assert {path.stem for path in services.glob("*.py")} == {
-            "__init__",
-            "analysis",
-            "diagnostics",
-            "linter",
-            "load",
-            "manifest",
-            "opencli",
-            "reference",
-            "scaffold",
-            "toolchain",
-        }
-        old_module_names = {
-            "analysis",
-            "linter",
-            "load",
-            "manifest",
-            "models",
-            "ports",
-            "reference",
-            "scaffold",
-            "toolchain",
-        }
-        assert not any((cli / f"{name}.py").exists() for name in old_module_names)
+    def test_contracts_services_and_adapters_are_grouped(self) -> None:
+        contracts = TOOLS / "contracts"
+        services = TOOLS / "services"
+        adapters = TOOLS / "adapters"
+        assert {path.stem for path in contracts.glob("*.py")} == {"__init__", "ports", "records"}
+        assert {path.stem for path in services.glob("*.py")} == {"__init__", "ir", "linter", "manifest", "opencli", "reference"}
+        assert {"analysis", "diagnostics", "linting", "load", "renderers", "scaffold", "template"}.issubset(
+            {path.stem for path in adapters.glob("*.py")}
+        )
+        assert (TOOLS / "app.py").is_file()
+        assert (TOOLS / "providers.py").is_file()
+        assert (TOOLS / "context.py").is_file()
+        assert (TOOLS / "settings.py").is_file()
+        assert not (TOOLS / "cli").exists()
 
 
 class TestDistributionLayout:
@@ -176,7 +166,7 @@ class TestDistributionLayout:
         assert not any(name.startswith("narthex_tools") for name in listed)
         assert "scripts" not in metadata["project"]
 
-    def test_tools_distribution_lists_every_cli_package_and_entry_point(self) -> None:
+    def test_tools_distribution_lists_every_package_and_entry_point(self) -> None:
         metadata = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         listed = set(metadata["tool"]["setuptools"]["packages"])
         assert packages_under(TOOLS) | set(RESOURCE_NAMESPACES) == listed
@@ -184,6 +174,6 @@ class TestDistributionLayout:
         assert not any(name == "narthex" or name.startswith("narthex.") for name in listed)
         script = metadata["project"]["scripts"]["narthex"]
         module, _, attribute = script.partition(":")
-        assert module == "narthex_tools.cli"
+        assert module == "narthex_tools.app"
         assert attribute == "main"
         assert (TOOLS / "__main__.py").is_file()

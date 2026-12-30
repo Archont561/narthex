@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Any
 
 from pytest_bdd import given, parsers, scenarios, then
 
-from narthex_tools.cli.services import linter
+from narthex_tools.services import linter
 
 if TYPE_CHECKING:
     from narthex.core.problems import Finding

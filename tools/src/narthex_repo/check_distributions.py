@@ -261,7 +261,7 @@ from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 os.environ["INVOICE_FILE"] = sys.argv[2]
 
-from invoice.cli import app
+from invoice.app import app
 from narthex.testing import run
 
 assert run(app, "new", "Ada", "1200").code == 0

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
-from tests.cli.support import run
+from tests.cli.support import canonical_project, run
 
 if TYPE_CHECKING:
     from tests.support import Sandbox
@@ -41,14 +41,11 @@ def hello() -> str:
 '''
 
 
-def project_files(package: str, source: str, *, module: str = "cli", declarations: str = "") -> dict[str, str]:
-    """A loadable src-layout project with optional Narthex declarations."""
+def project_files(package: str, source: str, *, module: str = "app", declarations: str = "", src: bool = True) -> dict[str, str]:
+    """A loadable project with the canonical tree and explicit declarations."""
     entry = f"{package}.{module}:app"
-    return {
-        "pyproject.toml": (f'[project]\nname = "{package}"\n\n[tool.narthex]\npackage = "{package}"\nentry_point = "{entry}"\n{declarations}'),
-        f"src/{package}/__init__.py": "",
-        f"src/{package}/{module}.py": source.format(name=package),
-    }
+    metadata = f'[project]\nname = "{package}"\n\n[tool.narthex]\npackage = "{package}"\nentry_point = "{entry}"\n{declarations}'
+    return canonical_project(package, source.format(name=package), module=module, src=src, extra={"pyproject.toml": metadata})
 
 
 class TestProjectDiagnostics:
@@ -117,7 +114,9 @@ path = "src/{package}/__main__.py"
 template = "scaffold/__main__.py.j2"
 sha256 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 """
-        sandbox.project(project_files(package, APP, declarations=declarations))
+        files = project_files(package, APP, declarations=declarations)
+        files.pop(f"src/{package}/__main__.py")
+        sandbox.project(files)
 
         code, _, out, _ = run("--json", "check", "--path", str(sandbox.tmp))
 
@@ -127,9 +126,25 @@ sha256 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         assert f"src/{package}/__main__.py" in finding["message"]
         assert "scaffold/__main__.py.j2" in finding["message"]
 
-    def test_a_flattened_app_does_not_require_a_cli_directory(self, sandbox: Sandbox) -> None:
+    def test_a_declared_src_project_reports_the_one_missing_canonical_file(self, sandbox: Sandbox) -> None:
+        package = "missing_provider"
+        files = project_files(package, APP)
+        files.pop(f"src/{package}/providers.py")
+        sandbox.project(files)
+
+        code, _, out, _ = run("--json", "check", "--path", str(sandbox.tmp))
+
+        assert code == 1
+        findings = json.loads(out)["findings"]
+        assert [item["rule"] for item in findings] == ["layout-missing"]
+        assert findings[0]["message"] == f"src/{package}/providers.py: required canonical file is missing"
+
+    def test_a_flat_canonical_app_does_not_require_a_cli_directory(self, sandbox: Sandbox) -> None:
         package = "flat_demo"
-        sandbox.project(project_files(package, APP, module="app"))
+        files = project_files(package, APP, src=False)
+        assert f"{package}/app.py" in files
+        assert not any(path.startswith("src/") for path in files)
+        sandbox.project(files)
 
         code, _, out, _ = run("--json", "check", "--path", str(sandbox.tmp))
 
@@ -149,11 +164,11 @@ sha256 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         assert code == 0, out + err
         assert json.loads(out)["findings"] == []
 
-        argv = ("--json", "doctor", "--target", f"{package}.cli:app", "--path", str(sandbox.tmp))
+        argv = ("--json", "doctor", "--target", f"{package}.app:app", "--path", str(sandbox.tmp))
         code, _, out, err = run(*argv)
         assert code == 0, err
         rows = {row["check"]: row for row in json.loads(out)}
-        assert rows["target"]["found"] == f"{package}.cli:app"
+        assert rows["target"]["found"] == f"{package}.app:app"
         assert rows["settings"]["found"] == "Config"
         assert f"{package}.settings:Config" in rows["settings"]["what"]
         assert rows["config"]["found"] == "absent"
@@ -170,7 +185,7 @@ sha256 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         files[f"src/{package}/settings.py"] = SETTINGS
         sandbox.project(files)
 
-        code, _, out, err = run("--json", "doctor", "--target", f"{package}.cli:app", "--path", str(sandbox.tmp))
+        code, _, out, err = run("--json", "doctor", "--target", f"{package}.app:app", "--path", str(sandbox.tmp))
 
         assert code == 0, err
         rows = {row["check"]: row for row in json.loads(out)}

@@ -4,8 +4,8 @@
 
 ## stdout
 noisy: 1 problem(s)
-  noisy loud (noisy/cli.py:11): print() writes to the process's stdout, which corrupts --json and MCP: return a value, or use ctx.output / ctx.console
+  noisy loud (noisy/app.py:11): print() writes to the process's stdout, which corrupts --json and MCP: return a value, or use ctx.output / ctx.console
 
 ## records
-"<Report: Report(app='noisy', commands=6, params=8, findings=[Finding(rule='print', message=\"print() writes to the process's stdout, which corrupts --json and MCP: return a value, or use ctx.output / ctx.console\", path=('noisy', 'loud'), file='noisy/cli.py', line=11)])>"
+"<Report: Report(app='noisy', commands=6, params=8, findings=[Finding(rule='print', message=\"print() writes to the process's stdout, which corrupts --json and MCP: return a value, or use ctx.output / ctx.console\", path=('noisy', 'loud'), file='noisy/app.py', line=11)])>"
 

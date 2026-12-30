@@ -12,7 +12,7 @@ requires-python = ">=3.11"
 dependencies = ["narthex[rich,templates]"]
 
 [project.scripts]
-invoice = "invoice.cli:main"
+invoice = "invoice.app:main"
 
 [tool.setuptools.packages.find]
 include = ["invoice*"]
