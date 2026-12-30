@@ -18,10 +18,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 
 #: The crates this repository publishes, in dependency order. The facade depends
-#: on both of the others and `cargo publish` verifies a package against the
-#: registry, so a crate whose dependency the index has not seen yet cannot be
-#: verified -- the order is the algorithm, not a preference.
-PUBLISHED_CRATES = ("narthex-core", "narthex-macros", "narthex")
+#: on core and macros, and the developer-tools crate depends on the facade;
+#: `cargo publish` verifies a package against the registry, so a crate whose
+#: dependency the index has not seen yet cannot be verified. The order is the
+#: algorithm, not a preference.
+PUBLISHED_CRATES = ("narthex-core", "narthex-macros", "narthex", "narthex-tools")
 
 #: The registry the crates go to, and the endpoint that answers whether a
 #: version is already there: re-running a half-finished release must finish it,

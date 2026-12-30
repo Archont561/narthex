@@ -1,7 +1,7 @@
 ---
 id: TASK-30
 title: 'narthex-core: IR types, type system, validation'
-status: Done
+status: To Do
 assignee: []
 created_date: '2026-12-03T22:58:50Z'
 updated_date: '2026-12-18T00:00:00Z'
@@ -26,9 +26,9 @@ The Rust core starts with the parts that depend only on the IR: the types, the t
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The IR types serialise to and from JSON identically to the Python implementation
-- [ ] #2 Every v0 type parses, validates and formats according to the spec
-- [ ] #3 The Rust stage runner passes the type fixtures
+- [x] #1 The IR types serialise to and from JSON identically to the Python implementation
+- [x] #2 Every v0 type parses, validates and formats according to the spec
+- [x] #3 The Rust stage runner passes the type fixtures
 - [ ] #4 Unknown fields and invalid IR are rejected with the same messages as the schema validator
 <!-- AC:END -->
 
@@ -36,14 +36,18 @@ The Rust core starts with the parts that depend only on the IR: the types, the t
 
 Reopened 2026-12-18 under decision-28: narthex 0.2 is Rust-based through PyO3.
 
-*Closed 2026-12-18: the IR reads and writes the Python writer's bytes.*
+*Implemented 2026-12-18: the IR reads and writes the Python writer's bytes.*
+Criteria #1–#3 have fixture evidence. Criterion #4 remains open: the Rust reader's
+unknown/missing-key messages follow the documented JSON-path contract, while only
+the version messages are byte-matched to Python; they are not claimed to match a
+Python schema validator byte for byte.
 
 | AC | Where |
 |----|-------|
 | #1 byte-identical serialisation | `crates/narthex-core/src/ir/model.rs` (`to_value`/`to_manifest`) against `tests/fixtures/documents/*.json`; five documents round-trip byte for byte in `tests/stage.rs` |
 | #2 every v0 type | `src/ir/types.rs` with `tests/fixtures/types/v0.json` — 19 spellings parse, validate and format back, 7 are refused at parse |
 | #3 the stage runner | `crates/narthex-core/tests/stage.rs` — three families: documents, refusals, types |
-| #4 the same messages | version messages byte-match `serialize.py::version()` (5 refusal oracles); unknown and missing keys follow doc-19 §6's JSON-path contract, recorded spec-first below |
+| #4 the same messages | **open:** version messages byte-match `serialize.py::version()` (5 refusal oracles); unknown and missing keys follow doc-19 §6's JSON-path contract, but are not byte-matched to a Python schema validator |
 
 The fixtures are generated from the Python writer (`tests/fixtures/ir_documents.py`)
 and committed; `tools/tests/test_ir_fixtures.py` regenerates them and fails on any
@@ -71,6 +75,7 @@ Two open calls resolved while implementing:
   `tests/fixtures/{documents,refusals,types}` plus the generator and runner
   above. The trigger task-8 left for task-47 has fired; noted there.
 
-# Dropped
+# History
 
-Dropped: narthex is Python only; see decision-27. Superseded by decision-28 (2026-12-18).
+Dropped under decision-27 on 2026-12-10; reopened under decision-28 on
+2026-12-18. The drop note is historical, not the current status.

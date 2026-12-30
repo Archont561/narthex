@@ -418,8 +418,9 @@ rules:
     forbid: "^(maturin|setuptools_rust|rustimport|milksnake)(\\.|$)"
     level: error
     message: >-
-      This package is Python only. There is no Rust core, no launcher and no
-      extension module to build.
+      Python source must not import a build backend. The native extension is
+      built by maturin from `crates/narthex-py`; runtime code must not import
+      the build tooling itself.
 
   # No exemption. `tests/cli/test_ports.py` used to import the command modules because
   # its subject *is* which module declares which command -- but the name it wants is a
@@ -506,16 +507,11 @@ rules:
       The documentation must not claim an HTTP surface. narthex is CLI and MCP
       only; a stale sentence here is how a user comes to expect a server.
 
-  # Only the *affirmative* claim is forbidden. `there is no Rust core` is the
-  # honest sentence, and a rule that also fired on that would teach a writer to
-  # delete the explanation rather than the mistake.
-  #
-  # `backlog/` is excluded on purpose, and it is the only exclusion: those are the
-  # design notes as they were written, and `doc-15` specifying `narthex build` is the
-  # record of a plan this project dropped. Rewriting the archive so a rule goes green
-  # would destroy the only evidence of why the decision was made. This rule guards the
-  # documents a *user* reads.
-  - id: no-rust-claims-in-docs
+  # Decision-28 made the Rust core real. Guard user-facing documents against
+  # stale Python-only statements instead of forbidding the implementation.
+  # `backlog/` remains excluded: its design notes preserve the historical
+  # rationale, including the interval when the port was dropped.
+  - id: no-stale-python-only-claims-in-docs
     kind: file_content_forbidden
     paths:
       - "README.md"
@@ -524,12 +520,11 @@ rules:
       - "docs/**/*.mdx"
       - "packages/narthex/README.md"
       - "packages/narthex-tools/README.md"
-    pattern: "(?i)(\\bRust (core|launcher) (is|provides|powers)\\b|\\bnarthex build\\b|\\bcargo install narthex\\b)"
+    pattern: "(?i)(Python[- ]only|no Rust core|no second (runtime|frontend))"
     level: warning
     message: >-
-      The documentation must not claim a Rust component. That plan was dropped;
-      the contract it protected (the IR and `narthex manifest --check`) stayed,
-      and the implementation did not.
+      User documentation must describe the current Rust-backed architecture.
+      Keep the historical Python-only rationale in backlog, not in current status.
 
   # ------------------------------------------------------------------------
   # Workflow hardening, promoted above the bundle's level
@@ -594,9 +589,9 @@ rules:
       publish is a button that ships whatever the branch happens to hold.
 
   # The vocabulary rules above read Markdown, because Markdown is what a user
-  # reads. The `--help` a user reads is a docstring, and it went stale in the same
-  # way: `narthex manifest --help` still promised "the file the launcher embeds"
-  # a release after the launcher was dropped. A docstring is prose; guard it.
+  # reads. The `--help` a user reads is a docstring, and it can describe a
+  # feature before it exists. Decision-28 reopened the launcher design, but the
+  # native launcher is not implemented yet; do not present it as available.
   - id: no-dropped-features-in-code-prose
     kind: file_content_forbidden
     paths:
@@ -605,9 +600,9 @@ rules:
     pattern: "(?i)(\\bthe launcher embeds\\b|\\ba launcher embeds\\b|\\bthe launcher reads\\b|\\bnarthex build\\b)"
     level: warning
     message: >-
-      Source docstrings are help text, and this one names a component that was
-      dropped (decision-27). The launcher, the Rust core and `narthex build` do
-      not exist; a reader who finds one in `--help` goes looking for it.
+      Source docstrings are help text. The native launcher and `narthex build`
+      are not available yet; a reader who finds one in `--help` goes looking for
+      a command that does not exist.
 
   # ------------------------------------------------------------------
   # The dev container: a contributor's machine that matches CI

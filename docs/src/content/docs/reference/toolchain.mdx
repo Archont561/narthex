@@ -9,7 +9,7 @@ The runtime framework and developer CLI are separate distributions. `narthex` pr
 
 Narthex handles renderers and codecs natively. The tools distribution keeps its native presentation modules beside its composition root: `narthex_tools/renderers.py` and `narthex_tools/codecs.py`, registered by `narthex_tools/app.py`.
 
-An adapter wraps an external API or process, such as an HTTP client or a CLI subprocess using stdio. Native renderers and codecs are not adapters and do not belong in `adapters/`. The tools import-linter contract keeps presentation modules higher in the layer order than commands and providers, with the runtime last.
+Adapters contain framework-independent projections and integrations with external APIs or processes, such as an HTTP client or a CLI subprocess using stdio. Native renderers and codecs are not adapters and do not belong in `adapters/`. The tools import-linter contract keeps presentation modules higher in the layer order than commands and providers, with the runtime last.
 
 ## Commands
 

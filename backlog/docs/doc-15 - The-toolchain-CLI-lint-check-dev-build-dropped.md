@@ -26,6 +26,12 @@ updated_date: '2026-12-03T23:25:50Z'
 > currently reports `IR 1: no codemods to apply`; the migration behavior described
 > later is design intent, not delivered behavior.
 >
+> **Update 2026-12-18: decision-28 supersedes the Python-only conclusion.** The
+> Rust core and PyO3 binding now exist, and the portable engine is implemented.
+> The launcher and `narthex build` remain unimplemented design work (TASK-42);
+> the paragraphs below record the earlier scope decision rather than current
+> availability.
+>
 > Moved from the workspace root on 2026-12-03; see the design notes index (doc-1) for the other notes.
 
 Design note: the framework ships its own command-line tool for people who author CLIs and HTTP surfaces. It is the third layer — runtime (core) → authoring API → toolchain — and it exists because the schema IR makes the framework a compiler for command-line programs.
@@ -236,11 +242,11 @@ Outputs: rustc-style text, `--format json`, SARIF for code scanning, and `narthe
 
 ## 4. `narthex build`
 
-> **Dropped (decision-27).** Everything from here to the next `##` describes the
-> launcher fast path and the per-target artifact matrix for a Rust core that will not
-> be written. It is kept as the record of why the launcher was ever worth having: a
-> ~2 ms `--help` that does not import the app. `narthex manifest` still writes the
-> bytes that launcher would have embedded, which is why §2's row for it survives.
+> **Historical design, reopened in part by decision-28.** This section records the
+> launcher fast path and per-target artifact matrix proposed under decision-27's
+> Python-only interval. The Rust core now exists, but `narthex build` and the native
+> launcher are not implemented; TASK-42 tracks that work. `narthex manifest` still
+> writes the IR bytes a future launcher could embed, which is why §2's row survives.
 
 ```bash
 narthex build                                   # host target, release

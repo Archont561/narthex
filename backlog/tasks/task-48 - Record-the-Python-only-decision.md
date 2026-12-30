@@ -16,6 +16,11 @@ type: task
 ordinal: 48000
 ---
 
+> **Superseded by decision-28 (2026-12-18).** This task records the 2026-12-10
+> Python-only decision and its backlog reconciliation. The Rust tasks were reopened
+> and have since been implemented in stages; their current statuses and the remaining
+> criteria are tracked in TASK-30 to TASK-42, not by this historical task.
+
 # Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->

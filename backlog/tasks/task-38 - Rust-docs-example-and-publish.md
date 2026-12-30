@@ -25,7 +25,7 @@ The Rust workspace is a deliverable in its own right: it needs docs, an example,
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 narthex-core, narthex-macros and narthex are published to crates.io; narthex-py ships as wheels, not as a crate
+- [ ] #1 narthex-core, narthex-macros, narthex and narthex-tools are published to crates.io; narthex-py ships as wheels, not as a crate
 - [x] #2 A Rust example app passes the unmodified suite
 - [x] #3 The crate docs cover the builder, the macros and the Host trait
 - [x] #4 The README shows the same command as the Python README
@@ -34,20 +34,20 @@ The Rust workspace is a deliverable in its own right: it needs docs, an example,
 # Reconciliation
 
 Reopened 2026-12-18 under decision-28: narthex 0.2 is Rust-based through PyO3.
-No Rust code exists yet. The description and criteria above are rewritten for
-the PyO3 shape.
+The Rust workspace and its crates now exist; the description and criteria above
+are scoped to the remaining publication and parity work.
 
 # Notes
 
 The publish half of #1 is wired and waiting on its first tagged release: the
-`crates` job in `release.yml` publishes `narthex-core`, `narthex-macros` and
-`narthex` over trusted publishing, and `workflow_tasks crates-publish` holds
-the order, the tag/version check, the index-lag retry and the skip-if-present
-rule (PR #74, doc-30 section 2.1). Nothing is on the registry yet, so #1 stays
-open until a `v*` tag whose version matches the workspace publishes all three.
-The crates also carry no `description` or `README.md`, which their crates.io
-pages need before they are worth visiting -- that lands with #3. #2 and #4
-remain untouched.
+`crates` job in `release.yml` publishes `narthex-core`, `narthex-macros`,
+`narthex` and `narthex-tools` over trusted publishing, and
+`workflow_tasks crates-publish` holds the dependency order, the tag/version
+check, the index-lag retry and the skip-if-present rule (doc-30 section 2.1).
+The tools crate follows the facade because it consumes its public API. No
+registry publication is claimed here; #1 stays open until a matching `v*` tag
+actually publishes all four. The crates carry `description` and `README.md`
+metadata for their registry pages. #2 and #4 remain untouched.
 
 Criterion #2 has since grown its own answer, and it is a qualified one.
 `examples/invoice-py`
@@ -79,9 +79,9 @@ the differential harness names each remaining difference instead of hiding it.
 **#3, the crate docs.** `crates/narthex/src/lib.rs` now opens with three
 sections -- the builder, the macros, the Host trait -- and the first two carry
 examples that `cargo test --workspace` compiles and runs, so the documentation
-cannot drift from the API without the gate noticing. The three crates also got
-the `description` and `README.md` their crates.io pages need, and each README
-says which crate an author probably wants.
+cannot drift from the API without the gate noticing. The publishable crates
+also carry the `description` and `README.md` their crates.io pages need, and
+each README says which crate an author probably wants.
 
 **#4, the README parity.** `examples/invoice-rs/README.md` now starts with the
 command the Python README starts with, `new "Ada Lovelace" 1200`, run as
@@ -90,6 +90,7 @@ differs, the README says so and points at the declared difference rather than
 pretending a table it cannot show; the record the crate does promise is shown
 under `--json`, and the ledger is the same file byte for byte.
 
-# Dropped
+# History
 
-Dropped: narthex is Python only; see decision-27. Superseded by decision-28 (2026-12-18).
+Dropped under decision-27 on 2026-12-10; reopened under decision-28 on
+2026-12-18. The drop note is historical, not the current status.

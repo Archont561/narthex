@@ -35,8 +35,9 @@ The attribute macros are the Rust authoring experience: the signature is the int
 # Reconciliation
 
 Reopened 2026-12-18 under decision-28: narthex 0.2 is Rust-based through PyO3.
-No Rust code exists yet.
+The attribute macros, Schema derive, and compile-fail fixtures are implemented.
 
-# Dropped
+# History
 
-Dropped: narthex is Python only; see decision-27. Superseded by decision-28 (2026-12-18).
+Dropped under decision-27 on 2026-12-10; reopened under decision-28 on
+2026-12-18. The drop note is historical, not the current status.

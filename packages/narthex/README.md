@@ -54,6 +54,8 @@ runtime, never from runtime back to tools.
 
 ## Status
 
-A prototype, and the version number says so. This package is Python only: there is
-no Rust core and no second frontend. What exists has tests and no known broken
-behaviour; what does not exist is not pretended.
+The checkout is on the 0.2.0 Rust-backed development line. Python remains the
+authoring and reflection layer, with the portable engine in `crates/` and a PyO3
+binding. Released distributions may be earlier; check the registry for the version
+you install. What exists has tests and no known broken behaviour; what does not
+exist is not pretended.

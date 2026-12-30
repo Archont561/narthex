@@ -23,6 +23,7 @@ def write_release_metadata(
     versions: dict[str, str],
     *,
     pixi_version: str | None = None,
+    cargo_version: str | None = None,
     release_versions: dict[str, str] | None = None,
     runtime_requirement: str = DEFAULT_RUNTIME_REQUIREMENT,
 ) -> None:
@@ -38,6 +39,11 @@ def write_release_metadata(
 
     workspace_version = pixi_version if pixi_version is not None else versions["narthex"]
     (root / "pixi.toml").write_text(f'[workspace]\nversion = "{workspace_version}"\n', encoding="utf-8")
+    cargo_version = cargo_version if cargo_version is not None else versions["narthex"]
+    (root / "Cargo.toml").write_text(
+        f'[workspace.package]\nversion = "{cargo_version}"\n',
+        encoding="utf-8",
+    )
 
     configured_versions = release_versions if release_versions is not None else versions
     units = "\n".join(f'[[release.units]]\nname = "{distribution}"\nversion = "{version}"' for distribution, version in configured_versions.items())
@@ -98,6 +104,17 @@ def test_release_refuses_a_stale_pixi_version(monkeypatch: pytest.MonkeyPatch, t
     monkeypatch.setenv("NARTHEX_RELEASE_TAG", "v0.1.0")
 
     with pytest.raises(SystemExit, match="pixi.toml workspace.version"):
+        check_tag.main()
+
+
+def test_release_refuses_a_stale_cargo_workspace_version(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """The early tagged-release check cannot let Cargo lag behind Python."""
+    versions = {"narthex": "0.2.0", "narthex-tools": "0.2.0"}
+    write_release_metadata(tmp_path, versions, cargo_version="0.1.0")
+    monkeypatch.setattr(check_tag, "ROOT", tmp_path)
+    monkeypatch.setenv("NARTHEX_RELEASE_TAG", "v0.2.0")
+
+    with pytest.raises(SystemExit, match="Cargo.toml workspace.package.version"):
         check_tag.main()
 
 

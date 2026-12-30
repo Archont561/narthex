@@ -1,1 +1,1 @@
-"""Framework-independent adapters and projections used by providers."""
+"""Framework-independent projections and external integrations used by providers."""

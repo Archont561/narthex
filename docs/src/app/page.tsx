@@ -56,8 +56,8 @@ export default function Home() {
             <div className="eyebrow"><span className="status-dot" /> A COMMAND LINE, NOT A SECOND API</div>
             <h1>One declaration.<br />Every <em>surface.</em></h1>
             <p className="hero-desc">
-              Build typed Python command-line tools where help, inputs, output,
-              and agent tools all come from one app.
+              Build typed command-line tools where help, inputs, output, and
+              agent tools all come from one app, in Python or Rust.
             </p>
             <div className="hero-actions">
               <Link className="primary-button" href="/docs/tutorials/ten-minute-cli">
@@ -67,7 +67,7 @@ export default function Home() {
                 Explore the docs <ArrowDownRight size={17} />
               </Link>
             </div>
-            <p className="hero-note"><span>✳</span> Python-only · Prototype · MIT</p>
+            <p className="hero-note"><span>✳</span> Rust-backed · Prototype · MIT</p>
           </div>
 
           <div className="hero-visual" aria-label="Narthex checks a Python CLI app">
@@ -141,7 +141,7 @@ export default function Home() {
 
         <footer className="home-footer">
           <span><strong>narthex.</strong> &nbsp; A CLI framework where the app is the source of truth.</span>
-          <span>PROTOTYPE <span className="footer-dot">●</span> PYTHON ONLY</span>
+          <span>PROTOTYPE <span className="footer-dot">●</span> RUST-BACKED</span>
         </footer>
       </div>
     </main>

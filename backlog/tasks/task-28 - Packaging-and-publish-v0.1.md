@@ -4,7 +4,7 @@ title: Packaging and publish v0.1
 status: Done
 assignee: []
 created_date: '2026-12-03T22:58:49Z'
-updated_date: '2026-12-03T00:00:00Z'
+updated_date: '2026-12-03T22:58:49Z'
 labels:
   - packaging
 milestone: m-2
@@ -32,8 +32,16 @@ actually used.
 - [x] #3 A feature whose extra is absent fails where it is used, naming the extra (`pip install narthex[rich]`), not at import time
 - [x] #4 A console script is generated from the entry point
 - [x] #5 The package metadata, licence and README are complete
-- [ ] #6 narthex 0.1.0 is published to PyPI
+- [x] #6 narthex 0.1.0 is published to PyPI
 <!-- AC:END -->
+
+# Current release status
+
+The v0.1.0 publication criterion above is historical and is complete; see TASK-45
+for the registry evidence. The checkout and current release line are now 0.2.0.
+This task does not claim that 0.2.0 has been published, and its original Python
+3.11/3.12 compatibility wording is not the current CI matrix (which covers 3.11
+and 3.13).
 
 # Reconciliation
 

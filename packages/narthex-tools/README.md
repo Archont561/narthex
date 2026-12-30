@@ -12,7 +12,7 @@ generation. It depends on the `narthex` runtime package.
 
 Narthex handles renderers and codecs natively. The tools composition root is `narthex_tools.app`; its native `renderers.py` and `codecs.py` modules live beside it, not under `adapters/`.
 
-Adapters wrap external APIs or processes, such as HTTP clients and CLI subprocesses using stdio. The import-linter contract keeps presentation modules higher in the layer order than commands and providers, and the runtime last.
+Adapters contain framework-independent projections and integrations with external APIs or processes, such as HTTP clients and CLI subprocesses using stdio. The import-linter contract keeps presentation modules higher in the layer order than commands and providers, and the runtime last.
 
 ## Install
 
@@ -29,6 +29,8 @@ not need the developer commands. Both distributions share a release version.
 
 ## Status
 
-A prototype, and the version number says so. This package is Python only: there is
-no Rust core and no second frontend. What exists has tests and no known broken
-behaviour; what does not exist is not pretended.
+The checkout is on the 0.2.0 Rust-backed development line. Python remains the
+authoring and reflection layer, with the portable engine in `crates/` and a PyO3
+binding. Released distributions may be earlier; check the registry for the version
+you install. What exists has tests and no known broken behaviour; what does not
+exist is not pretended.

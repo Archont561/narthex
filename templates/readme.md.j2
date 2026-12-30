@@ -28,9 +28,11 @@ the network, narthex is the wrong tool and will say so.
 
 ## Status
 
-A prototype. The version number says it, and this file does not pretend
-otherwise. Python only: there is no Rust core and no second frontend, because the
-framework's job is reflection over typed Python and that does not port.
+The checkout is the 0.2.0 Rust-backed development line. Python remains the
+authoring and reflection layer; the portable engine lives in `crates/` and is
+reached through PyO3. Rust authors can use the `narthex` crate and the
+`cargo-narthex` developer command. Released distributions may be earlier, so
+check the registry for the version you install.
 
 What exists has tests. What does not exist is listed as missing rather than
 described as planned.
@@ -41,6 +43,8 @@ described as planned.
 | --- | --- |
 | `packages/narthex/` | published runtime framework, tests, features, and runtime templates; no CLI implementation |
 | `packages/narthex-tools/` | separately packaged developer CLI and code generators; provides `narthex` and depends on the runtime |
+| `crates/` | Rust workspace: portable engine, macros, facade, PyO3 binding, and Rust developer tools |
+| `Cargo.toml`, `Cargo.lock` | Rust workspace manifests and the reviewed dependency resolution |
 | `examples/` | runnable invoice and wrapper apps, with their own Crossgrain test orchestration |
 | `docs/` | canonical tutorial and API reference plus the Fumadocs site; the Python sdist ships only the Markdown |
 | `crossgrain.toml` | repository-wide task graph, artifacts, and fixed version units for both distributions |
@@ -56,7 +60,7 @@ described as planned.
 | `templates/` | generated repository docs and policies; edit the templates, then run `docs-generate` |
 | `tools/` | the `narthex_repo` package: Python helpers for dynamic checks and artifact-producing tasks, and the app its automation commands run on |
 | `backlog/` | tasks, decisions, design notes |
-| `conformance/` | reserved for the cross-surface contract, which is not written yet |
+| `conformance/` | cross-surface parity records and the invoice conformance contract |
 
 The framework's own Jinja templates ship **inside** the wheel, next to the code
 that renders them, under `packages/narthex/src/narthex/**/templates/`. CLI
@@ -107,6 +111,16 @@ $ narthex --help
 ```
 
 The distributions have separate package names but share a release version.
+
+For Rust development from this checkout, run the developer command with:
+
+```console
+$ cargo run -p narthex-tools -- --help
+```
+
+The tagged release process publishes the Rust crates with the workspace version.
+Once the matching release is available, `cargo install narthex-tools` provides
+`cargo narthex`; see [the Rust tools README](crates/narthex-tools/README.md).
 
 ## License
 

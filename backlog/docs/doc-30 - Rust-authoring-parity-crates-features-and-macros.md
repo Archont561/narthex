@@ -29,16 +29,16 @@ guarantee is mechanical: the macros and the builder emit the same IR
 
 | Crate | Kind | Responsible |
 | --- | --- | --- |
-| `narthex-core` | lib, zero dependencies | The portable engine: IR types and validation (doc-19, TASK-30), tokenizer and binder (doc-18, TASK-31), help and errors (TASK-32), renderers (TASK-33), policy/DI/middleware/pipeline and the Host trait (TASK-34) |
+| `narthex-core` | lib; `serde_json` and optional `rmcp` | The portable engine: IR types and validation (doc-19, TASK-30), tokenizer and binder (doc-18, TASK-31), help and errors (TASK-32), renderers (TASK-33), policy/DI/middleware/pipeline and the Host trait (TASK-34) |
 | `narthex-macros` | proc-macro lib | Authoring over *signatures*: `#[app]`, `#[commands]`, `#[command]`, `#[option]`, `#[argument]`, doc comments as summaries, `Schema` derive, trybuild compile-fail fixtures (TASK-36) |
 | `narthex` | lib — the metacrate | The one crate a Rust author depends on: re-exports engine and macros (serde-style), owns the builder and `run()` (TASK-35), the `cli` feature, and the declarative macros (section 6) |
-| `narthex-tools` | binary | The `cargo-narthex` command (`cargo narthex`) written *as a consumer* of `narthex` — dogfood, living example, automation host (TASK-68); no direct Rust `narthex` command |
+| `narthex-tools` | lib + binary | The `cargo_narthex` library and `cargo-narthex` command (`cargo narthex`) written *as a consumer* of `narthex` — dogfood, living example, automation host (TASK-68); no direct Rust `narthex` command |
 | `narthex-py` | cdylib, `publish = false` | The PyO3 seam: `run(ir, argv, host)`, the Python Host, the Tokio/asyncio bridge (TASK-39); ships as wheels, never a crate (TASK-38) |
 
-### 2.1 How the three go out (TASK-38)
+### 2.1 How the four go out (TASK-38)
 
-`narthex-core`, `narthex-macros` and `narthex` reach crates.io from
-`release.yml` on a `v*` tag, by trusted publishing: no token is stored, the job
+`narthex-core`, `narthex-macros`, `narthex` and `narthex-tools` reach crates.io
+from `release.yml` on a `v*` tag, by trusted publishing: no token is stored, the job
 trades its OIDC identity for one that expires with it, and the crates.io
 configuration names the repository, the workflow file and the environment —
 `crates`. The environment name is load-bearing and a lint rule holds it, because
@@ -48,20 +48,21 @@ made it.
 The publish itself is `narthex_repo.workflow_tasks crates-publish`, and its
 rules are the ones a release cannot afford to discover late:
 
-- **The tag and the workspace version must agree.** `v0.1.0` may not ship
-  `0.2.0` crates.
+- **The tag and the workspace version must agree.** A tag may not ship a
+  different workspace version.
 - **The order is the dependency order** — `narthex-core`, then
-  `narthex-macros`, then the facade — because `cargo publish` verifies a crate
-  against the registry it will live in.
+  `narthex-macros`, then the facade, then the developer-tools crate — because
+  `cargo publish` verifies a crate against the registry it will live in.
 - **The index lags, so the retry waits.** A dependent crate that cannot resolve
   its requirement yet is retried; a refused token is not, and fails at once
   with cargo's own words.
 - **A version already on the registry is skipped**, so re-running an
   interrupted release finishes it instead of failing on its own success.
 
-`narthex-py` stays `publish = false` (section 5): the wheel is the Python
-delivery. `narthex-tools` now has `publish = true`; enabling that flag does not
-publish a version or invoke the release process by itself.
+`narthex-py` stays `publish = false`: the wheel is the Python delivery.
+`narthex-tools` has `publish = true` and is included in the release set after
+the facade; enabling that flag alone still does not publish a version or invoke
+the release process.
 
 ## 3. The file tree
 
@@ -130,11 +131,10 @@ two distributions.
 
 Two deliberate choices:
 
-1. **`publish = true`.** The flag enables Cargo publication, but does not add
-   the crate to TASK-38's existing publish set of `narthex-core`,
-   `narthex-macros`, and `narthex`, or publish a version by itself. A registry
-   release still requires the normal release invocation, versioning, install
-   documentation, and an install smoke test.
+1. **`publish = true` and an explicit release entry.** The crate is published
+   after `narthex` in TASK-38's release set, with its own description, README,
+   and install documentation. The flag alone does not publish a version; the
+   normal tagged release invocation and registry checks remain required.
 2. **Written as a consumer.** The binary depends on `narthex` with `cli` and
    uses only the public surface — if the authoring API is awkward, the dogfood
    shows it before anything reaches crates.io. It is also TASK-38's "Rust

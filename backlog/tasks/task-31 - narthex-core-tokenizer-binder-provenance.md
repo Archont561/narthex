@@ -33,7 +33,7 @@ The parser is the most visible part of the CLI and the place where two implement
 # Reconciliation
 
 Reopened 2026-12-18 under decision-28: narthex 0.2 is Rust-based through PyO3.
-No Rust code exists yet.
+The Rust argv stage and its fixture suite are implemented.
 
 Delivered 2026-12-18. The stage lives in `crates/narthex-core/src/argv/`:
 `token` (the two rules the Python side splits between `selection.is_option` and
@@ -65,6 +65,7 @@ Decisions recorded while porting:
   convert more (`Path`, `Decimal`, `abc.Sequence` families only as far as
   the `Sequence`, `Set`, and `Iterable` spellings count as sequences).
 
-# Dropped
+# History
 
-Dropped: narthex is Python only; see decision-27. Superseded by decision-28 (2026-12-18).
+Dropped under decision-27 on 2026-12-10; reopened under decision-28 on
+2026-12-18. The drop note is historical, not the current status.

@@ -4,7 +4,7 @@ title: Make the sdist ship the live backlog docs, not a stale copy
 status: Done
 assignee: []
 created_date: '2026-12-10T00:00:00Z'
-updated_date: '2026-12-03T00:00:00Z'
+updated_date: '2026-12-10T00:00:00Z'
 labels:
   - release
   - backlog

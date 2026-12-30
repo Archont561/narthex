@@ -5,7 +5,7 @@ title: "M3 Rust v0.1"
 
 # Description
 
-Weeks 11–22. narthex-core, the builder API and the macros, parity with the Python goldens, and the three crates published.
+Weeks 11–22. narthex-core, the builder API and the macros, parity with the Python goldens, and the four publishable crates published by a matching tagged release.
 
 # Reconciliation
 

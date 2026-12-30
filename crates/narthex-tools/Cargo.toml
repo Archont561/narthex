@@ -8,9 +8,12 @@
 # catches an awkward API before anything reaches crates.io, and TASK-38's
 # "Rust example app passes the unmodified suite" as a living instance.
 # Publication is enabled through the normal Cargo release process; setting
-# this flag does not publish a version by itself.
+# this flag does not publish a version by itself. The release task includes
+# this crate after the facade because it consumes the facade's public API.
 [package]
 name = "narthex-tools"
+description = "The cargo-narthex developer command for the Narthex CLI framework"
+readme = "README.md"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

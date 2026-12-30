@@ -280,7 +280,12 @@ def test_crates_publish_retries_only_while_the_index_catches_up(tmp_path: Path, 
     monkeypatch.setenv("RELEASE_TAG", "v0.2.0")
     monkeypatch.setattr(workflow_tasks, "_is_published", lambda crate, version: False)
     lagging = completed(["cargo"], returncode=101, stderr="error: failed to select a version for the requirement `narthex-core`")
-    answers = {"narthex-core": [completed(["cargo"])], "narthex-macros": [lagging, completed(["cargo"])], "narthex": [completed(["cargo"])]}
+    answers = {
+        "narthex-core": [completed(["cargo"])],
+        "narthex-macros": [lagging, completed(["cargo"])],
+        "narthex": [completed(["cargo"])],
+        "narthex-tools": [completed(["cargo"])],
+    }
     attempts: list[str] = []
     pauses: list[int] = []
 
@@ -293,7 +298,7 @@ def test_crates_publish_retries_only_while_the_index_catches_up(tmp_path: Path, 
 
     workflow_tasks.crates_publish()
 
-    assert attempts == ["narthex-core", "narthex-macros", "narthex-macros", "narthex"]
+    assert attempts == ["narthex-core", "narthex-macros", "narthex-macros", "narthex", "narthex-tools"]
     assert pauses == [workflow_tasks.PUBLISH_PAUSE_SECONDS]
 
 

@@ -2,10 +2,14 @@
 id: decision-27
 title: narthex is Python only; there is no Rust core
 date: '2026-12-03T00:00:00Z'
-status: accepted
+status: superseded
 ---
 
 # Context
+
+> **Superseded by decision-28 (2026-12-18).** The Python-only conclusion and the
+> drop notes below are historical. They remain as the measurement and rationale
+> for that interval; decision-28 defines the current Rust-backed direction.
 
 <!-- SECTION:CONTEXT:BEGIN -->
 decision-1 (2026-12-03) chose a Rust core with a Python engine in front of it, and

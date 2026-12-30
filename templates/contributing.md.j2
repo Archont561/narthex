@@ -75,7 +75,7 @@ that appears in the release notes.
 ```text
 feat(cli): add `narthex routes`
 fix(runtime): let an option's value stay out of the rest of the line
-docs(backlog): record the Python-only decision
+docs(backlog): reconcile the Rust decision
 ```
 
 ## Versioning
