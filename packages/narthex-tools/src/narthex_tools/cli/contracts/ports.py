@@ -28,6 +28,10 @@ class ToolchainPort(Protocol):
         """Every problem the linter finds in the app: its declarations, its documentation, the source of its commands."""
         ...
 
+    def target_diagnostics(self, target: str, *, path: Path) -> list[dict[str, str]]:
+        """The target, settings model, and local config file of an app."""
+        ...
+
     def paths(self, target: str, *, path: Path) -> list[str]:
         """Every command path of the app, as it is typed."""
         ...

@@ -324,6 +324,11 @@ RULES = RuleSet(
     ]
 )
 
+#: Framework-owned built-ins predate the explicit Option/Argument spelling.
+#: They still receive every other rule, but their legacy Field declarations are
+#: not mistakes made by the application being checked.
+BUILTIN_RULES = RuleSet(rule for rule in RULES.rules if rule.name != FieldDeclaresNothing.name)
+
 
 def stale_manifest(root: App[Any], *, base: Path | None = None) -> Finding | None:
     """Rule C001: the finding for a ``narthex.json`` under ``base`` that the code has moved past, or ``None``.
@@ -396,22 +401,23 @@ def lint_command(descriptor: Mapping[str, Any], path: tuple[str, ...]) -> list[F
     return RULES.check(SerializedCommand(descriptor), LintAt(path))
 
 
-def _lint_group(group: CommandGroup[Any], at: LintAt, report: Report) -> None:
+def _lint_group(group: CommandGroup[Any], at: LintAt, report: Report, *, builtin: bool = False) -> None:
     """Ask one group and everything declared under it."""
-    report.findings.extend(group.lint(RULES, at))
+    rules = BUILTIN_RULES if builtin else RULES
+    report.findings.extend(group.lint(rules, at))
     declared = group.declarations
     for command in (declared.own, *declared.commands):
         if command is None:
             continue
         report.commands += 1
         report.params += len(command.inputs)
-        report.findings.extend(command.lint(RULES, at if command is declared.own else at.under(command.name)))
+        report.findings.extend(command.lint(rules, at if command is declared.own else at.under(command.name)))
     for hook in declared.hooks:
-        report.findings.extend(hook.lint(RULES, at))
+        report.findings.extend(hook.lint(rules, at))
     for renderer in declared.renderers:
-        report.findings.extend(renderer.lint(RULES, at))
+        report.findings.extend(renderer.lint(rules, at))
     for mount in declared.mounts:
-        _lint_group(mount.group, at.under(mount.name), report)
+        _lint_group(mount.group, at.under(mount.name), report, builtin=builtin or mount.builtin)
 
 
 def _problem(problem: Problem, path: tuple[str, ...]) -> Finding:
