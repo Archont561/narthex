@@ -77,7 +77,7 @@ refusing would only push people to the next worst thing — but `narthex check`
 reports it, and says to give it an `env=`:
 
 ```console
-$ narthex check --target invoice.cli:app
+$ narthex check --target invoice.app:app
 invoice: ok, 14 command(s), 15 input(s)
 ```
 
@@ -110,8 +110,8 @@ both streams and the ledger file — and what the Rust facade cannot express yet
 
 | File | What it shows |
 |---|---|
-| `invoice/store.py` | A data shape, the states it moves through, and errors that are *data*: `NotFound` is exit 4, `Conflict` is 5 |
-| `invoice/cli.py` | The app: `@app.cmd`, `Depends`, `plan: Plan`, a custom-text renderer and a template-calling renderer, a before hook and an after hook, a `Secret` |
+| `invoice/services/store.py` | A data shape, the states it moves through, and errors that are *data*: `NotFound` is exit 4, `Conflict` is 5 |
+| `invoice/app.py` | The app: `@app.cmd`, `Depends`, `plan: Plan`, a custom-text renderer and a template-calling renderer, a before hook and an after hook, a `Secret` |
 | `invoice/templates/summary.txt.j2` | A template of the app's own, found because `App(templates=...)` names the directory |
 | `tests/test_invoice.py` | What a reader would write first: twelve assertions, no knowledge of the framework's insides |
 

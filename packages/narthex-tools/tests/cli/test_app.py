@@ -17,8 +17,8 @@ from tests.support import ROOT, SRC
 
 from narthex import App
 from narthex_tools import __version__
-from narthex_tools.cli import app, main
-from narthex_tools.cli.services.toolchain import get_toolchain
+from narthex_tools.app import app, main
+from narthex_tools.providers import get_toolchain_service
 
 
 class TestEntryPoint:
@@ -50,14 +50,14 @@ class TestEntryPoint:
 
     def test_the_script_alias_points_at_the_cli(self) -> None:
         data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-        assert data["project"]["scripts"]["narthex"] == "narthex_tools.cli:main"
-        assert "narthex_tools.cli" in data["tool"]["setuptools"]["packages"]
-        assert "narthex_tools.cli.command_groups" in data["tool"]["setuptools"]["packages"]
-        assert "narthex_tools.cli.contracts" in data["tool"]["setuptools"]["packages"]
-        assert "narthex_tools.cli.services" in data["tool"]["setuptools"]["packages"]
-        assert "narthex_tools.cli.commands" not in data["tool"]["setuptools"]["packages"]
-        assert "narthex_tools.cli.handlers" not in data["tool"]["setuptools"]["packages"]
-        assert (ROOT / "src" / "narthex_tools" / "cli" / "commands.py").is_file()
+        assert data["project"]["scripts"]["narthex"] == "narthex_tools.app:main"
+        assert "narthex_tools.app" not in data["tool"]["setuptools"]["packages"]
+        assert "narthex_tools.commands" in data["tool"]["setuptools"]["packages"]
+        assert "narthex_tools.contracts" in data["tool"]["setuptools"]["packages"]
+        assert "narthex_tools.services" in data["tool"]["setuptools"]["packages"]
+        assert "narthex_tools.adapters" in data["tool"]["setuptools"]["packages"]
+        assert "narthex_tools.cli" not in data["tool"]["setuptools"]["packages"]
+        assert (ROOT / "src" / "narthex_tools" / "commands" / "__init__.py").is_file()
         assert (ROOT / "src" / "narthex_tools" / "__main__.py").is_file()
         assert callable(main)
         assert isinstance(app, App)
@@ -84,12 +84,12 @@ class TestVersion:
             built.append("toolchain")
             raise AssertionError("--version must not construct a provider")
 
-        app.dependency_overrides[get_toolchain] = factory
+        app.dependency_overrides[get_toolchain_service] = factory
         try:
             out, err = io.StringIO(), io.StringIO()
             code, records = app.invoke(["--version"], stdout=out, stderr=err, stdin=io.StringIO(), env=dict(os.environ), cwd=ROOT)
         finally:
-            app.dependency_overrides.pop(get_toolchain, None)
+            app.dependency_overrides.pop(get_toolchain_service, None)
         assert code == 0
         assert out.getvalue() == f"narthex {__version__}\n"
         assert records == []

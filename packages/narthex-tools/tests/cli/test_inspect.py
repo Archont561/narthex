@@ -32,19 +32,19 @@ class TestDocs:
         assert "The app: module:attribute, a module with one App, or a project directory" in out
 
     def test_out_writes_the_page(self, sandbox: Sandbox) -> None:
-        code, _, _, err = run("docs", "--target", "narthex_tools.cli:app", "--out", "commands.md", cwd=sandbox.tmp)
+        code, _, _, err = run("docs", "--target", "narthex_tools.app:app", "--out", "commands.md", cwd=sandbox.tmp)
         assert code == 0, err
         assert (sandbox.tmp / "commands.md").read_text(encoding="utf-8").startswith("# narthex")
 
 
 class TestExplain:
     def test_the_values_are_the_ones_the_handler_would_receive(self) -> None:
-        code, _, out, err = run("--json", "explain", "--", "check", "--target", "narthex_tools.cli:app")
+        code, _, out, err = run("--json", "explain", "--", "check", "--target", "narthex_tools.app:app")
         assert code == 0, err
         assert '"called":true' in out
         record = json.loads(out)
         assert record["path"] == ["narthex", "check"]
-        assert record["values"]["target"] == "narthex_tools.cli:app"
+        assert record["values"]["target"] == "narthex_tools.app:app"
         assert record["called"] is True
 
     def test_a_default_is_what_the_line_did_not_say(self) -> None:

@@ -13,8 +13,11 @@ from tests.support import ROOT, Sandbox
 
 from narthex import NarthexError
 from narthex.core import serialize
-from narthex_tools.cli.services.load import load_app, read_project
 from narthex_tools.domain import NarthexProject
+from narthex_tools.providers import project_loader, toolchain
+
+load_app = toolchain.load
+read_project = project_loader.read_project
 
 
 class TestLoading:
@@ -75,9 +78,9 @@ class TestLoading:
         assert project.name == "narthex-tools"
         assert project.package == "narthex_tools"
         assert project.root == ROOT
-        assert project.entry_points == [("narthex", "narthex_tools.cli", "main")]
+        assert project.entry_points == [("narthex", "narthex_tools.app", "main")]
         assert load_app("", path=ROOT).name == "narthex"
-        assert load_app("narthex_tools.cli:app", path=ROOT).name == "narthex"
+        assert load_app("narthex_tools.app:app", path=ROOT).name == "narthex"
 
     def test_project_loading_uses_the_static_domain_model(self, sandbox: Sandbox) -> None:
         sandbox.project({"pyproject.toml": DEMO_PYPROJECT})

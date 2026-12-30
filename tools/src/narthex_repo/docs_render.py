@@ -3,7 +3,7 @@
 `templates/` in this repository holds documents generated *for the repository*:
 the root README, the package README, the agent and contributor instructions, and
 the security and conduct policies. They ship nowhere. The runtime's own templates live inside `packages/narthex/src/narthex/**/templates/`.
-CLI templates live in `packages/narthex-tools/src/narthex_tools/cli/templates/`.
+CLI templates live in `packages/narthex-tools/src/narthex_tools/adapters/templates/`.
 This module only renders the repository-level Markdown policies and guide.
 
     pixi run --locked -e lint crossgrain run docs-generate # rewrite the files

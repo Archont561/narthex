@@ -18,8 +18,8 @@ from tests.cli.support import GOLDEN, python, run
 from tests.support import SRC, Sandbox
 
 from narthex.core.errors import Conflict
-from narthex_tools.cli.services.scaffold import Scaffold
 from narthex_tools.domain import load_project, project_layout
+from narthex_tools.providers import Scaffold
 
 scenarios("cli/new.feature")
 
@@ -37,8 +37,8 @@ class TestNew:
         assert code == 0, err
         assert records[0]["package"] == "demo_tool"
         assert records[0]["name"] == "demo-tool"
-        assert "wrote 9 files" in err
-        assert len(records[0]["files"]) == 9
+        assert "wrote 20 files" in err
+        assert len(records[0]["files"]) == 20
         project = sandbox.tmp / "demo-tool"
         path = f"{project / 'src'}{os.pathsep}{SRC}"
         done = python("demo_tool", "hello", "--name", "Ada", cwd=project, path=path)
@@ -62,15 +62,15 @@ class TestNew:
         tool = Scaffold().plan("demo-tool", cwd=sandbox.tmp)
         golden = json.loads((GOLDEN / "scaffold" / "demo-tool.json").read_text())
         assert tool.files == golden
-        assert len(tool.files) == 9
+        assert len(tool.files) == 20
 
     def test_entry_shims_are_marked_hashed_and_deterministic(self, sandbox: Sandbox) -> None:
         tool = Scaffold().plan("demo-tool", cwd=sandbox.tmp)
 
         assert tool == Scaffold().plan("demo-tool", cwd=sandbox.tmp)
-        assert len(tool.files) == 9
+        assert len(tool.files) == 20
         assert set(tool.generated) == {"src/demo_tool/__init__.py", "src/demo_tool/__main__.py"}
-        forbidden = {"clientgen", "command_groups", "templates", "project"}
+        forbidden = {"cli", "clientgen", "command_groups", "templates", "project"}
         assert not any(forbidden.intersection(relative.split("/")) for relative in tool.files)
         for relative, declaration in tool.generated.items():
             text = tool.files[relative]
@@ -80,12 +80,12 @@ class TestNew:
 
     def test_the_generated_manifest_validates_the_scaffold(self, sandbox: Sandbox) -> None:
         tool = Scaffold().plan("demo-tool", cwd=sandbox.tmp)
-        assert len(Scaffold().write(tool)) == 9
+        assert len(Scaffold().write(tool)) == 20
         declared = load_project(tool.root)
 
         assert declared is not None
         assert len(declared.generated) == 2
-        assert project_layout(declared).validate(tool.root).ok
+        assert project_layout(declared, canonical=True).validate(tool.root).ok
 
     def test_a_modified_generated_shim_is_reported_as_stale(self, sandbox: Sandbox) -> None:
         tool = Scaffold().plan("demo-tool", cwd=sandbox.tmp)
@@ -94,7 +94,7 @@ class TestNew:
         declared = load_project(tool.root)
 
         assert declared is not None
-        report = project_layout(declared).validate(tool.root)
+        report = project_layout(declared, canonical=True).validate(tool.root)
         assert [issue.path for issue in report.errors] == ["src/demo_tool/__main__.py"]
 
     def test_identical_scaffold_files_are_not_rewritten(self, sandbox: Sandbox) -> None:
@@ -119,7 +119,7 @@ class TestNew:
         assert changed.read_text(encoding="utf-8") == "user edit\n"
         assert not (tool.root / "README.md").exists()
         written = scaffold.write(tool, force=True)
-        assert len(written) == 9
+        assert len(written) == 20
         assert changed.read_text(encoding="utf-8") == tool.files["src/demo_tool/__main__.py"]
 
     def test_a_modified_user_owned_file_is_also_protected(self, sandbox: Sandbox) -> None:
@@ -142,12 +142,12 @@ class TestNew:
         code, _, _, err = self.new(sandbox, "mine")
         assert code == 0, err
         assert (sandbox.tmp / "mine" / "README.md").read_text() == "# mine (mine)\n"
-        assert '[project.scripts]\nmine = "mine.cli:main"' in (sandbox.tmp / "mine" / "pyproject.toml").read_text()
+        assert '[project.scripts]\nmine = "mine.app:main"' in (sandbox.tmp / "mine" / "pyproject.toml").read_text()
 
     def test_a_dry_run_writes_nothing(self, sandbox: Sandbox) -> None:
         code, records, _, _ = self.new(sandbox, "dry-tool", "--dry-run")
         assert code == 0
-        assert records[0] == {"dry_run": True, "steps": [f"write 9 file(s) under {sandbox.tmp / 'dry-tool'}"]}
+        assert records[0] == {"dry_run": True, "steps": [f"write 20 file(s) under {sandbox.tmp / 'dry-tool'}"]}
         assert not (sandbox.tmp / "dry-tool").exists()
 
     def test_existing_files_are_kept_unless_forced(self, sandbox: Sandbox) -> None:
@@ -172,7 +172,7 @@ class TestNew:
         code, records, _, _ = self.new(sandbox, "mytool", "--directory", "tools/mytool", "--package", "my_tool")
         assert code == 0
         assert records[0]["directory"] == str(sandbox.tmp / "tools" / "mytool")
-        assert (sandbox.tmp / "tools" / "mytool" / "src" / "my_tool" / "cli.py").is_file()
+        assert (sandbox.tmp / "tools" / "mytool" / "src" / "my_tool" / "app.py").is_file()
 
     def test_a_name_that_is_not_a_command_name_is_refused(self, sandbox: Sandbox) -> None:
         code, _, _, err = self.new(sandbox, "bad name")

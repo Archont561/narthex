@@ -2,7 +2,7 @@
 
 Every byte under ``documents/`` and ``refusals/`` comes from narthex's own
 writer -- ``json.dumps(document, indent=2, ensure_ascii=False)`` with one final
-newline, the manifest form (``narthex_tools.cli.services.manifest``). The Rust
+newline, the manifest form (``narthex_tools.services.manifest``). The Rust
 side reads each document and must write the same bytes back; ``refusals/``
 holds documents the reader must refuse, paired with the exact message.
 
@@ -248,8 +248,12 @@ def refusals() -> dict[str, str]:
         "version-null": _envelope({**base, "ir": None}, "unsupported IR version None; this narthex reads 1"),
         "version-zero": _envelope({**base, "ir": 0}, "unsupported IR version 0; this narthex reads 1"),
         "unknown-root": _envelope({**base, "param": []}, "unknown key 'param' at the root"),
-        "unknown-input": _envelope(_mutate(base, ("commands", 0, "command", "params", 0), "typee", "int"), "unknown key 'typee' at commands[0].command.params[0]"),
-        "missing-input-type": _envelope(_remove(base, ("commands", 0, "command", "params", 0), "type"), "missing required key 'type' at commands[0].command.params[0]"),
+        "unknown-input": _envelope(
+            _mutate(base, ("commands", 0, "command", "params", 0), "typee", "int"), "unknown key 'typee' at commands[0].command.params[0]"
+        ),
+        "missing-input-type": _envelope(
+            _remove(base, ("commands", 0, "command", "params", 0), "type"), "missing required key 'type' at commands[0].command.params[0]"
+        ),
         "commands-not-array": _envelope({**base, "commands": 5}, "expected array at commands, found integer"),
         "defs-at-depth": _envelope(_mutate(base, ("apps", 0), "$defs", {}), "unknown key '$defs' at apps[0]"),
         "partial-node": _envelope(_remove(base, (), "hooks"), "missing required key 'hooks' at the root"),

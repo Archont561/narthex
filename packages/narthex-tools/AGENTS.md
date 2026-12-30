@@ -8,7 +8,7 @@
 - Read applicable instructions in parent directories and follow the repository's existing policies.
 - Keep changes within the requested scope and inspect the project before modifying it.
 - This is the optional developer-tools package; it may use runtime APIs from `narthex`.
-- CLI-owned templates ship in `src/narthex_tools/cli/templates/` and are registered without forcing Jinja2 on runtime-only applications.
+- CLI-owned templates ship in `src/narthex_tools/adapters/templates/` and are registered without forcing Jinja2 on runtime-only applications.
 
 ## Tasks
 

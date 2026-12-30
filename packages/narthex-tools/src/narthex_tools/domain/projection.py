@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass, replace
 from enum import StrEnum
+from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
 from .assets import AssetRegistry
@@ -77,14 +78,24 @@ class LayoutIssue:
 
 @dataclass(frozen=True)
 class LayoutReport:
-    """The result of comparing a projection with a filesystem."""
+    """The result of comparing a projection with a filesystem.
+
+    ``strict`` is used by canonical target diagnostics.  Ordinary projections
+    remain informational about unexpected files, as their public contract has
+    always been; strict reports make unexpected Python modules errors too.
+    """
 
     issues: tuple[LayoutIssue, ...]
+    strict: bool = False
 
     @property
     def errors(self) -> tuple[LayoutIssue, ...]:
         """Issues that require correction."""
-        return tuple(issue for issue in self.issues if issue.error)
+        return tuple(
+            issue
+            for issue in self.issues
+            if issue.error or (self.strict and issue.kind == LayoutIssueKind.UNEXPECTED and _unexpected_python_error(issue.path))
+        )
 
     @property
     def ok(self) -> bool:
@@ -98,6 +109,7 @@ class LayoutProjection:
 
     files: tuple[ProjectedFile, ...]
     scan_roots: tuple[str, ...] = ()
+    strict: bool = False
 
     @property
     def assets(self) -> tuple[ProjectedFile, ...]:
@@ -106,7 +118,7 @@ class LayoutProjection:
 
     def validate(self, root: Path, *, actual: Iterable[str] | None = None) -> LayoutReport:
         """Compare this projection with ``root`` or an explicit path iterable."""
-        return validate_layout(self, root, actual=actual)
+        return validate_layout(self, root, actual=actual, strict=self.strict)
 
 
 def _from_expectation(expectation: LayoutExpectation) -> ProjectedFile:
@@ -185,6 +197,40 @@ def _conventional_paths(package: str, cli_separated: bool | None) -> tuple[str, 
     return tuple(dict.fromkeys(f"{base}/{name}" for name in (*common, *names)))
 
 
+CANONICAL_PACKAGE_FILES = (
+    "__init__.py",
+    "__main__.py",
+    "app.py",
+    "providers.py",
+    "context.py",
+    "settings.py",
+    "commands/__init__.py",
+    "contracts/__init__.py",
+    "contracts/ports.py",
+    "contracts/records.py",
+    "domain/__init__.py",
+    "services/__init__.py",
+    "adapters/__init__.py",
+)
+
+
+def _canonical_base(project: NarthexProject) -> str:
+    """Choose the existing package root without changing the declared model.
+
+    Scaffolded projects use ``src/``; small, flat applications use the package
+    directory itself.  An explicit ``src/`` declaration is also a useful hint
+    when a project is being checked before its files have been written.
+    """
+    src = project.path / "src" / project.package
+    flat = project.path / project.package
+    declared_src = any(item.path.startswith(f"src/{project.package}/") for item in project.layout) or any(
+        item.path.startswith(f"src/{project.package}/") for item in project.generated
+    )
+    if flat.is_dir() and not src.is_dir() and not declared_src:
+        return project.package
+    return f"src/{project.package}"
+
+
 def _asset_keys(project: NarthexProject, discover: bool) -> tuple[str, ...]:
     if project.assets is None:
         return ()
@@ -202,6 +248,7 @@ def project_layout(
     *,
     cli_separated: bool | None = None,
     discover_assets: bool = False,
+    canonical: bool = False,
 ) -> LayoutProjection:
     """Project explicit and conventional files without requiring optional paths.
 
@@ -209,6 +256,10 @@ def project_layout(
     optional paths. Pass ``False`` or ``True`` to select one convention. Declared
     generated files are required by default; use ``GeneratedFile.required=False``
     or a layout-only expectation for an optional generated file.
+
+    ``canonical=True`` is the strict target-diagnostic mode: it requires the
+    canonical package tree and treats unexpected Python modules as errors.  The
+    default remains the original optional, non-whitelisting projection.
     """
     project.validate()
     files: dict[str, ProjectedFile] = {}
@@ -216,9 +267,19 @@ def project_layout(
         files[expectation.path] = _from_expectation(expectation)
     for generated in project.generated:
         files[generated.path] = _with_generated(files.get(generated.path), generated)
-    for path in _conventional_paths(project.package, cli_separated):
-        if path not in files:
-            files[path] = ProjectedFile(path, declared=False)
+    package_root = _canonical_base(project) if canonical else f"src/{project.package}"
+    if canonical:
+        for name in CANONICAL_PACKAGE_FILES:
+            path = f"{package_root}/{name}"
+            existing = files.get(path)
+            if existing is None:
+                files[path] = ProjectedFile(path, required=True, declared=False)
+            else:
+                files[path] = replace(existing, required=True)
+    else:
+        for path in _conventional_paths(project.package, cli_separated):
+            if path not in files:
+                files[path] = ProjectedFile(path, declared=False)
 
     if project.assets is not None:
         declared = project.assets.files
@@ -237,11 +298,10 @@ def project_layout(
                     declared=existing.declared or is_declared,
                 )
 
-    package_root = f"src/{project.package}"
     scan_roots = [package_root]
     if project.assets is not None and not _within(project.assets.root, package_root):
         scan_roots.append(project.assets.root)
-    return LayoutProjection(tuple(files.values()), tuple(scan_roots))
+    return LayoutProjection(tuple(files.values()), tuple(scan_roots), strict=canonical)
 
 
 def _file_issue(root: Path, item: ProjectedFile, actual: set[str] | None = None) -> LayoutIssue | None:
@@ -280,7 +340,26 @@ def _actual_paths(root: Path, scan_roots: tuple[str, ...]) -> set[str]:
     return found
 
 
-def validate_layout(projection: LayoutProjection, root: Path, *, actual: Iterable[str] | None = None) -> LayoutReport:
+def _unexpected_python_error(path: str) -> bool:
+    """Whether an undeclared Python module violates the canonical tree.
+
+    Command and implementation modules are allowed to grow below their layer;
+    legacy root modules and unrelated source files are not silently accepted.
+    Non-Python files remain informational so assets and documentation are not a
+    closed whitelist.
+    """
+    if not path.endswith(".py"):
+        return False
+    return not any(part in {"commands", "services", "domain", "adapters"} for part in PurePosixPath(path).parts)
+
+
+def validate_layout(
+    projection: LayoutProjection,
+    root: Path,
+    *,
+    actual: Iterable[str] | None = None,
+    strict: bool = False,
+) -> LayoutReport:
     """Return missing, stale, and unexpected findings for a projection.
 
     ``actual`` is an authoritative existing-file list for callers that already have
@@ -303,7 +382,7 @@ def validate_layout(projection: LayoutProjection, root: Path, *, actual: Iterabl
                 "file is not declared by the project layout",
             )
         )
-    return LayoutReport(tuple(issues))
+    return LayoutReport(tuple(issues), strict=strict or projection.strict)
 
 
 __all__ = [

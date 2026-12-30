@@ -18,6 +18,7 @@ from narthex_tools.domain import (
     SettingsSpec,
     load_project,
 )
+from narthex_tools.providers import project_loader
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -159,12 +160,12 @@ required = false
     def test_invalid_codegen_keeps_the_existing_error(self, tmp_path: Path) -> None:
         (tmp_path / "pyproject.toml").write_text('[tool.narthex]\ncodegen = "false"\n', encoding="utf-8")
         with pytest.raises(NarthexError, match="codegen must be true or false"):
-            load_project(tmp_path)
+            project_loader.read_project(tmp_path)
 
     def test_invalid_toml_is_an_error(self, tmp_path: Path) -> None:
         (tmp_path / "pyproject.toml").write_text("not = [valid", encoding="utf-8")
         with pytest.raises(NarthexError, match="cannot read"):
-            load_project(tmp_path)
+            project_loader.read_project(tmp_path)
 
 
 class TestProjectAssets:

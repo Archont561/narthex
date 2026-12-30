@@ -1,6 +1,6 @@
-"""``python -m narthex``: run narthex's own command line."""
+"""Run the Narthex developer command line with ``python -m narthex_tools``."""
 
-from .cli import main
+from .app import main
 
 if __name__ == "__main__":
     main()

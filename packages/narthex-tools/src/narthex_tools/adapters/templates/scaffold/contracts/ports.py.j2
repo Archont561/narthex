@@ -1,0 +1,9 @@
+"""Structural ports for {{ name}}."""
+
+from typing import Protocol
+
+
+class GreetingPort(Protocol):
+    def greet(self, name: str) -> str:
+        """Return a greeting."""
+        ...

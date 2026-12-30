@@ -11,13 +11,13 @@ Feature: narthex explain
   Scenario: an explained run says what it would depend on
     When I run "narthex explain -- check"
     Then the exit code is 0
-    And the output says "depends on get_toolchain"
+    And the output says "depends on get_toolchain_service"
 
   Scenario: the values are the ones the handler would receive
-    When I run "narthex --json explain -- check --target narthex_tools.cli:app"
+    When I run "narthex --json explain -- check --target narthex_tools.app:app"
     Then the exit code is 0
     And the output says "called"
-    And the output says "narthex_tools.cli:app"
+    And the output says "narthex_tools.app:app"
 
   Scenario: a line that names no command is the same mistake a run makes
     When I run "narthex explain -- nonsense"

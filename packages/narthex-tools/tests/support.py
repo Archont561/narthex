@@ -70,9 +70,9 @@ class Sandbox:
 
     def load(self, target: str, path: Path | None = None) -> App[Any]:
         """The app that ``target`` names, looked up in the sandbox unless ``path`` says otherwise."""
-        from narthex_tools.cli.services.load import load_app
+        from narthex_tools.providers import toolchain
 
-        return load_app(target, path=self.tmp if path is None else path)
+        return toolchain.load(target, path=self.tmp if path is None else path)
 
 
 def says(text: str, said: str) -> bool:

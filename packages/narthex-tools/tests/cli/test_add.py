@@ -35,9 +35,9 @@ class TestAdd:
         """One directory under ``src`` is the package; naming it is only for the odd layout."""
         code, _, _, err = run("new", "shop", cwd=sandbox.tmp)
         assert code == 0, err
-        code, _, _, err = run("add", "hello", cwd=sandbox.tmp / "shop")
+        code, _, _, err = run("add", "goodbye", cwd=sandbox.tmp / "shop")
         assert code == 0, err
-        assert (sandbox.tmp / "shop/src/shop/commands/hello.py").is_file()
+        assert (sandbox.tmp / "shop/src/shop/commands/goodbye.py").is_file()
 
     def test_a_project_with_no_src_says_so(self, sandbox: Sandbox) -> None:
         code, _, _, err = run("add", "hello", cwd=sandbox.tmp)
@@ -47,6 +47,6 @@ class TestAdd:
     def test_an_explicit_package_is_used_as_given(self, sandbox: Sandbox) -> None:
         code, _, _, err = run("new", "shop", cwd=sandbox.tmp)
         assert code == 0, err
-        code, _, _, err = run("add", "hello", "--package", "shop", cwd=sandbox.tmp / "shop")
+        code, _, _, err = run("add", "goodbye", "--package", "shop", cwd=sandbox.tmp / "shop")
         assert code == 0, err
-        assert (sandbox.tmp / "shop/src/shop/commands/hello.py").is_file()
+        assert (sandbox.tmp / "shop/src/shop/commands/goodbye.py").is_file()

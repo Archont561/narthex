@@ -34,9 +34,11 @@ class TestToolsSourceDistribution:
         assert {"LICENSE", "README.md", "pyproject.toml", "src"} <= roots, sorted(roots)
         assert roots <= allowed_roots, sorted(roots - allowed_roots)
         assert "src/narthex_tools/__init__.py" in names
-        assert "src/narthex_tools/cli/__init__.py" in names
-        assert "src/narthex_tools/cli/templates/scaffold/cli.py.j2" in names
-        assert "src/narthex_tools/cli/templates/clientgen/client.py.j2" in names
+        assert "src/narthex_tools/app.py" in names
+        assert "src/narthex_tools/commands/__init__.py" in names
+        assert "src/narthex_tools/adapters/templates/scaffold/app.py.j2" in names
+        assert "src/narthex_tools/adapters/templates/clientgen/client.py.j2" in names
+        assert not any(name.startswith("src/narthex_tools/cli/") for name in names)
         assert not any(name.startswith("src/narthex/") for name in names), "runtime source belongs to narthex"
         assert not [name for name in names if "__pycache__" in name], "the tarball carries bytecode"
         assert names.count("narthex_tools.egg-info/PKG-INFO") == 1, "the sdist carries its standard metadata directory"

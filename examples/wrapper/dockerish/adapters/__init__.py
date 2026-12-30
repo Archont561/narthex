@@ -1,0 +1,1 @@
+"""adapters for dockerish."""

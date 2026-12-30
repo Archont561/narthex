@@ -77,7 +77,7 @@ names, no Polish text, no mixed-language identifiers.
 | `packages/narthex/src/narthex/` | the runtime framework; its built-in templates ship beside their renderers |
 | `packages/narthex/features/` | runtime Gherkin scenarios |
 | `packages/narthex/tests/` | runtime unit and scenario tests, and runtime goldens |
-| `packages/narthex-tools/src/narthex_tools/cli/` | the developer CLI, client generators, and CLI-owned templates |
+| `packages/narthex-tools/src/narthex_tools/` | the developer CLI, client generators, and CLI-owned templates |
 | `packages/narthex-tools/features/` and `packages/narthex-tools/tests/` | CLI scenarios, tests, and tool goldens |
 | `docs/` | Fumadocs site; canonical tutorial and API reference live under `docs/src/content/docs/` and are the only site pages in the Python sdist |
 | `conformance/` | the cross-cutting golden contract |

@@ -3,8 +3,8 @@
 0
 
 ## stdout
-{"path":["narthex","check"],"summary":"Check an app and its project: declarations, documentation, settings and required layout. Exits 1 when something is wrong.","inputs":[{"name":"target","flag":"--target","type":"str","required":false,"default":"."},{"name":"path","flag":"--path","type":"str","required":false,"default":"."}],"depends":["get_toolchain"],"called":true,"args":"check --target narthex_tools.cli:app","values":{"target":"narthex_tools.cli:app"}}
+{"path":["narthex","check"],"summary":"Check an app and its project: declarations, documentation, settings and required layout. Exits 1 when something is wrong.","inputs":[{"name":"target","flag":"--target","type":"str","required":false,"default":"."},{"name":"path","flag":"--path","type":"str","required":false,"default":"."}],"depends":["get_toolchain_service"],"called":true,"args":"check --target narthex_tools.app:app","values":{"target":"narthex_tools.app:app"}}
 
 ## records
-{"path": ["narthex", "check"], "summary": "Check an app and its project: declarations, documentation, settings and required layout. Exits 1 when something is wrong.", "inputs": [{"name": "target", "flag": "--target", "type": "str", "required": false, "default": "."}, {"name": "path", "flag": "--path", "type": "str", "required": false, "default": "."}], "depends": ["get_toolchain"], "called": true, "args": "check --target narthex_tools.cli:app", "values": {"target": "narthex_tools.cli:app"}}
+{"path": ["narthex", "check"], "summary": "Check an app and its project: declarations, documentation, settings and required layout. Exits 1 when something is wrong.", "inputs": [{"name": "target", "flag": "--target", "type": "str", "required": false, "default": "."}, {"name": "path", "flag": "--path", "type": "str", "required": false, "default": "."}], "depends": ["get_toolchain_service"], "called": true, "args": "check --target narthex_tools.app:app", "values": {"target": "narthex_tools.app:app"}}
 

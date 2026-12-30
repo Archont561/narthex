@@ -205,7 +205,7 @@ rules:
 
   - id: require-cli-package-templates
     kind: dir_contains
-    select: packages/narthex-tools/src/narthex_tools/cli/templates
+    select: packages/narthex-tools/src/narthex_tools/adapters/templates
     require:
       - scaffold
       - clientgen
@@ -459,8 +459,8 @@ rules:
   - id: boundary-clientgen-imports-no-app
     kind: import_gate
     language: python
-    paths: "packages/narthex-tools/src/narthex_tools/cli/clientgen/**/*.py"
-    forbid: "^narthex$|^narthex\\.(app|runtime)(\\.|$)|^narthex_tools\\.cli\\.(app|commands|command_groups)(\\.|$)"
+    paths: "packages/narthex-tools/src/narthex_tools/adapters/clientgen/**/*.py"
+    forbid: "^narthex$|^narthex\\.(app|runtime)(\\.|$)|^narthex_tools\\.(app|commands)(\\.|$)"
     level: error
     message: >-
       The clients module imports no app. A generator that cannot reach the app
@@ -475,7 +475,7 @@ rules:
   - id: boundary-opencli-imports-no-app
     kind: import_gate
     language: python
-    paths: "packages/narthex-tools/src/narthex_tools/cli/services/opencli.py"
+    paths: "packages/narthex-tools/src/narthex_tools/services/opencli.py"
     forbid: "^narthex"
     level: error
     message: >-

@@ -21,7 +21,7 @@ an ``ir`` key equal to ``IR_VERSION``.
 
 A descriptor is a plain mapping that ``json.dumps`` takes as it is. Nothing here
 judges what it describes: that is the linter's job
-(``narthex_tools.cli.services.linter``).
+(``narthex_tools.services.linter``).
 """
 
 from __future__ import annotations

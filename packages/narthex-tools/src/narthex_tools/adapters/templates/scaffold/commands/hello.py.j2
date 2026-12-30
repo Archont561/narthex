@@ -1,0 +1,11 @@
+"""The ``hello`` command."""
+
+from narthex import CommandGroup, Option
+
+group = CommandGroup("hello")
+
+
+@group.cmd("hello")
+def hello(*, name: str = Option("world", help="Who to greet")) -> str:
+    """Say hello."""
+    return f"Hello, {name}!"

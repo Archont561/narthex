@@ -14,7 +14,7 @@
 - Runtime templates belong beside their owner in `src/narthex/**/templates/`; do not add CLI templates here.
 {% elif project.name == "narthex-tools" %}
 - This is the optional developer-tools package; it may use runtime APIs from `narthex`.
-- CLI-owned templates ship in `src/narthex_tools/cli/templates/` and are registered without forcing Jinja2 on runtime-only applications.
+- CLI-owned templates ship in `src/narthex_tools/adapters/templates/` and are registered without forcing Jinja2 on runtime-only applications.
 {% endif %}
 {% if project.dependencies %}
 - Declared project dependencies: {{ project.dependencies | map('code') | join(', ') }}.

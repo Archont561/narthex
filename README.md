@@ -61,7 +61,7 @@ described as planned.
 The framework's own Jinja templates ship **inside** the wheel, next to the code
 that renders them, under `packages/narthex/src/narthex/**/templates/`. CLI
 scaffolds and clients ship in
-`packages/narthex-tools/src/narthex_tools/cli/templates/`. The root `templates/`
+`packages/narthex-tools/src/narthex_tools/adapters/templates/`. The root `templates/`
 directory is different: it renders this repository's Markdown and ships nowhere.
 
 ## Working on it

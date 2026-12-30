@@ -49,7 +49,7 @@ runtime-evaluated-decorators = [
   "narthex.core.declarations.group.CommandGroup.cmd",
   "narthex.core.declarations.group.CommandGroup.renderer",
   # This imported app instance is the renderer registry; it evaluates render_report's annotations.
-  "narthex_tools.cli.app.app.renderer",
+  "narthex_tools.app.app.renderer",
 ]
 
 [tool.ruff.lint.flake8-pytest-style]

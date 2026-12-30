@@ -28,7 +28,7 @@ class TestRoutes:
         code, _, out, _ = run("--json", "routes")
         assert code == 0
         route = next(item for item in json.loads(out) if item["command"] == "routes")
-        assert route["file"] == "src/narthex_tools/cli/command_groups/routes.py"
+        assert route["file"] == "src/narthex_tools/commands/routes.py"
         assert route["line"] > 0
 
     def test_no_route_claims_http(self) -> None:
@@ -46,8 +46,8 @@ class TestDeps:
         assert all(set(item) == {"command", "name", "module", "returns", "cached", "file", "line"} for item in records)
 
     def test_why_narrows_to_one_provider(self) -> None:
-        code, _, out, _ = run("--json", "deps", "--why", "get_scaffold")
+        code, _, out, _ = run("--json", "deps", "--why", "get_scaffold_service")
         assert code == 0
         records = json.loads(out)
-        assert {item["name"] for item in records} == {"get_scaffold"}
+        assert {item["name"] for item in records} == {"get_scaffold_service"}
         assert {item["command"] for item in records} == {"add", "new"}

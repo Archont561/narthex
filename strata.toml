@@ -55,3 +55,45 @@ may_depend_on = ["runtime"]
 # two worked examples (task-38) sit beside it for the same reason -- they are
 # programs written against the public surface, and they may read nothing else.
 external_allow = []
+
+# Module ownership for the layered Rust tools crate. The crate-level tools
+# layer above remains responsible for the workspace/runtime dependency edge;
+# these rules keep the internal composition root, command edge, providers,
+# adapters, services, context, and settings from importing back upward.
+[[crate]]
+name = "narthex-tools"
+
+[[crate.module]]
+path = "app"
+depends_on = ["commands", "providers", "adapters", "services", "context", "settings"]
+
+[[crate.module]]
+path = "commands"
+depends_on = ["providers", "context", "settings"]
+# Commands use provider factories, never lower implementation layers directly.
+deny = ["app", "adapters", "services"]
+
+[[crate.module]]
+path = "providers"
+depends_on = ["adapters", "services", "context", "settings"]
+deny = ["app", "commands"]
+
+[[crate.module]]
+path = "adapters"
+depends_on = ["services", "context", "settings"]
+deny = ["app", "commands", "providers"]
+
+[[crate.module]]
+path = "services"
+depends_on = ["context", "settings"]
+deny = ["app", "commands", "providers", "adapters"]
+
+[[crate.module]]
+path = "context"
+depends_on = ["settings"]
+deny = ["app", "commands", "providers", "adapters", "services"]
+
+[[crate.module]]
+path = "settings"
+depends_on = []
+deny = ["app", "commands", "providers", "adapters", "services", "context"]

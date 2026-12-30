@@ -11,8 +11,8 @@ import json
 from pathlib import Path
 
 import pytest
-from invoice.cli import app
-from invoice.store import Invoice, Store
+from invoice.app import app
+from invoice.services.store import Invoice, Store
 
 from narthex.testing import run
 

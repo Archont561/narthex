@@ -1,15 +1,12 @@
 //! Integration tests for the macro-based authoring surface.
 //!
-//! The binary has no library target, so include its app module to exercise the
-//! exact declarations used by the executable rather than a test-only copy.
+//! The library exposes the exact declarations used by the executable rather
+//! than a test-only copy included by path.
 
-// The included app uses the facade's public `Result<_, Failure>` handlers.
+// The app uses the facade's public `Result<_, Failure>` handlers.
 #![allow(clippy::result_large_err)]
 
-#[path = "../src/app.rs"]
-mod app;
-
-use app::ToolsApp;
+use cargo_narthex::app::ToolsApp;
 use narthex::serde_json::{Value, json};
 
 fn run(argv: &[&str]) -> (i32, Vec<Value>, String, String) {

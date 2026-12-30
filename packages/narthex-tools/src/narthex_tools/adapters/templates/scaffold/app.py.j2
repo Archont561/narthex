@@ -1,0 +1,18 @@
+"""{{ name}}: say what this tool does in one line."""
+
+from narthex import App
+
+from . import settings
+from .commands import register
+
+app = App(settings.APP_NAME, help=settings.APP_HELP)
+register(app)
+
+
+def main() -> None:
+    """Run the command line."""
+    app.run()
+
+
+if __name__ == "__main__":
+    main()
