@@ -34,8 +34,9 @@ from .core.tree import Node, build
 from .output.plain import PlainOutput
 from .output.rich import RichOutput
 from .runtime.context import AppContext
-from .runtime.engine import cli, drive
 from .runtime.host import TerminalHost
+from .runtime.native import cli as native_cli
+from .runtime.native import drive as native_drive
 from .shell import Shell
 
 if TYPE_CHECKING:
@@ -227,7 +228,7 @@ class App(CommandGroup[CtxT], Generic[CtxT]):
         gets a pipe: then it is sniffed. ``interactive`` forces prompts on or off;
         by default they follow the streams.
         """
-        return cli(
+        return native_cli(
             self,
             list(argv),
             stdout=io.StringIO() if stdout is None else stdout,
@@ -261,7 +262,7 @@ class App(CommandGroup[CtxT], Generic[CtxT]):
             interactive=interactive,
             tty=_tty(stdout, tty),
         )
-        return await drive(self, list(argv), host=host, env=environment, cwd=Path.cwd() if cwd is None else Path(cwd))
+        return await native_drive(self, list(argv), host=host, env=environment, cwd=Path.cwd() if cwd is None else Path(cwd))
 
     def run(self, argv: Sequence[str] | None = None) -> NoReturn:
         """Run the CLI on the real streams and exit with its code."""

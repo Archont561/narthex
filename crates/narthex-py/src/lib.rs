@@ -26,6 +26,7 @@
 #![allow(clippy::result_large_err)]
 
 use std::collections::HashMap;
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use narthex_core::failures::Failure;
@@ -37,7 +38,7 @@ use narthex_core::ir;
 use narthex_core::pipeline::{self, Config, Executor, Report, ThreadExecutor};
 use narthex_core::serde_json::{self, Value, json};
 use pyo3::prelude::*;
-use pyo3::types::PyModule;
+use pyo3::types::{PyDict, PyModule};
 
 /// The Python host object: a Python value with `call`, `provide` and
 /// `ask` on it. The core never reaches inside it -- only across.
@@ -66,6 +67,168 @@ impl PyHost {
     }
 }
 
+/// The invocation's plan, shared with Python. The core owns the steps and
+/// writes the dry-run record; a Python `plan:` parameter records into this
+/// object, so both engines see the same steps (doc-31 §3, `host::Plan`).
+#[pyclass]
+pub struct PyPlan {
+    plan: narthex_core::host::Plan,
+}
+
+#[pymethods]
+impl PyPlan {
+    /// Record one step the body declared.
+    fn record(&self, text: &str) {
+        self.plan.record(text);
+    }
+
+    /// The steps recorded so far, in declaration order.
+    fn steps(&self) -> Vec<String> {
+        self.plan.steps()
+    }
+
+    /// True under `--dry-run`.
+    fn dry_run(&self) -> bool {
+        self.plan.dry_run()
+    }
+}
+
+/// What one crossing is told about the run: the owned half of `host::Cx`,
+/// plus the root flags the pipeline parsed. Built before the future is
+/// spawned, because a crossing's future cannot borrow the caller's `Cx`.
+struct CxOwned {
+    dry_run: bool,
+    path: Vec<String>,
+    caps: Capabilities,
+    plan: narthex_core::host::Plan,
+    options: narthex_core::argv::Options,
+    origins: Vec<(String, String)>,
+}
+
+impl CxOwned {
+    fn new(cx: &Cx<'_>, options: narthex_core::argv::Options) -> Self {
+        Self {
+            dry_run: cx.dry_run,
+            path: cx.path.to_vec(),
+            caps: cx.caps,
+            plan: cx.plan.clone(),
+            options,
+            origins: cx.origins.clone(),
+        }
+    }
+}
+
+/// The crossing's context argument: the run's facts as a dict, with the plan
+/// as the shared [`PyPlan`] object. `ctx` and `plan` themselves are Python's
+/// to build; only these facts cross.
+fn cx_dict(py: Python<'_>, cx: &CxOwned) -> PyResult<Py<PyAny>> {
+    let dict = PyDict::new(py);
+    dict.set_item("dry_run", cx.dry_run)?;
+    dict.set_item("path", cx.path.clone())?;
+    let caps = PyDict::new(py);
+    caps.set_item("width", cx.caps.width)?;
+    caps.set_item("color", cx.caps.color)?;
+    caps.set_item("tty", cx.caps.tty)?;
+    caps.set_item("unicode", cx.caps.unicode)?;
+    caps.set_item("interactive", cx.caps.interactive)?;
+    caps.set_item("cancelled", cx.caps.cancelled)?;
+    dict.set_item("caps", caps)?;
+    let options = PyDict::new(py);
+    options.set_item("json", cx.options.json)?;
+    options.set_item("table", cx.options.table)?;
+    options.set_item("dry_run", cx.options.dry_run)?;
+    options.set_item("no_input", cx.options.no_input)?;
+    options.set_item("yes", cx.options.yes)?;
+    options.set_item("debug", cx.options.debug)?;
+    options.set_item("no_color", cx.options.no_color)?;
+    options.set_item(
+        "overrides",
+        serde_json::to_string(&cx.options.overrides).unwrap_or_else(|_| "{}".to_owned()),
+    )?;
+    dict.set_item("options", options)?;
+    let origin_list = pyo3::types::PyList::empty(py);
+    for (name, source) in &cx.origins {
+        let origin = PyDict::new(py);
+        origin.set_item("name", name)?;
+        origin.set_item("source", source)?;
+        origin_list.append(origin)?;
+    }
+    dict.set_item("origins", origin_list)?;
+    let plan = Py::new(
+        py,
+        PyPlan {
+            plan: cx.plan.clone(),
+        },
+    )?;
+    dict.set_item("plan", plan)?;
+    Ok(dict.unbind().into_any())
+}
+
+/// A failure the Python side raised across the boundary: its `__narthex_failure__`
+/// attribute is the failure as JSON, translated at the boundary by the host
+/// (doc-31 §3.3) rather than reinterpreted here. Anything else is a foreign
+/// exception: internal, labeled with its type.
+fn failure_from_pyerr(py: Python<'_>, error: PyErr) -> Failure {
+    let value = error.value(py);
+    if let Ok(marker) = value.getattr("__narthex_failure__") {
+        let encoded = PyModule::import(py, "json")
+            .and_then(|json| json.getattr("dumps"))
+            .and_then(|dumps| dumps.call1((marker,)))
+            .and_then(|text| text.extract::<String>());
+        if let Ok(encoded) = encoded {
+            if let Ok(parsed) = serde_json::from_str::<Value>(&encoded) {
+                if let Some(failure) = failure_from_value(&parsed) {
+                    return failure;
+                }
+            }
+        }
+    }
+    let type_name = value
+        .get_type()
+        .name()
+        .map(|name| name.to_string())
+        .unwrap_or_else(|_| "Exception".to_owned());
+    let message = value
+        .str()
+        .map(|text| text.to_string_lossy().into_owned())
+        .unwrap_or_else(|_| error.to_string());
+    Failure::foreign(&type_name, message)
+}
+
+/// One failure as its JSON body, with the fields the text report needs
+/// beyond `Failure::body` (`foreign`, `startup`, `cause`).
+fn failure_from_value(value: &Value) -> Option<Failure> {
+    let text = |key: &str| value.get(key).and_then(Value::as_str).map(str::to_owned);
+    let failure = Failure {
+        kind: text("kind").unwrap_or_else(|| "internal".to_owned()),
+        code: text("code").unwrap_or_else(|| "NarthexError".to_owned()),
+        message: text("message").unwrap_or_default(),
+        exit_code: value.get("exit_code").and_then(Value::as_i64).unwrap_or(1) as i32,
+        hint: text("hint"),
+        cause: value
+            .get("cause")
+            .and_then(Value::as_array)
+            .and_then(|pair| {
+                Some((
+                    pair.first()?.as_str()?.to_owned(),
+                    pair.get(1)?.as_str()?.to_owned(),
+                ))
+            }),
+        startup: value.get("startup").and_then(Value::as_array).map(|lines| {
+            lines
+                .iter()
+                .filter_map(Value::as_str)
+                .map(str::to_owned)
+                .collect()
+        }),
+        foreign: value
+            .get("foreign")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+    };
+    Some(failure)
+}
+
 /// The host as the pipeline sees it: the Python object plus the terminal
 /// facts the core owns (its sinks and capabilities).
 pub struct PyHandle {
@@ -74,6 +237,7 @@ pub struct PyHandle {
     stderr: BufferSink,
     caps: Capabilities,
     no_input: AtomicBool,
+    options: Mutex<narthex_core::argv::Options>,
 }
 
 impl PyHandle {
@@ -85,7 +249,17 @@ impl PyHandle {
             stderr: BufferSink::new(),
             caps,
             no_input: AtomicBool::new(false),
+            options: Mutex::new(narthex_core::argv::Options::default()),
         }
+    }
+
+    /// The root flags of the line being run, for the context argument of
+    /// every crossing. Set from `run_document` before the pipeline starts.
+    fn options(&self) -> narthex_core::argv::Options {
+        self.options
+            .lock()
+            .expect("the options are not poisoned")
+            .clone()
     }
 }
 
@@ -113,15 +287,35 @@ pub fn run_document(
     version: Option<&str>,
     host: &PyHandle,
 ) -> Result<RunOutcome, Failure> {
+    run_document_with_layout(
+        document,
+        argv,
+        env,
+        version,
+        narthex_core::render::Layout::Rich,
+        host,
+    )
+}
+
+/// [`run_document`] with the layout the app draws with: the plain view or the
+/// rich one (task-74). The Python entry passes the app's own output choice.
+pub fn run_document_with_layout(
+    document: &str,
+    argv: &[String],
+    env: &HashMap<String, String>,
+    version: Option<&str>,
+    layout: narthex_core::render::Layout,
+    host: &PyHandle,
+) -> Result<RunOutcome, Failure> {
     let document = ir::read_document(document)
         .map_err(|error| Failure::internal(format!("the document does not read: {error}")))?;
-    // The reference draws with Rich when it is installed; here it always is,
-    // so this pipeline's default is the rich layout (task-74).
+    *host.options.lock().expect("the options are not poisoned") =
+        narthex_core::argv::options_in(argv);
     let config = Config {
         argv,
         env,
         version,
-        layout: narthex_core::render::Layout::Rich,
+        layout,
     };
     let report: Report = ThreadExecutor.block_on(pipeline::run(&document, &config, host));
     Ok(RunOutcome {
@@ -138,8 +332,9 @@ fn attached<R>(
     host: &Py<PyHost>,
     run: impl FnOnce(Python<'_>, &Py<PyAny>) -> PyResult<R>,
 ) -> Result<R, Failure> {
-    Python::attach(|py| run(py, host.borrow(py).inner()))
-        .map_err(|error| Failure::internal(format!("the host's crossing failed: {error}")))
+    Python::attach(|py| {
+        run(py, host.borrow(py).inner()).map_err(|error| failure_from_pyerr(py, error))
+    })
 }
 
 /// The plan answer: the parameter list the provider's signature asks for,
@@ -294,28 +489,95 @@ impl Host for PyHandle {
         caps
     }
 
-    fn configure(&self, no_input: bool, _no_color: bool) {
+    fn configure(&self, no_input: bool, no_color: bool) {
         self.no_input.store(no_input, Ordering::SeqCst);
+        // The root switches belong to the Python host's terminal as well as
+        // to the core's capabilities; a host without the method is a scripted
+        // host, for which there is nothing to configure.
+        let _ = Python::attach(|py| {
+            let binding = self.host.borrow(py);
+            let inner = binding.inner().bind(py);
+            if inner.hasattr("configure").unwrap_or(false) {
+                inner
+                    .call_method1("configure", (no_input, no_color))
+                    .map(|_| ())
+            } else {
+                Ok::<(), PyErr>(())
+            }
+        });
     }
 
-    fn finish(&self) {}
+    fn finish(&self) {
+        let _ = Python::attach(|py| {
+            let binding = self.host.borrow(py);
+            let inner = binding.inner().bind(py);
+            if inner.hasattr("finish").unwrap_or(false) {
+                inner.call_method0("finish").map(|_| ())
+            } else {
+                Ok::<(), PyErr>(())
+            }
+        });
+    }
+
+    fn settings_in_host(&self) -> bool {
+        // The Python Host builds the invocation and loads the settings model
+        // in it before the first body crosses (doc-31 §4).
+        true
+    }
+
+    fn view(&self, value: &Value, cx: &Cx<'_>) -> BoxFuture<'_, Result<Option<String>, Failure>> {
+        let host = &self.host;
+        let value_json = serde_json::to_string(value).unwrap_or_else(|_| "null".to_owned());
+        let cx = CxOwned::new(cx, self.options());
+        Box::pin(async move {
+            let answer: String = attached(host, |py, inner| {
+                let context = cx_dict(py, &cx)?;
+                inner
+                    .call_method1(py, "view", (value_json, context))?
+                    .extract(py)
+            })?;
+            Ok(Some(answer))
+        })
+    }
+
+    fn help(
+        &self,
+        path: &[String],
+        asked: bool,
+        cx: &Cx<'_>,
+    ) -> BoxFuture<'_, Result<Option<String>, Failure>> {
+        let host = &self.host;
+        let path = path.to_vec();
+        let cx = CxOwned::new(cx, self.options());
+        Box::pin(async move {
+            let answer: String = attached(host, |py, inner| {
+                let context = cx_dict(py, &cx)?;
+                inner
+                    .call_method1(py, "help", (path, asked, context))?
+                    .extract(py)
+            })?;
+            Ok(Some(answer))
+        })
+    }
 
     fn call(
         &self,
         function: &Function,
         args: serde_json::Map<String, Value>,
-        _cx: &Cx<'_>,
+        cx: &Cx<'_>,
     ) -> BoxFuture<'_, Result<Value, Failure>> {
         let host = &self.host;
         let module = function.module.clone();
         let qualname = function.qualname.clone();
         let args_json =
             serde_json::to_string(&Value::Object(args)).unwrap_or_else(|_| "{}".to_owned());
+        let cx = CxOwned::new(cx, self.options());
         Box::pin(async move {
-            let answer: String = attached(host, |_py, inner| {
+            let answer: String = attached(host, |py, inner| {
+                let context = cx_dict(py, &cx)?;
                 inner
-                    .call_method1(_py, "call", (&module, &qualname, &args_json))?
-                    .extract(_py)
+                    .call_method1(py, "call", (&module, &qualname, &args_json, context))?
+                    .extract(py)
             })?;
             serde_json::from_str(&answer).map_err(|error| {
                 Failure::internal(format!("the host's call answer is not JSON: {error}"))
@@ -327,7 +589,7 @@ impl Host for PyHandle {
         &self,
         function: &Function,
         phase: Provision<'_>,
-        _cx: &Cx<'_>,
+        cx: &Cx<'_>,
     ) -> BoxFuture<'_, Result<Provisioned, Failure>> {
         let host = &self.host;
         let module = function.module.clone();
@@ -338,12 +600,14 @@ impl Host for PyHandle {
             Provision::Run(args) => Some((*args).clone()),
             Provision::Plan => None,
         };
+        let cx = CxOwned::new(cx, self.options());
         Box::pin(async move {
             let Some(args) = run_args else {
-                let answer: String = attached(host, |_py, inner| {
+                let answer: String = attached(host, |py, inner| {
+                    let context = cx_dict(py, &cx)?;
                     inner
-                        .call_method1(_py, "provide", (&module, &qualname, "plan", "{}"))?
-                        .extract(_py)
+                        .call_method1(py, "provide", (&module, &qualname, "plan", "{}", context))?
+                        .extract(py)
                 })?;
                 return Ok(Provisioned::Needs(plan_of(&answer)?));
             };
@@ -354,14 +618,15 @@ impl Host for PyHandle {
             // The value is Python's object, not JSON text: serialize it
             // with the reference's own `json.dumps` before it crosses.
             let (value_json, disposer): (String, Option<Py<PyAny>>) =
-                attached(host, |_py, inner| {
+                attached(host, |py, inner| {
+                    let context = cx_dict(py, &cx)?;
                     let answer = inner.call_method1(
-                        _py,
+                        py,
                         "provide",
-                        (&module, &qualname, "run", &args_json),
+                        (&module, &qualname, "run", &args_json, context),
                     )?;
-                    let answer = answer.bind(_py);
-                    let dumps = PyModule::import(_py, "json")?.getattr("dumps")?;
+                    let answer = answer.bind(py);
+                    let dumps = PyModule::import(py, "json")?.getattr("dumps")?;
                     let value: String = dumps.call1((answer.get_item("value")?,))?.extract()?;
                     let disposer = answer
                         .get_item("disposer")?
@@ -378,14 +643,16 @@ impl Host for PyHandle {
         })
     }
 
-    fn ask(&self, question: Question, _cx: &Cx<'_>) -> BoxFuture<'_, Result<Value, Failure>> {
+    fn ask(&self, question: Question, cx: &Cx<'_>) -> BoxFuture<'_, Result<Value, Failure>> {
         let host = &self.host;
         let question = question_json(&question);
+        let cx = CxOwned::new(cx, self.options());
         Box::pin(async move {
-            let answer: String = attached(host, |_py, inner| {
+            let answer: String = attached(host, |py, inner| {
+                let context = cx_dict(py, &cx)?;
                 inner
-                    .call_method1(_py, "ask", (question.as_str(),))?
-                    .extract(_py)
+                    .call_method1(py, "ask", (question.as_str(), context))?
+                    .extract(py)
             })?;
             serde_json::from_str(&answer).map_err(|error| {
                 Failure::internal(format!("the host's answer is not JSON: {error}"))
@@ -402,7 +669,7 @@ mod narthex_native {
     use pyo3::prelude::*;
     use pyo3::types::PyDict;
 
-    use super::{PyHandle, run_document};
+    use super::{PyHandle, run_document_with_layout};
 
     /// `PyHost` is declared at the crate root so the Rust side can name
     /// it; re-exporting it here is what registers the class with the
@@ -410,10 +677,14 @@ mod narthex_native {
     #[pymodule_export]
     use super::PyHost;
 
+    /// The shared plan of one run, for a Python `plan:` parameter.
+    #[pymodule_export]
+    use super::PyPlan;
+
     /// Run one document against a Python host, detached from the GIL so
     /// the crossings take it back for each Python call.
     #[pyfunction]
-    #[pyo3(signature = (document, argv, *, env = None, version = None, host, width = 80, tty = false, interactive = false))]
+    #[pyo3(signature = (document, argv, *, env = None, version = None, host, width = 80, tty = false, interactive = false, color = false, unicode = true, layout = None))]
     // The Python entry takes the run's whole configuration: document and
     // line, environment, version, host, terminal. The count is the API's
     // to have -- doc-13's `run(ir, argv, host)` with its keywords.
@@ -428,24 +699,37 @@ mod narthex_native {
         width: usize,
         tty: bool,
         interactive: bool,
+        color: bool,
+        unicode: bool,
+        layout: Option<String>,
     ) -> PyResult<Py<PyAny>> {
+        let layout = match layout.as_deref() {
+            None | Some("rich") => narthex_core::render::Layout::Rich,
+            Some("plain") => narthex_core::render::Layout::Plain,
+            Some(other) => {
+                return Err(pyo3::exceptions::PyValueError::new_err(format!(
+                    "unknown layout {other:?}: choose \"plain\" or \"rich\""
+                )));
+            }
+        };
         let handle = PyHandle::new(
             host.unbind(),
             Capabilities {
                 width,
-                color: false,
+                color,
                 tty,
-                unicode: true,
+                unicode,
                 interactive,
                 cancelled: false,
             },
         );
         let outcome = py.detach(|| {
-            run_document(
+            run_document_with_layout(
                 &document,
                 &argv,
                 &env.unwrap_or_default(),
                 version.as_deref(),
+                layout,
                 &handle,
             )
             .map_err(|failure| failure.text_error())

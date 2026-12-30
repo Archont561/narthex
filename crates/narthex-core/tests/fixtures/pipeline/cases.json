@@ -15,7 +15,7 @@
             "module": "pipeline_fixtures",
             "qualname": "hooks_root_before",
             "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-            "line": 198,
+            "line": 199,
             "returns": {
               "kind": "return",
               "type": null,
@@ -29,7 +29,7 @@
             "module": "pipeline_fixtures",
             "qualname": "hooks_root_after",
             "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-            "line": 202,
+            "line": 203,
             "returns": {
               "kind": "return",
               "type": null,
@@ -54,7 +54,7 @@
                 "module": "pipeline_fixtures",
                 "qualname": "hooks_root_before",
                 "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                "line": 198,
+                "line": 199,
                 "returns": {
                   "kind": "return",
                   "type": null,
@@ -68,7 +68,7 @@
                 "module": "pipeline_fixtures",
                 "qualname": "hooks_sub_before",
                 "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                "line": 206,
+                "line": 207,
                 "returns": {
                   "kind": "return",
                   "type": null,
@@ -82,7 +82,7 @@
                 "module": "pipeline_fixtures",
                 "qualname": "hooks_sub_after",
                 "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                "line": 210,
+                "line": 211,
                 "returns": {
                   "kind": "return",
                   "type": null,
@@ -96,7 +96,7 @@
                 "module": "pipeline_fixtures",
                 "qualname": "hooks_root_after",
                 "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                "line": 202,
+                "line": 203,
                 "returns": {
                   "kind": "return",
                   "type": null,
@@ -129,7 +129,7 @@
                   "module": "pipeline_fixtures",
                   "qualname": "hooks_handler",
                   "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                  "line": 214,
+                  "line": 215,
                   "problems": []
                 }
               }
@@ -150,7 +150,7 @@
                 "module": "pipeline_fixtures",
                 "qualname": "hooks_root_before",
                 "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                "line": 198,
+                "line": 199,
                 "returns": {
                   "kind": "return",
                   "type": null,
@@ -164,7 +164,7 @@
                 "module": "pipeline_fixtures",
                 "qualname": "hooks_root_after",
                 "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                "line": 202,
+                "line": 203,
                 "returns": {
                   "kind": "return",
                   "type": null,
@@ -602,7 +602,7 @@
             "module": "pipeline_fixtures",
             "qualname": "refusing_before",
             "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-            "line": 222,
+            "line": 223,
             "returns": {
               "kind": "return",
               "type": null,
@@ -616,7 +616,7 @@
             "module": "pipeline_fixtures",
             "qualname": "refusing_after",
             "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-            "line": 226,
+            "line": 227,
             "returns": {
               "kind": "return",
               "type": null,
@@ -666,7 +666,7 @@
               "module": "pipeline_fixtures",
               "qualname": "needs_name",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 230,
+              "line": 231,
               "problems": []
             }
           }
@@ -684,7 +684,7 @@
                 "module": "pipeline_fixtures",
                 "qualname": "refusing_before",
                 "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                "line": 222,
+                "line": 223,
                 "returns": {
                   "kind": "return",
                   "type": null,
@@ -698,7 +698,7 @@
                 "module": "pipeline_fixtures",
                 "qualname": "refusing_after",
                 "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                "line": 226,
+                "line": 227,
                 "returns": {
                   "kind": "return",
                   "type": null,
@@ -1120,7 +1120,7 @@
             "module": "pipeline_fixtures",
             "qualname": "sees_after",
             "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-            "line": 237,
+            "line": 238,
             "returns": {
               "kind": "return",
               "type": null,
@@ -1153,7 +1153,7 @@
               "module": "pipeline_fixtures",
               "qualname": "sees_handler",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 241,
+              "line": 242,
               "problems": []
             }
           }
@@ -1171,7 +1171,7 @@
                 "module": "pipeline_fixtures",
                 "qualname": "sees_after",
                 "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                "line": 237,
+                "line": 238,
                 "returns": {
                   "kind": "return",
                   "type": null,
@@ -1586,7 +1586,7 @@
             "module": "pipeline_fixtures",
             "qualname": "failing_after",
             "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-            "line": 248,
+            "line": 249,
             "returns": {
               "kind": "return",
               "type": null,
@@ -1619,7 +1619,7 @@
               "module": "pipeline_fixtures",
               "qualname": "ok_handler",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 252,
+              "line": 253,
               "problems": []
             }
           }
@@ -1637,7 +1637,7 @@
                 "module": "pipeline_fixtures",
                 "qualname": "failing_after",
                 "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                "line": 248,
+                "line": 249,
                 "returns": {
                   "kind": "return",
                   "type": null,
@@ -2051,7 +2051,7 @@
             "module": "pipeline_fixtures",
             "qualname": "winning_after",
             "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-            "line": 259,
+            "line": 260,
             "returns": {
               "kind": "return",
               "type": null,
@@ -2084,7 +2084,7 @@
               "module": "pipeline_fixtures",
               "qualname": "failing_handler",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 263,
+              "line": 264,
               "problems": []
             }
           }
@@ -2102,7 +2102,7 @@
                 "module": "pipeline_fixtures",
                 "qualname": "winning_after",
                 "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                "line": 259,
+                "line": 260,
                 "returns": {
                   "kind": "return",
                   "type": null,
@@ -2538,7 +2538,7 @@
                   "module": "pipeline_fixtures",
                   "qualname": "get_shared",
                   "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                  "line": 270,
+                  "line": 271,
                   "returns": {
                     "kind": "return",
                     "type": "str",
@@ -2552,7 +2552,7 @@
                   "module": "pipeline_fixtures",
                   "qualname": "get_shared",
                   "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                  "line": 270,
+                  "line": 271,
                   "returns": {
                     "kind": "return",
                     "type": "str",
@@ -2566,7 +2566,7 @@
                   "module": "pipeline_fixtures",
                   "qualname": "get_chained",
                   "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                  "line": 275,
+                  "line": 276,
                   "returns": {
                     "kind": "return",
                     "type": "str",
@@ -2580,7 +2580,7 @@
                   "module": "pipeline_fixtures",
                   "qualname": "get_one",
                   "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                  "line": 280,
+                  "line": 281,
                   "returns": {
                     "kind": "return",
                     "type": "str",
@@ -2594,7 +2594,7 @@
                   "module": "pipeline_fixtures",
                   "qualname": "get_two",
                   "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                  "line": 286,
+                  "line": 287,
                   "returns": {
                     "kind": "return",
                     "type": "str",
@@ -2606,7 +2606,7 @@
               "module": "pipeline_fixtures",
               "qualname": "di_handler",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 292,
+              "line": 293,
               "problems": []
             }
           }
@@ -3095,7 +3095,7 @@
                   "module": "pipeline_fixtures",
                   "qualname": "get_fresh",
                   "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                  "line": 306,
+                  "line": 307,
                   "returns": {
                     "kind": "return",
                     "type": "str",
@@ -3109,7 +3109,7 @@
                   "module": "pipeline_fixtures",
                   "qualname": "get_fresh",
                   "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                  "line": 306,
+                  "line": 307,
                   "returns": {
                     "kind": "return",
                     "type": "str",
@@ -3121,7 +3121,7 @@
               "module": "pipeline_fixtures",
               "qualname": "fresh_handler",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 311,
+              "line": 312,
               "problems": []
             }
           }
@@ -3562,7 +3562,7 @@
                   "module": "pipeline_fixtures",
                   "qualname": "watched",
                   "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                  "line": 321,
+                  "line": 322,
                   "returns": {
                     "kind": "return",
                     "type": "str",
@@ -3574,7 +3574,7 @@
               "module": "pipeline_fixtures",
               "qualname": "throwing_handler",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 329,
+              "line": 330,
               "problems": []
             }
           }
@@ -4021,7 +4021,7 @@
                   "module": "pipeline_fixtures",
                   "qualname": "replacing",
                   "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                  "line": 336,
+                  "line": 337,
                   "returns": {
                     "kind": "return",
                     "type": "str",
@@ -4033,7 +4033,7 @@
               "module": "pipeline_fixtures",
               "qualname": "replacing_handler",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 345,
+              "line": 346,
               "problems": []
             }
           }
@@ -4498,7 +4498,7 @@
               "module": "pipeline_fixtures",
               "qualname": "needs_name",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 230,
+              "line": 231,
               "problems": []
             }
           }
@@ -4954,7 +4954,7 @@
               "module": "pipeline_fixtures",
               "qualname": "needs_name",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 230,
+              "line": 231,
               "problems": []
             }
           }
@@ -5398,7 +5398,7 @@
               "module": "pipeline_fixtures",
               "qualname": "env_handler",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 352,
+              "line": 353,
               "problems": []
             }
           }
@@ -5829,7 +5829,7 @@
               "module": "pipeline_fixtures",
               "qualname": "show_handler",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 359,
+              "line": 360,
               "problems": []
             }
           }
@@ -5865,7 +5865,7 @@
                   "module": "pipeline_fixtures",
                   "qualname": "go_handler",
                   "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                  "line": 364,
+                  "line": 365,
                   "problems": []
                 }
               }
@@ -6291,7 +6291,7 @@
               "module": "pipeline_fixtures",
               "qualname": "show_handler",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 359,
+              "line": 360,
               "problems": []
             }
           }
@@ -6327,7 +6327,7 @@
                   "module": "pipeline_fixtures",
                   "qualname": "go_handler",
                   "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                  "line": 364,
+                  "line": 365,
                   "problems": []
                 }
               }
@@ -6753,7 +6753,7 @@
               "module": "pipeline_fixtures",
               "qualname": "show_handler",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 359,
+              "line": 360,
               "problems": []
             }
           }
@@ -6789,7 +6789,7 @@
                   "module": "pipeline_fixtures",
                   "qualname": "go_handler",
                   "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                  "line": 364,
+                  "line": 365,
                   "problems": []
                 }
               }
@@ -7216,7 +7216,7 @@
               "module": "pipeline_fixtures",
               "qualname": "show_handler",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 359,
+              "line": 360,
               "problems": []
             }
           }
@@ -7252,7 +7252,7 @@
                   "module": "pipeline_fixtures",
                   "qualname": "go_handler",
                   "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                  "line": 364,
+                  "line": 365,
                   "problems": []
                 }
               }
@@ -7679,7 +7679,7 @@
               "module": "pipeline_fixtures",
               "qualname": "show_handler",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 359,
+              "line": 360,
               "problems": []
             }
           }
@@ -7715,7 +7715,7 @@
                   "module": "pipeline_fixtures",
                   "qualname": "go_handler",
                   "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                  "line": 364,
+                  "line": 365,
                   "problems": []
                 }
               }
@@ -8141,7 +8141,7 @@
               "module": "pipeline_fixtures",
               "qualname": "show_handler",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 359,
+              "line": 360,
               "problems": []
             }
           }
@@ -8177,7 +8177,7 @@
                   "module": "pipeline_fixtures",
                   "qualname": "go_handler",
                   "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-                  "line": 364,
+                  "line": 365,
                   "problems": []
                 }
               }
@@ -8603,7 +8603,7 @@
               "module": "pipeline_fixtures",
               "qualname": "record_handler",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 372,
+              "line": 373,
               "problems": []
             }
           }
@@ -9039,7 +9039,7 @@
               "module": "pipeline_fixtures",
               "qualname": "rows_handler",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 376,
+              "line": 377,
               "problems": []
             }
           }
@@ -9454,6 +9454,445 @@
       }
     },
     {
+      "name": "dry-run",
+      "document": {
+        "ir": 1,
+        "kind": "app",
+        "name": "demo",
+        "help": "",
+        "mcp": null,
+        "hooks": [],
+        "renderers": [],
+        "command": null,
+        "commands": [
+          {
+            "kind": "command",
+            "name": "go",
+            "command": {
+              "kind": "command",
+              "name": "go",
+              "summary": "",
+              "description": "",
+              "returns": {
+                "kind": "return",
+                "type": null,
+                "qualnames": []
+              },
+              "mcp": null,
+              "builtin": false,
+              "context": false,
+              "params": [],
+              "depends": [],
+              "module": "pipeline_fixtures",
+              "qualname": "dry_run_handler",
+              "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
+              "line": 384,
+              "problems": []
+            }
+          }
+        ],
+        "apps": [
+          {
+            "kind": "group",
+            "name": "shell",
+            "help": "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.",
+            "mcp": false,
+            "hooks": [],
+            "renderers": [],
+            "command": {
+              "kind": "command",
+              "name": "shell",
+              "summary": "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.",
+              "description": "With no sub-command this starts a session: one command line per line,\nwith the same parsing, prompts, hooks and output as on the command\nline. TAB completes from the command tree; ``exit``, ``quit`` or\nCtrl-D leaves it; Ctrl-C drops the line being typed, or stops the\ncommand that is running. Piped lines run as a script, without a\nprompt.",
+              "returns": {
+                "kind": "return",
+                "type": null,
+                "qualnames": []
+              },
+              "mcp": null,
+              "builtin": true,
+              "context": true,
+              "params": [],
+              "depends": [
+                {
+                  "kind": "dependency",
+                  "name": "get_shell",
+                  "module": "narthex.shell.service",
+                  "qualname": "get_shell",
+                  "file": "packages/narthex/src/narthex/shell/service.py",
+                  "line": 84,
+                  "returns": {
+                    "kind": "return",
+                    "type": "ShellPort",
+                    "qualnames": [
+                      "narthex.shell.ports.ShellPort"
+                    ]
+                  },
+                  "use_cache": true
+                },
+                {
+                  "kind": "dependency",
+                  "name": "get_host",
+                  "module": "narthex.runtime.context",
+                  "qualname": "get_host",
+                  "file": "packages/narthex/src/narthex/runtime/context.py",
+                  "line": 50,
+                  "returns": {
+                    "kind": "return",
+                    "type": "Host",
+                    "qualnames": [
+                      "narthex.runtime.ports.Host"
+                    ]
+                  },
+                  "use_cache": true
+                }
+              ],
+              "module": "narthex.shell.commands",
+              "qualname": "shell_group.<locals>.repl",
+              "file": "packages/narthex/src/narthex/shell/commands.py",
+              "line": 73,
+              "problems": []
+            },
+            "commands": [
+              {
+                "kind": "command",
+                "name": "completion",
+                "command": {
+                  "kind": "command",
+                  "name": "completion",
+                  "summary": "Print the completion script for a shell: bash, zsh, fish or powershell.",
+                  "description": "",
+                  "returns": {
+                    "kind": "return",
+                    "type": "str",
+                    "qualnames": []
+                  },
+                  "mcp": null,
+                  "builtin": true,
+                  "context": true,
+                  "params": [
+                    {
+                      "kind": "input",
+                      "name": "shell",
+                      "type": "ShellKind",
+                      "positional": true,
+                      "flag": null,
+                      "required": true,
+                      "default": null,
+                      "choices": [
+                        "bash",
+                        "zsh",
+                        "fish",
+                        "powershell"
+                      ],
+                      "help": null,
+                      "prompt": null,
+                      "secret": false,
+                      "env": null,
+                      "declared": "Argument",
+                      "variadic": false
+                    }
+                  ],
+                  "depends": [
+                    {
+                      "kind": "dependency",
+                      "name": "get_shell",
+                      "module": "narthex.shell.service",
+                      "qualname": "get_shell",
+                      "file": "packages/narthex/src/narthex/shell/service.py",
+                      "line": 84,
+                      "returns": {
+                        "kind": "return",
+                        "type": "ShellPort",
+                        "qualnames": [
+                          "narthex.shell.ports.ShellPort"
+                        ]
+                      },
+                      "use_cache": true
+                    }
+                  ],
+                  "module": "narthex.shell.commands",
+                  "qualname": "_completion_commands.<locals>.completion",
+                  "file": "packages/narthex/src/narthex/shell/commands.py",
+                  "line": 31,
+                  "problems": []
+                }
+              },
+              {
+                "kind": "command",
+                "name": "completions",
+                "command": {
+                  "kind": "command",
+                  "name": "completions",
+                  "summary": "Write every shell's completion script and a README to a directory.",
+                  "description": "The README says where each shell loads its script from. ``shell\ninstall <shell>`` writes one script there; this is for shipping them.",
+                  "returns": {
+                    "kind": "return",
+                    "type": "dict[str, Any]",
+                    "qualnames": []
+                  },
+                  "mcp": null,
+                  "builtin": true,
+                  "context": true,
+                  "params": [
+                    {
+                      "kind": "input",
+                      "name": "directory",
+                      "type": "str",
+                      "positional": true,
+                      "flag": null,
+                      "required": true,
+                      "default": null,
+                      "choices": null,
+                      "help": null,
+                      "prompt": null,
+                      "secret": false,
+                      "env": null,
+                      "declared": "Argument",
+                      "variadic": false
+                    }
+                  ],
+                  "depends": [
+                    {
+                      "kind": "dependency",
+                      "name": "get_shell",
+                      "module": "narthex.shell.service",
+                      "qualname": "get_shell",
+                      "file": "packages/narthex/src/narthex/shell/service.py",
+                      "line": 84,
+                      "returns": {
+                        "kind": "return",
+                        "type": "ShellPort",
+                        "qualnames": [
+                          "narthex.shell.ports.ShellPort"
+                        ]
+                      },
+                      "use_cache": true
+                    }
+                  ],
+                  "module": "narthex.shell.commands",
+                  "qualname": "_completion_commands.<locals>.completions",
+                  "file": "packages/narthex/src/narthex/shell/commands.py",
+                  "line": 40,
+                  "problems": []
+                }
+              },
+              {
+                "kind": "command",
+                "name": "install",
+                "command": {
+                  "kind": "command",
+                  "name": "install",
+                  "summary": "Write the completion script where the shell will find it.",
+                  "description": "",
+                  "returns": {
+                    "kind": "return",
+                    "type": "dict[str, Any]",
+                    "qualnames": []
+                  },
+                  "mcp": null,
+                  "builtin": true,
+                  "context": true,
+                  "params": [
+                    {
+                      "kind": "input",
+                      "name": "shell",
+                      "type": "ShellKind",
+                      "positional": false,
+                      "flag": "--shell",
+                      "required": false,
+                      "default": null,
+                      "choices": [
+                        "bash",
+                        "zsh",
+                        "fish",
+                        "powershell"
+                      ],
+                      "help": "bash, zsh, fish or powershell; $SHELL by default",
+                      "prompt": null,
+                      "secret": false,
+                      "env": null,
+                      "declared": "Option",
+                      "variadic": false
+                    },
+                    {
+                      "kind": "input",
+                      "name": "path",
+                      "type": "str | None",
+                      "positional": false,
+                      "flag": "--path",
+                      "required": false,
+                      "default": null,
+                      "choices": null,
+                      "help": "Where to write the script; the shell's own place by default",
+                      "prompt": null,
+                      "secret": false,
+                      "env": null,
+                      "declared": "Option",
+                      "variadic": false
+                    },
+                    {
+                      "kind": "input",
+                      "name": "force",
+                      "type": "bool",
+                      "positional": false,
+                      "flag": "--force",
+                      "required": false,
+                      "default": false,
+                      "choices": null,
+                      "help": "Overwrite an existing file",
+                      "prompt": null,
+                      "secret": false,
+                      "env": null,
+                      "declared": "Option",
+                      "variadic": false
+                    }
+                  ],
+                  "depends": [
+                    {
+                      "kind": "dependency",
+                      "name": "get_shell",
+                      "module": "narthex.shell.service",
+                      "qualname": "get_shell",
+                      "file": "packages/narthex/src/narthex/shell/service.py",
+                      "line": 84,
+                      "returns": {
+                        "kind": "return",
+                        "type": "ShellPort",
+                        "qualnames": [
+                          "narthex.shell.ports.ShellPort"
+                        ]
+                      },
+                      "use_cache": true
+                    }
+                  ],
+                  "module": "narthex.shell.commands",
+                  "qualname": "shell_group.<locals>.install",
+                  "file": "packages/narthex/src/narthex/shell/commands.py",
+                  "line": 100,
+                  "problems": []
+                }
+              },
+              {
+                "kind": "command",
+                "name": "uninstall",
+                "command": {
+                  "kind": "command",
+                  "name": "uninstall",
+                  "summary": "Remove the completion script.",
+                  "description": "",
+                  "returns": {
+                    "kind": "return",
+                    "type": "dict[str, Any]",
+                    "qualnames": []
+                  },
+                  "mcp": null,
+                  "builtin": true,
+                  "context": true,
+                  "params": [
+                    {
+                      "kind": "input",
+                      "name": "shell",
+                      "type": "ShellKind",
+                      "positional": false,
+                      "flag": "--shell",
+                      "required": false,
+                      "default": null,
+                      "choices": [
+                        "bash",
+                        "zsh",
+                        "fish",
+                        "powershell"
+                      ],
+                      "help": "bash, zsh, fish or powershell; $SHELL by default",
+                      "prompt": null,
+                      "secret": false,
+                      "env": null,
+                      "declared": "Option",
+                      "variadic": false
+                    },
+                    {
+                      "kind": "input",
+                      "name": "path",
+                      "type": "str | None",
+                      "positional": false,
+                      "flag": "--path",
+                      "required": false,
+                      "default": null,
+                      "choices": null,
+                      "help": "Where the script is; the shell's own place by default",
+                      "prompt": null,
+                      "secret": false,
+                      "env": null,
+                      "declared": "Option",
+                      "variadic": false
+                    }
+                  ],
+                  "depends": [
+                    {
+                      "kind": "dependency",
+                      "name": "get_shell",
+                      "module": "narthex.shell.service",
+                      "qualname": "get_shell",
+                      "file": "packages/narthex/src/narthex/shell/service.py",
+                      "line": 84,
+                      "returns": {
+                        "kind": "return",
+                        "type": "ShellPort",
+                        "qualnames": [
+                          "narthex.shell.ports.ShellPort"
+                        ]
+                      },
+                      "use_cache": true
+                    }
+                  ],
+                  "module": "narthex.shell.commands",
+                  "qualname": "shell_group.<locals>.uninstall",
+                  "file": "packages/narthex/src/narthex/shell/commands.py",
+                  "line": 130,
+                  "problems": []
+                }
+              }
+            ],
+            "apps": [],
+            "problems": []
+          }
+        ],
+        "problems": [],
+        "settings": null
+      },
+      "argv": [
+        "--dry-run",
+        "go"
+      ],
+      "env": {},
+      "version": null,
+      "functions": {
+        "pipeline_fixtures:dry_run_handler": {
+          "plan": [
+            "add an invoice",
+            "send it"
+          ]
+        }
+      },
+      "host": {},
+      "expected": {
+        "exit_code": 0,
+        "records": [
+          {
+            "dry_run": true,
+            "steps": [
+              "add an invoice",
+              "send it"
+            ]
+          }
+        ],
+        "stdout": "would add an invoice\nwould send it\n",
+        "stderr": "",
+        "trace": []
+      }
+    },
+    {
       "name": "unknown-option",
       "document": {
         "ir": 1,
@@ -9486,7 +9925,7 @@
               "module": "pipeline_fixtures",
               "qualname": "silent_handler",
               "file": "crates/narthex-core/tests/fixtures/pipeline_fixtures.py",
-              "line": 383,
+              "line": 393,
               "problems": []
             }
           }

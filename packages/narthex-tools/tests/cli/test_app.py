@@ -11,6 +11,7 @@ import io
 import os
 import tomllib
 
+import pytest
 from tests.cli.support import python
 from tests.support import ROOT, SRC
 
@@ -30,6 +31,22 @@ class TestEntryPoint:
         assert "usage: narthex" in done.stdout
         assert "check" in done.stdout
         assert "new" in done.stdout
+
+    def test_the_console_main_executes_the_native_binding(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        import narthex_native
+
+        original = narthex_native.run
+        calls: list[list[str]] = []
+
+        def tracked(document: str, argv: list[str], **kwargs: object) -> object:
+            calls.append(argv)
+            return original(document, argv, **kwargs)
+
+        monkeypatch.setattr(narthex_native, "run", tracked)
+        with pytest.raises(SystemExit) as caught:
+            main(["--version"])
+        assert caught.value.code == 0
+        assert calls == [["--version"]]
 
     def test_the_script_alias_points_at_the_cli(self) -> None:
         data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))

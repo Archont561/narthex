@@ -33,7 +33,7 @@ use crate::argv::{self, Bound, Options, Outcome as Line};
 use crate::failures::Failure;
 use crate::help;
 use crate::host::{Cx, Function, FunctionKind, Host, Plan};
-use crate::ir::model::{Descriptor, Document, Node};
+use crate::ir::model::{Descriptor, Document, Node, Return};
 use crate::render::Layout;
 use crate::render::json::json_line;
 use crate::render::plain::Plain;
@@ -76,10 +76,18 @@ pub async fn run<H: Host>(document: &Document, config: &Config<'_>, host: &H) ->
     let options = argv::options_in(config.argv);
     host.configure(options.no_input, options.no_color);
 
+    let unbuildable = document.node.full.is_none();
     let line = match argv::bind(&document.node, config.argv, config.env) {
         Ok(line) => line,
         Err(refusal) => {
-            let failure = Failure::usage(refusal.message());
+            // Python builds the tree before it resolves the line. A document
+            // that does not build therefore reports its declaration problems,
+            // not an unknown command or another argv refusal.
+            let failure = if unbuildable {
+                startup_failure(document)
+            } else {
+                Failure::usage(refusal.message())
+            };
             let code = failure_report(document, &options, config.layout, Some(&failure), host);
             host.finish();
             return Report {
@@ -88,6 +96,17 @@ pub async fn run<H: Host>(document: &Document, config: &Config<'_>, host: &H) ->
             };
         }
     };
+    // `--version` is deliberately answered before the tree is built. Every
+    // other answer, including help, follows the same startup path as Python.
+    if unbuildable && !matches!(line, Line::Version) {
+        let failure = startup_failure(document);
+        let code = failure_report(document, &options, config.layout, Some(&failure), host);
+        host.finish();
+        return Report {
+            exit_code: code,
+            records: Vec::new(),
+        };
+    }
     match line {
         // Answered before anything is built, and before anything is asked
         // of the host: a launcher can answer it from the manifest alone.
@@ -107,7 +126,14 @@ pub async fn run<H: Host>(document: &Document, config: &Config<'_>, host: &H) ->
         // Help dominates everything the line got wrong (§11.2), and a
         // group with no command answers with its own.
         Line::Help { path, asked } => {
-            write_help(document, &path, asked, &options, host);
+            if let Err(failure) = write_help(document, &path, asked, &options, host).await {
+                let code = failure_report(document, &options, config.layout, Some(&failure), host);
+                host.finish();
+                return Report {
+                    exit_code: code,
+                    records: Vec::new(),
+                };
+            }
             host.finish();
             Report {
                 exit_code: 0,
@@ -119,6 +145,25 @@ pub async fn run<H: Host>(document: &Document, config: &Config<'_>, host: &H) ->
         }
         Line::Run(bound) => run_command(document, bound, None, config, host).await,
     }
+}
+
+/// The declaration problems of a problems-only document, in Python's
+/// `StartupError.errors` spelling: the command path and the message, or just
+/// the message when the problem has no path.
+fn startup_failure(document: &Document) -> Failure {
+    let errors = document
+        .node
+        .problems
+        .iter()
+        .map(|problem| {
+            if problem.path.is_empty() {
+                problem.message.clone()
+            } else {
+                format!("{}: {}", problem.path.join(" "), problem.message)
+            }
+        })
+        .collect();
+    Failure::startup(errors)
 }
 
 /// Run one command with its inputs already bound: policy, hooks, graph,
@@ -146,11 +191,12 @@ async fn run_command<H: Host>(
     };
     host.configure(options.no_input, options.no_color);
     let caps = host.capabilities();
-    let cx = Cx {
+    let mut cx = Cx {
         dry_run: options.dry_run,
         path: &path,
         caps,
         plan: Plan::new(options.dry_run),
+        origins: Vec::new(),
     };
 
     let mut values = bound.values;
@@ -165,9 +211,13 @@ async fn run_command<H: Host>(
 
     // The settings stage (doc-31 §4) splits a portable config half from a
     // Python-shaped model; the IR carries the declarations, not a loaded
-    // model, so a document that declares settings is refused here rather
-    // than silently run without them.
-    if error.is_none() && matches!(document.node.settings, Some(Some(_))) {
+    // model. A host that loads the model itself (Python's Host, before any
+    // body runs) may run such a document; any other host is refused here
+    // rather than silently run without its settings.
+    if error.is_none()
+        && !host.settings_in_host()
+        && matches!(document.node.settings, Some(Some(_)))
+    {
         error = Some(Failure::internal(
             "the settings stage runs in Python (doc-31 §4)",
         ));
@@ -200,6 +250,14 @@ async fn run_command<H: Host>(
         error = Some(failure);
     }
 
+    // The binder and the prompt stage have now settled every input. Make
+    // that provenance available to the handler and to after hooks, while
+    // before hooks still see the empty provenance of a fresh invocation.
+    cx.origins = origins
+        .iter()
+        .map(|origin| (origin.name.clone(), origin.source.as_str().to_owned()))
+        .collect();
+
     // The graph: dependencies resolve as the slots ask for them, cached
     // once per invocation, fresh when the slot says so. The IR names a
     // dependency by its provider, not by the handler's parameter, so its
@@ -207,7 +265,7 @@ async fn run_command<H: Host>(
     // host maps it onto the signature it holds.
     let mut resolver = Resolver::new(host, cx.clone());
     if error.is_none() {
-        for dependency in &desc.depends {
+        for (index, dependency) in desc.depends.iter().enumerate() {
             let function = Function::new(
                 dependency.module.clone().unwrap_or_default(),
                 dependency.qualname.clone().unwrap_or_default(),
@@ -215,7 +273,13 @@ async fn run_command<H: Host>(
             );
             match resolver.resolve(&function, dependency.use_cache).await {
                 Ok(value) => {
-                    values.insert(function.key(), value);
+                    // Keep the original provider key for the Rust facade's
+                    // public body contract, and add a declaration-indexed
+                    // alias for Python's transport. The alias is not a cache
+                    // key: two slots may name one provider with different
+                    // cache policies and still receive distinct values.
+                    values.insert(function.key(), value.clone());
+                    values.insert(format!("{}#{index}", function.key()), value);
                 }
                 Err(failure) => {
                     error = Some(failure);
@@ -248,7 +312,7 @@ async fn run_command<H: Host>(
                         caps,
                         config.layout,
                         host,
-                        desc.returns.r#type.as_deref(),
+                        Some(&desc.returns),
                         &chain_nodes,
                         &cx,
                     )
@@ -370,7 +434,7 @@ async fn emit<H: Host>(
     caps: crate::host::Capabilities,
     layout: Layout,
     host: &H,
-    returns: Option<&str>,
+    returns: Option<&Return>,
     chain: &[&Node],
     cx: &Cx<'_>,
 ) -> Result<(), Failure> {
@@ -386,7 +450,14 @@ async fn emit<H: Host>(
         // `--table` gets it, and a pipe gets the records a program can cut.
         let text = match renderers::find(chain, returns) {
             Some((renderer, per_item)) => render(host, renderer, &value, per_item, cx).await?,
-            None if options.table || caps.tty => drawn(layout, caps).view(&cell),
+            None if options.table || caps.tty => {
+                // The output port is Python-shaped I/O. Ask the host first;
+                // other hosts keep the core's plain or rich layout.
+                match host.view(&value, cx).await? {
+                    Some(text) => text,
+                    None => drawn(layout, caps).view(&cell),
+                }
+            }
             None => match tsv::records(&cell, true, None) {
                 Some(records) => records,
                 None => drawn(layout, caps).view(&cell),
@@ -452,14 +523,28 @@ async fn cross<H: Host>(
 
 /// The help of one node: the rendered text, or the JSON document of the
 /// help tree under `--json` — both written to stdout, both an exit 0.
-fn write_help<H: Host>(
+async fn write_help<H: Host>(
     document: &Document,
     path: &[String],
     asked: bool,
     options: &Options,
     host: &H,
-) {
+) -> Result<(), Failure> {
     let out = host.stdout();
+    if !options.json {
+        let cx = Cx {
+            dry_run: options.dry_run,
+            path,
+            caps: host.capabilities(),
+            plan: Plan::new(options.dry_run),
+            origins: Vec::new(),
+        };
+        if let Some(text) = host.help(path, asked, &cx).await? {
+            out.write(text.as_bytes());
+            out.flush();
+            return Ok(());
+        }
+    }
     if options.json {
         let node = node_at(&document.node, path);
         let (mut commands, mut apps) = (Vec::new(), Vec::new());
@@ -507,6 +592,7 @@ fn write_help<H: Host>(
         out.write(text.as_bytes());
     }
     out.flush();
+    Ok(())
 }
 
 /// Report `error` on stderr and answer with its exit code: the JSON
@@ -523,6 +609,12 @@ fn failure_report<H: Host>(
     let Some(failure) = error else {
         return 0;
     };
+    // Python's `report` returns before it writes for these two: a `SystemExit`
+    // has already said what it wanted to say, and a closed pipe has nowhere
+    // left to write to. The status is the whole answer in both cases.
+    if failure.code == "SystemExit" || failure.code == "BrokenPipeError" {
+        return failure.exit_code;
+    }
     let out = host.stderr();
     if options.json {
         let body = serde_json::json!({ "error": failure.body() });

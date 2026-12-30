@@ -30,6 +30,7 @@ fn write_value(out: &mut String, value: &Cell, path: &str) -> Result<(), Error> 
         Cell::Null => out.push_str("null"),
         Cell::Bool(flag) => out.push_str(if *flag { "true" } else { "false" }),
         Cell::Int(int) => out.push_str(&int.to_string()),
+        Cell::BigInt(text) => out.push_str(text),
         Cell::Float(real) => {
             out.push_str(&format::float_json(*real).map_err(|message| Error {
                 message,

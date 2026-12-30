@@ -253,12 +253,26 @@ class TestTheSourceDistribution:
 
         roots = {name.split("/")[0] for name in names if name}
         # Setuptools synthesizes setup.cfg in sdists, even when the source has none.
-        allowed_roots = {"LICENSE", "PKG-INFO", "README.md", "narthex.egg-info", "pyproject.toml", "setup.cfg", "src"}
-        assert {"LICENSE", "README.md", "pyproject.toml", "src"} <= roots, sorted(roots)
+        allowed_roots = {
+            "LICENSE",
+            "PKG-INFO",
+            "README.md",
+            "narthex.egg-info",
+            "pyproject.toml",
+            "setup.cfg",
+            "src",
+            "Cargo.toml",
+            "Cargo.lock",
+            "crates",
+        }
+        assert {"LICENSE", "README.md", "pyproject.toml", "src", "Cargo.toml", "Cargo.lock", "crates"} <= roots, sorted(roots)
         assert roots <= allowed_roots, sorted(roots - allowed_roots)
         assert "src/narthex/__init__.py" in names
+        assert "src/narthex/runtime/native.py" in names
         assert "src/narthex/runtime/argv/parsing.py" in names
         assert "src/narthex/output/templates/help.txt.j2" in names
+        assert "crates/narthex-py/Cargo.toml" in names
+        assert "crates/narthex-py/src/lib.rs" in names
         assert not [name for name in names if "__pycache__" in name], "the tarball carries bytecode"
         assert names.count("narthex.egg-info/PKG-INFO") == 1, "the sdist carries its standard metadata directory"
         assert not any(name.startswith("src/narthex.egg-info/") for name in names), "egg-info must not leak into the import root"

@@ -49,6 +49,8 @@ struct Script {
     params: Vec<ProviderParam>,
     value: Option<Value>,
     exit: Option<ExitScript>,
+    /// Plan steps declared by a handler body in a dry run.
+    plan: Vec<String>,
 }
 
 /// How a generator provider unwinds, scripted per branch: the log the
@@ -177,6 +179,16 @@ fn script_of(value: &Value) -> Script {
             .unwrap_or_default(),
         value: value.get("value").cloned(),
         exit: exit_of(value.get("exit")),
+        plan: value
+            .get("plan")
+            .and_then(Value::as_array)
+            .map(|steps| {
+                steps
+                    .iter()
+                    .map(|step| step.as_str().expect("a plan step").to_owned())
+                    .collect()
+            })
+            .unwrap_or_default(),
     }
 }
 
@@ -324,15 +336,19 @@ impl Host for MockHost {
         &self,
         function: &Function,
         _args: serde_json::Map<String, Value>,
-        _cx: &Cx<'_>,
+        cx: &Cx<'_>,
     ) -> BoxFuture<'_, Result<Value, Failure>> {
         let key = function.key();
         let script = self.functions.get(&key).cloned();
         let trace = self.trace.clone();
+        let plan = cx.plan.clone();
         Box::pin(async move {
             let Some(script) = script else {
                 return Err(Failure::internal(format!("no script for {key}")));
             };
+            for step in &script.plan {
+                plan.record(step.clone());
+            }
             for line in &script.log {
                 trace
                     .lock()

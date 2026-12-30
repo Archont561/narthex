@@ -50,7 +50,13 @@ struct Probe {
 
 #[pymethods]
 impl Probe {
-    fn call(&self, module: &str, qualname: &str, _args: &str) -> PyResult<String> {
+    fn call(
+        &self,
+        module: &str,
+        qualname: &str,
+        _args: &str,
+        _cx: &Bound<PyAny>,
+    ) -> PyResult<String> {
         holds_the_gil();
         self.crossings
             .lock()
@@ -66,6 +72,7 @@ impl Probe {
         qualname: &str,
         phase: &str,
         _args: &str,
+        _cx: &Bound<PyAny>,
     ) -> PyResult<Py<PyAny>> {
         holds_the_gil();
         let key = format!("{module}:{qualname}");
@@ -98,7 +105,7 @@ impl Probe {
         }
     }
 
-    fn ask(&self, _question: &str) -> PyResult<String> {
+    fn ask(&self, _question: &str, _cx: &Bound<PyAny>) -> PyResult<String> {
         holds_the_gil();
         self.crossings
             .lock()

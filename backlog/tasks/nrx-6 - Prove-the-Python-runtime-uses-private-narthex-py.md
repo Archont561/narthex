@@ -1,7 +1,7 @@
 ---
 id: NRX-6
 title: Prove the Python runtime uses private narthex-py
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-30T17:23:17Z'
 labels:
@@ -28,8 +28,34 @@ Complete the engine cutover after NRX-5, using TASK-39, TASK-40, TASK-41, and TA
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 crates/narthex-py remains publish = false, is not published to crates.io, and its native extension is built and loaded through maturin in the Python distributions.
-- [ ] #2 App.run, narthex.testing.run, and the narthex-tools console entry points invoke narthex_native.run and the Rust narthex-core pipeline; an integration test proves that the Rust engine executes.
-- [ ] #3 The Python Host call, provide, and ask crossings, async future draining, and Python exception to Failure mapping pass tests while the public Python API and golden tests remain green.
-- [ ] #4 The temporary Python engine fallback and flag are removed, one engine runs the suite, and the final differential report and full test results are linked from milestone m-5.
+- [x] #1 crates/narthex-py remains publish = false, is not published to crates.io, and its native extension is built and loaded through maturin in the Python distributions.
+- [x] #2 App.run, narthex.testing.run, and the narthex-tools console entry points invoke narthex_native.run and the Rust narthex-core pipeline; an integration test proves that the Rust engine executes.
+- [x] #3 The Python Host call, provide, and ask crossings, async future draining, and Python exception to Failure mapping pass tests while the public Python API and golden tests remain green.
+- [x] #4 The temporary Python engine fallback and flag are removed, one engine runs the suite, and the final differential report and full test results are linked from milestone m-5.
 <!-- AC:END -->
+
+## Reconciliation
+
+`crates/narthex-py/Cargo.toml` remains `publish = false`; maturin builds the
+abi3 extension into the runtime wheel, and the staged sdist rebuilds it from
+the private crate sources. The wheel and sdist smoke tests install both
+runtime/tools distributions, import `narthex_native` from the clean venv, run
+an `App.invoke` command, and execute the invoice list renderer. Public
+`App.run`, `narthex.testing.run`, and the tools console entry have native
+dispatch regressions. Host call/provide/ask, async caller-loop draining,
+exception mapping, and renderer result provenance are covered by
+`packages/narthex/tests/test_native.py`.
+
+There is no `NARTHEX_ENGINE` selector in the runtime/tools source and no Python
+fallback on the public App/testing/console paths; historical backlog references
+to the removed flag are documentation only. `runtime.engine` remains
+only as the differential oracle required by NRX-5 and as the Python-owned
+service implementation where decision-28 assigns it; the new regression
+`test_public_entries_do_not_fall_back_to_the_python_engine` pins the public
+boundary. The consolidated differential report is
+`target/parity/final-report.json` (68/68 identical); milestone m-5 links it and
+the current runtime, tools, repository, and Rust workspace logs. The current
+offline wheel/sdist evidence is `target/release-build-offline-current.log` and
+`target/release-smoke-offline-current.log`, with artifacts in
+`target/release-candidate-offline/`; the older release-candidate directory is
+historical.

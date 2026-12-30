@@ -13,41 +13,91 @@ parity.
 
 # Proposed functionality in both
 
-- [ ] Record a feature matrix for the proposed runtime and developer-tools
+- [x] Record a feature matrix for the proposed runtime and developer-tools
   surfaces: declaration and execution, arguments, options, dependencies and
   hooks, IR and manifests, help and errors, output, settings, shell and
   completion, agents and MCP, project loading and scaffolding, client
   generation, and testing and dry-run behavior.
-- [ ] Demonstrate every shared matrix row in both Python and Rust with
-  executable tests. No shared row may remain merely planned, unimplemented, or
-  untested.
-- [ ] Run the same conformance scenarios through both implementations and
-  compare exit codes, records, stdout, stderr, and IR or manifest output.
+- [x] Demonstrate every shared matrix row in both Python and Rust with
+  executable tests. No shared row remains merely planned, unimplemented, or
+  untested. The five `python_host` rows are explicitly Python-owned and are not
+  counted as completed Rust implementations.
+- [x] Run the same conformance scenarios through both implementations and
+  compare exit codes, records, stdout, stderr, trace, and IR/document output.
   Resolve every shared difference; any intentional language-specific difference
   must have an explicit owner and decision reference.
-- [ ] Preserve decision-28's boundary: Python reflection and Python-shaped I/O
+- [x] Preserve decision-28's boundary: Python reflection and Python-shaped I/O
   remain Python-side or cross the Host SPI; Rust does not reimplement Python
   typing semantics.
 
 # Python uses the private Rust engine
 
-- [ ] Keep `crates/narthex-py` at `publish = false`. It is not published to
+- [x] Keep `crates/narthex-py` at `publish = false`. It is not published to
   crates.io; its native extension is delivered through the Python wheel.
-- [ ] Build and load the native extension through maturin, and route the Python
+- [x] Build and load the native extension through maturin, and route the Python
   `narthex` runtime and `narthex-tools` entry points through
   `narthex_native.run` and the Rust `narthex-core` pipeline. An integration test
   must prove that the Rust engine actually executes, not merely that the crate
   is imported.
-- [ ] Verify the Python Host's `call`, `provide`, and `ask` crossings, including
+- [x] Verify the Python Host's `call`, `provide`, and `ask` crossings, including
   async provider and future draining and Python exception to `Failure` mapping.
-- [ ] Use the same Rust-backed path for `App.run`, `narthex.testing.run`, and the
+- [x] Use the same Rust-backed path for `App.run`, `narthex.testing.run`, and the
   console entry points. Remove any temporary Python fallback before completion.
-- [ ] Keep the Python public API and existing golden tests green while the Rust
+- [x] Keep the Python public API and existing golden tests green while the Rust
   and Python differential suites pass.
 
 # Completion evidence
 
-- [ ] Link the feature matrix, differential report, private-engine integration
+- [x] Link the feature matrix, differential report, private-engine integration
   test, and full Python and Rust test results in this milestone.
-- [ ] Confirm that `narthex-py` remains private and that no shared feature is
+- [x] Confirm that `narthex-py` remains private and that no shared feature is
   silently omitted because it is difficult to port.
+
+## Evidence index
+
+The matrix is [conformance/feature-matrix.json](<../../conformance/feature-matrix.json>):
+schema 1 under decision-28, with 11 `shared` rows and 5 `python_host` rows.
+The shared rows name their fixture scenario, six compared channels, owners, and
+evidence. Settings, shell completion, agents/MCP, project scaffolding, and
+client generation remain Python-owned; their rows do not claim a second Rust
+implementation. In particular, `narthex.agents.mcp` still uses the Python
+`run_command` service.
+
+The [consolidated differential report](<../../target/parity/final-report.json>)
+contains the complete pipeline and invoice reports. Its summary is **68/68
+identical**: the [pipeline report](<../../target/parity/report.json>) is
+**22/22 identical** over `exit_code`, `records`, `stdout`, `stderr`, `trace`,
+and `document` (including the real dry-run plan case), and the
+[invoice report](<../../target/invoices/report.json>) is **46/46 identical**.
+There are no differing, stale, or unknown cases.
+
+The private-engine proof is in
+[`packages/narthex/tests/test_native.py`](<../../packages/narthex/tests/test_native.py>),
+including native execution through `App.run` and `narthex.testing.run`, the
+regression forbidding Python `engine.drive`/`engine.cli` fallback, Host
+crossings, async draining, and exception mapping. The tools console proof is
+[`packages/narthex-tools/tests/cli/test_app.py`](<../../packages/narthex-tools/tests/cli/test_app.py>).
+
+Current full-suite results are:
+
+- Runtime: [`target/full-package-native-final.log`](<../../target/full-package-native-final.log>) —
+  1381 passed, 2 skipped.
+- Tools: [`target/full-tools-native-final.log`](<../../target/full-tools-native-final.log>) —
+  246 passed, 12 skipped.
+- Repository examples/tools: [`target/root-native-final.log`](<../../target/root-native-final.log>) —
+  169 passed, 1 skipped.
+- Rust workspace: [`target/rust-workspace-native-final2.log`](<../../target/rust-workspace-native-final2.log>) —
+  exit 0 across all workspace targets.
+- Focused native and matrix gates: [`target/native-current.log`](<../../target/native-current.log>) —
+  43 passed; [`target/matrix-current.log`](<../../target/matrix-current.log>) — 3 passed.
+
+`crates/narthex-py/Cargo.toml` remains `publish = false`. The current offline
+release set is in `target/release-candidate-offline/`; its build and smoke logs
+are [`target/release-build-offline-current.log`](<../../target/release-build-offline-current.log>)
+and [`target/release-smoke-offline-current.log`](<../../target/release-smoke-offline-current.log>).
+Both wheel and sdist pairs install and pass native import, CLI, and invoice
+renderer probes. The offline rebuild used the provisioned build backend with
+`--no-isolation` because the local package mirror has no Maturin wheel; the
+normal isolated release build path is unchanged. The older
+`target/release-candidate/` artifacts are historical and are not current-source
+evidence.

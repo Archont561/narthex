@@ -1,7 +1,7 @@
 ---
 id: NRX-5
 title: Implement and verify shared Python and Rust feature parity
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-30T17:23:12Z'
 labels:
@@ -27,7 +27,20 @@ Close the gaps identified by NRX-4 across the runtime and developer tools. Port 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every shared matrix row from NRX-4 has an implementation and executable test in both Python and Rust; no shared row remains planned, unimplemented, or untested.
-- [ ] #2 The same conformance scenarios run through both implementations and match exit codes, records, stdout, stderr, and IR or manifest output; any intentional language-specific difference has an explicit owner and decision reference.
-- [ ] #3 The full Python and Rust test suites and the differential gate pass, and their reports are linked from milestone m-5.
+- [x] #1 Every shared matrix row from NRX-4 has an implementation and executable test in both Python and Rust; no shared row remains planned, unimplemented, or untested.
+- [x] #2 The same conformance scenarios run through both implementations and match exit codes, records, stdout, stderr, and IR or manifest output; any intentional language-specific difference has an explicit owner and decision reference.
+- [x] #3 The full Python and Rust test suites and the differential gate pass, and their reports are linked from milestone m-5.
 <!-- AC:END -->
+
+## Reconciliation
+
+The pipeline differential now carries 22 cases, including a real dry-run plan
+case, and compares all six channels (`exit_code`, `records`, `stdout`,
+`stderr`, `trace`, and `document`). The report is `target/parity/report.json`;
+the invoice application differential is `target/invoices/report.json`. The
+native PyO3 differential tests exercise the same public runtime scenarios,
+including async providers, generator unwinding, renderers, settings, and
+public entry points. Full Rust workspace and Python package/tools gates are
+recorded in milestone m-5. The five `python_host` matrix rows remain
+Python-owned by design; they are not counted as Rust implementations, and the
+MCP transport remains on the Python `run_command` service.
