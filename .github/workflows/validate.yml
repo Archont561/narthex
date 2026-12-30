@@ -50,12 +50,12 @@ jobs:
           environments: lint
       - name: build the private native extension for repository checks
         run: pixi run --locked -e lint crossgrain run workflow-native-extension
+      - name: build the private native extension for package tests
+        run: pixi run --locked -e py crossgrain run workflow-native-extension
       - name: the repository's own gate
         run: pixi run --locked -e lint crossgrain run check
       - name: validate the Isolock configuration
         run: pixi run --locked -e lint crossgrain run isolock-config-check
-      - name: build the private native extension for package tests
-        run: pixi run --locked -e py crossgrain run workflow-native-extension
       - name: tests, with coverage
         run: pixi run --locked -e py crossgrain run python-coverage
 
