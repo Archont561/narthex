@@ -141,6 +141,7 @@ class TestCliSupportLayout:
         assert {path.stem for path in services.glob("*.py")} == {
             "__init__",
             "analysis",
+            "diagnostics",
             "linter",
             "load",
             "manifest",

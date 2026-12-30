@@ -26,11 +26,12 @@ def handle_check(
     target: str = Option(".", help=TARGET_HELP),
     path: str = Option(".", help=PATH_HELP),
 ) -> None:
-    """Check an app: its declarations, its documentation and the source of its commands. Exits 1 when something is wrong.
+    """Check an app and its project: declarations, documentation, settings and required layout. Exits 1 when something is wrong.
 
     Nothing is run: the app is imported and resolved the way the engine
-    resolves it, and the linter reads what it declares. A problem is listed
-    with the command path, and the line, it was found at.
+    resolves it, and the linter reads what it declares. Project layout and
+    settings declarations are checked as well. A problem is listed with the
+    command path, and the line, it was found at.
     """
     report: Report = toolchain.check(target, path=ctx.cwd / path)
     ctx.output(report_record(report) if ctx.json else report)

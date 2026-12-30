@@ -3,13 +3,13 @@
 0
 
 ## stdout
-Check an app: its declarations, its documentation and the source of its commands. Exits 1 when something is wrong.
+Check an app and its project: declarations, documentation, settings and required layout. Exits 1 when something is wrong.
 --target	str	—
 --path	str	—
 depends on get_toolchain
 
 ## records
-"Check an app: its declarations, its documentation and the source of its commands. Exits 1 when something is wrong."
+"Check an app and its project: declarations, documentation, settings and required layout. Exits 1 when something is wrong."
 [["--target", "str", "—"], ["--path", "str", "—"]]
 "depends on get_toolchain"
 

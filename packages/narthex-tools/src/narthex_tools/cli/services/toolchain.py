@@ -16,8 +16,10 @@ from narthex.core.errors import NarthexError, StartupError
 from narthex.core.problems import Problem
 from narthex.runtime.argv import parsing
 from narthex.runtime.context import AppContext  # noqa: TC001  # get_toolchain is a reflected dependency
+from narthex.settings import Settings
+from narthex_tools.cli.contracts.models import Report
 from narthex_tools.cli.contracts.ports import ToolchainPort  # noqa: TC001  # get_toolchain is a reflected dependency
-from narthex_tools.cli.services import analysis, linter, manifest, reference
+from narthex_tools.cli.services import analysis, diagnostics, linter, manifest, reference
 from narthex_tools.cli.services.load import load_app
 
 if TYPE_CHECKING:
@@ -26,7 +28,6 @@ if TYPE_CHECKING:
 
     from narthex.app import App
     from narthex.runtime.ports import Host
-    from narthex_tools.cli.contracts.models import Report
 
 TARGET_HELP = "The app: module:attribute, a module with one App, or a project directory"
 PATH_HELP = "The directory to import it from"
@@ -51,19 +52,55 @@ class Toolchain:
         return document
 
     def check(self, target: str, *, path: Path) -> Report:
-        """Every problem the linter finds in the app: its declarations, its documentation, its source, its manifest.
+        """Every problem in the app, its settings, its project layout, and its manifest.
 
         An app that does not build is reported the way the engine reports it, as
         findings. A ``narthex.json`` under ``path`` that the code has moved past
-        is the last finding -- rule C001, which needs the directory and so is
-        asked here rather than by a shape rule.
+        is rule C001, which needs the directory and so is asked here rather than
+        by a shape rule. Project and settings findings follow the existing lint
+        and manifest findings.
         """
-        app = self.load(target, path=path)
+        context = diagnostics.load_context(target, path)
+        if context.findings:
+            return Report(app=context.name, findings=list(context.findings))
+        try:
+            app = self.load(target, path=path)
+        except NarthexError:
+            # A missing package initializer can prevent discovery itself. Keep
+            # the established import error unless a declared missing file is
+            # available to explain it as a project-layout finding.
+            missing = [item for item in diagnostics.layout_findings(context, app_name=context.name) if item.rule == "layout-missing"]
+            if missing:
+                return Report(app=context.name, findings=missing)
+            raise
+        settings = getattr(app, "settings", None)
+        if settings is not None and not isinstance(settings, Settings):
+            # The runtime tree builder expects a Settings service. Report a bad
+            # declaration here instead of leaking its AttributeError; project
+            # layout findings are still useful in the same report.
+            report = Report(app=app.name)
+            report.findings.extend(diagnostics.check_findings(app, context))
+            return report
         report = linter.lint_app(app, base=path)
         stale = linter.stale_manifest(app, base=path)
         if stale is not None:
             report.findings.append(stale)
+        for finding in diagnostics.check_findings(app, context):
+            # App.tree() already reports runtime settings problems as declaration
+            # problems. Keep that established rule and location, and add the
+            # project-aware settings findings only when they are new information.
+            if finding.rule == "settings" and any(item.message == finding.message for item in report.findings):
+                continue
+            report.findings.append(finding)
         return report
+
+    def target_diagnostics(self, target: str, *, path: Path) -> list[dict[str, str]]:
+        """The target, settings model, and local config file of an app."""
+        context = diagnostics.load_context(target, path)
+        if context.findings:
+            return diagnostics.invalid_target_rows(target, context)
+        app = self.load(target, path=path)
+        return diagnostics.target_rows(target, app, context)
 
     def paths(self, target: str, *, path: Path) -> list[str]:
         """Every command path of the app, as it is typed."""

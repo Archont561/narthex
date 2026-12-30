@@ -1,11 +1,15 @@
-"""``narthex doctor``: the interpreter, this tool, and the packages some commands need."""
+"""``narthex doctor``: environment health, or the environment and one target."""
 
 from __future__ import annotations
 
 from typing import Any
 
 from narthex import CommandGroup
+from narthex.core.declarations.depends import Depends
+from narthex.core.declarations.field import Option
 from narthex.runtime.context import AppContext
+from narthex_tools.cli.contracts.ports import ToolchainPort  # noqa: TC001  # get_toolchain is a reflected dependency
+from narthex_tools.cli.services.toolchain import PATH_HELP, get_toolchain
 
 group: CommandGroup[Any] = CommandGroup("doctor")
 
@@ -19,17 +23,23 @@ DOCTOR_CHECKS = (
 
 
 @group.cmd("doctor")
-def handle_doctor(ctx: AppContext[Any]) -> None:
+def handle_doctor(
+    ctx: AppContext[Any],
+    toolchain: ToolchainPort = Depends(get_toolchain),
+    *,
+    target: str | None = Option(None, help="Also inspect an app: module:attribute, a module with one App, or a project directory"),
+    path: str = Option(".", help=PATH_HELP),
+) -> None:
     """Say what the toolchain found: the interpreter, this tool, and the packages some commands need.
 
     A missing optional package is not a failure of the tool: the library runs
     without it. ``doctor`` says what is missing and which extra installs it, so
-    that the answer is in one place instead of in a traceback.
+    that the answer is in one place instead of in a traceback. With ``--target``
+    it also reports the app target, settings model, and local config-file presence;
+    those project diagnostics do not turn environment health into a project gate.
     """
     import importlib
     import sys
-
-    from narthex_tools.cli.services.toolchain import toolchain
 
     rows: list[tuple[str, ...]] = []
     failed = False
@@ -50,6 +60,10 @@ def handle_doctor(ctx: AppContext[Any]) -> None:
         records.append({"check": name, "found": found, "what": where})
         if name == "narthex" and found.startswith("0.0.0"):
             failed = True
+    if target is not None:
+        target_records = toolchain.target_diagnostics(target, path=ctx.cwd / path)
+        records.extend(target_records)
+        rows.extend((item["check"], item["found"], item["what"]) for item in target_records)
     if ctx.json:
         ctx.output(records)
     else:
