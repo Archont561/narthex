@@ -25,4 +25,4 @@ path = "src/main.rs"
 
 [dependencies]
 # The binary consumes only the facade's public authoring and runner surface.
-narthex = { workspace = true, features = ["cli"] }
+narthex = { workspace = true, features = ["cli", "macros"] }
