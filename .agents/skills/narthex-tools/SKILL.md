@@ -1,5 +1,5 @@
 ---
-name: narthex
+name: narthex-tools
 description: "Build command-line tools: check one, start one, run one."
 ---
 

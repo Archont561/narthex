@@ -10,13 +10,18 @@
       "sourceType": "github"
     },
     "clean-code-principles": {
-      "commit": "6c9bfb8899adc4c00dd9fc37fcd7952079a944ee",
+      "commit": "a57920e5dc3d460335677758a92ec7da0f5bb862",
       "computedHash": "87cd96cf3a1e5bdc8e34df085538c83d53fcd6248c525ac6e71468e1af9a9b66",
       "installMode": "copy",
-      "ref": "6c9bfb8899adc4c00dd9fc37fcd7952079a944ee",
       "skillPath": "skills/clean-code-principles/SKILL.md",
       "source": "AsyrafHussin/agent-skills",
       "sourceType": "github"
+    },
+    "narthex-tools": {
+      "computedHash": "ba4bf3fe5d878c83ee5ef8b6aef8341405e27063d0284392715530aeef2ca096",
+      "installMode": "copy",
+      "source": "./.agents/skills/narthex-tools",
+      "sourceType": "local"
     },
     "python-testing-patterns": {
       "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
