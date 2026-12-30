@@ -1,7 +1,9 @@
-//! The executable face (task-35): `run`, `run_with`, and the native host.
+//! The executable face (task-35): `run`, `run_with_args`, `run_with`, and the
+//! native host.
 //!
 //! [`run`] is the process entry — a line from the environment, the
-//! terminal's own streams, an [`ExitCode`] back — and [`run_with`] is the
+//! terminal's own streams, an [`ExitCode`] back — and [`run_with_args`] is
+//! the same entry with an explicit argument vector. [`run_with`] is the
 //! same pipeline when a caller holds the handles: the embedder's and the
 //! test's entry, one pipeline between them (doc-30 §4 draws the feature
 //! boundary here: everything in this module is behind `cli`, so a
@@ -65,22 +67,25 @@ pub struct Line<'a> {
 /// }
 /// ```
 pub fn run<A: Application>() -> ExitCode {
-    let app = A::app();
-    let out = Stdout;
-    let err = Stderr;
-    let host = Native::new(&app, &out, &err).terminal();
     let argv: Vec<String> = std::env::args_os()
         .skip(1)
         .map(|arg| arg.to_string_lossy().into_owned())
         .collect();
+    run_with_args::<A>(&argv)
+}
+
+/// Run this application on an explicitly supplied argument vector.
+///
+/// This is the process-entry counterpart to [`run`] for callers that have
+/// already assembled `argv`, such as a Cargo subcommand dispatcher. The
+/// environment, streams, and terminal facts remain the process's own.
+pub fn run_with_args<A: Application>(argv: &[String]) -> ExitCode {
+    let app = A::app();
+    let out = Stdout;
+    let err = Stderr;
+    let host = Native::new(&app, &out, &err).terminal();
     let env: HashMap<String, String> = std::env::vars().collect();
-    let report = run_with(
-        &host,
-        &Line {
-            argv: &argv,
-            env: &env,
-        },
-    );
+    let report = run_with(&host, &Line { argv, env: &env });
     // The taxonomy's statuses all fit a byte; a status outside the
     // range a process can exit with becomes the failure it stands for.
     ExitCode::from(u8::try_from(report.exit_code).unwrap_or(1))
