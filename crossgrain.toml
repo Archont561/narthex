@@ -586,7 +586,7 @@ locked = true
 # interpreter gets a native module rather than silently skipping its differential
 # tests. Deliberately no task-level Pixi environment: the workflow selects it.
 [tasks.workflow-native-extension]
-command = "python -m pip install --no-deps -e ./packages/narthex"
+command = "python -m pip install --no-deps --no-cache-dir --force-reinstall -e ./packages/narthex"
 inputs = [
   "packages/narthex/pyproject.toml",
   "packages/narthex/src/**/*",

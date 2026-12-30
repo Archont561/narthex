@@ -274,5 +274,5 @@ class TestTheSourceDistribution:
         assert "crates/narthex-py/Cargo.toml" in names
         assert "crates/narthex-py/src/lib.rs" in names
         assert not [name for name in names if "__pycache__" in name], "the tarball carries bytecode"
-        assert names.count("narthex.egg-info/PKG-INFO") == 1, "the sdist carries its standard metadata directory"
+        assert names.count("PKG-INFO") == 1, "the sdist carries its standard top-level metadata"
         assert not any(name.startswith("src/narthex.egg-info/") for name in names), "egg-info must not leak into the import root"
