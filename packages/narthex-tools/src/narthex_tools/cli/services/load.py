@@ -15,13 +15,13 @@ from __future__ import annotations
 import importlib
 import inspect
 import sys
-import tomllib
-from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, cast
 
 from narthex.app import App
 from narthex.core.errors import NarthexError
 from narthex.core.reflect import instance_of
+from narthex_tools.domain.loader import load_project
+from narthex_tools.domain.models import NarthexProject
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -29,61 +29,14 @@ if TYPE_CHECKING:
     from types import ModuleType
 
 
-@dataclass
-class Project:
-    """What a project directory declares about itself in ``pyproject.toml``."""
-
-    path: Path
-    scripts: dict[str, str] = field(default_factory=lambda: {})
-    dependencies: list[str] = field(default_factory=lambda: [])
-    codegen: bool = True
-
-    @property
-    def entry_points(self) -> list[tuple[str, str, str]]:
-        """``(script, module, function)`` of every script entry point."""
-        points: list[tuple[str, str, str]] = []
-        for script, target in self.scripts.items():
-            module, sep, function = target.partition(":")
-            if sep and module and function:
-                points.append((script, module, function))
-        return points
+# Keep the old service-level name for callers while making the domain model the
+# single representation returned by project loading.
+Project = NarthexProject
 
 
-def _mapping(value: Any) -> dict[str, Any]:
-    """``value`` as a mapping of strings when it is a mapping, else an empty one."""
-    return cast("dict[str, Any]", value) if instance_of(value, dict) else {}
-
-
-def _items(value: Any) -> list[Any]:
-    """``value`` as a list when it is one, else an empty one."""
-    return cast("list[Any]", value) if instance_of(value, list) else []
-
-
-def read_project(directory: Path) -> Project | None:
-    """The project declared in ``directory/pyproject.toml``, or ``None`` when there is none."""
-    pyproject = directory / "pyproject.toml"
-    if not pyproject.is_file():
-        return None
-    try:
-        data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-    except (OSError, tomllib.TOMLDecodeError) as exc:
-        raise NarthexError(f"cannot read {pyproject}: {exc}") from exc
-    project = _mapping(data.get("project"))
-    scripts = _mapping(project.get("scripts"))
-    dependencies = _items(project.get("dependencies"))
-    tools = _mapping(data.get("tool"))
-    if "narthex" in tools and not instance_of(tools["narthex"], dict):
-        raise NarthexError(f"{pyproject}: [tool.narthex] must be a table")
-    narthex = _mapping(tools.get("narthex"))
-    codegen = narthex.get("codegen", True)
-    if type(codegen) is not bool:
-        raise NarthexError(f"{pyproject}: [tool.narthex].codegen must be true or false")
-    return Project(
-        path=directory,
-        scripts={str(name): str(target) for name, target in scripts.items()},
-        dependencies=[str(item) for item in dependencies],
-        codegen=codegen,
-    )
+def read_project(directory: Path) -> NarthexProject | None:
+    """Read and validate ``directory/pyproject.toml`` through the tools domain model."""
+    return load_project(directory)
 
 
 def _packages(directory: Path) -> list[str]:
@@ -204,6 +157,10 @@ def _from_project(directory: Path) -> App[Any]:
     if not directory.is_dir():
         raise NarthexError(f"{directory} is not a directory")
     project = read_project(directory)
+    if project is not None and project.entry_point is not None:
+        # An explicit project entry point is authoritative; package discovery is
+        # only the fallback for projects that do not declare one.
+        return load_app(project.entry_point, path=directory)
     entries = project.entry_points if project is not None else []
     if _is_package(directory):
         candidates = [name for package in _packages(directory) for name in _names(package, f"{directory.name}.")]

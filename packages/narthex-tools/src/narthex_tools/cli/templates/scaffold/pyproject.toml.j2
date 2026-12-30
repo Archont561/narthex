@@ -18,6 +18,14 @@ test = ["pytest", "pytest-bdd"]
 
 [tool.narthex]
 codegen = true
+{% for file in generated %}
+[[tool.narthex.generated]]
+path = "{{ file.path }}"
+template = "{{ file.template }}"
+sha256 = "{{ file.sha256 }}"
+overwrite = "protect"
+required = true
+{% endfor %}
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/{{ package }}"]

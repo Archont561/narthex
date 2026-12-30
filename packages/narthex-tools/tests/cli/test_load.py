@@ -14,6 +14,7 @@ from tests.support import ROOT, Sandbox
 from narthex import NarthexError
 from narthex.core import serialize
 from narthex_tools.cli.services.load import load_app, read_project
+from narthex_tools.domain import NarthexProject
 
 
 class TestLoading:
@@ -49,6 +50,15 @@ class TestLoading:
             sandbox.load("")
         assert "cannot import 'demo.cli'" in str(caught.value)
 
+    def test_an_explicit_entry_point_loads_a_non_discoverable_module(self, sandbox: Sandbox) -> None:
+        sandbox.project(
+            {
+                "pyproject.toml": '[project]\nname = "demo"\n[tool.narthex]\nentry_point = "demo.cli:app"\n',
+                "src/demo/cli.py": DEMO_CLI,
+            }
+        )
+        assert sandbox.load("").name == "demo"
+
     def test_a_project_is_found_through_its_packages(self, sandbox: Sandbox) -> None:
         sandbox.project({"tool/__init__.py": "", "tool/cli.py": TOOL})
         assert sandbox.load("").name == "tool"
@@ -62,9 +72,20 @@ class TestLoading:
     def test_the_projects_of_this_repository(self) -> None:
         project = read_project(ROOT)
         assert project is not None
+        assert project.name == "narthex-tools"
+        assert project.package == "narthex_tools"
+        assert project.root == ROOT
         assert project.entry_points == [("narthex", "narthex_tools.cli", "main")]
         assert load_app("", path=ROOT).name == "narthex"
         assert load_app("narthex_tools.cli:app", path=ROOT).name == "narthex"
+
+    def test_project_loading_uses_the_static_domain_model(self, sandbox: Sandbox) -> None:
+        sandbox.project({"pyproject.toml": DEMO_PYPROJECT})
+        project = read_project(sandbox.tmp)
+        assert isinstance(project, NarthexProject)
+        assert project.root == sandbox.tmp.resolve()
+        assert project.package == "demo"
+        assert project.entry_points == [("demo", "demo.cli", "main")]
 
 
 class TestDocument:
