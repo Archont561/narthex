@@ -11,9 +11,10 @@
 //!
 //! The feature boundary is drawn where `run` is born (doc-30 §4). Default
 //! features provide both modes: the `cli` feature exports `run`, `run_with`,
-//! `Line`, `Native`, and the process's [`std::process::ExitCode`] entry;
-//! `macros` re-exports the attribute macros. With `default-features = false`,
-//! the library surface (IR, builder, and Host) remains available, while the
+//! `run_with_args`, `Line`, `Native`, and the process's
+//! [`std::process::ExitCode`] entry; `macros` re-exports the attribute macros.
+//! With `default-features = false`, the library surface (IR, builder, and Host)
+//! remains available, while the
 //! runner and attribute macros are both omitted. Enable only `cli` or only
 //! `macros` by name when a consumer needs one mode without the defaults.
 //!
@@ -143,7 +144,7 @@ pub use crate::app::{
 pub use crate::macros::IntoIr;
 pub use crate::schema::{FromValue, Schema, arg};
 #[cfg(feature = "cli")]
-pub use cli::{Line, Native, run, run_with};
+pub use cli::{Line, Native, run, run_with, run_with_args};
 pub use narthex_core::pipeline::Report;
 
 #[cfg(test)]

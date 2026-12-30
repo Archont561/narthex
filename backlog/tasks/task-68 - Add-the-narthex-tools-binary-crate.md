@@ -21,34 +21,48 @@ ordinal: 68000
 # Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-`crates/narthex-tools` mirrors `packages/narthex-tools`: the Python
-distribution ships the `narthex` console script, the crate ships
-`[[bin]] name = "narthex"`, so `cargo install narthex-tools` claims the same
-command in the second ecosystem (TASK-45's name-claiming extends here). It is
-written as a consumer of the public `narthex` surface -- the dogfood that
-catches an awkward API before anything reaches crates.io -- and it is
-TASK-38's "Rust example app passes the unmodified suite" as a living instance.
-`publish = false` until the launcher (TASK-42) and the publish story settle;
-one line flips it.
+`crates/narthex-tools` provides the Rust Cargo subcommand for the developer
+tools. The Python distribution ships the direct `narthex` console script; the
+Rust crate ships `[[bin]] name = "cargo-narthex"`, so `cargo install
+narthex-tools` provides `cargo narthex` without installing a direct Rust
+`narthex` command. It is written as a consumer of the public `narthex` surface
+-- the dogfood that catches an awkward API before anything reaches crates.io
+-- and it is TASK-38's "Rust example app passes the unmodified suite" as a
+living instance. `publish = true` enables the normal Cargo publication path;
+this change does not publish a registry version by itself.
 <!-- SECTION:DESCRIPTION:END -->
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [x] #1 `crates/narthex-tools` exists with `[[bin]] name = "narthex"`, `publish = false`, and a dependency on `narthex` (with `cli`) and nothing else from the workspace
-- [x] #2 `main` is one line (`cli_main!` or `narthex::run`) and `ToolsApp` registers at least one real command through the authoring API -- builder or macros, never raw argv handling
+- [x] #1 `crates/narthex-tools` exists with `[[bin]] name = "cargo-narthex"`, `publish = true`, and a dependency on `narthex` (with `cli`) and nothing else from the workspace
+- [x] #2 `main` is a thin Cargo argv adapter over `narthex::run_with_args`, and `ToolsApp` registers at least one real command through the authoring API -- builder or macros, never raw argv handling
 - [x] #3 the workspace gate builds and tests it, and the suite passes unmodified with it as a member -- TASK-38 AC#2's living instance
-- [x] #4 installing from the path yields the `narthex` command with no collision: the metacrate ships no binary
+- [x] #4 installing from the path yields `cargo-narthex` and supports `cargo narthex`; it yields no direct Rust `narthex` command, and the metacrate ships no binary
 <!-- AC:END -->
+
+# Reconciliation
+
+Reconciled command ownership: Python `narthex-tools` owns the direct `narthex`
+console script. Rust `narthex-tools` owns only `cargo-narthex`, invoked as
+`cargo narthex`; there is no direct Rust `narthex` command. This avoids an
+executable collision while retaining the public-authoring dogfood.
+`publish = true` enables the Cargo publication path; no registry version is
+published by this reconciliation.
 
 # Notes
 
 `ToolsApp` registers the real `version` command through the public builder, and
-`main` delegates to `narthex::run::<ToolsApp>()`. Binary-level tests execute
-that command and check its help declaration. The crate's only workspace
-dependency remains `narthex` with `cli`; the scaffold's unused-dependency lint
-allowance is gone now that the dependency is used.
+`main` removes Cargo's dispatcher prefix before delegating to
+`narthex::run_with_args::<ToolsApp>()`. Binary-level tests execute both the
+direct `cargo-narthex` form and the Cargo-prefixed form, and check the help
+declaration. The crate's only workspace dependency remains `narthex` with
+`cli`; the scaffold's unused-dependency lint allowance is gone now that the
+dependency is used.
 
-Verified with `crossgrain run rust-test`, `rust-lint` and `rust-features`, plus
-`python -m pytest tools/tests -q` (118 passed). An offline path installation
-into an isolated root produced `bin/narthex`; both `narthex version` and
-`narthex --version` succeeded.
+Verified with `cargo test --workspace --offline` (with the profile's
+`libpython` on `LD_LIBRARY_PATH`) and
+`cargo fmt -p narthex -p narthex-tools -- --check`. An offline path installation
+into an isolated root produced only `bin/cargo-narthex`; direct
+`cargo-narthex version`/`--version` and `cargo narthex version`/`--version`
+succeeded. The earlier direct `bin/narthex` verification is superseded by this
+reconciliation.

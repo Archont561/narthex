@@ -1,4 +1,6 @@
-//! The authoring surface used by the `narthex-tools` binary.
+//! The authoring surface used by the `cargo-narthex` binary. The application
+//! retains the logical name `narthex`; only the installed Cargo subcommand
+//! executable is renamed.
 //!
 //! This crate dogfoods the public macro APIs. `#[app]` declares the application,
 //! while `#[commands]`, `#[command]`, `#[option]`, `#[argument]`, and the

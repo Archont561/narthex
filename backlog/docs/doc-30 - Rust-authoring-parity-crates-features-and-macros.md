@@ -20,7 +20,7 @@ guarantee is mechanical: the macros and the builder emit the same IR
 | --- | --- |
 | `from narthex import App, Option, Argument, Depends` | `use narthex::{App, Option, Argument, Depends};` — one crate, same names (doc-21's three-names rule carries) |
 | `@app.cmd def invoice_list(...)` | `#[app]` / `#[commands]` / `#[command]` **or** the builder — both expand to the same IR |
-| console script `narthex` shipped by `narthex-tools` | a `narthex` **binary** shipped by the `narthex-tools` crate |
+| console script `narthex` shipped by Python `narthex-tools` | a `cargo-narthex` **binary** shipped by the Rust `narthex-tools` crate, invoked as `cargo narthex`; no direct Rust `narthex` command |
 | entry point calls into the runtime | `fn main() -> ExitCode { narthex::run::<MyApp>() }` (TASK-35) |
 | `narthex.testing.run(app, *argv)` | `narthex::run_with` under `cli`: same pipeline, buffers instead of a terminal |
 | extras (`pip install narthex[agents]`) | cargo features (section 4) |
@@ -32,7 +32,7 @@ guarantee is mechanical: the macros and the builder emit the same IR
 | `narthex-core` | lib, zero dependencies | The portable engine: IR types and validation (doc-19, TASK-30), tokenizer and binder (doc-18, TASK-31), help and errors (TASK-32), renderers (TASK-33), policy/DI/middleware/pipeline and the Host trait (TASK-34) |
 | `narthex-macros` | proc-macro lib | Authoring over *signatures*: `#[app]`, `#[commands]`, `#[command]`, `#[option]`, `#[argument]`, doc comments as summaries, `Schema` derive, trybuild compile-fail fixtures (TASK-36) |
 | `narthex` | lib — the metacrate | The one crate a Rust author depends on: re-exports engine and macros (serde-style), owns the builder and `run()` (TASK-35), the `cli` feature, and the declarative macros (section 6) |
-| `narthex-tools` | binary | The `narthex` command written *as a consumer* of `narthex` — dogfood, living example, automation host (TASK-68) |
+| `narthex-tools` | binary | The `cargo-narthex` command (`cargo narthex`) written *as a consumer* of `narthex` — dogfood, living example, automation host (TASK-68); no direct Rust `narthex` command |
 | `narthex-py` | cdylib, `publish = false` | The PyO3 seam: `run(ir, argv, host)`, the Python Host, the Tokio/asyncio bridge (TASK-39); ships as wheels, never a crate (TASK-38) |
 
 ### 2.1 How the three go out (TASK-38)
@@ -59,8 +59,9 @@ rules are the ones a release cannot afford to discover late:
 - **A version already on the registry is skipped**, so re-running an
   interrupted release finishes it instead of failing on its own success.
 
-`narthex-py` and `narthex-tools` stay `publish = false` (section 5): the wheel
-is the Python delivery, and the binary waits for its own release story.
+`narthex-py` stays `publish = false` (section 5): the wheel is the Python
+delivery. `narthex-tools` now has `publish = true`; enabling that flag does not
+publish a version or invoke the release process by itself.
 
 ## 3. The file tree
 
@@ -81,12 +82,13 @@ crates/
 ├── narthex/src/
 │   ├── lib.rs                pub use narthex_core::*; macro re-exports
 │   ├── macros.rs             the nine declarative macros      (TASK-69)
-│   └── cli.rs                #[cfg(feature = "cli")] run(), run_with(), Native,
+│   └── cli.rs                #[cfg(feature = "cli")] run(), run_with_args(),
+│                               run_with(), Native,
 │                               ExitCode, argv entry; tests use the same pipeline
 ├── narthex-macros/src/       #[app] #[commands] … + Schema   (TASK-36)
 │   └── tests/ui/             trybuild compile-fail fixtures
-├── narthex-tools/src/        [[bin]] name = "narthex"         (TASK-68)
-│   ├── main.rs               one line: narthex::run::<ToolsApp>()
+├── narthex-tools/src/        [[bin]] name = "cargo-narthex"   (TASK-68)
+│   ├── main.rs               Cargo argv shim; run_with_args::<ToolsApp>()
 │   ├── app.rs                ToolsApp — exercises the API like a third party
 │   └── commands/             check, clientgen, … (ported from Python cli/ over time)
 └── narthex-py/src/           run(ir, argv, host) + Host + bridge (TASK-39)
@@ -101,8 +103,9 @@ The dependency direction points inward only: `narthex-tools → narthex →
 ```toml
 [features]
 default = ["cli", "macros"]   # zero config = the Python-parity experience
-cli = []                      # the executable face: run(), run_with(), ExitCode,
-                              # the argv entry (doc-18), the completions entry
+cli = []                      # the executable face: run(), run_with_args(),
+                              # run_with(), ExitCode, the argv entry (doc-18),
+                              # and the completions entry
 macros = ["dep:narthex-macros"]
 ```
 
@@ -118,17 +121,20 @@ macros = ["dep:narthex-macros"]
 
 ## 5. The `narthex-tools` binary
 
-`crates/narthex-tools` mirrors `packages/narthex-tools` exactly: the Python
-package ships the `narthex` console script, the crate ships `[[bin]] name =
-"narthex"`, so `cargo install narthex-tools` claims the same name in the second
-ecosystem (task-45's name-claiming extends here).
+`crates/narthex-tools` provides the Rust side of the developer tools without
+claiming Python's command. The Python package ships the direct `narthex`
+console script; the Rust crate ships `[[bin]] name = "cargo-narthex"`, so
+`cargo install narthex-tools` provides `cargo narthex`. There is deliberately
+no direct Rust `narthex` command, avoiding an executable collision between the
+two distributions.
 
 Two deliberate choices:
 
-1. **`publish = false` initially.** TASK-38's publish set is exactly
-   `narthex-core`, `narthex-macros`, `narthex`. A published binary adds release
-   work (versioning, install docs, an install smoke test); one line flips it
-   later when the launcher (TASK-42) and the publish story settle.
+1. **`publish = true`.** The flag enables Cargo publication, but does not add
+   the crate to TASK-38's existing publish set of `narthex-core`,
+   `narthex-macros`, and `narthex`, or publish a version by itself. A registry
+   release still requires the normal release invocation, versioning, install
+   documentation, and an install smoke test.
 2. **Written as a consumer.** The binary depends on `narthex` with `cli` and
    uses only the public surface — if the authoring API is awkward, the dogfood
    shows it before anything reaches crates.io. It is also TASK-38's "Rust

@@ -1,14 +1,14 @@
-# The `narthex` binary crate (task-68): it mirrors packages/narthex-tools --
-# the Python distribution ships the `narthex` console script, this crate
-# ships `[[bin]] name = "narthex"`, so `cargo install narthex-tools` claims
-# the same command in the second ecosystem (task-45's name-claiming extends
-# here).
+# The `cargo-narthex` binary crate (task-68): it mirrors packages/narthex-tools
+# without claiming the Python command. The Python distribution ships the
+# `narthex` console script; this crate ships `[[bin]] name = "cargo-narthex"`,
+# so `cargo install narthex-tools` provides `cargo narthex` and deliberately
+# does not install a direct Rust `narthex` command.
 #
 # Written as a consumer of the public `narthex` surface -- the dogfood that
 # catches an awkward API before anything reaches crates.io, and TASK-38's
 # "Rust example app passes the unmodified suite" as a living instance.
-# `publish = false` until the launcher (TASK-42) and the publish story
-# settle; one line flips it.
+# Publication is enabled through the normal Cargo release process; setting
+# this flag does not publish a version by itself.
 [package]
 name = "narthex-tools"
 version.workspace = true
@@ -16,11 +16,11 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
-# Never on crates.io before the publish story settles (see above).
-publish = false
+# Allow Cargo to publish this crate when the release process runs it.
+publish = true
 
 [[bin]]
-name = "narthex"
+name = "cargo-narthex"
 path = "src/main.rs"
 
 [dependencies]
