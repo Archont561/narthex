@@ -1250,10 +1250,10 @@
     {
       "registry": "cargo",
       "name": "syn",
-      "version": "3.0.13",
-      "sha256": "af4b03738931e2778b1086eb155f0d5a82e1e0197ebee01483c1a23a6e3ba2e4",
-      "filename": "syn-3.0.13.crate",
-      "source": "https://static.crates.io/crates/syn/syn-3.0.13.crate",
+      "version": "3.0.14",
+      "sha256": "eb102dd243519ded5f695c9d8e4dcf10756668fc35e65f6ed224d41b6f616c01",
+      "filename": "syn-3.0.14.crate",
+      "source": "https://static.crates.io/crates/syn/syn-3.0.14.crate",
       "metadata": {
         "filename": null,
         "subdir": null,

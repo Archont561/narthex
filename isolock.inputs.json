@@ -1250,10 +1250,10 @@
     {
       "registry": "cargo",
       "name": "syn",
-      "version": "3.0.13",
-      "sha256": "af4b03738931e2778b1086eb155f0d5a82e1e0197ebee01483c1a23a6e3ba2e4",
-      "filename": "syn-3.0.13.crate",
-      "source": "https://static.crates.io/crates/syn/syn-3.0.13.crate",
+      "version": "3.0.14",
+      "sha256": "eb102dd243519ded5f695c9d8e4dcf10756668fc35e65f6ed224d41b6f616c01",
+      "filename": "syn-3.0.14.crate",
+      "source": "https://static.crates.io/crates/syn/syn-3.0.14.crate",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -4484,8 +4484,8 @@
     {
       "registry": "generic",
       "name": "cargo-lock",
-      "version": "4072ed4b3e0d",
-      "sha256": "4072ed4b3e0d25282e3b2fe3cbb9a91d9c444ac4c275b6b9380ea3f184269ed9",
+      "version": "6a15c16edf3d",
+      "sha256": "6a15c16edf3de3972a1c276229c89cf28b7648a5716aa808a5df1c6722469c49",
       "filename": "Cargo.lock",
       "source": "file://Cargo.lock",
       "metadata": {
