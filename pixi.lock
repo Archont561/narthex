@@ -42,6 +42,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/binutils_impl_linux-64-2.46.1-bootstrap_h59bd682_3.conda
       - conda: https://prefix.dev/conda-forge/linux-64/bzip2-1.0.8-hda65f42_10.conda
       - conda: https://prefix.dev/conda-forge/linux-64/c-ares-1.34.9-hebe6cf0_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/cargo-audit-0.22.1-hb17b654_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/cargo-deny-0.20.2-hb17b654_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/cargo-llvm-cov-0.9.4-h8569b68_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/charset-normalizer-3.5.3-h1114479_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/convco-0.7.2-hf473dc7_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/coverage-7.18.0-py312h8b7ec3f_1.conda
@@ -244,6 +247,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-aarch64/binutils_impl_linux-aarch64-2.46.1-bootstrap_h7a78c10_3.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/bzip2-1.0.8-h4777abc_10.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/c-ares-1.34.9-h29ee22c_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/cargo-audit-0.22.1-h069e38c_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/cargo-deny-0.20.2-h069e38c_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/cargo-llvm-cov-0.9.4-h7f76633_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/convco-0.7.2-h355a90b_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/coverage-7.18.0-py312he7c6268_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/fastar-0.12.0-py312h5d036e6_4.conda
@@ -560,6 +566,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/ast-serialize-0.13.1-py311h2a8a194_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/bzip2-1.0.8-h374f1ed_10.conda
       - conda: https://prefix.dev/conda-forge/osx-64/c-ares-1.34.9-had63097_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/cargo-audit-0.22.1-ha9c3995_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/cargo-deny-0.20.2-h19f9e61_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/cargo-llvm-cov-0.9.4-h4a423a9_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/charset-normalizer-3.5.3-h86c1381_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/convco-0.7.2-h0e784e9_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/coverage-7.18.0-py312hb2825a9_1.conda
@@ -751,6 +760,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/ast-serialize-0.13.1-py311hfcb3ee1_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/bzip2-1.0.8-h4e30115_10.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/c-ares-1.34.9-h74c22ad_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/cargo-audit-0.22.1-h6fdd925_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/cargo-deny-0.20.2-h6fdd925_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/cargo-llvm-cov-0.9.4-h7e7f2c9_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/convco-0.7.2-h9d417a0_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/coverage-7.18.0-py312h70663e9_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/fastar-0.12.0-py312hdfb0f3c_4.conda
@@ -939,6 +951,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/actionlint-1.7.12-h11b0a5a_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/ast-serialize-0.13.1-py311h66afae6_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/bzip2-1.0.8-h0ad9c76_10.conda
+      - conda: https://prefix.dev/conda-forge/win-64/cargo-audit-0.22.1-h18a1a76_0.conda
+      - conda: https://prefix.dev/conda-forge/win-64/cargo-deny-0.20.2-h18a1a76_0.conda
+      - conda: https://prefix.dev/conda-forge/win-64/cargo-llvm-cov-0.9.4-he2daa52_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/charset-normalizer-3.5.3-hdf863ae_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/convco-0.7.2-he94b42d_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/coverage-7.18.0-py312h86e620d_1.conda
@@ -1544,6 +1559,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/binutils_impl_linux-64-2.46.1-bootstrap_h59bd682_3.conda
       - conda: https://prefix.dev/conda-forge/linux-64/bzip2-1.0.8-hda65f42_10.conda
       - conda: https://prefix.dev/conda-forge/linux-64/c-ares-1.34.9-hebe6cf0_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/cargo-audit-0.22.1-hb17b654_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/cargo-deny-0.20.2-hb17b654_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/cargo-llvm-cov-0.9.4-h8569b68_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/charset-normalizer-3.5.3-h1114479_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/convco-0.7.2-hf473dc7_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/coverage-7.18.0-py312h8b7ec3f_1.conda
@@ -1746,6 +1764,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-aarch64/binutils_impl_linux-aarch64-2.46.1-bootstrap_h7a78c10_3.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/bzip2-1.0.8-h4777abc_10.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/c-ares-1.34.9-h29ee22c_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/cargo-audit-0.22.1-h069e38c_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/cargo-deny-0.20.2-h069e38c_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/cargo-llvm-cov-0.9.4-h7f76633_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/convco-0.7.2-h355a90b_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/coverage-7.18.0-py312he7c6268_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/fastar-0.12.0-py312h5d036e6_4.conda
@@ -2062,6 +2083,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/ast-serialize-0.13.1-py311h2a8a194_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/bzip2-1.0.8-h374f1ed_10.conda
       - conda: https://prefix.dev/conda-forge/osx-64/c-ares-1.34.9-had63097_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/cargo-audit-0.22.1-ha9c3995_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/cargo-deny-0.20.2-h19f9e61_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/cargo-llvm-cov-0.9.4-h4a423a9_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/charset-normalizer-3.5.3-h86c1381_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/convco-0.7.2-h0e784e9_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/coverage-7.18.0-py312hb2825a9_1.conda
@@ -2253,6 +2277,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/ast-serialize-0.13.1-py311hfcb3ee1_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/bzip2-1.0.8-h4e30115_10.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/c-ares-1.34.9-h74c22ad_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/cargo-audit-0.22.1-h6fdd925_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/cargo-deny-0.20.2-h6fdd925_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/cargo-llvm-cov-0.9.4-h7e7f2c9_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/convco-0.7.2-h9d417a0_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/coverage-7.18.0-py312h70663e9_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/fastar-0.12.0-py312hdfb0f3c_4.conda
@@ -2441,6 +2468,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/actionlint-1.7.12-h11b0a5a_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/ast-serialize-0.13.1-py311h66afae6_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/bzip2-1.0.8-h0ad9c76_10.conda
+      - conda: https://prefix.dev/conda-forge/win-64/cargo-audit-0.22.1-h18a1a76_0.conda
+      - conda: https://prefix.dev/conda-forge/win-64/cargo-deny-0.20.2-h18a1a76_0.conda
+      - conda: https://prefix.dev/conda-forge/win-64/cargo-llvm-cov-0.9.4-he2daa52_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/charset-normalizer-3.5.3-hdf863ae_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/convco-0.7.2-he94b42d_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/coverage-7.18.0-py312h86e620d_1.conda
@@ -2513,6 +2543,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/binutils_impl_linux-64-2.46.1-bootstrap_h59bd682_3.conda
       - conda: https://prefix.dev/conda-forge/linux-64/bzip2-1.0.8-hda65f42_10.conda
       - conda: https://prefix.dev/conda-forge/linux-64/c-ares-1.34.9-hebe6cf0_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/cargo-audit-0.22.1-hb17b654_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/cargo-deny-0.20.2-hb17b654_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/cargo-llvm-cov-0.9.4-h8569b68_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/charset-normalizer-3.5.3-h1114479_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/coverage-7.18.0-py312h8b7ec3f_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/fastar-0.12.0-py312hbebf50a_4.conda
@@ -2705,6 +2738,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-aarch64/binutils_impl_linux-aarch64-2.46.1-bootstrap_h7a78c10_3.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/bzip2-1.0.8-h4777abc_10.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/c-ares-1.34.9-h29ee22c_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/cargo-audit-0.22.1-h069e38c_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/cargo-deny-0.20.2-h069e38c_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/cargo-llvm-cov-0.9.4-h7f76633_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/coverage-7.18.0-py312he7c6268_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/fastar-0.12.0-py312h5d036e6_4.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/gcc_impl_linux-aarch64-16.2.0-h309c576_8.conda
@@ -3011,6 +3047,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/ast-serialize-0.13.1-py311h2a8a194_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/bzip2-1.0.8-h374f1ed_10.conda
       - conda: https://prefix.dev/conda-forge/osx-64/c-ares-1.34.9-had63097_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/cargo-audit-0.22.1-ha9c3995_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/cargo-deny-0.20.2-h19f9e61_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/cargo-llvm-cov-0.9.4-h4a423a9_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/charset-normalizer-3.5.3-h86c1381_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/coverage-7.18.0-py312hb2825a9_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/fastar-0.12.0-py312hfcf792f_4.conda
@@ -3191,6 +3230,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/ast-serialize-0.13.1-py311hfcb3ee1_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/bzip2-1.0.8-h4e30115_10.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/c-ares-1.34.9-h74c22ad_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/cargo-audit-0.22.1-h6fdd925_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/cargo-deny-0.20.2-h6fdd925_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/cargo-llvm-cov-0.9.4-h7e7f2c9_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/coverage-7.18.0-py312h70663e9_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/fastar-0.12.0-py312hdfb0f3c_4.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/grimp-3.20-py312h674f3b0_1.conda
@@ -3368,6 +3410,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/ast-serialize-0.13.1-py311h66afae6_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/bzip2-1.0.8-h0ad9c76_10.conda
+      - conda: https://prefix.dev/conda-forge/win-64/cargo-audit-0.22.1-h18a1a76_0.conda
+      - conda: https://prefix.dev/conda-forge/win-64/cargo-deny-0.20.2-h18a1a76_0.conda
+      - conda: https://prefix.dev/conda-forge/win-64/cargo-llvm-cov-0.9.4-he2daa52_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/charset-normalizer-3.5.3-hdf863ae_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/coverage-7.18.0-py312h86e620d_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/fastar-0.12.0-py312h9501e09_4.conda
@@ -3433,6 +3478,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/binutils_impl_linux-64-2.46.1-bootstrap_h59bd682_3.conda
       - conda: https://prefix.dev/conda-forge/linux-64/bzip2-1.0.8-hda65f42_10.conda
       - conda: https://prefix.dev/conda-forge/linux-64/c-ares-1.34.9-hebe6cf0_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/cargo-audit-0.22.1-hb17b654_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/cargo-deny-0.20.2-hb17b654_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/cargo-llvm-cov-0.9.4-h8569b68_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/charset-normalizer-3.5.3-h1114479_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/coverage-7.18.0-py311h364832d_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/fastar-0.12.0-py311h2a72986_4.conda
@@ -3625,6 +3673,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-aarch64/binutils_impl_linux-aarch64-2.46.1-bootstrap_h7a78c10_3.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/bzip2-1.0.8-h4777abc_10.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/c-ares-1.34.9-h29ee22c_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/cargo-audit-0.22.1-h069e38c_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/cargo-deny-0.20.2-h069e38c_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/cargo-llvm-cov-0.9.4-h7f76633_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/coverage-7.18.0-py311h42929ff_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/fastar-0.12.0-py311h653c1a5_4.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/gcc_impl_linux-aarch64-16.2.0-h309c576_8.conda
@@ -3931,6 +3982,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/ast-serialize-0.13.1-py311h2a8a194_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/bzip2-1.0.8-h374f1ed_10.conda
       - conda: https://prefix.dev/conda-forge/osx-64/c-ares-1.34.9-had63097_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/cargo-audit-0.22.1-ha9c3995_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/cargo-deny-0.20.2-h19f9e61_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/cargo-llvm-cov-0.9.4-h4a423a9_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/charset-normalizer-3.5.3-h86c1381_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/coverage-7.18.0-py311h3d4267a_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/fastar-0.12.0-py311h9d0d9fb_4.conda
@@ -4111,6 +4165,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/ast-serialize-0.13.1-py311hfcb3ee1_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/bzip2-1.0.8-h4e30115_10.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/c-ares-1.34.9-h74c22ad_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/cargo-audit-0.22.1-h6fdd925_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/cargo-deny-0.20.2-h6fdd925_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/cargo-llvm-cov-0.9.4-h7e7f2c9_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/coverage-7.18.0-py311h3f6aea8_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/fastar-0.12.0-py311h395f844_4.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/grimp-3.20-py311h4d15b91_1.conda
@@ -4288,6 +4345,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/ast-serialize-0.13.1-py311h66afae6_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/bzip2-1.0.8-h0ad9c76_10.conda
+      - conda: https://prefix.dev/conda-forge/win-64/cargo-audit-0.22.1-h18a1a76_0.conda
+      - conda: https://prefix.dev/conda-forge/win-64/cargo-deny-0.20.2-h18a1a76_0.conda
+      - conda: https://prefix.dev/conda-forge/win-64/cargo-llvm-cov-0.9.4-he2daa52_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/charset-normalizer-3.5.3-hdf863ae_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/coverage-7.18.0-py311h9780b63_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/fastar-0.12.0-py311h54108ed_4.conda
@@ -4353,6 +4413,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/binutils_impl_linux-64-2.46.1-bootstrap_h59bd682_3.conda
       - conda: https://prefix.dev/conda-forge/linux-64/bzip2-1.0.8-hda65f42_10.conda
       - conda: https://prefix.dev/conda-forge/linux-64/c-ares-1.34.9-hebe6cf0_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/cargo-audit-0.22.1-hb17b654_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/cargo-deny-0.20.2-hb17b654_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/cargo-llvm-cov-0.9.4-h8569b68_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/charset-normalizer-3.5.3-h1114479_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/coverage-7.18.0-py313h2af15c8_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/fastar-0.12.0-py313h575c609_4.conda
@@ -4542,6 +4605,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-aarch64/binutils_impl_linux-aarch64-2.46.1-bootstrap_h7a78c10_3.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/bzip2-1.0.8-h4777abc_10.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/c-ares-1.34.9-h29ee22c_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/cargo-audit-0.22.1-h069e38c_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/cargo-deny-0.20.2-h069e38c_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/cargo-llvm-cov-0.9.4-h7f76633_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/coverage-7.18.0-py313hd50f550_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/fastar-0.12.0-py313h54c0b86_4.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/gcc_impl_linux-aarch64-16.2.0-h309c576_8.conda
@@ -4843,6 +4909,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/ast-serialize-0.13.1-py311h2a8a194_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/bzip2-1.0.8-h374f1ed_10.conda
       - conda: https://prefix.dev/conda-forge/osx-64/c-ares-1.34.9-had63097_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/cargo-audit-0.22.1-ha9c3995_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/cargo-deny-0.20.2-h19f9e61_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/cargo-llvm-cov-0.9.4-h4a423a9_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/charset-normalizer-3.5.3-h86c1381_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/coverage-7.18.0-py313ha7b8b7d_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/fastar-0.12.0-py313h44a1803_4.conda
@@ -5022,6 +5091,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/ast-serialize-0.13.1-py311hfcb3ee1_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/bzip2-1.0.8-h4e30115_10.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/c-ares-1.34.9-h74c22ad_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/cargo-audit-0.22.1-h6fdd925_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/cargo-deny-0.20.2-h6fdd925_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/cargo-llvm-cov-0.9.4-h7e7f2c9_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/coverage-7.18.0-py313ha53d47b_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/fastar-0.12.0-py313h1f53a3d_4.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/grimp-3.20-py313heb56b3c_1.conda
@@ -5198,6 +5270,9 @@ environments:
       - conda: https://prefix.dev/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/ast-serialize-0.13.1-py311h66afae6_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/bzip2-1.0.8-h0ad9c76_10.conda
+      - conda: https://prefix.dev/conda-forge/win-64/cargo-audit-0.22.1-h18a1a76_0.conda
+      - conda: https://prefix.dev/conda-forge/win-64/cargo-deny-0.20.2-h18a1a76_0.conda
+      - conda: https://prefix.dev/conda-forge/win-64/cargo-llvm-cov-0.9.4-he2daa52_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/charset-normalizer-3.5.3-hdf863ae_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/coverage-7.18.0-py313h4a9cc31_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/fastar-0.12.0-py313h31dda20_4.conda
@@ -5372,6 +5447,46 @@ packages:
     - c-ares >=1.34.9,<2.0a0
   size: 233759
   timestamp: 1792507024648
+- conda: https://prefix.dev/conda-forge/linux-64/cargo-audit-0.22.1-hb17b654_0.conda
+  sha256: dc0d51012c6ef6b1f5e2e41ab38700692493113e37591b71b69c0536e44492a5
+  md5: 2619739164c9edb4a6cbd41a4455eb6b
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - libgcc >=14
+  constrains:
+  - __glibc >=2.17
+  license: Apache-2.0 OR MIT
+  purls: []
+  run_exports: {}
+  size: 5318095
+  timestamp: 1771402755844
+- conda: https://prefix.dev/conda-forge/linux-64/cargo-deny-0.20.2-hb17b654_0.conda
+  sha256: 98d4e0adbb07cff3891078d411c7b7871508c03c1830ba9be2e8c835529bc36a
+  md5: 0b977c2b9739d1c0cc3e6b0621934191
+  depends:
+  - libgcc >=14
+  - __glibc >=2.17,<3.0.a0
+  constrains:
+  - __glibc >=2.17
+  license: Apache-2.0 OR MIT
+  purls: []
+  run_exports: {}
+  size: 4507012
+  timestamp: 1783637133529
+- conda: https://prefix.dev/conda-forge/linux-64/cargo-llvm-cov-0.9.4-h8569b68_0.conda
+  sha256: 118d3507bffa83b62ba2ddc45d1b20cb9829d6dd08e62bc55973d865108751f9
+  md5: 9d36b5ea7483f3f726a77c1e7628109c
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - libgcc >=15
+  constrains:
+  - __glibc >=2.17
+  license: Apache-2.0
+  license_family: Apache
+  purls: []
+  run_exports: {}
+  size: 1383250
+  timestamp: 1796581940545
 - conda: https://prefix.dev/conda-forge/linux-64/charset-normalizer-3.5.3-h1114479_0.conda
   noarch: python
   sha256: c8ecd41f15993ddc8a41612403f7df7506aa23993064beb29bcba9403eb853cf
@@ -6948,7 +7063,7 @@ packages:
   license: BSD-2-Clause
   license_family: BSD
   purls:
-  - pkg:pypi/wrapt?source=hash-mapping
+  - pkg:pypi/wrapt?source=compressed-mapping
   run_exports: {}
   size: 156433
   timestamp: 1793358801185
@@ -7077,6 +7192,43 @@ packages:
     - c-ares >=1.34.9,<2.0a0
   size: 246798
   timestamp: 1792507030564
+- conda: https://prefix.dev/conda-forge/linux-aarch64/cargo-audit-0.22.1-h069e38c_0.conda
+  sha256: f0ab998e956edc91a2d6909b1250eea0fc3e9850dc6bb802b1149e96372d432d
+  md5: b837358158618a18bfa0448796a29c03
+  depends:
+  - libgcc >=14
+  constrains:
+  - __glibc >=2.17
+  license: Apache-2.0 OR MIT
+  purls: []
+  run_exports: {}
+  size: 5153241
+  timestamp: 1771402777436
+- conda: https://prefix.dev/conda-forge/linux-aarch64/cargo-deny-0.20.2-h069e38c_0.conda
+  sha256: 535ee59d0466348152167ca46398e0a376629214b08b86d119ab83493018be9a
+  md5: a8b56170700a8e0a51bc0913ee17947f
+  depends:
+  - libgcc >=14
+  constrains:
+  - __glibc >=2.17
+  license: Apache-2.0 OR MIT
+  purls: []
+  run_exports: {}
+  size: 4400911
+  timestamp: 1783637135728
+- conda: https://prefix.dev/conda-forge/linux-aarch64/cargo-llvm-cov-0.9.4-h7f76633_0.conda
+  sha256: 8b3e8a76c00134aacaddc629c19cb9c3a96c559c5637ed7e70bfc2a69e05c72c
+  md5: 93bfa90585ec9832dded2f1e263c435a
+  depends:
+  - libgcc >=15
+  constrains:
+  - __glibc >=2.17
+  license: Apache-2.0
+  license_family: Apache
+  purls: []
+  run_exports: {}
+  size: 1272867
+  timestamp: 1796581865420
 - conda: https://prefix.dev/conda-forge/linux-aarch64/convco-0.7.2-h355a90b_0.conda
   sha256: c3626c24c7519e0233075ae1082a55b7b16d1e91171a823c11f122be18bf5866
   md5: bc8fb4f1f107ba21c570a67a62bfbec0
@@ -7313,7 +7465,7 @@ packages:
   license: MPL-2.0
   license_family: MOZILLA
   purls:
-  - pkg:pypi/hypothesis?source=compressed-mapping
+  - pkg:pypi/hypothesis?source=hash-mapping
   run_exports: {}
   size: 936694
   timestamp: 1797555071454
@@ -8529,7 +8681,7 @@ packages:
   license: BSD-2-Clause
   license_family: BSD
   purls:
-  - pkg:pypi/wrapt?source=compressed-mapping
+  - pkg:pypi/wrapt?source=hash-mapping
   run_exports: {}
   size: 151837
   timestamp: 1793358812490
@@ -9308,7 +9460,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/jsonschema?source=compressed-mapping
+  - pkg:pypi/jsonschema?source=hash-mapping
   run_exports: {}
   size: 82084
   timestamp: 1787579299493
@@ -10460,7 +10612,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/truststore?source=compressed-mapping
+  - pkg:pypi/truststore?source=hash-mapping
   run_exports: {}
   size: 24467
   timestamp: 1791873594717
@@ -10722,6 +10874,43 @@ packages:
     - c-ares >=1.34.9,<2.0a0
   size: 210374
   timestamp: 1792507129690
+- conda: https://prefix.dev/conda-forge/osx-64/cargo-audit-0.22.1-ha9c3995_0.conda
+  sha256: 77e005968fd311b7f7eef7df097472024ef95a07785d17b4de105db998559518
+  md5: 2a527dfa85e99d69a86cdb26ffef6028
+  depends:
+  - __osx >=10.13
+  constrains:
+  - __osx >=10.13
+  license: Apache-2.0 OR MIT
+  purls: []
+  run_exports: {}
+  size: 5272449
+  timestamp: 1771402878291
+- conda: https://prefix.dev/conda-forge/osx-64/cargo-deny-0.20.2-h19f9e61_0.conda
+  sha256: 26ff479fd59b70c113c0d4f5be41175dfbab944479420950a2f9205992083aab
+  md5: 66331eae9cf7d3bb4e33b048d05d9afc
+  depends:
+  - __osx >=11.0
+  constrains:
+  - __osx >=11.0
+  license: Apache-2.0 OR MIT
+  purls: []
+  run_exports: {}
+  size: 4469654
+  timestamp: 1783637279645
+- conda: https://prefix.dev/conda-forge/osx-64/cargo-llvm-cov-0.9.4-h4a423a9_0.conda
+  sha256: 7f6ad006f04117dbb7267fefc44baae921f05a4dfdd85fa2f223fc0bb5dc7482
+  md5: 393503f580345c2554e188aa442691b6
+  depends:
+  - __osx >=11.0
+  constrains:
+  - __osx >=11.0
+  license: Apache-2.0
+  license_family: Apache
+  purls: []
+  run_exports: {}
+  size: 1305804
+  timestamp: 1796582360462
 - conda: https://prefix.dev/conda-forge/osx-64/charset-normalizer-3.5.3-h86c1381_0.conda
   noarch: python
   sha256: 1953166e9827a324c2bb2abcda252856f1950973c5cd853102bf59822fcd8f46
@@ -12174,6 +12363,43 @@ packages:
     - c-ares >=1.34.9,<2.0a0
   size: 201979
   timestamp: 1792507050139
+- conda: https://prefix.dev/conda-forge/osx-arm64/cargo-audit-0.22.1-h6fdd925_0.conda
+  sha256: 178a64dbb0f823a1a38567cdacf1f553d043327b6db70e83920f5738ba8c2970
+  md5: cc4f31dded0b6ecceddaef7eafc8e55a
+  depends:
+  - __osx >=11.0
+  constrains:
+  - __osx >=11.0
+  license: Apache-2.0 OR MIT
+  purls: []
+  run_exports: {}
+  size: 4911337
+  timestamp: 1771402802055
+- conda: https://prefix.dev/conda-forge/osx-arm64/cargo-deny-0.20.2-h6fdd925_0.conda
+  sha256: a203c9ae4a5381a34ac3c49263e468eb8d74c76456d2fce82e5e5bc1b457b4a2
+  md5: 871cae6343e8d8cede5914a3cd4939be
+  depends:
+  - __osx >=11.0
+  constrains:
+  - __osx >=11.0
+  license: Apache-2.0 OR MIT
+  purls: []
+  run_exports: {}
+  size: 4267267
+  timestamp: 1783637237465
+- conda: https://prefix.dev/conda-forge/osx-arm64/cargo-llvm-cov-0.9.4-h7e7f2c9_0.conda
+  sha256: 48ecb2f5490c85b0dd423ff110054bccf8b8299f8c3dc911fa945221f71bd7d3
+  md5: c2a684f2728a07039f451222c6ffe987
+  depends:
+  - __osx >=11.0
+  constrains:
+  - __osx >=11.0
+  license: Apache-2.0
+  license_family: Apache
+  purls: []
+  run_exports: {}
+  size: 1201716
+  timestamp: 1796581886397
 - conda: https://prefix.dev/conda-forge/osx-arm64/convco-0.7.2-h9d417a0_0.conda
   sha256: 5429b86eeed9423dbdb4e7d75759b9b1863b0fabc5170baff9c2594bf8894efa
   md5: d69bb76fde0e309735258eac422ea9dd
@@ -13257,7 +13483,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/rpds-py?source=hash-mapping
+  - pkg:pypi/rpds-py?source=compressed-mapping
   run_exports: {}
   size: 286470
   timestamp: 1795793713411
@@ -13597,6 +13823,43 @@ packages:
     - bzip2 >=1.0.8,<2.0a0
   size: 55919
   timestamp: 1785906343696
+- conda: https://prefix.dev/conda-forge/win-64/cargo-audit-0.22.1-h18a1a76_0.conda
+  sha256: 287a3335266ae5d687b92f5783b8ce32796a4c182d1cf216d46e990891f85d6c
+  md5: e4f0dae1a78d917899e2b1c325630935
+  depends:
+  - vc >=14.3,<15
+  - vc14_runtime >=14.44.35208
+  - ucrt >=10.0.20348.0
+  license: Apache-2.0 OR MIT
+  purls: []
+  run_exports: {}
+  size: 5445585
+  timestamp: 1771402801201
+- conda: https://prefix.dev/conda-forge/win-64/cargo-deny-0.20.2-h18a1a76_0.conda
+  sha256: 8fe6a2e7393e0e649758ee66154392459cd55661b79633859c75178d9b9f0be8
+  md5: 570feb51cd39cee7d3feccd1616be4e6
+  depends:
+  - vc >=14.3,<15
+  - vc14_runtime >=14.44.35208
+  - ucrt >=10.0.20348.0
+  license: Apache-2.0 OR MIT
+  purls: []
+  run_exports: {}
+  size: 4465031
+  timestamp: 1783637161792
+- conda: https://prefix.dev/conda-forge/win-64/cargo-llvm-cov-0.9.4-he2daa52_0.conda
+  sha256: 1b5bbf82eb2d886ab5b9e73af77c2d95140701be8b3ed083f47dbc6efc9e9de2
+  md5: f37c48b6fe4d4b5e8df5f18001784cd5
+  depends:
+  - ucrt >=10.0.20348.0
+  - vc >=14.3,<15
+  - vc14_runtime >=14.44.35211
+  license: Apache-2.0
+  license_family: Apache
+  purls: []
+  run_exports: {}
+  size: 1372104
+  timestamp: 1796581954370
 - conda: https://prefix.dev/conda-forge/win-64/charset-normalizer-3.5.3-hdf863ae_0.conda
   noarch: python
   sha256: b934854715307ae39c696d3f0d483cdf2a6c8e161b9ecd87ecef78fbe7e816ef
@@ -14793,7 +15056,7 @@ packages:
   license: BSD-2-Clause
   license_family: BSD
   purls:
-  - pkg:pypi/wrapt?source=compressed-mapping
+  - pkg:pypi/wrapt?source=hash-mapping
   run_exports: {}
   size: 147718
   timestamp: 1793358800247
