@@ -1,0 +1,33 @@
+---
+id: NRX-5
+title: Implement and verify shared Python and Rust feature parity
+status: To Do
+assignee: []
+created_date: '2026-12-30T17:23:12Z'
+labels:
+  - rust
+  - python
+  - conformance
+milestone: m-5
+dependencies:
+  - NRX-4
+documentation:
+  - backlog/milestones/m-5 - m5-python-and-rust-feature-parity.md
+  - backlog/docs/doc-31 - Deduplication-moving-the-logic-to-the-Rust-core.md
+priority: high
+type: feature
+ordinal: 5000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Close the gaps identified by NRX-4 across the runtime and developer tools. Port portable shared behavior to Rust while preserving decision-28 ownership of Python reflection and I/O. Reuse the existing TASK-37, TASK-72, TASK-73, and TASK-74 evidence where applicable and add the missing coverage rather than duplicating it.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Every shared matrix row from NRX-4 has an implementation and executable test in both Python and Rust; no shared row remains planned, unimplemented, or untested.
+- [ ] #2 The same conformance scenarios run through both implementations and match exit codes, records, stdout, stderr, and IR or manifest output; any intentional language-specific difference has an explicit owner and decision reference.
+- [ ] #3 The full Python and Rust test suites and the differential gate pass, and their reports are linked from milestone m-5.
+<!-- AC:END -->
