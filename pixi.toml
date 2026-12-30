@@ -51,6 +51,12 @@ pyyaml = ">=6,<7"
 typescript = ">=7,<8"
 nodejs = ">=26,<27"
 rust = ">=1.85,<2"
+# These Cargo tools have prebuilt conda-forge packages and are provisioned by
+# pixi.lock. cargo-strata is the explicit Cargo exception: conda-forge has no
+# cargo-strata package, so rust_gate restores that crate with Cargo instead.
+cargo-audit = ">=0.22.1,<0.23"
+cargo-deny = ">=0.20.2,<0.21"
+cargo-llvm-cov = ">=0.9.4,<0.10"
 packaging = ">=24,<27"
 ruff = ">=0.17,<1"
 mypy = ">=2.0,<3"

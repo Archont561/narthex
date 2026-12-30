@@ -9,13 +9,14 @@ The vocabulary is the workspace's cargo surface: ``fmt``, ``clippy`` and
 ``test`` are single invocations of the committed ``Cargo.lock``; ``lock``
 regenerates that lock and fails when the committed copy has drifted;
 ``lock-generate`` rewrites it for the workflow that publishes the artifact;
-``coverage`` runs the pinned ``cargo-llvm-cov`` and leaves lcov where the
-gitignore already keeps it; ``strata`` installs the pinned ``cargo-strata``
-and checks the crate dependency contract in ``strata.toml``; ``audit`` installs
-the pinned ``cargo-audit`` and sweeps the lock against the RustSec advisories;
-``deny`` installs the pinned ``cargo-deny`` and checks the dependency policy
-in ``deny.toml`` -- licenses, bans and sources, never advisories, which are
-``audit``'s alone (security.yml is where both run).
+``coverage`` runs the environment's ``cargo-llvm-cov`` and leaves lcov where
+the gitignore already keeps it; ``strata`` restores the pinned
+``cargo-strata`` with Cargo and checks the crate dependency contract in
+``strata.toml``; ``audit`` runs the environment's ``cargo-audit`` and sweeps
+the lock against the RustSec advisories; ``deny`` runs the environment's
+``cargo-deny`` and checks the dependency policy in ``deny.toml`` -- licenses,
+bans and sources, never advisories, which are ``audit``'s alone (security.yml
+is where both run).
 """
 
 from __future__ import annotations
@@ -40,20 +41,10 @@ ALL_LEGS: tuple[str, ...] = (*SIMPLE_LEGS, "lock", "coverage", "strata", "audit"
 #: Where coverage lands: under ``coverage/``, which .gitignore already carries.
 COVERAGE_OUTPUT = Path("coverage/rust/lcov.info")
 
-#: The coverage tool, pinned the way a lock pins a crate.
-CARGO_LLVM_COV_VERSION = "0.9.4"
-
-#: The dependency-contract checker, pinned the same way. 0.5.2 is the newest
-#: version crates.io has: the README's CI example names 0.7.1, which was
-#: never published.
+#: The dependency-contract checker is restored with Cargo rather than Pixi:
+#: conda-forge does not publish cargo-strata. Keep the crate version here so
+#: the Cargo restore remains reproducible.
 CARGO_STRATA_VERSION = "0.5.2"
-
-#: The advisory sweeper, pinned the same way.
-CARGO_AUDIT_VERSION = "0.23.0"
-
-#: The dependency-policy checker, pinned the same way. Licenses, bans and
-#: sources only -- advisories stay with the sweeper above.
-CARGO_DENY_VERSION = "0.20.2"
 
 
 def _annotate(leg: str, title: str, lines: list[str]) -> None:
@@ -101,18 +92,13 @@ def _lock() -> int:
 
 
 def _coverage() -> int:
-    """Install the pinned cargo-llvm-cov when absent, then write the lcov report."""
-    if shutil.which("cargo-llvm-cov") is None:
-        install = ["cargo", "install", "cargo-llvm-cov", "--version", CARGO_LLVM_COV_VERSION, "--locked"]
-        code = _run("coverage", install)
-        if code != 0:
-            return code
+    """Write the lcov report with the environment's cargo-llvm-cov."""
     COVERAGE_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     return _run("coverage", ["cargo", "llvm-cov", "--workspace", "--lcov", "--output-path", str(COVERAGE_OUTPUT)])
 
 
 def _strata() -> int:
-    """Install the pinned cargo-strata when absent, then check the dependency contract."""
+    """Restore the pinned cargo-strata with Cargo, then check the dependency contract."""
     if shutil.which("cargo-strata") is None:
         install = ["cargo", "install", "cargo-strata", "--version", CARGO_STRATA_VERSION, "--locked"]
         code = _run("strata", install)
@@ -122,34 +108,12 @@ def _strata() -> int:
 
 
 def _audit() -> int:
-    """Install the pinned cargo-audit when absent, then sweep the committed lock."""
-    if shutil.which("cargo-audit") is None:
-        # cargo-audit's tree builds aws-lc-sys, whose C objects call glibc 2.38+
-        # symbols the conda toolchain's default rust-lld link path does not
-        # resolve; the system cc links against the runner's own libc and does.
-        install = [
-            "cargo",
-            "--config",
-            'target.x86_64-unknown-linux-gnu.linker="cc"',
-            "install",
-            "cargo-audit",
-            "--version",
-            CARGO_AUDIT_VERSION,
-            "--locked",
-        ]
-        code = _run("audit", install)
-        if code != 0:
-            return code
+    """Sweep the committed lock with the environment's cargo-audit."""
     return _run("audit", ["cargo", "audit"])
 
 
 def _deny() -> int:
-    """Install the pinned cargo-deny when absent, then check the policy in deny.toml."""
-    if shutil.which("cargo-deny") is None:
-        install = ["cargo", "install", "cargo-deny", "--version", CARGO_DENY_VERSION, "--locked"]
-        code = _run("deny", install)
-        if code != 0:
-            return code
+    """Check the policy in deny.toml with the environment's cargo-deny."""
     # Policy only. Advisories are rust-audit's, and security.yml is the one
     # place either of them runs.
     return _run("deny", ["cargo", "deny", "check", "licenses", "bans", "sources"])
