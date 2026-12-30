@@ -220,7 +220,7 @@ tags = ["rust", "ci"]
 environment = "py"
 locked = true
 
-# cargo-llvm-cov (pinned in rust_gate, installed on first use) writes lcov under
+# cargo-llvm-cov comes from the py Pixi environment and writes lcov under
 # coverage/, which .gitignore already carries, for Codecov's rust flag.
 [tasks.rust-coverage]
 command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.rust_gate import main; raise SystemExit(main(['coverage']))\""
@@ -233,7 +233,8 @@ locked = true
 
 # The dependency contract in strata.toml: crate layers, the external allow
 # lists, and the exhaustive placement every new crate answers to. cargo-strata
-# is pinned in rust_gate and installed on first use, the way cargo-llvm-cov is.
+# is the explicit Cargo exception: rust_gate restores its pinned crate with
+# Cargo because conda-forge does not publish that package.
 [tasks.rust-strata]
 command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.rust_gate import main; raise SystemExit(main(['strata']))\""
 cache = false
@@ -243,12 +244,16 @@ tags = ["check", "lint", "rust"]
 environment = "py"
 locked = true
 
-# The RustSec sweep: the pinned cargo-audit (installed on first use, the way
-# cargo-llvm-cov and cargo-strata are) checks the committed Cargo.lock against
-# the advisory database. The weekly security workflow runs it; the gate does
-# not, because advisories land after the pull request that introduced them.
+# The RustSec sweep: cargo-audit comes from the py Pixi environment and checks
+# the committed Cargo.lock against the advisory database. The weekly security
+# workflow runs it; the gate does not, because advisories land after the pull
+# request that introduced them.
 [tasks.rust-audit]
 command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.rust_gate import main; raise SystemExit(main(['audit']))\""
+# Preserve the former cargo-audit system-cc setting as task configuration, not
+# as a runtime install. The prebuilt Pixi binary needs no compilation; the
+# override remains for any future Cargo-based native restoration of this tool.
+env = { CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER = "cc" }
 cache = false
 tags = ["check", "security", "rust"]
 

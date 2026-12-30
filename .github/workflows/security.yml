@@ -26,8 +26,8 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-26.04
-    # Two cargo tools are installed on first use (cargo-audit, cargo-deny);
-    # the compile is most of the budget beyond the three sweeps.
+    # cargo-audit and cargo-deny come from the py Pixi environment; these
+    # steps run the provisioned binaries without compiling either tool.
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

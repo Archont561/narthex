@@ -20,20 +20,23 @@ ordinal: 70000
 # Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-`rust_gate` installs cargo-audit, cargo-deny, cargo-llvm-cov and cargo-strata
-on first use -- a network fetch outside pixi.lock, which is the channel every
-other tool in this repository travels through. clifacet proves all four exist
-on conda-forge; provisioning them as pixi dependencies puts every binary under
-the same lock, the same Renovate management and the same environment the rest
-of the gate assumes. This needs a pixi-enabled environment to regenerate the
-lock -- the research session that identified the gap could not reach
-conda-forge -- which is why this is a task rather than a merged change.
+`rust_gate` installs cargo-audit, cargo-deny and cargo-llvm-cov on first use --
+network fetches outside pixi.lock, which is the channel every other tool in
+this repository travels through. Those three have prebuilt conda-forge
+packages and belong in the same lock, Renovate group and environment as the
+rest of the gate.
+
+cargo-strata is a deliberate exception: conda-forge has no cargo-strata
+package. Per the Cargo scope decision, it is restored with
+`cargo install cargo-strata --version 0.5.2 --locked` and run with
+`cargo strata check`; it is not invented in pixi.lock. The three Pixi
+dependencies still need a real lock regeneration in a Pixi-enabled environment.
 <!-- SECTION:DESCRIPTION:END -->
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 cargo-audit, cargo-deny, cargo-llvm-cov and cargo-strata are declared in pixi.toml and resolved in pixi.lock, regenerated in a pixi-enabled environment
-- [ ] #2 `rust_gate` uses the environment's binaries and the first-use install paths are removed, with tool-specific link quirks (the cargo-audit system-cc config) carried into the environment instead
-- [ ] #3 the gate and security.yml pass with the provisioned tools -- no tool compiles at run time
-- [ ] #4 versions are pinned by the lock and managed by Renovate's pixi group from then on
+- [ ] #1 cargo-audit, cargo-deny and cargo-llvm-cov are declared in pixi.toml and resolved in pixi.lock, regenerated in a pixi-enabled environment; cargo-strata is the explicit Cargo exception
+- [ ] #2 `rust_gate` uses the environment's binaries for those three tools and their first-use install paths are removed; cargo-strata retains its Cargo restore/run path, and the cargo-audit system-cc setting is carried into the audit task environment instead
+- [ ] #3 the gate and security.yml pass with the provisioned tools -- the three Pixi tools do not compile at run time; cargo-strata follows the Cargo exception
+- [ ] #4 Pixi versions are pinned by the lock and managed by Renovate's pixi group; cargo-strata's Cargo version remains explicitly pinned
 <!-- AC:END -->

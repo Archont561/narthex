@@ -6,9 +6,9 @@ name: validate
 # a tag, after check-tag proves the tag is reachable from the default branch.
 # One copy of the steps: a task added here is added to both callers.
 #
-# `coverage` is the ci-only signal: cargo-llvm-cov installs on first use and
-# Codecov is an upload, so neither may hold up a release rehearsal -- the
-# suites above the coverage steps are the gate in both callers.
+# `coverage` is the ci-only signal: cargo-llvm-cov comes from the py Pixi
+# environment and Codecov is an upload, so neither may hold up a release
+# rehearsal -- the suites above the coverage steps are the gate in both callers.
 # `docs` lets ci skip the site build on pushes to main, where pages.yml
 # already builds the same site; pull requests always run it, since `docs` is
 # a required check there.
@@ -55,9 +55,9 @@ jobs:
       - name: tests, with coverage
         run: pixi run --locked -e py crossgrain run python-coverage
 
-      # Coverage is a signal for the crates as well: cargo-llvm-cov installs on
-      # first use and lcov lands under coverage/, so an install or crates.io
-      # hiccup must not hold up a merge -- the suites above are the gate.
+      # Coverage is a signal for the crates as well: cargo-llvm-cov is
+      # provisioned by py and lcov lands under coverage/, so a coverage or
+      # crates.io hiccup must not hold up a merge -- the suites above are the gate.
       - name: rust, with coverage
         if: inputs.coverage
         continue-on-error: true
