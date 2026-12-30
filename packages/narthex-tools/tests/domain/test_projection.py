@@ -47,9 +47,7 @@ class TestLayoutProjection:
         "cli_separated, required_path",
         [(False, "src/demo_tool/app.py"), (True, "src/demo_tool/cli/app.py")],
     )
-    def test_flattened_and_cli_layouts_do_not_require_optional_directories(
-        self, tmp_path: Path, cli_separated: bool, required_path: str
-    ) -> None:
+    def test_flattened_and_cli_layouts_do_not_require_optional_directories(self, tmp_path: Path, cli_separated: bool, required_path: str) -> None:
         declared = project(tmp_path, layout=(LayoutExpectation(required_path, required=True),))
         write(tmp_path, required_path)
 
@@ -188,9 +186,7 @@ class TestProjectAssets:
 
         assert report.ok is ok
         if not ok:
-            assert [(issue.kind, issue.path) for issue in report.errors] == [
-                (LayoutIssueKind.MISSING, "assets/missing.txt")
-            ]
+            assert [(issue.kind, issue.path) for issue in report.errors] == [(LayoutIssueKind.MISSING, "assets/missing.txt")]
 
     def test_generated_and_user_owned_assets_have_distinct_ownership(self, tmp_path: Path) -> None:
         generated = GeneratedFile("assets/generated.txt", "scaffold/asset.txt.j2", content="generated\n")
