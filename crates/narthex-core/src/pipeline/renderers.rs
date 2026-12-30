@@ -10,7 +10,7 @@
 //! type it holds, and the nearest app in the chain before the ones
 //! further out.
 
-use crate::ir::model::{Node, Renderer};
+use crate::ir::model::{Node, Renderer, Return};
 
 /// The renderer keys a declared return type answers to, most specific
 /// first; the flag says the key applies to each item of a list.
@@ -82,8 +82,27 @@ pub fn nodes<'a>(root: &'a Node, path: &[String]) -> Vec<&'a Node> {
 /// The renderer for a record of this declared type, and whether it renders
 /// one item at a time: the nearest app in `chain` that registered a key the
 /// declaration offers.
-pub fn find<'a>(chain: &[&'a Node], returns: Option<&str>) -> Option<(&'a Renderer, bool)> {
-    for (key, per_item) in candidates(returns) {
+pub fn find<'a>(chain: &[&'a Node], returns: Option<&Return>) -> Option<(&'a Renderer, bool)> {
+    let return_type = returns.and_then(|returns| returns.r#type.as_deref());
+    // A renderer registered for the exact parameterized return word takes
+    // precedence over container and item renderers. `Renderer.name` is the
+    // declared shape (`list[Invoice]`, `dict[str, Invoice]`), whereas
+    // `Renderer.returns` describes the renderer function's own `str` result.
+    if let Some(return_type) = return_type {
+        for node in chain.iter().rev() {
+            let Some(full) = &node.full else {
+                continue;
+            };
+            if let Some(renderer) = full
+                .renderers
+                .iter()
+                .find(|renderer| renderer.name == return_type)
+            {
+                return Some((renderer, false));
+            }
+        }
+    }
+    for (key, per_item) in candidates(return_type) {
         for node in chain.iter().rev() {
             let Some(full) = &node.full else {
                 continue;

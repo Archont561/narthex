@@ -21,16 +21,49 @@ PACKAGES = {
     "narthex-tools": ROOT / "packages" / "narthex-tools",
 }
 PROJECT_FILES = ("pyproject.toml", "README.md", "LICENSE")
+IGNORE = shutil.ignore_patterns("__pycache__", "*.py[cod]", "*.egg-info", "target")
+
+
+def _stage_native(destination: Path) -> None:
+    """Stage the private Rust workspace needed to build the runtime wheel.
+
+    ``narthex-py`` stays unpublished on crates.io, but its source is an input
+    to the Python distribution. The staged workspace contains only the two
+    crates maturin needs; the repository's executable examples are not release
+    inputs and must not make an sdist unbuildable on its own.
+    """
+    for crate in ("narthex-core", "narthex-py"):
+        shutil.copytree(ROOT / "crates" / crate, destination / "crates" / crate, ignore=IGNORE)
+    for filename in ("Cargo.toml", "Cargo.lock"):
+        shutil.copy2(ROOT / filename, destination / filename)
+
+    workspace = destination / "Cargo.toml"
+    text = workspace.read_text(encoding="utf-8")
+    original = 'members = ["crates/*", "examples/conformance", "examples/invoice-rs"]'
+    replacement = 'members = ["crates/narthex-core", "crates/narthex-py"]'
+    if original not in text:
+        raise ValueError("the Rust workspace member list changed; update the native release staging")
+    workspace.write_text(text.replace(original, replacement), encoding="utf-8")
+
+    manifest = destination / "pyproject.toml"
+    text = manifest.read_text(encoding="utf-8")
+    original = 'manifest-path = "../../crates/narthex-py/Cargo.toml"'
+    replacement = 'manifest-path = "crates/narthex-py/Cargo.toml"'
+    if original not in text:
+        raise ValueError("the runtime maturin manifest path changed; update the native release staging")
+    manifest.write_text(text.replace(original, replacement), encoding="utf-8")
 
 
 def stage_package(source: Path, destination: Path) -> None:
     """Copy only the import source and required build/metadata files into a clean tree."""
-    shutil.copytree(source / "src", destination / "src", ignore=shutil.ignore_patterns("__pycache__", "*.py[cod]", "*.egg-info"))
+    shutil.copytree(source / "src", destination / "src", ignore=IGNORE)
     for filename in PROJECT_FILES:
         path = source / filename
         if not path.is_file():
             raise FileNotFoundError(f"required distribution input is missing: {path}")
         shutil.copy2(path, destination / filename)
+    if source == PACKAGES["narthex"]:
+        _stage_native(destination)
 
 
 def build_distribution(distribution: str, output_dir: Path, *, sdist_only: bool = False) -> None:

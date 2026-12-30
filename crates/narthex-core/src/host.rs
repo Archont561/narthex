@@ -174,6 +174,11 @@ pub struct Cx<'a> {
     pub caps: Capabilities,
     /// The invocation's plan: where a writing body declares its steps.
     pub plan: Plan,
+    /// The inputs resolved so far, as `(name, source)` pairs. The source is
+    /// the core's spelling (`argv`, `env`, `default`, `prompt`); the Python
+    /// host translates `argv` to its public `token` word. Kept here rather
+    /// than re-derived from a value, because a token can equal a default.
+    pub origins: Vec<(String, String)>,
 }
 
 /// A hook's side of the chain: which half of it runs around the command.
@@ -372,6 +377,33 @@ pub trait Host: Send + Sync {
     fn configure(&self, no_input: bool, no_color: bool);
     /// Leave the terminal clean: stop the progress lines and flush.
     fn finish(&self);
+
+    /// True when the host loads the settings model itself. Python's Host does:
+    /// it builds the invocation, and the invocation loads the model before any
+    /// body runs (doc-31 §4). A host that cannot do that keeps the core's
+    /// refusal for a document that declares settings, rather than running one
+    /// silently without its model.
+    fn settings_in_host(&self) -> bool {
+        false
+    }
+
+    /// Draw one built-in terminal view. The default host keeps the core's
+    /// layout; the Python host answers with its own `Output` port. This is a
+    /// terminal-I/O crossing, not a second pipeline.
+    fn view(&self, _value: &Value, _cx: &Cx<'_>) -> BoxFuture<'_, Result<Option<String>, Failure>> {
+        Box::pin(async { Ok(None) })
+    }
+
+    /// Render one text help answer through the host's output port. The default
+    /// host keeps the core's built-in help renderer.
+    fn help(
+        &self,
+        _path: &[String],
+        _asked: bool,
+        _cx: &Cx<'_>,
+    ) -> BoxFuture<'_, Result<Option<String>, Failure>> {
+        Box::pin(async { Ok(None) })
+    }
 
     /// **Crossing one — `call`.** Run one body (handler, hook or, later,
     /// renderer) with the arguments the pipeline built: inputs under

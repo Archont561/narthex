@@ -47,8 +47,9 @@ from narthex import App, AppContext, Depends, Field, NarthexError, Option, Outco
 from narthex.core.declarations.field import UNSET  # noqa: E402
 from narthex.core.errors import UsageError  # noqa: E402
 from narthex.output.plain import PlainOutput  # noqa: E402
+from narthex.runtime.context import Plan  # noqa: E402, TC001  # runtime reflection
 from narthex.runtime.engine import drive  # noqa: E402
-from narthex.runtime.models import PromptSpec  # noqa: E402
+from narthex.runtime.models import PromptSpec  # noqa: E402, TC001
 
 #: The repository root: ``file`` in a document is relative to it.
 ROOT = Path(__file__).resolve().parents[4]
@@ -339,7 +340,7 @@ def replacing() -> str:
         yield "v"
     except NarthexError:
         trace.append("cleanup")
-        raise Refused("cleanup refused")
+        raise Refused("cleanup refused")  # noqa: B904  # the fixture scripts the replacement failure
 
 
 def replacing_handler(w: str = Depends(replacing)) -> None:
@@ -375,6 +376,15 @@ def record_handler() -> dict[str, Any]:
 
 def rows_handler() -> list[dict[str, Any]]:
     return [{"name": "a", "n": 1}, {"name": "b", "n": 2}]
+
+
+# dry-run plan ------------------------------------------------------------
+
+
+def dry_run_handler(plan: Plan) -> None:
+    with plan:
+        plan.step("add an invoice", lambda: None)
+        plan.step("send it", lambda: None)
 
 
 # unknown option ----------------------------------------------------------
@@ -675,6 +685,17 @@ def pipe_records() -> Case:
     )
 
 
+def dry_run() -> Case:
+    app = plain("demo")
+    app.cmd("go")(dry_run_handler)
+    return Case(
+        "dry-run",
+        ["--dry-run", "go"],
+        app,
+        functions={"pipeline_fixtures:dry_run_handler": {"plan": ["add an invoice", "send it"]}},
+    )
+
+
 def unknown_option() -> Case:
     app = plain("demo")
     app.cmd("go")(silent_handler)
@@ -709,6 +730,7 @@ def cases() -> list[Case]:
         version_unknown(),
         json_records(),
         pipe_records(),
+        dry_run(),
         unknown_option(),
     ]
 

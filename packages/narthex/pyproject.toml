@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=69"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.16,<2.0"]
+build-backend = "maturin"
 
 [project]
 name = "narthex"
@@ -39,7 +39,18 @@ rich = ["rich>=13"]
 agents = ["mcp>=2.3"]
 all = ["jinja2>=3.1", "rich>=13", "mcp>=2.3"]
 
+[tool.maturin]
+# The release staging tree places the private crate beside this manifest. A
+# direct checkout build uses the repository's crate path instead.
+manifest-path = "../../crates/narthex-py/Cargo.toml"
+module-name = "narthex_native"
+python-source = "src"
+python-packages = ["narthex"]
+features = ["extension-module"]
+
 [tool.setuptools]
+# Keep the declarative package/resource inventory beside the maturin build;
+# release tests use it to guard the runtime's public package boundaries.
 # Direct package mapping leaves egg-info at the project root.
 package-dir = { "narthex" = "src/narthex" }
 # The template directories are resource-only namespace packages. Listing them

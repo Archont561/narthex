@@ -2,7 +2,7 @@
 //! running it is a program.
 //!
 //! `crates/narthex-core/tests/fixtures/pipeline/cases.json` is the suite the
-//! two engines are held to: twenty-one cases, each one an application, a line,
+//! two engines are held to: twenty-two cases, each one an application, a line,
 //! and the answer Python's engine produced for them. This crate runs those
 //! cases through the public authoring surface — no Python process, no test
 //! harness, just [`run_with`] — and compares what came back with what the

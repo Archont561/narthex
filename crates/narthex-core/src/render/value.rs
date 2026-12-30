@@ -19,6 +19,9 @@ pub enum Cell {
     Null,
     Bool(bool),
     Int(i64),
+    /// An integer outside the signed 64-bit range, kept as its exact JSON
+    /// integer text. Python integers are not limited to `i64`.
+    BigInt(String),
     Float(f64),
     Str(String),
     Bytes(Vec<u8>),
@@ -38,10 +41,15 @@ impl Cell {
         match value {
             Value::Null => Cell::Null,
             Value::Bool(flag) => Cell::Bool(*flag),
-            Value::Number(number) => match number.as_i64() {
-                Some(int) => Cell::Int(int),
-                None => Cell::Float(number.as_f64().unwrap_or_default()),
-            },
+            Value::Number(number) => {
+                if let Some(int) = number.as_i64() {
+                    Cell::Int(int)
+                } else if number.is_f64() {
+                    Cell::Float(number.as_f64().unwrap_or_default())
+                } else {
+                    Cell::BigInt(number.to_string())
+                }
+            }
             Value::String(text) => Cell::Str(text.clone()),
             Value::Array(items) => Cell::List(items.iter().map(Cell::decode).collect()),
             Value::Object(map) => {
@@ -108,6 +116,7 @@ impl Cell {
             Cell::Null => Some("null".to_string()),
             Cell::Bool(flag) => Some((if *flag { "true" } else { "false" }).to_string()),
             Cell::Int(int) => Some(int.to_string()),
+            Cell::BigInt(text) => Some(text.clone()),
             Cell::Float(value) => Some(format::float_text(*value)),
             Cell::Str(text) => Some(text.clone()),
             Cell::Bytes(octets) => Some(String::from_utf8_lossy(octets).into_owned()),

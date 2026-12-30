@@ -133,6 +133,7 @@ pub fn app_for(case: &str, trace: &Trace) -> App {
         "version-answered" => help_app("1.2.3"),
         "json-records" => record_app(),
         "pipe-records" => rows_app(),
+        "dry-run" => dry_run_app(),
         "unknown-option" => silent_app(),
         other => panic!("no reference app declares {other}"),
     }
@@ -543,6 +544,21 @@ fn rows_app() -> App {
                     ]))
                 }),
         )
+        .build()
+}
+
+/// The dry-run fixture: the body declares its writes through the shared plan.
+fn dry_run_app() -> App {
+    App::builder("demo")
+        .command(Command::new("go").handler_plan(
+            "pipeline_fixtures",
+            "dry_run_handler",
+            |plan, _| async move {
+                plan.record("add an invoice");
+                plan.record("send it");
+                Ok(Value::Null)
+            },
+        ))
         .build()
 }
 

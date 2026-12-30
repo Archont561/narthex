@@ -1,7 +1,7 @@
 ---
 id: NRX-4
 title: Define the Python and Rust feature-parity contract
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-30T17:23:06Z'
 labels:
@@ -28,7 +28,18 @@ Create the milestone-level contract that says which proposed runtime and develop
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A versioned feature matrix records every proposed runtime and developer-tools feature and its Python and Rust ownership.
-- [ ] #2 Every shared feature has a conformance scenario covering exit codes, records, stdout, stderr, and IR or manifest output; language-specific features have explicit Host SPI ownership.
-- [ ] #3 The matrix is linked from milestone m-5 and makes missing or untested shared coverage visible.
+- [x] #1 A versioned feature matrix records every proposed runtime and developer-tools feature and its Python and Rust ownership.
+- [x] #2 Every shared feature has a conformance scenario covering exit codes, records, stdout, stderr, and IR or manifest output; language-specific features have explicit Host SPI ownership.
+- [x] #3 The matrix is linked from milestone m-5 and makes missing or untested shared coverage visible.
 <!-- AC:END -->
+
+## Reconciliation
+
+`conformance/feature-matrix.json` is schema version 1 under decision-28. Its
+shared rows name the scenario, suite, six compared channels, owners, and
+evidence. Its `python_host` rows name the Python service owner and Host SPI
+boundary instead of presenting Python-only settings, shell, agents, or
+developer-tool process features as Rust implementations. The schema gate is
+`tools/tests/test_feature_matrix.py`; milestone m-5 links the matrix and the
+generated differential reports, including the consolidated
+`target/parity/final-report.json` (68/68 identical).

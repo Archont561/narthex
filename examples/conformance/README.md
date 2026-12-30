@@ -1,17 +1,17 @@
 # conformance — run the suite as a program
 
 The suite is a file: `crates/narthex-core/tests/fixtures/pipeline/cases.json`
-carries twenty-one cases, each one an application, a command line, and the
+carries twenty-two cases, each one an application, a command line, and the
 answer Python's engine produced for it. `cargo test` replays them; this example
 makes the replaying a *program*, so a reader can point it at the suite and at
 their own copy of it:
 
 ```console
 $ cargo run --quiet -p conformance
-conformance: 21 case(s) identical
+conformance: 22 case(s) identical
 
 $ cargo run --quiet -p conformance -- path/to/cases.json
-conformance: 21 case(s) identical
+conformance: 22 case(s) identical
 ```
 
 Five channels are compared per case — the exit code, the records, both streams,
@@ -21,7 +21,7 @@ is named:
 ```console
 $ cargo run --quiet -p conformance
 conformance: help-asked differs on stdout
-conformance: 1 of 21 case(s) differ
+conformance: 1 of 22 case(s) differ
 ```
 
 It exits 1 when a case differs and 2 when the file cannot be read, so it can be

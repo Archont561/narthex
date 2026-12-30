@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "decision": "decision-28",
+  "scope": "Shared rows require executable Python and Rust coverage of exit codes, records, stdout, stderr, and IR/manifest output. Python-host rows name the Python owner and the Host SPI crossing; they are not silently counted as Rust implementations.",
+  "channels": [
+    "exit_code",
+    "records",
+    "stdout",
+    "stderr",
+    "trace",
+    "document"
+  ],
+  "rows": [
+    {
+      "id": "runtime.declaration-execution",
+      "surface": "declaration and execution",
+      "classification": "shared",
+      "python_owner": "narthex reflection and runtime.native HostAdapter",
+      "rust_owner": "narthex-core pipeline",
+      "host_spi": "call, provide, ask",
+      "scenario": "hooks-order",
+      "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
+      "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
+      "evidence": [
+        "packages/narthex/tests/test_native.py::test_hooks_and_outcome",
+        "crates/narthex-core/tests/pipeline.rs",
+        "target/parity/report.json"
+      ]
+    },
+    {
+      "id": "runtime.arguments",
+      "surface": "positional and typed arguments",
+      "classification": "shared",
+      "python_owner": "narthex declarations and HostAdapter input conversion",
+      "rust_owner": "narthex-core argv binder and conversion",
+      "host_spi": "call with converted input values",
+      "scenario": "prompt-answered",
+      "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
+      "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
+      "evidence": [
+        "packages/narthex/tests/test_native.py::test_positional_and_typed_inputs",
+        "crates/narthex-core/tests/argv.rs",
+        "target/parity/report.json"
+      ]
+    },
+    {
+      "id": "runtime.options",
+      "surface": "options, environment inputs, and root flags",
+      "classification": "shared",
+      "python_owner": "narthex declarations and HostAdapter provenance",
+      "rust_owner": "narthex-core argv binder and policy",
+      "host_spi": "ask and call",
+      "scenario": "unknown-option",
+      "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
+      "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
+      "evidence": [
+        "packages/narthex/tests/test_native.py::test_environment_input",
+        "crates/narthex-core/tests/argv.rs",
+        "target/parity/report.json"
+      ]
+    },
+    {
+      "id": "runtime.dependencies",
+      "surface": "dependency graph, caching, overrides, and unwind",
+      "classification": "shared",
+      "python_owner": "Python provider bodies and dependency overrides",
+      "rust_owner": "narthex-core Resolver",
+      "host_spi": "provide (plan and run phases)",
+      "scenario": "di-cache-chain-lifo",
+      "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
+      "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
+      "evidence": [
+        "packages/narthex/tests/test_native.py::test_dependency_graph_cache_and_unwind",
+        "crates/narthex-core/tests/pipeline.rs",
+        "target/parity/report.json"
+      ]
+    },
+    {
+      "id": "runtime.hooks",
+      "surface": "before and after hooks and outcome ordering",
+      "classification": "shared",
+      "python_owner": "Python hook bodies",
+      "rust_owner": "narthex-core middleware and pipeline",
+      "host_spi": "call",
+      "scenario": "hooks-order",
+      "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
+      "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
+      "evidence": [
+        "packages/narthex/tests/test_native.py::test_hooks_and_outcome",
+        "crates/narthex-core/tests/pipeline.rs",
+        "target/parity/report.json"
+      ]
+    },
+    {
+      "id": "runtime.ir-manifests",
+      "surface": "IR and manifest documents",
+      "classification": "shared",
+      "python_owner": "narthex.core reflection and serialization",
+      "rust_owner": "narthex-core IR reader and narthex facade document builder",
+      "host_spi": "the IR is the transport contract",
+      "scenario": "hooks-order",
+      "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
+      "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
+      "evidence": [
+        "tools/tests/test_ir_fixtures.py",
+        "crates/narthex/tests/declarative.rs",
+        "target/parity/report.json"
+      ]
+    },
+    {
+      "id": "runtime.help",
+      "surface": "help and JSON help",
+      "classification": "shared",
+      "python_owner": "Python templates and output port",
+      "rust_owner": "narthex-core help tree and renderer",
+      "host_spi": "help",
+      "scenario": "help-asked",
+      "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
+      "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
+      "evidence": [
+        "packages/narthex/tests/test_native.py::test_help_version_and_json_help",
+        "crates/narthex-core/tests/help.rs",
+        "target/parity/report.json"
+      ]
+    },
+    {
+      "id": "runtime.errors",
+      "surface": "error taxonomy, exit codes, and failure reports",
+      "classification": "shared",
+      "python_owner": "Python exception translation at the Host boundary",
+      "rust_owner": "narthex-core Failure and failure reporting",
+      "host_spi": "call and provide exception mapping",
+      "scenario": "first-failure-wins",
+      "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
+      "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
+      "evidence": [
+        "packages/narthex/tests/test_native.py::test_failures_match",
+        "crates/narthex-core/tests/pipeline.rs",
+        "target/parity/report.json"
+      ]
+    },
+    {
+      "id": "runtime.output",
+      "surface": "records, tables, TSV, and built-in views",
+      "classification": "shared",
+      "python_owner": "Python Output port and HostAdapter view crossing",
+      "rust_owner": "narthex-core renderers and pipeline emit",
+      "host_spi": "view and call",
+      "scenario": "pipe-records",
+      "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
+      "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
+      "evidence": [
+        "packages/narthex/tests/test_native.py::test_records_and_tables",
+        "crates/narthex-core/tests/render.rs",
+        "target/parity/report.json",
+        "target/invoices/report.json"
+      ]
+    },
+    {
+      "id": "runtime.testing",
+      "surface": "testing.run and public invocation entry points",
+      "classification": "shared",
+      "python_owner": "narthex.testing and App public API",
+      "rust_owner": "narthex-core through narthex_native.run",
+      "host_spi": "call, provide, ask",
+      "scenario": "json-records",
+      "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
+      "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
+      "evidence": [
+        "packages/narthex/tests/test_native.py::test_public_entry_points_execute_the_native_binding",
+        "packages/narthex/tests/test_native.py::test_public_ainvoke_uses_the_callers_loop_and_drains_its_tasks",
+        "target/parity/report.json"
+      ]
+    },
+    {
+      "id": "runtime.dry-run",
+      "surface": "plan steps and dry-run behavior",
+      "classification": "shared",
+      "python_owner": "Python Plan body and shared plan forwarder",
+      "rust_owner": "narthex-core Plan and dry-run pipeline emission",
+      "host_spi": "call with the shared Plan",
+      "scenario": "dry-run",
+      "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
+      "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
+      "evidence": [
+        "packages/narthex/tests/test_native.py::test_dry_run_plan",
+        "crates/narthex-core/tests/pipeline.rs",
+        "target/parity/report.json",
+        "target/invoices/report.json"
+      ]
+    },
+    {
+      "id": "service.settings",
+      "surface": "settings model, precedence, secrets, and overrides",
+      "classification": "python_host",
+      "python_owner": "narthex.settings and HostAdapter model loading",
+      "rust_owner": "IR declarations only; non-Python hosts are refused rather than silently running without a model",
+      "host_spi": "provide(get_settings), Cx options and origins",
+      "evidence": [
+        "packages/narthex/tests/test_native.py::test_settings_and_overrides",
+        "packages/narthex/features/core/config.feature",
+        "crates/narthex-core/src/pipeline/mod.rs"
+      ]
+    },
+    {
+      "id": "service.shell-completion",
+      "surface": "shell service and completion",
+      "classification": "python_host",
+      "python_owner": "narthex.shell and the Python __complete entry",
+      "rust_owner": "IR declarations; no second Python completion implementation is claimed",
+      "host_spi": "ask for interactive questions; completion remains Python-owned",
+      "evidence": [
+        "packages/narthex/tests/shell/test_complete.py",
+        "packages/narthex/features/shell/completion.feature",
+        "packages/narthex/src/narthex/runtime/native.py"
+      ]
+    },
+    {
+      "id": "service.agents-mcp",
+      "surface": "agents and MCP exposure",
+      "classification": "python_host",
+      "python_owner": "narthex.agents and the Python MCP transport",
+      "rust_owner": "IR/MCP declarations only",
+      "host_spi": "provide(get_agent) for agent dependencies; stdio remains Python-owned",
+      "evidence": [
+        "packages/narthex/features/agents/mcp.feature",
+        "packages/narthex/features/agents/exposure.feature",
+        "packages/narthex/src/narthex/agents/mcp.py"
+      ]
+    },
+    {
+      "id": "tools.project-scaffolding",
+      "surface": "project loading, checking, and scaffolding",
+      "classification": "python_host",
+      "python_owner": "narthex-tools CLI services and domain model",
+      "rust_owner": "not a shared runtime row; Python CLI wiring stays Python under decision-28",
+      "host_spi": "not a runtime Host crossing",
+      "evidence": [
+        "packages/narthex-tools/tests/cli/test_new.py",
+        "packages/narthex-tools/tests/cli/test_check.py",
+        "tools/src/narthex_repo/build_distribution.py"
+      ]
+    },
+    {
+      "id": "tools.client-generation",
+      "surface": "Python, Rust, and TypeScript client generation",
+      "classification": "python_host",
+      "python_owner": "narthex_tools.cli.clientgen",
+      "rust_owner": "generated Rust client code only; the generator is not reimplemented in Rust",
+      "host_spi": "not a runtime Host crossing",
+      "evidence": [
+        "packages/narthex-tools/tests/cli/test_clients.py",
+        "packages/narthex-tools/src/narthex_tools/cli/clientgen",
+        "crates/narthex-tools/tests"
+      ]
+    }
+  ]
+}

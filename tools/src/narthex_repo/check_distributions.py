@@ -222,17 +222,61 @@ import os
 import sys
 from pathlib import Path
 import narthex
+import narthex_native
 import narthex_tools
 
 prefix = Path(sys.prefix).resolve()
-for module in (narthex, narthex_tools):
+for module in (narthex, narthex_native, narthex_tools):
     if not Path(module.__file__).resolve().is_relative_to(prefix):
         raise SystemExit(f"{module.__name__} was not imported from the smoke-test venv: {module.__file__}")
 assert importlib.metadata.version("narthex") == os.environ["EXPECTED_NARTHEX_VERSION"]
 assert importlib.metadata.version("narthex-tools") == os.environ["EXPECTED_NARTHEX_TOOLS_VERSION"]
+assert narthex_native.version()
+
+from narthex import App
+
+probe = App("artifact-probe")
+
+
+@probe.cmd
+def ping() -> str:
+    return "native artifact"
+
+
+code, records = probe.invoke(["ping"])
+assert (code, records) == (0, ["native artifact"]), (code, records)
 """
         _run([str(python), "-c", verify_install], environment, f"importing the {kind} artifacts")
         _run([str(cli), "--help"], environment, f"running the {kind} narthex console script")
+
+        # Exercise the example's dataclass list renderer as well as import:
+        # a wheel can contain the extension and still route a renderer through
+        # the wrong value shape. The example is input to this repository gate,
+        # not part of either published distribution.
+        invoice_probe = """
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, sys.argv[1])
+os.environ["INVOICE_FILE"] = sys.argv[2]
+
+from invoice.cli import app
+from narthex.testing import run
+
+assert run(app, "new", "Ada", "1200").code == 0
+listed = run(app, "list", tty=True)
+assert listed.code == 0, listed.err
+assert "#1" in listed.out, listed.out
+assert "Ada" in listed.out, listed.out
+assert "open" in listed.out, listed.out
+"""
+        with tempfile.TemporaryDirectory(prefix=f"narthex-{kind}-invoice-") as temporary:
+            _run(
+                [str(python), "-c", invoice_probe, str(ROOT / "examples" / "invoice-py"), str(Path(temporary) / "invoices.json")],
+                environment,
+                f"running the {kind} invoice renderer",
+            )
 
 
 def smoke_test_artifacts(artifacts: dict[str, dict[str, Path]], versions: Mapping[str, str]) -> None:

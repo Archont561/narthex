@@ -20,7 +20,7 @@ pyo3 = { version = "0.30" }
 # The IR (doc-19) serialises through serde; JSON key order is model field
 # order (task-33), which preserve_order keeps.
 serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["preserve_order"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip", "arbitrary_precision"] }
 indexmap = { version = "2", features = ["serde"] }
 # Failures carry their kind and message across the Host SPI (task-34).
 thiserror = "2"

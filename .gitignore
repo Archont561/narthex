@@ -48,8 +48,10 @@ visual-audit/results.json
 /target/
 
 # Isolock also materializes the Pixi package cache and local channel mirror.
+# Activation writes a derived ingestion record; it is not a source input.
 .isolock/cache/
 .isolock/channels/
+.isolock/ingestion/
 .isolock/published/
 .isolock/vendor/
 .isolock/workspaces/

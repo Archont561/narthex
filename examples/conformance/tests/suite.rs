@@ -24,7 +24,7 @@ fn suite() -> String {
 #[test]
 fn the_unmodified_suite_passes() {
     let verdicts = run(&suite()).expect("the suite parses");
-    assert_eq!(verdicts.len(), 21, "the suite carries twenty-one cases");
+    assert_eq!(verdicts.len(), 22, "the suite carries twenty-two cases");
     let differing: Vec<String> = verdicts
         .iter()
         .filter(|verdict| !verdict.identical())
