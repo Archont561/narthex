@@ -54,9 +54,11 @@ beside the extension). The version line moves to 0.2; v0.1.1 was never cut, and
 # Consequences
 
 <!-- SECTION:CONSEQUENCES:BEGIN -->
-- TASK-30 to TASK-42 are To Do again -- 13 tasks, three rewritten -- and m-3
-  and m-4 carry reopened reconciliation notes. The drop notes inside the tasks
-  stay as history, so a reader who finds one arrives at both decisions.
+- At adoption, TASK-30 to TASK-42 were To Do again -- 13 tasks, three rewritten
+  -- and m-3 and m-4 carried reopened reconciliation notes. Subsequent
+  implementation has since closed the delivered stages; the current per-task
+  statuses and reconciliation notes are authoritative. The drop notes inside the
+  tasks stay as history, so a reader who finds one arrives at both decisions.
 - doc-16's header ("a plan that will not run") is superseded: phase 2 is live
   again, scoped to the portable slice behind the IR and the Host SPI.
 - TASK-47's trigger -- a port author asking which prose spec they need -- can

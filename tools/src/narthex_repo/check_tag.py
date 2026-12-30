@@ -16,7 +16,7 @@ _STABLE_TAG = re.compile(r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9
 
 
 def main() -> None:
-    """Validate the tag, both distributions, workspace manifests, and dependency range."""
+    """Validate the tag, Python distributions, Python/Cargo workspaces, and dependency range."""
     tag = os.environ.get("NARTHEX_RELEASE_TAG")
     if not tag:
         raise SystemExit("NARTHEX_RELEASE_TAG must be set to the release tag")

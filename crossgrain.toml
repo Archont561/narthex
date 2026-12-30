@@ -554,6 +554,9 @@ inputs = [
   "packages/narthex/pyproject.toml",
   "packages/narthex-tools/pyproject.toml",
   "pixi.toml",
+  "Cargo.toml",
+  "crates/**/Cargo.toml",
+  "examples/**/Cargo.toml",
   "crossgrain.toml",
   "dist/**/*",
 ]
@@ -627,8 +630,8 @@ inputs = [
 cache = false
 tags = ["ci", "test", "python"]
 
-# The Rust half of the release (task-38): the three library crates go to
-# crates.io over the same trusted-publishing trick as PyPI -- the workflow
+# The Rust half of the release (task-38): the four publishable library crates
+# go to crates.io over the same trusted-publishing trick as PyPI -- the workflow
 # exchanges its OIDC identity for a short-lived token, and this task spends it.
 # The order, the tag check and the re-run behaviour live in the operation
 # script, where a test can hold them; the workflow only authenticates.

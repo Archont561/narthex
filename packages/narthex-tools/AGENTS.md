@@ -8,7 +8,7 @@
 - Read applicable instructions in parent directories and follow the repository's existing policies.
 - Keep changes within the requested scope and inspect the project before modifying it.
 - This is the optional developer-tools package; it may use runtime APIs from `narthex`.
-- Native renderers and codecs live beside `app.py`, not in `adapters/`; adapters wrap external APIs or processes.
+- Native renderers and codecs live beside `app.py`, not in `adapters/`; adapters contain framework-independent projections and external integrations.
 - CLI-owned templates ship in `src/narthex_tools/adapters/templates/` and are registered without forcing Jinja2 on runtime-only applications.
 
 ## Tasks

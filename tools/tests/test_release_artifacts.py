@@ -21,6 +21,7 @@ VERSIONS = {"narthex": "0.1.0", "narthex-tools": "0.1.0"}
 def write_release_root(root: Path) -> None:
     """Write the root version sources required by the artifact inspector."""
     (root / "pixi.toml").write_text('[workspace]\nversion = "0.1.0"\n', encoding="utf-8")
+    (root / "Cargo.toml").write_text('[workspace.package]\nversion = "0.1.0"\n', encoding="utf-8")
     (root / "crossgrain.toml").write_text(
         '[release]\n[[release.units]]\nname = "narthex"\nversion = "0.1.0"\n[[release.units]]\nname = "narthex-tools"\nversion = "0.1.0"\n',
         encoding="utf-8",

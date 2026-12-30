@@ -33,7 +33,7 @@ The point of the Rust core is that it behaves exactly like the Python reference,
 # Reconciliation
 
 Reopened 2026-12-18 under decision-28: narthex 0.2 is Rust-based through PyO3.
-No Rust code exists yet. Reconciled 2026-12-22 against the tree, criterion by criterion.
+Reconciled 2026-12-22 against the tree, criterion by criterion; the Rust parity harness is implemented.
 
 | AC | State | Evidence |
 |---|---|---|
@@ -60,6 +60,7 @@ itself (excluded in `lychee.toml` until upstream answers), and the committed
 `Cargo.lock` had drifted from a crates.io index that moved after it was
 written (refreshed through the `cargo-lock` workflow, the only permitted way).
 
-# Dropped
+# History
 
-Dropped: narthex is Python only; see decision-27. Superseded by decision-28 (2026-12-18).
+Dropped under decision-27 on 2026-12-10; reopened under decision-28 on
+2026-12-18. The drop note is historical, not the current status.

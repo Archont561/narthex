@@ -4,7 +4,7 @@ title: Scaffold typed clients from the manifest
 status: Done
 assignee: []
 created_date: '2026-12-10T00:00:00Z'
-updated_date: '2026-12-03T00:00:00Z'
+updated_date: '2026-12-10T00:00:00Z'
 labels:
   - feature
 milestone: m-2

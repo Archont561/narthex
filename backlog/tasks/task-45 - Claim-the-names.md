@@ -31,7 +31,7 @@ or the canonical Git remote.
 - [x] #5 Configure/review the GitHub `pypi` environment and protected-branch rules for the required CI checks, tag restrictions, and any approvals
 <!-- AC:END -->
 
-# Current workspace evidence
+# Historical workspace evidence (2026-12-17)
 
 - `packages/narthex/pyproject.toml` declares `narthex`; `packages/narthex-tools/pyproject.toml` declares `narthex-tools`. Both are at `0.1.0` and provide a README and MIT licence metadata.
 - `.github/workflows/release.yml` validates release metadata, checks that the tagged commit is reachable from the default branch, runs the full gate and Python 3.11/3.13 matrix, builds and smoke-tests all four distributions, publishes through PyPI OIDC, and creates a GitHub Release from generated notes.
@@ -39,6 +39,14 @@ or the canonical Git remote.
 - `main` has been protected since 2026-12-17 through ruleset `Protect main` (id 29851366, enforcement active): pull requests are required, the five checks that run on pull requests (`validate / gate`, `validate / docs`, `validate / goldens`, `validate / python-compatibility (3.11, py311)`, `validate / python-compatibility (3.13, py313)`) must pass, and deletions and force pushes are blocked. The repository owner bypasses always, so the emergency path stays open.
 - Ruleset `Protect release tags` (id 29851286, enforcement active) restricts creating, updating, and deleting `refs/tags/v*` to the repository owner — a stray tag can no longer trigger a publish.
 - The GitHub `pypi` environment exists and was reviewed on 2026-12-17: zero environment protection rules, which is the deliberate choice for an OIDC-only solo publish — the required checks above and the tag ruleset carry the guard duty, and no deployment approval is wanted on a release pipeline that already passed the full gate.
+
+# Current release status
+
+The checkout is on the 0.2.0 release line. PyPI project metadata queried during
+this reconciliation reports `0.1.0` as the latest release for both Python
+distributions; this task does not claim that `0.2.0` has been published. The
+Rust crate registry state was not verifiable from this workspace, so no crates.io
+publication claim is made either.
 
 # Historical note
 

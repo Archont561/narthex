@@ -62,6 +62,16 @@ def _check_workspace_version(root: Path, expected: str) -> None:
         raise ReleaseMetadataError(f"pixi.toml workspace.version={actual!r} does not match package version {expected!r}")
 
 
+def _check_cargo_workspace_version(root: Path, expected: str) -> None:
+    """Require the Cargo workspace to use the same release version."""
+    document = _load_toml(root, "Cargo.toml")
+    workspace = document.get("workspace")
+    package = workspace.get("package") if isinstance(workspace, dict) else None
+    actual = package.get("version") if isinstance(package, dict) else None
+    if actual != expected:
+        raise ReleaseMetadataError(f"Cargo.toml workspace.package.version={actual!r} does not match package version {expected!r}")
+
+
 def _check_crossgrain_versions(root: Path, expected: Mapping[str, str]) -> None:
     """Require both fixed Crossgrain release units to agree with their manifests."""
     document = _load_toml(root, "crossgrain.toml")
@@ -136,7 +146,7 @@ def _check_tools_runtime_requirement(project: Mapping[str, object], version: str
 
 
 def read_release_versions(root: Path) -> dict[str, str]:
-    """Validate and return the synchronized versions of both release distributions."""
+    """Validate and return the synchronized Python, Pixi, and Cargo versions."""
     projects: dict[str, dict[str, object]] = {}
     versions: dict[str, str] = {}
     for distribution in DISTRIBUTIONS:
@@ -149,6 +159,7 @@ def read_release_versions(root: Path) -> dict[str, str]:
         raise ReleaseMetadataError(f"release distributions must share one version: {detail}")
 
     _check_workspace_version(root, versions["narthex"])
+    _check_cargo_workspace_version(root, versions["narthex"])
     _check_crossgrain_versions(root, versions)
     _check_tools_runtime_requirement(projects["narthex-tools"], versions["narthex"])
     return versions
