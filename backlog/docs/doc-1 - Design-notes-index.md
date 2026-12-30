@@ -3,7 +3,7 @@ id: doc-1
 title: Design notes index
 type: readme
 created_date: '2026-12-03T22:58:34Z'
-updated_date: '2026-12-20T00:00:00Z'
+updated_date: '2026-12-30T15:00:50Z'
 ---
 
 # Design notes index
@@ -49,6 +49,7 @@ The numbered notes below share one header format: YAML front matter (`id`, `titl
 | [doc-30](doc-30%20-%20Rust-authoring-parity-crates-features-and-macros.md) | Rust authoring parity: crates, features, and macros | specification |
 | [doc-31](doc-31%20-%20Deduplication-moving-the-logic-to-the-Rust-core.md) | Deduplication: moving the logic to the Rust core | specification |
 | [doc-32](doc-32%20-%20Rust-crates-what-to-adopt-what-to-build.md) | Rust crates: what to adopt, what to build | guide |
+| [doc-33](doc-33%20-%20CLI-project-and-source-layout-model.md) | CLI project and source-layout model | guide |
 
 ## Provenance
 
