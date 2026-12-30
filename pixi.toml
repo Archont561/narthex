@@ -1,6 +1,6 @@
 [workspace]
 name = "narthex"
-version = "0.1.0"
+version = "0.2.0"
 channels = ["https://prefix.dev/archont561/archont561", "conda-forge"]
 # Every platform a CI runner uses has to be listed here: Pixi refuses to create
 # an environment for one it does not, so a missing entry fails every pixi command

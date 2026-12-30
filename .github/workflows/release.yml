@@ -11,7 +11,7 @@ on:
       release_tag:
         description: "Tag that the version checks validate against"
         type: string
-        default: "v0.1.0"
+        default: "v0.2.0"
 
 # All jobs start read-only. OIDC and release-write access are granted only to
 # the jobs whose single purpose requires them.

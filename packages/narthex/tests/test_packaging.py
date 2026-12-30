@@ -157,8 +157,8 @@ class TestTheManifest:
         project: dict[str, Any] = loaded["project"]
         return project
 
-    def test_runtime_release_version_is_the_migrated_version(self) -> None:
-        assert self.project()["version"] == "0.1.0"
+    def test_runtime_release_version_is_the_current_release(self) -> None:
+        assert self.project()["version"] == "0.2.0"
 
     def test_nothing_is_required_but_the_typing_backport_on_old_pythons(self) -> None:
         """Everything an app may never use is an extra. The one dependency is pure Python and 3.11/3.12 only."""
