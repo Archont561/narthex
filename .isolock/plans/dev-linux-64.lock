@@ -2,7 +2,7 @@
   "schema-version": 1,
   "profile": "dev",
   "platform": "linux-64",
-  "configuration-digest": "8b39837f07afc34f751bb3956f6925fb867443d4a7a4d079d7b8850be053aea6",
+  "configuration-digest": "3676669c0875009920b22c082aa4d9600e375e7ca10259689a65a7ffe0711fbe",
   "specification": {
     "provider": "pixi",
     "platforms": [
@@ -59,7 +59,7 @@
     "commit": "8fc1f11b18f3e6b6d3a1cc4fb5705850860c0967"
   },
   "inputs": {
-    "Cargo.lock": "def303a6095cdb8c84a129111bde1d826ceaa12e9e98839e291a7b03fa329228",
+    "Cargo.lock": "4072ed4b3e0d25282e3b2fe3cbb9a91d9c444ac4c275b6b9380ea3f184269ed9",
     "pixi.lock": "b25ad67260e588841a41d5a385929ae60e1d17147f8a75a895795bd4d86816b0",
     "pixi.toml": "93819f3dd6ec482758efcbfd953083693a0aafc4097c607a0439cf8c57a17648"
   },
@@ -1135,10 +1135,10 @@
     {
       "kind": "cargo",
       "name": "syn",
-      "version": "3.0.12",
+      "version": "3.0.13",
       "platform": "linux-64",
-      "digest": "b72eeaa69e2cd64084ba427a92c2838858189ee7942021345e2e5cedf20f3ae5",
-      "filename": "syn-3.0.12.crate",
+      "digest": "af4b03738931e2778b1086eb155f0d5a82e1e0197ebee01483c1a23a6e3ba2e4",
+      "filename": "syn-3.0.13.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -8304,9 +8304,9 @@
     }
   ],
   "cargo-payloads": {
-    "93fe88a77d509f3adbc57bd8d62542edae9f306bb5cb90aa2feabcfd56b3de6f": {
+    "c113992442670b831431c8e7709e7246d0b4cb03592a53cf78fb4faa0c81cf0a": {
       "schema-version": 1,
-      "lock-digest": "def303a6095cdb8c84a129111bde1d826ceaa12e9e98839e291a7b03fa329228",
+      "lock-digest": "4072ed4b3e0d25282e3b2fe3cbb9a91d9c444ac4c275b6b9380ea3f184269ed9",
       "platform": "linux-64",
       "policy": {
         "cargo-version": "1.100.1",
