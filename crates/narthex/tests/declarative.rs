@@ -3,7 +3,7 @@
 use narthex::failures::Failure;
 use narthex::serde_json::{Value, json, to_string, to_string_pretty};
 use narthex::{
-    App, Command, Param, argument, command, conflict, ir, not_found, option, refused, usage_error,
+    App, Command, Param, argument, conflict, ir, not_found, option, refused, usage_error,
 };
 
 fn json_bytes(value: &Value) -> String {
@@ -69,11 +69,6 @@ fn parameter_macros_emit_the_builders_contract_one_data() {
         r#"{"kind":"input","name":"name","type":"str","positional":true,"flag":null,"required":true,"default":null,"choices":null,"help":null,"prompt":null,"secret":false,"env":null,"declared":"Argument","variadic":false}"#
     );
 
-    let alias = option!("alias", type = "bool");
-    assert_eq!(ir!(&alias)["type"], "bool");
-    let argument_alias = argument!("alias", type = "int");
-    assert_eq!(ir!(&argument_alias)["type"], "int");
-
     let raw = ir!({ "kind": "app", "name": "demo" });
     assert_eq!(raw["ir"], 1);
     assert_eq!(raw["name"], "demo");
@@ -82,58 +77,23 @@ fn parameter_macros_emit_the_builders_contract_one_data() {
 }
 
 #[test]
-fn command_macro_and_builder_emit_identical_ir() {
-    let from_macros = command!(
-        "show",
-        summary = "Show one thing.",
-        param = option!("limit", r#type = "int", default = 20),
-        param = argument!("name", "str")
-    )
-    .returns("str", &[]);
-    let from_builder = Command::new("show")
+fn ir_macro_matches_the_direct_builder_document() {
+    let command = Command::new("show")
         .summary("Show one thing.")
         .param(Param::option("limit").r#type("int").default(20))
         .param(Param::argument("name").r#type("str"))
-        .returns("str", &[]);
-    assert_eq!(
-        json_bytes(&ir!(&from_macros)),
-        json_bytes(&narthex::IntoIr::into_ir(&from_builder))
-    );
+        .returns("str", &[])
+        .handler("demo", "show", |_| async {
+            Ok::<Value, Failure>(json!("hi"))
+        });
+    let command_json = ir!(&command);
 
-    let macro_app = App::builder("demo").command(from_macros).build();
-    let builder_app = App::builder("demo").command(from_builder).build();
+    let app = App::builder("demo").command(command).build();
+    let builder_json = app.document().to_value()["commands"][0]["command"].clone();
+    assert_eq!(json_bytes(&command_json), json_bytes(&builder_json));
     assert_eq!(
-        manifest_bytes(&ir!(&macro_app)),
-        builder_app.document().to_manifest(),
+        manifest_bytes(&ir!(&app)),
+        app.document().to_manifest(),
         "the complete manifest, including its final newline, is byte-identical"
-    );
-}
-
-#[test]
-fn command_handler_forms_use_the_public_handler_api() {
-    let from_macro = command!(
-        "greet",
-        handler = |_| async { Ok::<Value, Failure>(json!("hi")) }
-    );
-    let from_builder = Command::new("greet").handler(module_path!(), "greet", |_| async {
-        Ok::<Value, Failure>(json!("hi"))
-    });
-    assert_eq!(
-        json_bytes(&ir!(&from_macro)),
-        json_bytes(&narthex::IntoIr::into_ir(&from_builder))
-    );
-
-    let explicit_macro = command!("greet", "Say hello.", "demo", "greet", |_| async {
-        Ok::<Value, Failure>(json!("hi"))
-    });
-    let explicit_builder =
-        Command::new("greet")
-            .summary("Say hello.")
-            .handler("demo", "greet", |_| async {
-                Ok::<Value, Failure>(json!("hi"))
-            });
-    assert_eq!(
-        json_bytes(&ir!(&explicit_macro)),
-        json_bytes(&narthex::IntoIr::into_ir(&explicit_builder))
     );
 }

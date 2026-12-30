@@ -10,8 +10,6 @@
 //!
 //! - `option!("name")` and `argument!("name")` construct [`Param`] values;
 //!   named one-argument builder settings and a positional type are accepted.
-//! - `command!("name")` constructs a [`Command`]. Named one-argument builder
-//!   settings are accepted, as are the explicit handler forms shown below.
 //! - `ir!(value)` turns an [`App`], [`Builder`], [`Command`], [`Param`], or
 //!   existing IR value into contract-1 JSON. A literal object is also
 //!   accepted and receives the current IR version marker when none is spelled.
@@ -198,8 +196,8 @@ macro_rules! conflict {
 /// methods; no declaration data is reimplemented here.
 ///
 /// Named settings use the builder's method names, for example
-/// `option!("limit", r#type = "int", default = 20)` (or `type = "int"`).
-/// The positional forms `option!("name", type)`, `option!("name", type, default)`, and
+/// `option!("limit", r#type = "int", default = 20)`. The positional forms
+/// `option!("name", type)`, `option!("name", type, default)`, and
 /// `option!("name", type, default, help)` are shorthands for the same chain.
 #[macro_export]
 macro_rules! option {
@@ -215,14 +213,6 @@ macro_rules! option {
     ($name:expr, variadic = false) => {
         $crate::Param::option($name)
     };
-    ($name:expr, type = $ty:expr) => {
-        $crate::Param::option($name).r#type($ty)
-    };
-    ($name:expr, type = $ty:expr, $($key:ident = $value:expr),+ $(,)?) => {{
-        let param = $crate::Param::option($name).r#type($ty);
-        $(let param = param.$key($value);)+
-        param
-    }};
     ($name:expr, $($key:ident = $value:expr),+ $(,)?) => {{
         let param = $crate::Param::option($name);
         $(let param = param.$key($value);)+
@@ -263,14 +253,6 @@ macro_rules! argument {
     ($name:expr, variadic = false) => {
         $crate::Param::argument($name)
     };
-    ($name:expr, type = $ty:expr) => {
-        $crate::Param::argument($name).r#type($ty)
-    };
-    ($name:expr, type = $ty:expr, $($key:ident = $value:expr),+ $(,)?) => {{
-        let param = $crate::Param::argument($name).r#type($ty);
-        $(let param = param.$key($value);)+
-        param
-    }};
     ($name:expr, $($key:ident = $value:expr),+ $(,)?) => {{
         let param = $crate::Param::argument($name);
         $(let param = param.$key($value);)+
@@ -290,72 +272,6 @@ macro_rules! argument {
     };
     ($name:expr) => {
         $crate::Param::argument($name)
-    };
-}
-
-/// Construct a [`Command`] declaration (temporary builder staging).
-///
-/// TASK-36's signature-reading attribute macros are already present; this
-/// declarative spelling is temporary until that path supersedes it. Every form
-/// expands to `Command::new` followed by the corresponding builder calls.
-///
-/// Named one-argument builder settings are accepted. The explicit handler
-/// forms are `command!(name, module, qualname, body)` and
-/// `command!(name, summary, module, qualname, body)`. For a short handler,
-/// `command!(name, handler = body)` files it under `module_path!()` and the
-/// command name. Advanced chains can always be written on the returned
-/// [`Command`] directly.
-#[macro_export]
-macro_rules! command {
-    ($name:expr, handler = ($module:expr, $qualname:expr, $body:expr)) => {
-        $crate::Command::new($name).handler($module, $qualname, $body)
-    };
-    ($name:expr, handler = $body:expr) => {{
-        let name = $name.to_string();
-        let qualname = name.clone();
-        $crate::Command::new(name).handler(module_path!(), &qualname, $body)
-    }};
-    ($name:expr, returns = ($ty:expr, $qualnames:expr)) => {
-        $crate::Command::new($name).returns($ty, $qualnames)
-    };
-    ($name:expr, returns = $ty:expr) => {
-        $crate::Command::new($name).returns($ty, &[])
-    };
-    ($name:expr, builtin = true) => {
-        $crate::Command::new($name).builtin()
-    };
-    ($name:expr, builtin = false) => {
-        $crate::Command::new($name)
-    };
-    ($name:expr, context = true) => {
-        $crate::Command::new($name).context()
-    };
-    ($name:expr, context = false) => {
-        $crate::Command::new($name)
-    };
-    ($name:expr, $($key:ident = $value:expr),+ $(,)?) => {{
-        let command = $crate::Command::new($name);
-        $(let command = command.$key($value);)+
-        command
-    }};
-    ($name:expr, $module:expr, $qualname:expr, $body:expr) => {
-        $crate::Command::new($name).handler($module, $qualname, $body)
-    };
-    ($name:expr, $summary:expr, $module:expr, $qualname:expr, $body:expr) => {
-        $crate::Command::new($name)
-            .summary($summary)
-            .handler($module, $qualname, $body)
-    };
-    ($name:expr, $summary:expr, $description:expr) => {
-        $crate::Command::new($name)
-            .summary($summary)
-            .description($description)
-    };
-    ($name:expr, $summary:expr) => {
-        $crate::Command::new($name).summary($summary)
-    };
-    ($name:expr) => {
-        $crate::Command::new($name)
     };
 }
 

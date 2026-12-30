@@ -80,7 +80,7 @@ crates/
 │   └── failure.rs            Failure kinds ↔ exit codes      (decision-7)
 ├── narthex/src/
 │   ├── lib.rs                pub use narthex_core::*; macro re-exports
-│   ├── macros.rs             the five declarative macros     (TASK-69)
+│   ├── macros.rs             the nine declarative macros      (TASK-69)
 │   └── cli.rs                #[cfg(feature = "cli")] run(), run_with(), Native,
 │                               ExitCode, argv entry; tests use the same pipeline
 ├── narthex-macros/src/       #[app] #[commands] … + Schema   (TASK-36)
@@ -145,7 +145,11 @@ Rust has no reflection, so the dividing line is mechanical:
 | Where | What |
 | --- | --- |
 | `narthex-macros` (procedural) | `#[app]`, `#[commands]`, `#[command]`, `#[option]`, `#[argument]`, `Schema` derive — TASK-36, with trybuild fixtures whose errors point at the author's code |
-| `narthex` (declarative, `src/macros.rs`) | `cli_main!` (under `cli`), the failure constructors (`usage_error!`, `refused!`, `not_found!`, `conflict!`), the IR data sugar (`ir!`, `option!`, `argument!`), `assert_run!` over `run_with`, and the interim `command!` staging that retires when TASK-36 lands — TASK-69 |
+| `narthex` (declarative, `src/macros.rs`) | `cli_main!` (under `cli`), the failure constructors (`usage_error!`, `refused!`, `not_found!`, `conflict!`), the IR data sugar (`ir!`, `option!`, `argument!`), and `assert_run!` over `run_with` — TASK-69 |
+
+With the default features, the metacrate exports nine declarative macros. The
+former interim command spelling was removed because TASK-36 is already Done;
+the builder and attribute-macro APIs remain available.
 
 Rules that keep the split honest:
 
