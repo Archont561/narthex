@@ -5,8 +5,11 @@
 //! `#[commands]` + `#[command]` read a function's signature — parameters
 //! marked `#[option]` / `#[argument]` become inputs, the doc comment
 //! becomes summary and description — and the `Schema` derive gives a
-//! custom type its IR name. Every expansion is builder calls, so the
-//! API underneath works without any macros at all (doc-30 §6's
+//! custom type its IR name. `#[command(plan)]` injects a leading `plan: Plan`
+//! parameter for commands that declare writes. Dependencies, hooks, providers,
+//! renderers, and explicit command metadata use the same builder expansion.
+//! Every expansion is builder calls, so the API underneath works without any
+//! macros at all (doc-30 §6's
 //! embedder rule), and `narthex`'s parity test asserts the document is
 //! byte-identical to the one the builder spells by hand.
 //!
@@ -92,8 +95,10 @@ enum Kind {
 /// block contributes the commands.
 struct AppArguments {
     name: Option<LitStr>,
-    version: Option<LitStr>,
+    version: Option<Expr>,
     help: Option<LitStr>,
+    output: Option<LitStr>,
+    on_build: Option<Expr>,
     with_commands: bool,
 }
 
@@ -115,18 +120,27 @@ impl AppArguments {
             name: None,
             version: None,
             help: None,
+            output: None,
+            on_build: None,
             with_commands: false,
         };
         for argument in arguments {
             match argument {
                 Meta::NameValue(named) => {
-                    let value = lit_string(&named.value)?;
                     if named.path.is_ident("name") {
-                        parsed.name = Some(value);
+                        parsed.name = Some(lit_string(&named.value)?);
                     } else if named.path.is_ident("version") {
-                        parsed.version = Some(value);
+                        // The version is an expression so an application can
+                        // share its package's `env!`-based version constant.
+                        parsed.version = Some(named.value);
                     } else if named.path.is_ident("help") {
-                        parsed.help = Some(value);
+                        parsed.help = Some(lit_string(&named.value)?);
+                    } else if named.path.is_ident("output") {
+                        parsed.output = Some(lit_string(&named.value)?);
+                    } else if named.path.is_ident("on_build") {
+                        // A composition root can register the assembled
+                        // document without hand-writing `Application`.
+                        parsed.on_build = Some(named.value);
                     } else {
                         return Err(unknown_argument(&named.path));
                     }
@@ -179,18 +193,42 @@ pub fn app(attribute: TokenStream, item: TokenStream) -> TokenStream {
     if let Some(help) = &arguments.help {
         builder = quote!(#builder.help(#help));
     }
+    if let Some(output) = &arguments.output {
+        let layout = match output.value().as_str() {
+            "plain" => quote!(::narthex::render::Layout::Plain),
+            "rich" => quote!(::narthex::render::Layout::Rich),
+            other => {
+                return refuse(
+                    format!("unknown app output `{other}`; expected `plain` or `rich`"),
+                    output.span(),
+                );
+            }
+        };
+        builder = quote!(#builder.output(#layout));
+    }
     let builder = if arguments.with_commands {
         quote!(<Self as ::narthex::Commands>::commands(#builder))
     } else {
         builder
     };
     let ident = &structure.ident;
+    let on_build = arguments.on_build.map(|callback| {
+        quote! {
+            let app = #builder.build();
+            #callback(app.document().clone());
+            app
+        }
+    });
+    let app_body = match on_build {
+        Some(body) => body,
+        None => quote!(#builder.build()),
+    };
     quote! {
         #structure
 
         impl ::narthex::Application for #ident {
             fn app() -> ::narthex::App {
-                #builder.build()
+                #app_body
             }
         }
     }
@@ -204,24 +242,53 @@ pub fn app(attribute: TokenStream, item: TokenStream) -> TokenStream {
 /// The `Command` one `#[command]` function declares: its doc comment as
 /// summary and description, its marked parameters as inputs, and its
 /// body filed under `module_path!():name` the way the builder files
-/// every handler.
+/// every handler. `#[command(plan)]` injects the first `plan: Plan`
+/// parameter from the host instead of declaring it as a CLI input.
 fn declare_command(
     function: &syn::ImplItemFn,
     attribute: &Attribute,
+    module: &proc_macro2::TokenStream,
 ) -> Result<proc_macro2::TokenStream, Error> {
     let signature = &function.sig;
 
+    let mut command_name: Option<LitStr> = None;
+    let mut summary_override: Option<LitStr> = None;
+    let mut description_override: Option<LitStr> = None;
     let mut returns: Option<LitStr> = None;
+    let mut returns_qualnames: Option<Expr> = None;
+    let mut command_module: Option<LitStr> = None;
+    let mut planned = false;
     if !matches!(attribute.meta, Meta::Path(_)) {
         attribute.parse_nested_meta(|meta| {
-            if meta.path.is_ident("returns") {
+            if meta.path.is_ident("name") {
+                command_name = Some(meta.value()?.parse()?);
+                Ok(())
+            } else if meta.path.is_ident("summary") {
+                summary_override = Some(meta.value()?.parse()?);
+                Ok(())
+            } else if meta.path.is_ident("description") {
+                description_override = Some(meta.value()?.parse()?);
+                Ok(())
+            } else if meta.path.is_ident("returns") {
                 returns = Some(meta.value()?.parse()?);
+                Ok(())
+            } else if meta.path.is_ident("qualnames") {
+                returns_qualnames = Some(meta.value()?.parse()?);
+                Ok(())
+            } else if meta.path.is_ident("module") {
+                command_module = Some(meta.value()?.parse()?);
+                Ok(())
+            } else if meta.path.is_ident("plan") {
+                planned = true;
                 Ok(())
             } else {
                 Err(unknown_argument(&meta.path))
             }
         })?;
     }
+    let module = command_module
+        .map(|module| quote!(#module))
+        .unwrap_or_else(|| module.clone());
 
     if signature.constness.is_some() {
         return Err(Error::new(
@@ -259,6 +326,8 @@ fn declare_command(
 
     let mut has_receiver = false;
     let mut parameters: Vec<ParamSpec> = Vec::new();
+    let mut has_plan = false;
+    let mut typed_index = 0;
     for input in &signature.inputs {
         match input {
             FnArg::Receiver(receiver) => {
@@ -270,8 +339,44 @@ fn declare_command(
                 }
                 has_receiver = true;
             }
-            FnArg::Typed(parameter) => parameters.push(ParamSpec::parse(parameter)?),
+            FnArg::Typed(parameter) => {
+                if planned && typed_index == 0 {
+                    let Pat::Ident(pattern) = &*parameter.pat else {
+                        return Err(Error::new(
+                            parameter.pat.span(),
+                            "a planned command takes `plan: Plan` first",
+                        ));
+                    };
+                    let Type::Path(path) = &*parameter.ty else {
+                        return Err(Error::new(
+                            parameter.ty.span(),
+                            "a planned command takes `plan: Plan` first",
+                        ));
+                    };
+                    let is_plan = path
+                        .path
+                        .segments
+                        .last()
+                        .is_some_and(|segment| segment.ident == "Plan");
+                    if pattern.ident != "plan" || !is_plan {
+                        return Err(Error::new(
+                            parameter.ty.span(),
+                            "a planned command takes `plan: Plan` first",
+                        ));
+                    }
+                    has_plan = true;
+                } else {
+                    parameters.push(ParamSpec::parse(parameter)?);
+                }
+                typed_index += 1;
+            }
         }
+    }
+    if planned && !has_plan {
+        return Err(Error::new(
+            signature.ident.span(),
+            "a planned command takes `plan: Plan` first",
+        ));
     }
 
     match &signature.output {
@@ -287,7 +392,10 @@ fn declare_command(
     }
 
     let (summary, description) = docs(&function.attrs);
-    let name = LitStr::new(&signature.ident.to_string(), signature.ident.span());
+    let summary = summary_override.or(summary);
+    let description = description_override.or(description);
+    let qualname = LitStr::new(&signature.ident.to_string(), signature.ident.span());
+    let name = command_name.unwrap_or_else(|| qualname.clone());
 
     let mut command = quote!(::narthex::Command::new(#name));
     if let Some(summary) = &summary {
@@ -297,23 +405,67 @@ fn declare_command(
         command = quote!(#command.description(#description));
     }
     if let Some(returns) = &returns {
-        command = quote!(#command.returns(#returns, &[]));
+        let qualnames = returns_qualnames
+            .as_ref()
+            .map(|qualnames| quote!(#qualnames))
+            .unwrap_or_else(|| quote!(&[]));
+        command = quote!(#command.returns(#returns, #qualnames));
     }
     for parameter in &parameters {
-        let expression = parameter.expression();
-        command = quote!(#command.param(#expression));
+        if parameter.depend.is_some() {
+            let expression = parameter.depend_expression(&module);
+            command = quote!(#command.depend(#expression));
+        } else {
+            let expression = parameter.expression();
+            command = quote!(#command.param(#expression));
+        }
     }
 
-    let reads = parameters.iter().map(|parameter| {
-        let ident = &parameter.ident;
-        let name = &parameter.name;
-        let ty = &parameter.ty;
-        quote!(let #ident = ::narthex::arg::<#ty>(&__args, #name)?;)
-    });
-    let arguments = parameters.iter().map(|parameter| &parameter.ident);
+    let reads: Vec<_> = parameters
+        .iter()
+        .map(|parameter| {
+            let ident = &parameter.ident;
+            let ty = &parameter.ty;
+            if parameter.depend.is_some() {
+                let key = parameter.dependency_key(&module);
+                if let Some(fallback) = parameter
+                    .depend
+                    .as_ref()
+                    .and_then(|dependency| dependency.fallback.as_ref())
+                {
+                    quote!(let #ident = ::narthex::arg::<#ty>(&__args, &#key)
+                        .unwrap_or_else(|_| #fallback);)
+                } else {
+                    quote!(let #ident = ::narthex::arg::<#ty>(&__args, &#key)?;)
+                }
+            } else {
+                let name = &parameter.name;
+                quote!(let #ident = ::narthex::arg::<#ty>(&__args, #name)?;)
+            }
+        })
+        .collect();
+    let arguments: Vec<_> = parameters
+        .iter()
+        .map(|parameter| {
+            let ident = &parameter.ident;
+            quote!(#ident)
+        })
+        .collect();
     let function_name = &signature.ident;
-    let call = if has_receiver {
-        quote!(Self.#function_name(#(#arguments),*).await)
+    let call = if has_plan {
+        if has_receiver {
+            quote!({
+                let __narthex_self = Self {};
+                __narthex_self.#function_name(__plan #(, #arguments)*).await
+            })
+        } else {
+            quote!(Self::#function_name(__plan #(, #arguments)*).await)
+        }
+    } else if has_receiver {
+        quote!({
+            let __narthex_self = Self {};
+            __narthex_self.#function_name(#(#arguments),*).await
+        })
     } else {
         quote!(Self::#function_name(#(#arguments),*).await)
     };
@@ -325,12 +477,21 @@ fn declare_command(
         _ => quote!(#call),
     };
 
-    Ok(quote! {
-        #command.handler(module_path!(), #name, |__args| async move {
-            #(#reads)*
-            #body
+    if has_plan {
+        Ok(quote! {
+            #command.handler_plan(#module, #qualname, |__plan, __args| async move {
+                #(#reads)*
+                #body
+            })
         })
-    })
+    } else {
+        Ok(quote! {
+            #command.handler(#module, #qualname, |__args| async move {
+                #(#reads)*
+                #body
+            })
+        })
+    }
 }
 
 /// Whether the return type is `Result<Value, Failure>`: the handler
@@ -406,6 +567,80 @@ fn docs(attributes: &[Attribute]) -> (Option<LitStr>, Option<LitStr>) {
     (Some(summary), description)
 }
 
+/// A provider dependency declared on a command parameter. The provider's
+/// name is also its qualname; `module` comes from the enclosing `#[commands]`
+/// block, which keeps the IR key identical to the builder's `Depend`.
+struct DependSpec {
+    name: LitStr,
+    returns: Option<LitStr>,
+    qualnames: Option<Expr>,
+    fresh: bool,
+    fallback: Option<Expr>,
+}
+
+impl DependSpec {
+    fn parse(attribute: &Attribute) -> Result<Self, Error> {
+        let mut name = None;
+        let mut returns = None;
+        let mut qualnames = None;
+        let mut fresh = false;
+        let mut fallback = None;
+        if !matches!(attribute.meta, Meta::Path(_)) {
+            attribute.parse_nested_meta(|meta| {
+                if meta.path.is_ident("returns") {
+                    returns = Some(meta.value()?.parse()?);
+                    Ok(())
+                } else if meta.path.is_ident("qualnames") {
+                    qualnames = Some(meta.value()?.parse()?);
+                    Ok(())
+                } else if meta.path.is_ident("fresh") {
+                    fresh = true;
+                    Ok(())
+                } else if meta.path.is_ident("fallback") {
+                    fallback = Some(meta.value()?.parse()?);
+                    Ok(())
+                } else if name.is_none() && meta.path.get_ident().is_some() {
+                    let ident = meta.path.get_ident().expect("checked identifier");
+                    name = Some(LitStr::new(&ident.to_string(), ident.span()));
+                    Ok(())
+                } else {
+                    Err(unknown_argument(&meta.path))
+                }
+            })?;
+        }
+        let Some(name) = name else {
+            return Err(Error::new(
+                attribute.path().span(),
+                "a dependency needs a provider name, for example #[depend(get_store)]",
+            ));
+        };
+        Ok(Self {
+            name,
+            returns,
+            qualnames,
+            fresh,
+            fallback,
+        })
+    }
+
+    fn expression(&self, module: &proc_macro2::TokenStream) -> proc_macro2::TokenStream {
+        let name = &self.name;
+        let mut expression = quote!(::narthex::Depend::new(#name, #module, #name));
+        if let Some(returns) = &self.returns {
+            let qualnames = self
+                .qualnames
+                .as_ref()
+                .map(|qualnames| quote!(#qualnames))
+                .unwrap_or_else(|| quote!(&[]));
+            expression = quote!(#expression.returns(#returns, #qualnames));
+        }
+        if self.fresh {
+            expression = quote!(#expression.fresh());
+        }
+        expression
+    }
+}
+
 /// One marked parameter of a `#[command]` function: its name and type
 /// for the input's IR, its arguments for the builder calls, and its
 /// ident for the body that reads it out of the args map.
@@ -424,11 +659,12 @@ struct ParamSpec {
     choices: Option<Expr>,
     secret: bool,
     variadic: bool,
+    depend: Option<DependSpec>,
 }
 
 impl ParamSpec {
-    /// One parameter through its `#[option]` / `#[argument]` mark: an
-    /// unmarked parameter is the error that names it (AC#3).
+    /// One parameter through its `#[option]` / `#[argument]` / `#[depend]`
+    /// mark: an unmarked parameter is the error that names it (AC#3).
     fn parse(parameter: &syn::PatType) -> Result<Self, Error> {
         let ident = match &*parameter.pat {
             Pat::Ident(pattern) => pattern.ident.clone(),
@@ -441,6 +677,7 @@ impl ParamSpec {
             _ => &[],
         };
         let mut mark: Option<(Kind, &Attribute)> = None;
+        let mut depend_attribute = None;
         for attribute in parameter.attrs.iter().chain(pattern_attributes) {
             if let Some(kind) = marking(attribute) {
                 if mark.is_some() {
@@ -450,13 +687,32 @@ impl ParamSpec {
                     ));
                 }
                 mark = Some((kind, attribute));
+            } else if attribute.path().is_ident("depend") {
+                if depend_attribute.is_some() {
+                    return Err(Error::new(
+                        attribute.path().span(),
+                        "a parameter takes one #[depend] marker",
+                    ));
+                }
+                depend_attribute = Some(attribute);
             }
         }
-        let Some((kind, attribute)) = mark else {
+        if depend_attribute.is_some() && mark.is_some() {
             return Err(Error::new(
                 ident.span(),
-                format!("the parameter `{ident}` needs #[option(...)] or #[argument(...)]"),
+                "a parameter is either a CLI input or a dependency, not both",
             ));
+        }
+        let (kind, attribute, depend) = if let Some(attribute) = depend_attribute {
+            (Kind::Option, attribute, Some(DependSpec::parse(attribute)?))
+        } else {
+            let Some((kind, attribute)) = mark else {
+                return Err(Error::new(
+                    ident.span(),
+                    format!("the parameter `{ident}` needs #[option(...)] or #[argument(...)]"),
+                ));
+            };
+            (kind, attribute, None)
         };
 
         let mut spec = ParamSpec {
@@ -474,8 +730,9 @@ impl ParamSpec {
             choices: None,
             secret: false,
             variadic: false,
+            depend,
         };
-        if !matches!(attribute.meta, Meta::Path(_)) {
+        if spec.depend.is_none() && !matches!(attribute.meta, Meta::Path(_)) {
             attribute.parse_nested_meta(|meta| {
                 let path = &meta.path;
                 if path.is_ident("long") {
@@ -521,8 +778,27 @@ impl ParamSpec {
                 Err(unknown_argument(path))
             })?;
         }
-        spec.ty_expr = ir_type(&spec.ty)?;
+        if spec.depend.is_none() {
+            spec.ty_expr = ir_type(&spec.ty)?;
+        }
         Ok(spec)
+    }
+
+    fn dependency_key(&self, module: &proc_macro2::TokenStream) -> proc_macro2::TokenStream {
+        let name = self
+            .depend
+            .as_ref()
+            .expect("dependency parameter")
+            .name
+            .clone();
+        quote!(format!("{}:{}", #module, #name))
+    }
+
+    fn depend_expression(&self, module: &proc_macro2::TokenStream) -> proc_macro2::TokenStream {
+        self.depend
+            .as_ref()
+            .expect("dependency parameter")
+            .expression(module)
     }
 
     /// The `Param::option` / `Param::argument` call this parameter is.
@@ -623,12 +899,216 @@ fn one_type_argument(segment: &syn::PathSegment) -> Result<&Type, Error> {
     }
 }
 
-/// `#[commands]`: the inherent impl keeps its functions — `#[command]`
-/// and the parameter marks read, never seen by the compiler — and the
-/// block itself becomes the `narthex::Commands` impl `#[app(...,
-/// commands)]` chains onto.
+/// Read the optional `module = "..."` argument of `#[commands]`. The
+/// default remains `module_path!()`, while an explicit module is useful for
+/// an app whose public IR uses a stable Python-compatible name.
+fn commands_module(attribute: TokenStream) -> Result<Option<LitStr>, Error> {
+    let arguments = syn::parse::<AppAttribute>(attribute)?.0;
+    let mut module = None;
+    for argument in arguments {
+        match argument {
+            Meta::NameValue(named) if named.path.is_ident("module") => {
+                module = Some(lit_string(&named.value)?);
+            }
+            Meta::NameValue(named) => return Err(unknown_argument(&named.path)),
+            Meta::Path(path) => return Err(unknown_argument(&path)),
+            Meta::List(list) => return Err(unknown_argument(&list.path)),
+        }
+    }
+    Ok(module)
+}
+
+/// The non-command declarations a `#[commands]` block can contribute.
+enum BodyDeclaration {
+    Before { planned: bool },
+    After { planned: bool },
+    Provider,
+    Renderer(LitStr),
+}
+
+fn body_declaration(attribute: &Attribute) -> Result<BodyDeclaration, Error> {
+    let before = attribute.path().is_ident("before");
+    let after = attribute.path().is_ident("after");
+    if before || after {
+        let mut planned = false;
+        if !matches!(&attribute.meta, Meta::Path(_)) {
+            attribute.parse_nested_meta(|meta| {
+                if meta.path.is_ident("plan") {
+                    planned = true;
+                    Ok(())
+                } else {
+                    Err(unknown_argument(&meta.path))
+                }
+            })?;
+        }
+        return Ok(if before {
+            BodyDeclaration::Before { planned }
+        } else {
+            BodyDeclaration::After { planned }
+        });
+    }
+    if attribute.path().is_ident("provider") {
+        if !matches!(&attribute.meta, Meta::Path(_)) {
+            return Err(Error::new(
+                attribute.path().span(),
+                "a provider declaration takes no arguments",
+            ));
+        }
+        return Ok(BodyDeclaration::Provider);
+    }
+    if attribute.path().is_ident("renderer") {
+        let Meta::List(list) = &attribute.meta else {
+            return Err(Error::new(
+                attribute.path().span(),
+                "a renderer declaration needs a type name, for example #[renderer(\"Invoice\")]",
+            ));
+        };
+        let name = syn::parse2::<LitStr>(list.tokens.clone())?;
+        return Ok(BodyDeclaration::Renderer(name));
+    }
+    Err(Error::new(
+        attribute.path().span(),
+        "unknown command-block declaration",
+    ))
+}
+
+/// Call a hook/provider/renderer method from its generated builder closure.
+/// Hooks and providers receive the args map; planned hooks also receive the
+/// invocation's plan. The method remains an ordinary async inherent method.
+fn body_call(function: &syn::ImplItemFn, planned: bool) -> Result<proc_macro2::TokenStream, Error> {
+    let signature = &function.sig;
+    if signature.asyncness.is_none() {
+        return Err(Error::new(
+            signature.ident.span(),
+            "a command-block body is `async`",
+        ));
+    }
+    if !signature.generics.params.is_empty() || signature.generics.where_clause.is_some() {
+        return Err(Error::new(
+            signature.ident.span(),
+            "a command-block body takes no generics",
+        ));
+    }
+    let mut has_receiver = false;
+    let mut typed = 0;
+    for input in &signature.inputs {
+        match input {
+            FnArg::Receiver(receiver) => {
+                if !matches!(receiver.kind, ReceiverKind::Reference(..)) {
+                    return Err(Error::new(
+                        receiver.span(),
+                        "a command-block body takes `&self` or no receiver",
+                    ));
+                }
+                has_receiver = true;
+            }
+            FnArg::Typed(_) => typed += 1,
+        }
+    }
+    let expected = if planned { 2 } else { 1 };
+    if typed != expected {
+        return Err(Error::new(
+            signature.ident.span(),
+            format!(
+                "a {} body takes {} host argument(s), found {typed}",
+                if planned { "planned" } else { "plain" },
+                expected
+            ),
+        ));
+    }
+    let arguments = if planned {
+        quote!(__plan, __args)
+    } else {
+        quote!(__args)
+    };
+    let function_name = &signature.ident;
+    Ok(if has_receiver {
+        quote!({
+            let __narthex_self = Self {};
+            __narthex_self.#function_name(#arguments).await
+        })
+    } else {
+        quote!(Self::#function_name(#arguments).await)
+    })
+}
+
+/// One builder method and its arguments, ready for the `Commands` impl to
+/// chain onto the builder supplied by `#[app]`.
+struct BodyExpansion {
+    method: Ident,
+    arguments: proc_macro2::TokenStream,
+}
+
+fn declare_body(
+    function: &syn::ImplItemFn,
+    attribute: &Attribute,
+    module: &proc_macro2::TokenStream,
+) -> Result<BodyExpansion, Error> {
+    let declaration = body_declaration(attribute)?;
+    let planned = matches!(
+        &declaration,
+        BodyDeclaration::Before { planned: true } | BodyDeclaration::After { planned: true }
+    );
+    let call = body_call(function, planned)?;
+    let qualname = LitStr::new(&function.sig.ident.to_string(), function.sig.ident.span());
+    let (method, arguments) = match declaration {
+        BodyDeclaration::Before { planned: false } => (
+            "before",
+            quote!(#module, #qualname, |__args| async move { #call }),
+        ),
+        BodyDeclaration::Before { planned: true } => (
+            "before_plan",
+            quote!(#module, #qualname, |__plan, __args| async move { #call }),
+        ),
+        BodyDeclaration::After { planned: false } => (
+            "after",
+            quote!(#module, #qualname, |__args| async move { #call }),
+        ),
+        BodyDeclaration::After { planned: true } => (
+            "after_plan",
+            quote!(#module, #qualname, |__plan, __args| async move { #call }),
+        ),
+        BodyDeclaration::Provider => (
+            "provider",
+            quote!(
+                #module,
+                #qualname,
+                ::narthex::Provider::new(|__args| async move { #call })
+            ),
+        ),
+        BodyDeclaration::Renderer(name) => (
+            "renderer",
+            quote!(#name, #module, #qualname, |__args| async move { #call }),
+        ),
+    };
+    Ok(BodyExpansion {
+        method: Ident::new(method, Span::call_site()),
+        arguments,
+    })
+}
+
+/// Take all declaration marks with one of the supplied names.
+fn take_declaration_marks(attributes: &mut Vec<Attribute>, names: &[&str]) -> Vec<Attribute> {
+    let mut marks = Vec::new();
+    for name in names {
+        while let Some(mark) = take_attr(attributes, name) {
+            marks.push(mark);
+        }
+    }
+    marks
+}
+
+/// `#[commands]`: the inherent impl keeps its functions — declaration and
+/// parameter marks are read, never seen by the compiler — and the block
+/// becomes the `narthex::Commands` impl `#[app(..., commands)]` chains onto.
 #[proc_macro_attribute]
-pub fn commands(_attribute: TokenStream, item: TokenStream) -> TokenStream {
+pub fn commands(attribute: TokenStream, item: TokenStream) -> TokenStream {
+    let module = match commands_module(attribute) {
+        Ok(module) => module
+            .map(|module| quote!(#module))
+            .unwrap_or_else(|| quote!(module_path!())),
+        Err(error) => return error.to_compile_error().into(),
+    };
     let mut implementation = parse_macro_input!(item as ItemImpl);
     if implementation.trait_.is_some() {
         return refuse(
@@ -645,26 +1125,43 @@ pub fn commands(_attribute: TokenStream, item: TokenStream) -> TokenStream {
     }
     let self_ty = (*implementation.self_ty).clone();
 
-    let mut declarations: Vec<proc_macro2::TokenStream> = Vec::new();
+    let mut chain = quote!(builder);
     let mut items = std::mem::take(&mut implementation.items);
     for item in &mut items {
         let ImplItem::Fn(function) = item else {
             continue;
         };
-        let mut marks = Vec::new();
-        while let Some(mark) = take_attr(&mut function.attrs, "command") {
-            marks.push(mark);
+        let mut marks = take_declaration_marks(
+            &mut function.attrs,
+            &["command", "before", "after", "provider", "renderer"],
+        );
+        if marks.len() > 1 {
+            return refuse(
+                "a command-block method takes one declaration mark",
+                marks[1].path().span(),
+            );
         }
-        if let Some(mark) = marks.first() {
-            match declare_command(function, mark) {
-                Ok(declaration) => declarations.push(declaration),
-                Err(error) => return error.to_compile_error().into(),
+        if let Some(mark) = marks.pop() {
+            if mark.path().is_ident("command") {
+                match declare_command(function, &mark, &module) {
+                    Ok(declaration) => chain = quote!(#chain.command(#declaration)),
+                    Err(error) => return error.to_compile_error().into(),
+                }
+            } else {
+                match declare_body(function, &mark, &module) {
+                    Ok(expansion) => {
+                        let method = expansion.method;
+                        let arguments = expansion.arguments;
+                        chain = quote!(#chain.#method(#arguments));
+                    }
+                    Err(error) => return error.to_compile_error().into(),
+                }
             }
             strip_marks(function);
         } else if let Some(offender) = first_marked_parameter(function) {
             return refuse(
                 format!(
-                    "`{}` needs #[command] to read its parameters",
+                    "`{}` needs a command or body declaration to read its parameters",
                     function.sig.ident
                 ),
                 offender,
@@ -673,10 +1170,6 @@ pub fn commands(_attribute: TokenStream, item: TokenStream) -> TokenStream {
     }
     implementation.items = items;
 
-    let mut chain = quote!(builder);
-    for declaration in &declarations {
-        chain = quote!(#chain.command(#declaration));
-    }
     quote! {
         #implementation
 
@@ -692,13 +1185,18 @@ pub fn commands(_attribute: TokenStream, item: TokenStream) -> TokenStream {
 /// The parameter marks, taken out of a re-emitted function: the
 /// compiler must never see them, only the macro that read them.
 fn strip_marks(function: &mut syn::ImplItemFn) {
+    for name in ["command", "before", "after", "provider", "renderer"] {
+        while take_attr(&mut function.attrs, name).is_some() {}
+    }
     for input in &mut function.sig.inputs {
         if let FnArg::Typed(parameter) = input {
-            let _ = take_attr(&mut parameter.attrs, "option");
-            let _ = take_attr(&mut parameter.attrs, "argument");
+            for name in ["option", "argument", "depend"] {
+                while take_attr(&mut parameter.attrs, name).is_some() {}
+            }
             if let Pat::Ident(pattern) = &mut *parameter.pat {
-                let _ = take_attr(&mut pattern.attrs, "option");
-                let _ = take_attr(&mut pattern.attrs, "argument");
+                for name in ["option", "argument", "depend"] {
+                    while take_attr(&mut pattern.attrs, name).is_some() {}
+                }
             }
         }
     }
@@ -716,7 +1214,7 @@ fn first_marked_parameter(function: &syn::ImplItemFn) -> Option<Span> {
             _ => &[],
         };
         for attribute in parameter.attrs.iter().chain(pattern_attributes) {
-            if marking(attribute).is_some() {
+            if marking(attribute).is_some() || attribute.path().is_ident("depend") {
                 return Some(attribute.path().span());
             }
         }
@@ -752,6 +1250,52 @@ pub fn option(_attribute: TokenStream, _item: TokenStream) -> TokenStream {
 pub fn argument(_attribute: TokenStream, _item: TokenStream) -> TokenStream {
     refuse(
         "`#[argument]` marks a parameter of a `#[command]` function inside `#[commands]`",
+        Span::call_site(),
+    )
+}
+
+/// `#[depend]` is read by the enclosing `#[commands]` block, like the
+/// parameter marks above. This fallback gives an author a useful error if the
+/// marker is used without that block.
+#[proc_macro_attribute]
+pub fn depend(_attribute: TokenStream, _item: TokenStream) -> TokenStream {
+    refuse(
+        "`#[depend]` marks a parameter of a command inside `#[commands]`",
+        Span::call_site(),
+    )
+}
+
+/// The app-level declaration marks are consumed by `#[commands]`; these
+/// fallbacks keep misuse at the author's code rather than a compiler's
+/// unknown-attribute error.
+#[proc_macro_attribute]
+pub fn before(_attribute: TokenStream, _item: TokenStream) -> TokenStream {
+    refuse(
+        "`#[before]` belongs inside a `#[commands] impl` block",
+        Span::call_site(),
+    )
+}
+
+#[proc_macro_attribute]
+pub fn after(_attribute: TokenStream, _item: TokenStream) -> TokenStream {
+    refuse(
+        "`#[after]` belongs inside a `#[commands] impl` block",
+        Span::call_site(),
+    )
+}
+
+#[proc_macro_attribute]
+pub fn provider(_attribute: TokenStream, _item: TokenStream) -> TokenStream {
+    refuse(
+        "`#[provider]` belongs inside a `#[commands] impl` block",
+        Span::call_site(),
+    )
+}
+
+#[proc_macro_attribute]
+pub fn renderer(_attribute: TokenStream, _item: TokenStream) -> TokenStream {
+    refuse(
+        "`#[renderer]` belongs inside a `#[commands] impl` block",
         Span::call_site(),
     )
 }

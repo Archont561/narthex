@@ -20,6 +20,8 @@ inputs = [
   "../../Cargo.lock",
   "../../crates/narthex/src/**/*",
   "../../crates/narthex/Cargo.toml",
+  "../../crates/narthex-macros/src/**/*",
+  "../../crates/narthex-macros/Cargo.toml",
 ]
 cache = false
 tags = ["test", "rust", "examples", "invoices"]

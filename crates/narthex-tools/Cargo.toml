@@ -4,9 +4,10 @@
 # so `cargo install narthex-tools` provides `cargo narthex` and deliberately
 # does not install a direct Rust `narthex` command.
 #
-# Written as a consumer of the public `narthex` surface -- the dogfood that
-# catches an awkward API before anything reaches crates.io, and TASK-38's
-# "Rust example app passes the unmodified suite" as a living instance.
+# Written as a consumer of the public `narthex` surface and its signature
+# macros -- the dogfood that catches an awkward API before anything reaches
+# crates.io, and TASK-38's "Rust example app passes the unmodified suite" as a
+# living instance.
 # Publication is enabled through the normal Cargo release process; setting
 # this flag does not publish a version by itself. The release task includes
 # this crate after the facade because it consumes the facade's public API.
@@ -33,7 +34,8 @@ name = "cargo-narthex"
 path = "src/main.rs"
 
 [dependencies]
-# The binary consumes only the facade's public authoring and runner surface.
+# The facade supplies the builder/runner and re-exports the signature macros,
+# so this consumer needs only the public `narthex` workspace dependency.
 narthex = { workspace = true, features = ["cli", "macros"] }
 path_macro = { workspace = true }
 

@@ -8,24 +8,12 @@ use std::path::PathBuf;
 
 use narthex::failures::Failure;
 use narthex::host::Plan;
-use narthex::serde_json::{Map, Value, json};
+use narthex::serde_json::{Value, json};
 use path_macro::path;
 
 use crate::context::CommandResult;
 use crate::services::{self, diagnostics};
-use crate::{adapters, settings, target};
-
-fn optional_string(args: &Map<String, Value>, name: &str) -> Result<Option<String>, Failure> {
-    narthex::arg::<Option<String>>(args, name)
-}
-
-fn string(args: &Map<String, Value>, name: &str) -> Result<String, Failure> {
-    narthex::arg::<String>(args, name)
-}
-
-fn boolean(args: &Map<String, Value>, name: &str) -> Result<bool, Failure> {
-    narthex::arg::<bool>(args, name)
-}
+use crate::{settings, target};
 
 fn cwd() -> PathBuf {
     std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."))
@@ -35,10 +23,7 @@ fn json_requested() -> bool {
     std::env::args().any(|arg| arg == "--json" || arg.starts_with("--json="))
 }
 
-pub(crate) fn add(plan: Plan, args: Map<String, Value>) -> CommandResult {
-    let path = string(&args, "path")?;
-    let package = optional_string(&args, "package")?;
-    let force = boolean(&args, "force")?;
+pub(crate) fn add(plan: Plan, path: String, package: Option<String>, force: bool) -> CommandResult {
     let root = cwd();
     let command = services::scaffold::plan_add(&path, &root, package.as_deref(), force)?;
     let relative = command.relative().to_string();
@@ -55,9 +40,7 @@ pub(crate) fn add(plan: Plan, args: Map<String, Value>) -> CommandResult {
     Ok(Value::Null)
 }
 
-pub(crate) fn check(args: Map<String, Value>) -> CommandResult {
-    let target_name = string(&args, "target")?;
-    let path = string(&args, "path")?;
+pub(crate) fn check(target_name: String, path: String) -> CommandResult {
     let loaded = target::load_or_own(&target_name, &path)?;
     let stored = target::manifest_path(&path);
     let report = diagnostics::check(&loaded.document, Some(&stored), &loaded.root);
@@ -76,18 +59,19 @@ pub(crate) fn check(args: Map<String, Value>) -> CommandResult {
     }
 }
 
-pub(crate) fn clients(args: Map<String, Value>) -> CommandResult {
-    let language = string(&args, "lang")?;
+pub(crate) fn clients(
+    language: String,
+    out: String,
+    target_name: String,
+    path: String,
+    force: bool,
+) -> CommandResult {
     if !["python", "typescript", "rust"].contains(&language.as_str()) {
         return Err(
             Failure::conflict(format!("unknown target language '{language}'"))
                 .with_hint("choose one of python, rust, typescript"),
         );
     }
-    let out = string(&args, "out")?;
-    let target_name = string(&args, "target")?;
-    let path = string(&args, "path")?;
-    let force = boolean(&args, "force")?;
     let loaded = target::load(&target_name, &path)?;
     let generated = services::clients::generate(&loaded.document, &language)?;
     let destination = path!(cwd() / out / generated.filename);
@@ -109,25 +93,17 @@ pub(crate) fn clients(args: Map<String, Value>) -> CommandResult {
     Ok(Value::Null)
 }
 
-pub(crate) fn commands(args: Map<String, Value>) -> CommandResult {
-    let target_name = string(&args, "target")?;
-    let path = string(&args, "path")?;
+pub(crate) fn commands(target_name: String, path: String) -> CommandResult {
     let loaded = target::load_or_own(&target_name, &path)?;
     Ok(services::ir::paths(&loaded.document))
 }
 
-pub(crate) fn deps(args: Map<String, Value>) -> CommandResult {
-    let target_name = string(&args, "target")?;
-    let path = string(&args, "path")?;
-    let why = optional_string(&args, "why")?;
+pub(crate) fn deps(target_name: String, path: String, why: Option<String>) -> CommandResult {
     let loaded = target::load_or_own(&target_name, &path)?;
     Ok(services::ir::dependencies(&loaded.document, why.as_deref()))
 }
 
-pub(crate) fn docs(args: Map<String, Value>) -> CommandResult {
-    let target_name = string(&args, "target")?;
-    let path = string(&args, "path")?;
-    let out = optional_string(&args, "out")?;
+pub(crate) fn docs(target_name: String, path: String, out: Option<String>) -> CommandResult {
     let loaded = target::load_or_own(&target_name, &path)?;
     let text = services::ir::reference(&loaded.document);
     if let Some(out) = out {
@@ -147,9 +123,7 @@ pub(crate) fn docs(args: Map<String, Value>) -> CommandResult {
     }
 }
 
-pub(crate) fn doctor(args: Map<String, Value>) -> CommandResult {
-    let target_name = optional_string(&args, "target")?;
-    let path = string(&args, "path")?;
+pub(crate) fn doctor(target_name: Option<String>, path: String) -> CommandResult {
     let loaded = match target_name {
         Some(target_name) => {
             let loaded = target::load(&target_name, &path)?;
@@ -163,19 +137,13 @@ pub(crate) fn doctor(args: Map<String, Value>) -> CommandResult {
     Ok(diagnostics::doctor(loaded.as_ref()))
 }
 
-pub(crate) fn explain(args: Map<String, Value>) -> CommandResult {
-    let line = narthex::arg::<Vec<String>>(&args, "line")?;
-    let target_name = string(&args, "target")?;
-    let path = string(&args, "path")?;
+pub(crate) fn explain(line: Vec<String>, target_name: String, path: String) -> CommandResult {
     let loaded = target::load_or_own(&target_name, &path)?;
     let env = std::env::vars().collect();
     services::ir::explain(&loaded.document, &line, &env)
 }
 
-pub(crate) fn ir(args: Map<String, Value>) -> CommandResult {
-    let target_name = string(&args, "target")?;
-    let path = string(&args, "path")?;
-    let strict = boolean(&args, "strict")?;
+pub(crate) fn ir(target_name: String, path: String, strict: bool) -> CommandResult {
     let loaded = target::load_or_own(&target_name, &path)?;
     if strict {
         services::ir::strict(&loaded.document)?;
@@ -183,12 +151,13 @@ pub(crate) fn ir(args: Map<String, Value>) -> CommandResult {
     Ok(Value::String(loaded.document.to_manifest()))
 }
 
-pub(crate) fn manifest(args: Map<String, Value>) -> CommandResult {
-    let check = boolean(&args, "check")?;
-    let format = string(&args, "format")?;
-    let target_name = string(&args, "target")?;
-    let path = string(&args, "path")?;
-    let strict = boolean(&args, "strict")?;
+pub(crate) fn manifest(
+    check: bool,
+    format: String,
+    target_name: String,
+    path: String,
+    strict: bool,
+) -> CommandResult {
     if format != "narthex" && format != "opencli" {
         return Err(Failure::usage(format!("unknown format '{format}'"))
             .with_hint("the formats are narthex, opencli"));
@@ -227,11 +196,13 @@ pub(crate) fn manifest(args: Map<String, Value>) -> CommandResult {
     }
 }
 
-pub(crate) fn new(plan: Plan, args: Map<String, Value>) -> CommandResult {
-    let name = string(&args, "name")?;
-    let directory = optional_string(&args, "directory")?;
-    let package = optional_string(&args, "package")?;
-    let force = boolean(&args, "force")?;
+pub(crate) fn new(
+    plan: Plan,
+    name: String,
+    directory: Option<String>,
+    package: Option<String>,
+    force: bool,
+) -> CommandResult {
     let tool =
         services::scaffold::plan_new(&name, directory.as_deref(), package.as_deref(), &cwd())?;
     let existing = tool.existing();
@@ -269,41 +240,23 @@ pub(crate) fn new(plan: Plan, args: Map<String, Value>) -> CommandResult {
     }))
 }
 
-pub(crate) fn routes(args: Map<String, Value>) -> CommandResult {
-    let target_name = string(&args, "target")?;
-    let path = string(&args, "path")?;
+pub(crate) fn routes(target_name: String, path: String) -> CommandResult {
     let loaded = target::load_or_own(&target_name, &path)?;
     Ok(services::ir::routes(&loaded.document))
 }
 
-pub(crate) fn run(args: Map<String, Value>) -> CommandResult {
-    let target_name = string(&args, "target")?;
-    let args_line = optional_string(&args, "args")?;
-    let path = string(&args, "path")?;
+pub(crate) fn run(target_name: String, args_line: Option<String>, path: String) -> CommandResult {
     services::process::run_native(&target_name, args_line.as_deref(), &path)?;
     Ok(Value::Null)
 }
 
-pub(crate) fn test(args: Map<String, Value>) -> CommandResult {
-    let args_line = optional_string(&args, "args")?;
+pub(crate) fn test(args_line: Option<String>) -> CommandResult {
     services::process::run_tests(args_line.as_deref(), ".")?;
     Ok(Value::Null)
 }
 
 pub(crate) fn version() -> CommandResult {
     services::version()
-}
-
-pub(crate) fn echo(text: String, punctuation: String) -> CommandResult {
-    services::echo(text, punctuation)
-}
-
-pub(crate) fn schema(tag: String) -> CommandResult {
-    services::schema(tag)
-}
-
-pub(crate) fn failure(kind: String) -> CommandResult {
-    adapters::failures::failure(kind)
 }
 
 pub(crate) fn declare(text: String, count: u32) -> CommandResult {

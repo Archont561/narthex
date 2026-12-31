@@ -10,6 +10,9 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+use invoice_rs::Invoices;
+use narthex::Application;
+
 /// The command's own binary, as Cargo builds it for this test.
 const INVOICE: &str = env!("CARGO_BIN_EXE_invoice");
 
@@ -205,4 +208,73 @@ fn a_dry_run_declares_the_write_and_makes_none() {
     let real = invoice(&dir, &["new", "Ada Lovelace", "1200"]);
     let drawn = out(&real);
     assert!(drawn.starts_with("#1    Ada Lovelace"), "{drawn}");
+}
+
+#[test]
+fn macro_declarations_keep_the_invoice_ir_contract() {
+    let app = <Invoices as Application>::app();
+    let full = app.document().node.full.as_ref().expect("the app builds");
+    let names: Vec<&str> = full
+        .commands
+        .iter()
+        .map(|command| command.name.as_str())
+        .collect();
+    assert_eq!(
+        names,
+        [
+            "new", "list", "show", "send", "pay", "total", "report", "whoami", "summary",
+        ]
+    );
+    assert!(
+        full.hooks
+            .iter()
+            .any(|hook| hook.qualname.as_deref() == Some("announce"))
+    );
+    assert!(
+        full.hooks
+            .iter()
+            .any(|hook| hook.qualname.as_deref() == Some("summarise"))
+    );
+    assert!(
+        full.renderers
+            .iter()
+            .any(|renderer| renderer.name == "Invoice")
+    );
+    assert!(
+        full.renderers
+            .iter()
+            .any(|renderer| renderer.name == "SummaryRow")
+    );
+
+    let new = full
+        .commands
+        .iter()
+        .find(|command| command.name == "new")
+        .expect("new is declared");
+    assert_eq!(new.command.module.as_deref(), Some("invoice"));
+    assert_eq!(new.command.depends.len(), 1);
+    let dependency = &new.command.depends[0];
+    assert_eq!(dependency.name, "get_store");
+    assert_eq!(dependency.module.as_deref(), Some("invoice"));
+    assert_eq!(dependency.qualname.as_deref(), Some("get_store"));
+    assert!(
+        new.command
+            .params
+            .iter()
+            .all(|param| { param.name != "plan" && param.name != "store_path" })
+    );
+
+    let whoami = full
+        .commands
+        .iter()
+        .find(|command| command.name == "whoami")
+        .expect("whoami is declared");
+    let token = whoami
+        .command
+        .params
+        .iter()
+        .find(|param| param.name == "token")
+        .expect("token is declared");
+    assert!(token.secret);
+    assert_eq!(token.env.as_deref(), Some("INVOICE_TOKEN"));
 }

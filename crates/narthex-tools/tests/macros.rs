@@ -1,22 +1,55 @@
-//! Integration tests for the macro-based authoring surface.
+//! Integration tests for the macro-based `ToolsApp` composition root.
 //!
-//! The library exposes the exact declarations used by the executable rather
-//! than a test-only copy included by path.
+//! The installed application, rather than a test-only dogfood app, is the
+//! authoring surface exercised here.
 
-// The app uses the facade's public `Result<_, Failure>` handlers.
 #![allow(clippy::result_large_err)]
 
-use cargo_narthex::app::DogfoodApp;
+use cargo_narthex::app::ToolsApp;
+use narthex::Application;
 use narthex::serde_json::{Value, json};
 
-fn run(argv: &[&str]) -> (i32, Vec<Value>, String, String) {
-    narthex::assert_run!(<DogfoodApp as narthex::Application>::app(), argv)
+#[test]
+fn tools_app_declares_the_same_fifteen_public_commands() {
+    let app = <ToolsApp as Application>::app();
+    let full = app.document().node.full.as_ref().expect("the app builds");
+    let names: Vec<&str> = full
+        .commands
+        .iter()
+        .map(|command| command.name.as_str())
+        .collect();
+    assert_eq!(
+        names,
+        [
+            "version", "add", "check", "clients", "commands", "deps", "docs", "doctor", "explain",
+            "ir", "manifest", "new", "routes", "run", "test",
+        ]
+    );
+
+    let version = full
+        .commands
+        .iter()
+        .find(|command| command.name == "version")
+        .expect("version is declared");
+    assert_eq!(
+        version.command.module.as_deref(),
+        Some("cargo_narthex::app")
+    );
+    let add = full
+        .commands
+        .iter()
+        .find(|command| command.name == "add")
+        .expect("add is declared");
+    assert_eq!(
+        add.command.module.as_deref(),
+        Some("cargo_narthex::commands")
+    );
 }
 
 #[test]
-fn assert_run_checks_the_macro_declared_version_command() {
+fn tools_app_runs_its_macro_declared_version_command() {
     narthex::assert_run!(
-        <DogfoodApp as narthex::Application>::app(),
+        <ToolsApp as Application>::app(),
         ["version"],
         0,
         vec![json!(env!("CARGO_PKG_VERSION"))],
@@ -26,41 +59,28 @@ fn assert_run_checks_the_macro_declared_version_command() {
 }
 
 #[test]
-fn attribute_and_declarative_parameter_macros_run() {
-    let (code, records, _, _) = run(&["echo", "hello"]);
-    assert_eq!(code, 0);
-    assert_eq!(
-        records,
-        vec![json!({ "text": "hello", "punctuation": "world" })]
-    );
-
-    let (code, records, _, _) = run(&["declare", "--count", "3", "hello"]);
-    assert_eq!(code, 0);
-    assert_eq!(records, vec![json!({ "text": "hello", "count": 3 })]);
-}
-
-#[test]
-fn schema_and_ir_macros_are_exercised() {
-    let (code, records, _, _) = run(&["schema"]);
-    assert_eq!(code, 0);
-    assert_eq!(records, vec![json!({ "tag": "default" })]);
-
-    let (code, records, _, _) = run(&["ir"]);
-    assert_eq!(code, 0);
-    assert_eq!(records.len(), 1);
-    assert_eq!(records[0]["ir"], 1);
-}
-
-#[test]
-fn failure_macros_use_their_framework_exit_codes() {
-    for (kind, expected, message) in [
-        ("usage", 2, "usage failure"),
-        ("refused", 3, "refused failure"),
-        ("not_found", 4, "not found failure"),
-        ("conflict", 5, "conflict failure"),
-    ] {
-        let (code, _, _, err) = run(&["failure", kind]);
-        assert_eq!(code, expected, "{kind}");
-        assert!(err.contains(message), "{kind}: {err}");
+fn planned_commands_keep_their_plan_slot_out_of_the_cli() {
+    let app = <ToolsApp as Application>::app();
+    let full = app.document().node.full.as_ref().expect("the app builds");
+    for name in ["add", "new"] {
+        let command = full
+            .commands
+            .iter()
+            .find(|command| command.name == name)
+            .unwrap_or_else(|| panic!("{name} is declared"));
+        assert!(
+            command
+                .command
+                .params
+                .iter()
+                .all(|param| param.name != "plan"),
+            "{name} must not expose Plan as a CLI input"
+        );
     }
+}
+
+#[test]
+fn the_document_remains_serializable() {
+    let value: Value = <ToolsApp as Application>::app().document().to_value();
+    assert_eq!(value["name"], json!("narthex"));
 }

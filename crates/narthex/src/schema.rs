@@ -54,6 +54,15 @@ impl FromValue for String {
     }
 }
 
+/// A provider can yield a filesystem path as its JSON string value. Command
+/// dependencies use the same `FromValue` extraction as CLI inputs, but their
+/// key is the provider's `module:qualname` rather than a parameter name.
+impl FromValue for std::path::PathBuf {
+    fn from_value(value: &Value) -> Result<Self, Failure> {
+        String::from_value(value).map(std::path::PathBuf::from)
+    }
+}
+
 impl FromValue for bool {
     fn from_value(value: &Value) -> Result<Self, Failure> {
         match value {
