@@ -67,17 +67,16 @@ concurrency:
 jobs:
   publish:
     name: Publish reviewed Isolock data
-    # Temporary branch-scoped publication for PR #114; revert before merge.
-    if: github.ref_name == 'arena/4820584e-narthex'
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-26.04
     timeout-minutes: 45
     permissions:
       contents: write
     steps:
-      - name: Check out the dispatch code branch
+      - name: Check out the default code branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
           persist-credentials: true
 
@@ -90,7 +89,7 @@ jobs:
 
       - name: Validate storage destination and configure publisher identity
         env:
-          DEFAULT_BRANCH: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           STORAGE_CONFIG: isolock.toml
         run: pixi run --locked -e lint crossgrain run workflow-isolock-preflight
 
@@ -110,7 +109,4 @@ jobs:
           ISOLOCK_CONFIG: isolock.toml
           ISOLOCK_PROFILE: ${{ inputs.profile }}
           ISOLOCK_PLATFORM: ${{ inputs.platform }}
-        # Temporary: populate payload CAS, then push the validated export without a manifest-selected fetch.
-        run: |
-          pixi run --locked -e lint -- isolock fetch --config "$ISOLOCK_CONFIG" --profile "$ISOLOCK_PROFILE" --platform "$ISOLOCK_PLATFORM"
-          pixi run --locked -e lint -- isolock push --config "$ISOLOCK_CONFIG" --profile "$ISOLOCK_PROFILE" --platform "$ISOLOCK_PLATFORM" --remote origin
+        run: pixi run --locked -e lint crossgrain run workflow-isolock-publish-profile
