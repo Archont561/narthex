@@ -13,19 +13,23 @@ an ``ir`` key equal to ``IR_VERSION``.
 * ``walk(document, path)`` yields every command descriptor with its path after
   checking the root version. It is a lightweight traversal, not a strict IR
   validator: unknown keys and malformed child shapes are outside its boundary.
-  Strict document validation belongs to the native ``narthex-core`` reader;
-  ``walk_unchecked`` shares the traversal for readers that own a different
-  version boundary.
+  Strict document validation is available through ``validate_document`` and the
+  native ``narthex-core`` reader; ``walk_unchecked`` shares the traversal for
+  readers that own a different version boundary.
 * ``version(document)`` requires the exact current IR version; missing, older,
   and unknown version markers are rejected without migration.
+* ``validate_document(document)`` is the explicitly strict schema validator;
+  it checks declaration shapes and unknown/missing keys without changing the
+  lightweight walkers' contract.
 * ``SerializedCommand(descriptor)`` (``narthex.core.declarations.serialized``)
   is a command read back from its descriptor, the shape a linter asks about a
   document it did not write. It is a projection for lint rules, not a strict
   document validator.
 
-A descriptor is a plain mapping that ``json.dumps`` takes as it is. Nothing here
-judges what it describes: that is the linter's job
-(``narthex_tools.services.linter``).
+A descriptor is a plain mapping that ``json.dumps`` takes as it is. The
+lightweight projections do not judge what it describes: that is the linter's job
+(``narthex_tools.services.linter``). ``validate_document`` is the separate strict
+shape check described above.
 """
 
 from __future__ import annotations
@@ -36,6 +40,7 @@ from . import schemas
 from .declarations.base import IR_VERSION
 from .declarations.command import Command
 from .errors import NarthexError, StartupError
+from .ir_schema import validate_document as _validate_document
 from .reflect import is_context, is_plan
 from .tree import build
 
@@ -114,11 +119,21 @@ def command(
     return Command(fn, name=name, mcp=mcp, builtin=builtin, is_ctx=is_ctx, is_plan=is_plan).to_ir(base=base, source=source)
 
 
+def validate_document(document: Any) -> None:
+    """Validate the complete IR v1 shape, or raise ``NarthexError``.
+
+    This is the strict Python schema validator.  The lightweight walkers below
+    deliberately keep their version-only boundary.
+    """
+    _validate_document(document)
+
+
 def walk(document: Mapping[str, Any], path: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], Mapping[str, Any]]]:
     """Walk commands after checking only the root version, parents before children.
 
     This deliberately does not reject unknown keys or validate child shapes.
-    Use the native IR reader when strict document validation is required.
+    Use ``validate_document`` or the native IR reader when strict validation is
+    required.
     """
     version(document)
     yield from walk_unchecked(document, path)

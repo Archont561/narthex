@@ -323,15 +323,17 @@ the renderer declaration.
 
 ## 6. Reading a document: strict validation and lightweight walkers
 
-The native reader (`narthex-core::ir::read_document`) is deliberately strict,
-and a second strict implementation should be too. Python's
-`narthex.core.serialize.walk` and `narthex_tools.services.ir.walk` are instead
-lightweight traversal helpers: they require a valid root `ir` marker but do not
-reject unknown keys or validate required child shapes. `walk_unchecked` performs
-neither version nor schema validation. The linter's `SerializedCommand` projections
-read only the fields their rules use; they are not strict document validators.
-Consumers that need strict validation must use the native reader, or an explicitly
-strict validator, before projecting commands.
+The native reader (`narthex-core::ir::read_document`) and the explicitly strict
+Python validator (`narthex.core.ir_schema.validate_document`, also available as
+`narthex.core.serialize.validate_document`) implement the same refusal contract.
+Python's `narthex.core.serialize.walk` and `narthex_tools.services.ir.walk` are
+instead lightweight traversal helpers: they require a valid root `ir` marker but
+do not reject unknown keys or validate required child shapes. `walk_unchecked`
+performs neither version nor schema validation. The linter's `SerializedCommand`
+projections read only the fields their rules use; they are not strict document
+validators. Consumers that need strict validation must use one of the two strict
+readers before projecting commands. The refusal fixtures derive their expected
+messages from the Python validator, and the Rust stage test checks byte equality.
 
 A strict reader must refuse:
 

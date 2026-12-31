@@ -1,0 +1,30 @@
+{
+  "document": {
+    "ir": 1,
+    "kind": "group",
+    "name": "x",
+    "problems": [],
+    "help": "",
+    "mcp": null,
+    "hooks": [],
+    "renderers": [],
+    "command": {
+      "kind": "command",
+      "name": "x",
+      "summary": "",
+      "description": "",
+      "returns": {
+        "kind": "return",
+        "type": null,
+        "qualnames": []
+      },
+      "mcp": null,
+      "builtin": false,
+      "context": false,
+      "params": [],
+      "depends": [],
+      "module": 1
+    }
+  },
+  "error": "expected string or null at command.module, found integer"
+}

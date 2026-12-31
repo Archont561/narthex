@@ -1,0 +1,6 @@
+{
+  "document": {
+    "ir": 1.0
+  },
+  "error": "unsupported IR version 1.0; this narthex reads 1"
+}

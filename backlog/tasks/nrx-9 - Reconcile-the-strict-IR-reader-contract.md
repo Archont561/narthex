@@ -46,6 +46,8 @@ mapping must be rejected by the lightweight walker. The chosen boundary must
 be consistent for Python and Rust consumers.
 
 Decision (2026-12-17): Python `walk()` and `walk_unchecked()` are lightweight,
-version-checked traversal helpers. Strict schema validation belongs to the
-native IR reader, and linter projections are not validators. Regressions cover
-unknown keys and missing version markers on both Python walkers.
+version-checked traversal helpers. Strict schema validation is provided by the
+native IR reader and the explicitly strict Python `validate_document` validator;
+linter projections are not validators. Regressions cover unknown keys and
+missing version markers on both Python walkers, while the refusal fixtures compare
+the two strict readers' messages.

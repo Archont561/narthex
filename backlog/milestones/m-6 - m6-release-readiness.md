@@ -66,13 +66,15 @@ TASK-38 through TASK-42, TASK-71, and the NRX parity tasks.
 
 # Audit evidence to reconcile
 
-- `tools/src/narthex_repo/parity.py`: recursive location stripping can remove
-  schema properties and other same-named data.
+- `tools/src/narthex_repo/parity.py`: declaration-only location normalization and
+  its schema-safe regressions are implemented; current full-suite evidence is
+  still a separate release gate.
 - `tools/src/narthex_repo/check_distributions.py`: four-artifact and ambient
   smoke-test assumptions need review.
 - `backlog/docs/doc-19 - The-IR-version-1.md` and
-  `packages/narthex/src/narthex/core/serialize.py`: the strict-reader contract
-  is inconsistent.
+  `packages/narthex/src/narthex/core/serialize.py`: the strict-reader contract is
+  reconciled by the Python `validate_document` validator and the native reader;
+  the lightweight walkers remain a separate, version-only boundary.
 - `conformance/feature-matrix.json`, `backlog/milestones/m-5 - m5-python-and-rust-feature-parity.md`,
   and NRX-4/NRX-5/NRX-6: ownership and evidence claims need reconciliation.
 - `target/release-candidate-offline/` and
@@ -81,6 +83,6 @@ TASK-38 through TASK-42, TASK-71, and the NRX parity tasks.
 
 # Status
 
-In Progress. NRX-7 is complete; the other reconciliation tasks and
+In Progress. NRX-7 and TASK-30 are complete; the other reconciliation tasks and
 carried-forward release work remain open. Adding this milestone does not close
 an acceptance criterion or make a release claim.

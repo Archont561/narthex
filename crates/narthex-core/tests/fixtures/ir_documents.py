@@ -236,33 +236,65 @@ def documents() -> dict[str, str]:
 def refusals() -> dict[str, str]:
     """The refusal fixtures: name to ``{"document": ..., "error": ...}``.
 
-    Each document is the demo document with exactly one defect, so the reader
-    has one thing to say; the message is the one the Rust reader must produce.
+    Each document is the demo document with exactly one defect.  The expected
+    message comes from the explicitly strict Python schema validator; the Rust
+    stage test must produce that same message for the same document.
     """
     base = demo().document(base=ROOT)
     refusals: dict[str, str] = {
-        "missing-version": _envelope({"kind": "group", "name": "x", "problems": []}, "missing IR version; expected 1"),
-        "version-two": _envelope({**base, "ir": 2}, "unsupported IR version 2; this narthex reads 1"),
-        "version-true": _envelope({**base, "ir": True}, "unsupported IR version True; this narthex reads 1"),
-        "version-string": _envelope({**base, "ir": "1"}, "unsupported IR version '1'; this narthex reads 1"),
-        "version-null": _envelope({**base, "ir": None}, "unsupported IR version None; this narthex reads 1"),
-        "version-zero": _envelope({**base, "ir": 0}, "unsupported IR version 0; this narthex reads 1"),
-        "unknown-root": _envelope({**base, "param": []}, "unknown key 'param' at the root"),
-        "unknown-input": _envelope(
-            _mutate(base, ("commands", 0, "command", "params", 0), "typee", "int"), "unknown key 'typee' at commands[0].command.params[0]"
+        "missing-version": _envelope({"kind": "group", "name": "x", "problems": []}),
+        "version-two": _envelope({**base, "ir": 2}),
+        "version-true": _envelope({**base, "ir": True}),
+        "version-string": _envelope({**base, "ir": "1"}),
+        "version-null": _envelope({**base, "ir": None}),
+        "version-zero": _envelope({**base, "ir": 0}),
+        "version-quote": _envelope({"ir": "it's"}),
+        "version-unicode": _envelope({"ir": "\u200b"}),
+        "version-float": _envelope({"ir": 1.0}),
+        "nullable-mcp": _envelope({"ir": 1, "kind": "group", "name": "x", "problems": [], "help": "", "mcp": 1}),
+        "nullable-module": _envelope(
+            {
+                "ir": 1,
+                "kind": "group",
+                "name": "x",
+                "problems": [],
+                "help": "",
+                "mcp": None,
+                "hooks": [],
+                "renderers": [],
+                "command": {
+                    "kind": "command",
+                    "name": "x",
+                    "summary": "",
+                    "description": "",
+                    "returns": {"kind": "return", "type": None, "qualnames": []},
+                    "mcp": None,
+                    "builtin": False,
+                    "context": False,
+                    "params": [],
+                    "depends": [],
+                    "module": 1,
+                },
+            }
         ),
-        "missing-input-type": _envelope(
-            _remove(base, ("commands", 0, "command", "params", 0), "type"), "missing required key 'type' at commands[0].command.params[0]"
-        ),
-        "commands-not-array": _envelope({**base, "commands": 5}, "expected array at commands, found integer"),
-        "defs-at-depth": _envelope(_mutate(base, ("apps", 0), "$defs", {}), "unknown key '$defs' at apps[0]"),
-        "partial-node": _envelope(_remove(base, (), "hooks"), "missing required key 'hooks' at the root"),
+        "unknown-root": _envelope({**base, "param": []}),
+        "unknown-input": _envelope(_mutate(base, ("commands", 0, "command", "params", 0), "typee", "int")),
+        "missing-input-type": _envelope(_remove(base, ("commands", 0, "command", "params", 0), "type")),
+        "commands-not-array": _envelope({**base, "commands": 5}),
+        "defs-at-depth": _envelope(_mutate(base, ("apps", 0), "$defs", {})),
+        "partial-node": _envelope(_remove(base, (), "hooks")),
     }
     return {name: text for name, text in refusals.items()}
 
 
-def _envelope(document: Any, error: str) -> str:
-    """The refusal fixture for ``document``: the document and the exact message."""
+def _envelope(document: Any) -> str:
+    """The refusal fixture, with the Python validator's exact message."""
+    try:
+        serialize.validate_document(document)
+    except serialize.NarthexError as exc:
+        error = str(exc)
+    else:
+        raise AssertionError("the refusal fixture was accepted by the Python schema validator")
     return _dump({"document": document, "error": error})
 
 

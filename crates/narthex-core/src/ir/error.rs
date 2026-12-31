@@ -2,8 +2,8 @@
 //!
 //! Every message names the JSON path of the place it was found (`commands[3].command.params[1]`),
 //! so the refusal is an error the reader can act on rather than "invalid document".
-//! Two messages are the Python reference's verbatim, byte for byte: the missing
-//! and unsupported version (`core.serialize.version()`).
+//! The refusal fixtures pin these messages to the explicitly strict Python
+//! schema validator, including the missing and unsupported version forms.
 
 use std::fmt;
 
@@ -201,13 +201,23 @@ fn python_float(value: f64) -> String {
     text
 }
 
-/// Python's `repr()` of a string: single quotes, the escapes `repr` writes.
+/// Python's `repr()` of a string, including its quote choice and escapes.
 fn python_str(text: &str) -> String {
+    // CPython prefers single quotes, but uses double quotes when that avoids
+    // escaping an apostrophe and the string contains no double quote.
+    let quote = if text.contains('\'') && !text.contains('"') {
+        '"'
+    } else {
+        '\''
+    };
     let mut out = String::with_capacity(text.len() + 2);
-    out.push('\'');
+    out.push(quote);
     for character in text.chars() {
         match character {
-            '\'' => out.push_str("\\'"),
+            other if other == quote => {
+                out.push('\\');
+                out.push(other);
+            }
             '\\' => out.push_str("\\\\"),
             '\n' => out.push_str("\\n"),
             '\r' => out.push_str("\\r"),
@@ -215,9 +225,21 @@ fn python_str(text: &str) -> String {
             control if (control as u32) < 0x20 || control as u32 == 0x7f => {
                 out.push_str(&format!("\\x{:02x}", control as u32));
             }
-            other => out.push(other),
+            '\'' | '"' => out.push(character),
+            other => {
+                let code = other as u32;
+                if other.escape_debug().to_string() == other.to_string() {
+                    out.push(other);
+                } else if code <= 0xff {
+                    out.push_str(&format!("\\x{code:02x}"));
+                } else if code <= 0xffff {
+                    out.push_str(&format!("\\u{code:04x}"));
+                } else {
+                    out.push_str(&format!("\\U{code:08x}"));
+                }
+            }
         }
     }
-    out.push('\'');
+    out.push(quote);
     out
 }
