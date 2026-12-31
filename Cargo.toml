@@ -55,8 +55,10 @@ tokio = { version = "1", default-features = false, features = ["rt"] }
 # syn reads the syntax tree, quote writes it, proc-macro2 is the token
 # currency the two share. All three are already in the lock as
 # serde_derive's own tools, so entering them here adds edges, not
-# packages (doc-32 §6's airlock).
-proc-macro2 = { version = "1" }
+# packages (doc-32 §6's airlock). The exact release also matches the
+# proc-macro2 1.0.107 lock used by cargo-strata's --locked installer, so
+# regenerating this lock keeps the offline vendor closure consistent.
+proc-macro2 = { version = "=1.0.107" }
 quote = { version = "1" }
 syn = { version = "3", features = ["full"] }
 # Test-only, one per crate: compile-fail fixtures (task-36 AC#3), the
