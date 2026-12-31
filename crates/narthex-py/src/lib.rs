@@ -27,6 +27,7 @@
 #![allow(clippy::result_large_err)]
 
 use std::collections::HashMap;
+use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -40,6 +41,7 @@ use narthex_core::pipeline::{self, Config, Executor, Report, ThreadExecutor};
 use narthex_core::serde_json::{self, Value, json};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyModule};
+use pyo3_async_runtimes::TaskLocals;
 
 /// The Python host object: a Python value with `call`, `provide` and
 /// `ask` on it. The core never reaches inside it -- only across.
@@ -242,11 +244,21 @@ pub struct PyHandle {
     caps: Capabilities,
     no_input: AtomicBool,
     options: Mutex<narthex_core::argv::Options>,
+    locals: Option<TaskLocals>,
 }
 
 impl PyHandle {
     /// A handle over `host` with the run's terminal facts.
     pub fn new(host: Py<PyHost>, caps: Capabilities) -> Self {
+        Self::build(host, caps, None)
+    }
+
+    /// A handle whose Python awaitables use this invocation's asyncio loop.
+    pub fn with_locals(host: Py<PyHost>, caps: Capabilities, locals: TaskLocals) -> Self {
+        Self::build(host, caps, Some(locals))
+    }
+
+    fn build(host: Py<PyHost>, caps: Capabilities, locals: Option<TaskLocals>) -> Self {
         Self {
             host,
             stdout: BufferSink::new(),
@@ -256,6 +268,7 @@ impl PyHandle {
             caps,
             no_input: AtomicBool::new(false),
             options: Mutex::new(narthex_core::argv::Options::default()),
+            locals,
         }
     }
 
@@ -460,6 +473,116 @@ pub fn run_bound_document(
     Ok(outcome_from_report(report, host))
 }
 
+/// Own one document run for the Tokio/asyncio bridge. The document, argv,
+/// environment and handle live in the future, so no borrow of the pyfunction's
+/// stack can escape into a Tokio worker.
+async fn document_future(
+    document: String,
+    argv: Vec<String>,
+    env: HashMap<String, String>,
+    version: Option<String>,
+    layout: narthex_core::render::Layout,
+    host: Arc<PyHandle>,
+) -> Result<RunOutcome, Failure> {
+    host.suppress_reports.store(false, Ordering::SeqCst);
+    let document = ir::read_document(&document)
+        .map_err(|error| Failure::internal(format!("the document does not read: {error}")))?;
+    *host.options.lock().expect("the options are not poisoned") =
+        narthex_core::argv::options_in(&argv);
+    let config = Config {
+        argv: &argv,
+        env: &env,
+        version: version.as_deref(),
+        layout,
+    };
+    let report = pipeline::run(&document, &config, host.as_ref()).await;
+    Ok(outcome_from_report(report, host.as_ref()))
+}
+
+/// Own one already-bound run for the same bridge.
+#[allow(clippy::too_many_arguments)]
+async fn bound_future(
+    document: String,
+    path: Vec<String>,
+    values: Value,
+    options: Value,
+    env: HashMap<String, String>,
+    layout: narthex_core::render::Layout,
+    report_failures: bool,
+    host: Arc<PyHandle>,
+) -> Result<RunOutcome, Failure> {
+    host.suppress_reports
+        .store(!report_failures, Ordering::SeqCst);
+    let document = ir::read_document(&document)
+        .map_err(|error| Failure::internal(format!("the document does not read: {error}")))?;
+    let values = values
+        .as_object()
+        .cloned()
+        .ok_or_else(|| Failure::internal("the host's bound values are not an object"))?;
+    let options = options_from_value(&options)?;
+    *host.options.lock().expect("the options are not poisoned") = options.clone();
+    let bound = narthex_core::argv::Bound {
+        path,
+        values,
+        origins: Vec::new(),
+        options,
+    };
+    let report = pipeline::run_bound(&document, bound, &env, layout, host.as_ref()).await;
+    Ok(outcome_from_report(report, host.as_ref()))
+}
+
+fn outcome_into_py(outcome: RunOutcome) -> PyResult<Py<PyAny>> {
+    Python::attach(|py| {
+        let dict = PyDict::new(py);
+        dict.set_item("exit_code", outcome.exit_code)?;
+        dict.set_item("records", outcome.records)?;
+        dict.set_item("stdout", outcome.stdout)?;
+        dict.set_item("stderr", outcome.stderr)?;
+        dict.set_item("failure", outcome.failure)?;
+        Ok(dict.unbind().into_any())
+    })
+}
+
+async fn document_py_future(
+    document: String,
+    argv: Vec<String>,
+    env: HashMap<String, String>,
+    version: Option<String>,
+    layout: narthex_core::render::Layout,
+    host: Arc<PyHandle>,
+) -> PyResult<Py<PyAny>> {
+    let outcome = document_future(document, argv, env, version, layout, host)
+        .await
+        .map_err(|failure| pyo3::exceptions::PyRuntimeError::new_err(failure.text_error()))?;
+    outcome_into_py(outcome)
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn bound_py_future(
+    document: String,
+    path: Vec<String>,
+    values: Value,
+    options: Value,
+    env: HashMap<String, String>,
+    layout: narthex_core::render::Layout,
+    report_failures: bool,
+    host: Arc<PyHandle>,
+) -> PyResult<Py<PyAny>> {
+    let outcome = bound_future(
+        document,
+        path,
+        values,
+        options,
+        env,
+        layout,
+        report_failures,
+        host,
+    )
+    .await
+    .map_err(|failure| pyo3::exceptions::PyRuntimeError::new_err(failure.text_error()))?;
+    outcome_into_py(outcome)
+}
+
 /// Inspect a line without applying environment/default precedence or running
 /// a command.  The returned values may contain the private converted-input
 /// tokens; the Python adapter decodes them before exposing the record.
@@ -502,6 +625,59 @@ fn attached<R>(
     Python::attach(|py| {
         run(py, host.borrow(py).inner()).map_err(|error| failure_from_pyerr(py, error))
     })
+}
+
+/// Call a Python host method and keep its result owned until the crossing's
+/// future can await it. In particular, do not return a `Bound` tied to the
+/// GIL guard: the resulting future may be polled on a Tokio worker.
+fn attached_value(
+    host: &Py<PyHost>,
+    run: impl FnOnce(Python<'_>, &Py<PyAny>) -> PyResult<Py<PyAny>>,
+) -> Result<Py<PyAny>, Failure> {
+    Python::attach(|py| {
+        run(py, host.borrow(py).inner()).map_err(|error| failure_from_pyerr(py, error))
+    })
+}
+
+/// The disposer is a Python callable rather than a `PyHost`; use the same
+/// owned-result rule for it.
+fn attached_object_value(
+    object: &Py<PyAny>,
+    run: impl FnOnce(Python<'_>, &Bound<'_, PyAny>) -> PyResult<Py<PyAny>>,
+) -> Result<Py<PyAny>, Failure> {
+    Python::attach(|py| run(py, object.bind(py)).map_err(|error| failure_from_pyerr(py, error)))
+}
+
+/// Resolve one Python crossing answer. Plain values stay immediate; an
+/// awaitable is scheduled on the loop captured by this invocation and awaited
+/// without holding the GIL across the await point.
+async fn resolve_python(
+    locals: Option<TaskLocals>,
+    value: Py<PyAny>,
+) -> Result<Py<PyAny>, Failure> {
+    let awaitable = Python::attach(|py| {
+        let inspect = PyModule::import(py, "inspect")?;
+        inspect
+            .getattr("isawaitable")?
+            .call1((value.bind(py),))?
+            .is_truthy()
+    })
+    .map_err(|error| Python::attach(|py| failure_from_pyerr(py, error)))?;
+    if !awaitable {
+        return Ok(value);
+    }
+    let Some(locals) = locals else {
+        return Err(Failure::internal(
+            "a Python awaitable crossed without an asyncio event loop",
+        ));
+    };
+    let future = Python::attach(|py| {
+        pyo3_async_runtimes::into_future_with_locals(&locals, value.into_bound(py))
+    })
+    .map_err(|error| Python::attach(|py| failure_from_pyerr(py, error)))?;
+    future
+        .await
+        .map_err(|error| Python::attach(|py| failure_from_pyerr(py, error)))
 }
 
 /// The plan answer: the parameter list the provider's signature asks for,
@@ -617,20 +793,22 @@ fn question_json(question: &Question) -> String {
 /// The unwind of a generator provider, over the Python disposer: the
 /// run's failure (if any) crosses as its body, and what comes back is
 /// either nothing (resumed, or swallowed) or the failure to raise.
-fn disposer_of(object: Py<PyAny>) -> Disposer {
+fn disposer_of(object: Py<PyAny>, locals: Option<TaskLocals>) -> Disposer {
     Box::new(
         move |error: Option<Failure>| -> BoxFuture<'static, Result<(), Failure>> {
+            let locals = locals.clone();
             Box::pin(async move {
                 let argument = error.as_ref().map(|failure| {
                     serde_json::to_string(&failure.body()).unwrap_or_else(|_| "{}".to_owned())
                 });
-                // The disposer holds the Python object itself: attach around
-                // its call the same way the crossings do.
-                let raised: PyResult<Option<String>> = Python::attach(|py| {
-                    object.call1(py, (argument,))?.extract::<Option<String>>(py)
-                });
-                let raised = raised.map_err(|error| {
-                    Failure::internal(format!("the host's disposer failed: {error}"))
+                let value = attached_object_value(&object, |_, object| {
+                    object.call1((argument,)).map(|value| value.unbind())
+                })?;
+                let value = resolve_python(locals, value).await?;
+                let raised: Option<String> = Python::attach(|py| {
+                    value
+                        .extract(py)
+                        .map_err(|error| failure_from_pyerr(py, error))
                 })?;
                 match raised {
                     None => Ok(()),
@@ -757,14 +935,19 @@ impl Host for PyHandle {
 
     fn view(&self, value: &Value, cx: &Cx<'_>) -> BoxFuture<'_, Result<Option<String>, Failure>> {
         let host = &self.host;
+        let locals = self.locals.clone();
         let value_json = serde_json::to_string(value).unwrap_or_else(|_| "null".to_owned());
         let cx = CxOwned::new(cx, self.options());
         Box::pin(async move {
-            let answer: String = attached(host, |py, inner| {
+            let value = attached_value(host, |py, inner| {
                 let context = cx_dict(py, &cx)?;
-                inner
-                    .call_method1(py, "view", (value_json, context))?
+                inner.call_method1(py, "view", (value_json, context))
+            })?;
+            let value = resolve_python(locals, value).await?;
+            let answer: String = Python::attach(|py| {
+                value
                     .extract(py)
+                    .map_err(|error| failure_from_pyerr(py, error))
             })?;
             Ok(Some(answer))
         })
@@ -777,14 +960,19 @@ impl Host for PyHandle {
         cx: &Cx<'_>,
     ) -> BoxFuture<'_, Result<Option<String>, Failure>> {
         let host = &self.host;
+        let locals = self.locals.clone();
         let path = path.to_vec();
         let cx = CxOwned::new(cx, self.options());
         Box::pin(async move {
-            let answer: Option<String> = attached(host, |py, inner| {
+            let value = attached_value(host, |py, inner| {
                 let context = cx_dict(py, &cx)?;
-                inner
-                    .call_method1(py, "help", (path, asked, context))?
+                inner.call_method1(py, "help", (path, asked, context))
+            })?;
+            let value = resolve_python(locals, value).await?;
+            let answer: Option<String> = Python::attach(|py| {
+                value
                     .extract(py)
+                    .map_err(|error| failure_from_pyerr(py, error))
             })?;
             Ok(answer)
         })
@@ -797,17 +985,22 @@ impl Host for PyHandle {
         cx: &Cx<'_>,
     ) -> BoxFuture<'_, Result<Value, Failure>> {
         let host = &self.host;
+        let locals = self.locals.clone();
         let module = function.module.clone();
         let qualname = function.qualname.clone();
         let args_json =
             serde_json::to_string(&Value::Object(args)).unwrap_or_else(|_| "{}".to_owned());
         let cx = CxOwned::new(cx, self.options());
         Box::pin(async move {
-            let answer: String = attached(host, |py, inner| {
+            let value = attached_value(host, |py, inner| {
                 let context = cx_dict(py, &cx)?;
-                inner
-                    .call_method1(py, "call", (&module, &qualname, &args_json, context))?
+                inner.call_method1(py, "call", (&module, &qualname, &args_json, context))
+            })?;
+            let value = resolve_python(locals, value).await?;
+            let answer: String = Python::attach(|py| {
+                value
                     .extract(py)
+                    .map_err(|error| failure_from_pyerr(py, error))
             })?;
             serde_json::from_str(&answer).map_err(|error| {
                 Failure::internal(format!("the host's call answer is not JSON: {error}"))
@@ -822,6 +1015,7 @@ impl Host for PyHandle {
         cx: &Cx<'_>,
     ) -> BoxFuture<'_, Result<Provisioned, Failure>> {
         let host = &self.host;
+        let locals = self.locals.clone();
         let module = function.module.clone();
         let qualname = function.qualname.clone();
         // `phase` borrows the caller's arguments; the future must outlive
@@ -833,11 +1027,15 @@ impl Host for PyHandle {
         let cx = CxOwned::new(cx, self.options());
         Box::pin(async move {
             let Some(args) = run_args else {
-                let answer: String = attached(host, |py, inner| {
+                let value = attached_value(host, |py, inner| {
                     let context = cx_dict(py, &cx)?;
-                    inner
-                        .call_method1(py, "provide", (&module, &qualname, "plan", "{}", context))?
+                    inner.call_method1(py, "provide", (&module, &qualname, "plan", "{}", context))
+                })?;
+                let value = resolve_python(locals, value).await?;
+                let answer: String = Python::attach(|py| {
+                    value
                         .extract(py)
+                        .map_err(|error| failure_from_pyerr(py, error))
                 })?;
                 return Ok(Provisioned::Needs(plan_of(&answer)?));
             };
@@ -847,42 +1045,50 @@ impl Host for PyHandle {
             // — so its fields come off the mapping, not out of a tuple.
             // The value is Python's object, not JSON text: serialize it
             // with the reference's own `json.dumps` before it crosses.
-            let (value_json, disposer): (String, Option<Py<PyAny>>) =
-                attached(host, |py, inner| {
-                    let context = cx_dict(py, &cx)?;
-                    let answer = inner.call_method1(
-                        py,
-                        "provide",
-                        (&module, &qualname, "run", &args_json, context),
-                    )?;
-                    let answer = answer.bind(py);
-                    let dumps = PyModule::import(py, "json")?.getattr("dumps")?;
-                    let value: String = dumps.call1((answer.get_item("value")?,))?.extract()?;
-                    let disposer = answer
-                        .get_item("disposer")?
-                        .extract::<Option<Py<PyAny>>>()?;
-                    Ok((value, disposer))
-                })?;
+            let value = attached_value(host, |py, inner| {
+                let context = cx_dict(py, &cx)?;
+                inner.call_method1(
+                    py,
+                    "provide",
+                    (&module, &qualname, "run", &args_json, context),
+                )
+            })?;
+            let value = resolve_python(locals.clone(), value).await?;
+            let (value_json, disposer): (String, Option<Py<PyAny>>) = Python::attach(|py| {
+                let answer = value.bind(py);
+                let dumps = PyModule::import(py, "json")?.getattr("dumps")?;
+                let value: String = dumps.call1((answer.get_item("value")?,))?.extract()?;
+                let disposer = answer
+                    .get_item("disposer")?
+                    .extract::<Option<Py<PyAny>>>()?;
+                Ok((value, disposer))
+            })
+            .map_err(|error| Python::attach(|py| failure_from_pyerr(py, error)))?;
             let value: Value = serde_json::from_str(&value_json).map_err(|error| {
                 Failure::internal(format!("the host's value is not JSON: {error}"))
             })?;
             Ok(Provisioned::Ready(Provided {
                 value,
-                disposer: disposer.map(disposer_of),
+                disposer: disposer.map(|object| disposer_of(object, locals)),
             }))
         })
     }
 
     fn ask(&self, question: Question, cx: &Cx<'_>) -> BoxFuture<'_, Result<Value, Failure>> {
         let host = &self.host;
+        let locals = self.locals.clone();
         let question = question_json(&question);
         let cx = CxOwned::new(cx, self.options());
         Box::pin(async move {
-            let answer: String = attached(host, |py, inner| {
+            let value = attached_value(host, |py, inner| {
                 let context = cx_dict(py, &cx)?;
-                inner
-                    .call_method1(py, "ask", (question.as_str(), context))?
+                inner.call_method1(py, "ask", (question.as_str(), context))
+            })?;
+            let value = resolve_python(locals, value).await?;
+            let answer: String = Python::attach(|py| {
+                value
                     .extract(py)
+                    .map_err(|error| failure_from_pyerr(py, error))
             })?;
             serde_json::from_str(&answer).map_err(|error| {
                 Failure::internal(format!("the host's answer is not JSON: {error}"))
@@ -894,15 +1100,118 @@ impl Host for PyHandle {
 #[pyo3::pymodule]
 mod narthex_native {
     use std::collections::HashMap;
+    use std::sync::Arc;
 
     use narthex_core::host::Capabilities;
     use narthex_core::ir;
     use narthex_core::serde_json::{self, Value, json};
     use pyo3::prelude::*;
-    use pyo3::types::PyDict;
+    use pyo3_async_runtimes::TaskLocals;
 
-    use super::{PyHandle, inspect_document, run_bound_document, run_document_with_layout};
+    use super::{PyHandle, bound_py_future, document_py_future, inspect_document};
     use narthex_core::argv::cursor as native_cursor;
+
+    enum LoopMode {
+        Sync,
+        Async,
+    }
+
+    struct NativeLoop {
+        event_loop: Py<PyAny>,
+        locals: TaskLocals,
+        mode: LoopMode,
+        owned: bool,
+    }
+
+    /// Select the loop for one invocation. A running loop on this thread makes
+    /// the entry return an awaitable; otherwise the entry drives a loop to
+    /// completion and answers with the outcome dictionary.
+    fn native_loop(py: Python<'_>, event_loop: Option<Py<PyAny>>) -> PyResult<NativeLoop> {
+        let asyncio = PyModule::import(py, "asyncio")?;
+        let running = match asyncio.getattr("get_running_loop")?.call0() {
+            Ok(loop_) => Some(loop_.unbind()),
+            Err(error) if error.is_instance_of::<pyo3::exceptions::PyRuntimeError>(py) => None,
+            Err(error) => return Err(error),
+        };
+        let (event_loop, owned) = match event_loop {
+            Some(event_loop) => (event_loop, false),
+            None => match running.as_ref().map(|loop_| loop_.clone_ref(py)) {
+                Some(event_loop) => (event_loop, false),
+                None => (asyncio.call_method0("new_event_loop")?.unbind(), true),
+            },
+        };
+        let running_here = running
+            .as_ref()
+            .is_some_and(|running| event_loop.bind(py).as_ptr() == running.bind(py).as_ptr());
+        let is_running = event_loop
+            .bind(py)
+            .call_method0("is_running")?
+            .is_truthy()?;
+        if is_running && !running_here {
+            return Err(pyo3::exceptions::PyRuntimeError::new_err(
+                "the native invocation's event loop is running on another thread",
+            ));
+        }
+        if !is_running && running.is_some() {
+            return Err(pyo3::exceptions::PyRuntimeError::new_err(
+                "a native invocation cannot run a second loop inside a running event loop",
+            ));
+        }
+        let locals = TaskLocals::new(event_loop.bind(py).clone()).copy_context(py)?;
+        Ok(NativeLoop {
+            event_loop,
+            locals,
+            mode: if running_here {
+                LoopMode::Async
+            } else {
+                LoopMode::Sync
+            },
+            owned,
+        })
+    }
+
+    /// Drain and close a loop created by this binding rather than by its
+    /// caller. The Python adapter does this for its own entries; direct users
+    /// of `run`/`run_bound` get the same guarantee here.
+    fn close_owned_loop(event_loop: &Bound<'_, PyAny>) -> PyResult<()> {
+        let py = event_loop.py();
+        let result = (|| -> PyResult<()> {
+            let asyncio = PyModule::import(py, "asyncio")?;
+            loop {
+                let tasks = asyncio.getattr("all_tasks")?.call1((event_loop,))?;
+                let mut pending = Vec::new();
+                for task in tasks.try_iter()? {
+                    let task = task?.unbind();
+                    if !task.bind(py).call_method0("done")?.is_truthy()? {
+                        pending.push(task);
+                    }
+                }
+                if pending.is_empty() {
+                    break;
+                }
+                for task in &pending {
+                    task.call_method0(py, "cancel")?;
+                }
+                let args = pyo3::types::PyTuple::new(py, pending)?;
+                let kwargs = pyo3::types::PyDict::new(py);
+                kwargs.set_item("return_exceptions", true)?;
+                let gathered = asyncio.getattr("gather")?.call(args, Some(&kwargs))?;
+                event_loop.call_method1("run_until_complete", (gathered,))?;
+            }
+            let shutdown = event_loop.call_method0("shutdown_asyncgens")?;
+            event_loop.call_method1("run_until_complete", (shutdown,))?;
+            if event_loop.hasattr("shutdown_default_executor")? {
+                let shutdown = event_loop.call_method0("shutdown_default_executor")?;
+                event_loop.call_method1("run_until_complete", (shutdown,))?;
+            }
+            Ok(())
+        })();
+        let closed = event_loop.call_method0("close");
+        match result {
+            Err(error) => Err(error),
+            Ok(()) => closed.map(|_| ()),
+        }
+    }
 
     /// `PyHost` is declared at the crate root so the Rust side can name
     /// it; re-exporting it here is what registers the class with the
@@ -917,7 +1226,7 @@ mod narthex_native {
     /// Run one document against a Python host, detached from the GIL so
     /// the crossings take it back for each Python call.
     #[pyfunction]
-    #[pyo3(signature = (document, argv, *, env = None, version = None, host, width = 80, tty = false, interactive = false, color = false, unicode = true, layout = None))]
+    #[pyo3(signature = (document, argv, *, env = None, version = None, host, width = 80, tty = false, interactive = false, color = false, unicode = true, layout = None, event_loop = None))]
     // The Python entry takes the run's whole configuration: document and
     // line, environment, version, host, terminal. The count is the API's
     // to have -- doc-13's `run(ir, argv, host)` with its keywords.
@@ -935,6 +1244,7 @@ mod narthex_native {
         color: bool,
         unicode: bool,
         layout: Option<String>,
+        event_loop: Option<Py<PyAny>>,
     ) -> PyResult<Py<PyAny>> {
         let layout = match layout.as_deref() {
             None | Some("rich") => narthex_core::render::Layout::Rich,
@@ -945,7 +1255,13 @@ mod narthex_native {
                 )));
             }
         };
-        let handle = PyHandle::new(
+        let NativeLoop {
+            event_loop,
+            locals,
+            mode,
+            owned,
+        } = native_loop(py, event_loop)?;
+        let handle = Arc::new(PyHandle::with_locals(
             host.unbind(),
             Capabilities {
                 width,
@@ -955,31 +1271,43 @@ mod narthex_native {
                 interactive,
                 cancelled: false,
             },
+            locals.clone(),
+        ));
+        let future = document_py_future(
+            document,
+            argv,
+            env.unwrap_or_default(),
+            version,
+            layout,
+            handle,
         );
-        let outcome = py.detach(|| {
-            run_document_with_layout(
-                &document,
-                &argv,
-                &env.unwrap_or_default(),
-                version.as_deref(),
-                layout,
-                &handle,
-            )
-            .map_err(|failure| failure.text_error())
-        });
-        let outcome = outcome.map_err(pyo3::exceptions::PyRuntimeError::new_err)?;
-        let dict = PyDict::new(py);
-        dict.set_item("exit_code", outcome.exit_code)?;
-        dict.set_item("records", outcome.records)?;
-        dict.set_item("stdout", outcome.stdout)?;
-        dict.set_item("stderr", outcome.stderr)?;
-        dict.set_item("failure", outcome.failure)?;
-        Ok(dict.unbind().into_any())
+        match mode {
+            LoopMode::Async => Ok(pyo3_async_runtimes::tokio::future_into_py_with_locals(
+                py, locals, future,
+            )?
+            .unbind()),
+            LoopMode::Sync => {
+                let outcome = pyo3_async_runtimes::tokio::run_until_complete(
+                    event_loop.bind(py).clone(),
+                    future,
+                );
+                let cleanup = if owned {
+                    close_owned_loop(event_loop.bind(py))
+                } else {
+                    Ok(())
+                };
+                match (outcome, cleanup) {
+                    (Ok(outcome), Ok(())) => Ok(outcome),
+                    (Err(error), _) => Err(error),
+                    (Ok(_), Err(error)) => Err(error),
+                }
+            }
+        }
     }
 
     /// Run one command with values that its caller has already converted.
     #[pyfunction]
-    #[pyo3(signature = (document, path, values, options, *, env = None, host, width = 80, tty = false, interactive = false, color = false, unicode = true, layout = None, report_failures = true))]
+    #[pyo3(signature = (document, path, values, options, *, env = None, host, width = 80, tty = false, interactive = false, color = false, unicode = true, layout = None, report_failures = true, event_loop = None))]
     #[allow(clippy::too_many_arguments)]
     fn run_bound(
         py: Python<'_>,
@@ -996,6 +1324,7 @@ mod narthex_native {
         unicode: bool,
         layout: Option<String>,
         report_failures: bool,
+        event_loop: Option<Py<PyAny>>,
     ) -> PyResult<Py<PyAny>> {
         let layout = match layout.as_deref() {
             None | Some("rich") => narthex_core::render::Layout::Rich,
@@ -1010,7 +1339,13 @@ mod narthex_native {
             .map_err(|error| pyo3::exceptions::PyValueError::new_err(error.to_string()))?;
         let options: Value = serde_json::from_str(&options)
             .map_err(|error| pyo3::exceptions::PyValueError::new_err(error.to_string()))?;
-        let handle = PyHandle::new(
+        let NativeLoop {
+            event_loop,
+            locals,
+            mode,
+            owned,
+        } = native_loop(py, event_loop)?;
+        let handle = Arc::new(PyHandle::with_locals(
             host.unbind(),
             Capabilities {
                 width,
@@ -1020,28 +1355,40 @@ mod narthex_native {
                 interactive,
                 cancelled: false,
             },
+            locals.clone(),
+        ));
+        let future = bound_py_future(
+            document,
+            path,
+            values,
+            options,
+            env.unwrap_or_default(),
+            layout,
+            report_failures,
+            handle,
         );
-        let outcome = py.detach(|| {
-            run_bound_document(
-                &document,
-                path,
-                values,
-                options,
-                &env.unwrap_or_default(),
-                layout,
-                report_failures,
-                &handle,
-            )
-            .map_err(|failure| failure.text_error())
-        });
-        let outcome = outcome.map_err(pyo3::exceptions::PyRuntimeError::new_err)?;
-        let dict = PyDict::new(py);
-        dict.set_item("exit_code", outcome.exit_code)?;
-        dict.set_item("records", outcome.records)?;
-        dict.set_item("stdout", outcome.stdout)?;
-        dict.set_item("stderr", outcome.stderr)?;
-        dict.set_item("failure", outcome.failure)?;
-        Ok(dict.unbind().into_any())
+        match mode {
+            LoopMode::Async => Ok(pyo3_async_runtimes::tokio::future_into_py_with_locals(
+                py, locals, future,
+            )?
+            .unbind()),
+            LoopMode::Sync => {
+                let outcome = pyo3_async_runtimes::tokio::run_until_complete(
+                    event_loop.bind(py).clone(),
+                    future,
+                );
+                let cleanup = if owned {
+                    close_owned_loop(event_loop.bind(py))
+                } else {
+                    Ok(())
+                };
+                match (outcome, cleanup) {
+                    (Ok(outcome), Ok(())) => Ok(outcome),
+                    (Err(error), _) => Err(error),
+                    (Ok(_), Err(error)) => Err(error),
+                }
+            }
+        }
     }
 
     /// The native completion cursor and the root options of the same line.

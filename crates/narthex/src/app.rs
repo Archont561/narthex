@@ -24,6 +24,7 @@
 //! ```
 
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use narthex_core::failures::Failure;
 use narthex_core::host::{
@@ -39,6 +40,12 @@ use narthex_core::serde_json::{Map, Value};
 /// ended it. `BoxFuture` of the crossing's own shape, named so that the
 /// signatures below stay readable.
 pub type Answer = BoxFuture<'static, Result<Value, Failure>>;
+
+/// A command-input conversion from one raw token to the JSON representation
+/// used by the pipeline. The representation is then read by the parameter's
+/// [`FromValue`](crate::FromValue) implementation when a Rust handler runs.
+/// Converters are host-side registration, not fields in the IR document.
+pub type Converter = Arc<dyn Fn(&str) -> Result<Value, Failure> + Send + Sync>;
 
 /// A handler or hook body: what a `call` crossing runs. The arguments are
 /// the ones the pipeline built — inputs under their parameter names,
@@ -122,6 +129,10 @@ pub struct App {
     document: Document,
     #[cfg_attr(not(feature = "cli"), allow(dead_code))]
     bodies: HashMap<String, Entry>,
+    /// Type-name converters registered by the application builder.
+    converters: HashMap<String, Converter>,
+    /// Per-input converters, keyed by the command path and parameter name.
+    input_converters: HashMap<(Vec<String>, String), Converter>,
     version: Option<String>,
     layout: Layout,
 }
@@ -141,6 +152,7 @@ impl App {
             apps: Vec::new(),
             providers: Vec::new(),
             renderers: Vec::new(),
+            converters: HashMap::new(),
             layout: Layout::default(),
         }
     }
@@ -161,6 +173,7 @@ impl App {
             apps: Vec::new(),
             providers: Vec::new(),
             renderers: Vec::new(),
+            converters: HashMap::new(),
             layout: Layout::default(),
         }
     }
@@ -169,6 +182,34 @@ impl App {
     /// the tree the binder walks.
     pub fn document(&self) -> &Document {
         &self.document
+    }
+
+    /// Convert one raw token with this app's registered converters.
+    ///
+    /// A converter declared on one [`Param`] wins over the type registry;
+    /// otherwise the type's converter runs item by item for a repeated input.
+    /// With no matching registration, the core's built-in conversion applies.
+    /// A [`Host`](crate::host::Host) can delegate its [`convert`](crate::host::Host::convert)
+    /// method here, so custom hosts get the same registry as the crate's native runner.
+    pub fn convert(
+        &self,
+        path: &[String],
+        param: &Input,
+        raw: &str,
+        what: &str,
+        item: bool,
+    ) -> Result<Value, Failure> {
+        if let Some(convert) = self
+            .input_converters
+            .get(&(path.to_vec(), param.name.clone()))
+        {
+            return convert(raw);
+        }
+        let type_name = conversion_name(&param.r#type, item);
+        if let Some(convert) = self.converters.get(&type_name) {
+            return convert(raw);
+        }
+        crate::host::convert_input(param, raw, what, item)
     }
 
     /// What `--version` prints; empty or absent is `unknown`.
@@ -232,6 +273,8 @@ pub struct Builder {
     apps: Vec<Builder>,
     providers: Vec<Providered>,
     renderers: Vec<Registered>,
+    /// Type-name converters shared by the assembled application.
+    converters: HashMap<String, Converter>,
 }
 
 impl Builder {
@@ -254,6 +297,24 @@ impl Builder {
     /// The node's help: the line under its name in the parent's list.
     pub fn help(mut self, help: impl Into<String>) -> Self {
         self.help = help.into();
+        self
+    }
+
+    /// Register a converter for an IR type name. The converter receives one
+    /// raw command-line token and returns the JSON representation that the
+    /// parameter's [`FromValue`](crate::FromValue) implementation reads. If no
+    /// converter is registered, the core's built-in conversion is used.
+    ///
+    /// The first registration for a type wins, matching Python's converter
+    /// registry order. Converters are registration data, so they do not alter
+    /// the IR document or its strict schema.
+    pub fn converter<F>(mut self, type_name: impl Into<String>, convert: F) -> Self
+    where
+        F: Fn(&str) -> Result<Value, Failure> + Send + Sync + 'static,
+    {
+        self.converters
+            .entry(type_name.into())
+            .or_insert_with(|| Arc::new(convert));
         self
     }
 
@@ -394,8 +455,18 @@ impl Builder {
         }
         let version = self.version.take();
         let layout = self.layout;
+        let root_path = vec![self.name.clone()];
         let mut bodies = HashMap::new();
-        let node = self.node(&[], &[], &mut bodies);
+        let mut converters = HashMap::new();
+        let mut input_converters = HashMap::new();
+        let node = self.node(
+            &[],
+            &[],
+            &mut bodies,
+            &mut converters,
+            &mut input_converters,
+            &root_path,
+        );
         App {
             document: Document {
                 ir: model::IR_VERSION,
@@ -403,6 +474,8 @@ impl Builder {
                 defs: None,
             },
             bodies,
+            converters,
+            input_converters,
             version,
             layout,
         }
@@ -416,6 +489,9 @@ impl Builder {
         inherited_before: &[Hook],
         inherited_after: &[Hook],
         bodies: &mut HashMap<String, Entry>,
+        converters: &mut HashMap<String, Converter>,
+        input_converters: &mut HashMap<(Vec<String>, String), Converter>,
+        path: &[String],
     ) -> Node {
         let Builder {
             kind,
@@ -429,7 +505,12 @@ impl Builder {
             apps,
             providers,
             renderers,
+            converters: own_converters,
         } = self;
+
+        for (type_name, converter) in own_converters {
+            converters.entry(type_name).or_insert(converter);
+        }
 
         let mut own_before: Vec<Hook> = Vec::new();
         let mut own_after: Vec<Hook> = Vec::new();
@@ -476,17 +557,32 @@ impl Builder {
         let mut mounts = Vec::with_capacity(commands.len());
         for command in commands {
             let mount = command.name.clone();
+            let mut command_path = path.to_vec();
+            command_path.push(mount.clone());
+            register_input_converters(&command, &command_path, input_converters);
             mounts.push(Mount {
                 kind: "command".to_string(),
                 name: mount,
                 command: descriptor(command, bodies),
             });
         }
-        let own = default_command.map(|command| descriptor(command, bodies));
+        let own = default_command.map(|command| {
+            register_input_converters(&command, path, input_converters);
+            descriptor(command, bodies)
+        });
 
         let mut children = Vec::with_capacity(apps.len());
         for child in apps {
-            children.push(child.node(&hooks[..split], &hooks[split..], bodies));
+            let mut child_path = path.to_vec();
+            child_path.push(child.name.clone());
+            children.push(child.node(
+                &hooks[..split],
+                &hooks[split..],
+                bodies,
+                converters,
+                input_converters,
+                &child_path,
+            ));
         }
 
         // The registered renderers: each one's IR, and its body filed
@@ -522,6 +618,69 @@ impl Builder {
             settings: if group { None } else { Some(None) },
         }
     }
+}
+
+/// File a parameter's own converter under the path the binder will use when
+/// it asks the host to convert that input. The callback stays out of the IR.
+fn register_input_converters(
+    command: &Command,
+    path: &[String],
+    found: &mut HashMap<(Vec<String>, String), Converter>,
+) {
+    for param in &command.params {
+        if let Some(converter) = &param.converter {
+            found.insert((path.to_vec(), param.name.clone()), converter.clone());
+        }
+    }
+}
+
+/// The annotation a converter registry should ask about. Python strips a
+/// single optional union before asking for a repeated input's item annotation,
+/// then strips that item's own optional union; the Rust registry follows the
+/// same order without changing the IR text.
+fn conversion_name(type_text: &str, item: bool) -> String {
+    let Ok(mut expression) = narthex_core::ir::types::parse(type_text) else {
+        return type_text.to_string();
+    };
+    if item {
+        expression = without_optional(expression);
+        expression = match expression {
+            narthex_core::ir::types::TypeExpr::Generic { args, .. } => args
+                .into_iter()
+                .next()
+                .unwrap_or(narthex_core::ir::types::TypeExpr::Str),
+            _ => narthex_core::ir::types::TypeExpr::Str,
+        };
+    }
+    without_optional(expression).to_text()
+}
+
+/// Strip the optional union the way Python's `base` does, recursively when
+/// the remaining member is optional too.
+fn without_optional(
+    mut expression: narthex_core::ir::types::TypeExpr,
+) -> narthex_core::ir::types::TypeExpr {
+    loop {
+        let next = match &expression {
+            narthex_core::ir::types::TypeExpr::Union(members) => {
+                let rest: Vec<&narthex_core::ir::types::TypeExpr> = members
+                    .iter()
+                    .filter(|member| !matches!(member, narthex_core::ir::types::TypeExpr::NoneType))
+                    .collect();
+                if rest.len() == 1 && members.len() > 1 {
+                    Some(rest[0].clone())
+                } else {
+                    None
+                }
+            }
+            _ => None,
+        };
+        match next {
+            Some(inner) => expression = inner,
+            None => break,
+        }
+    }
+    expression
 }
 
 /// One command's IR, its body filed under the names it carries.
@@ -775,6 +934,8 @@ pub struct Param {
     declared: String,
     r#type: String,
     variadic: bool,
+    /// An optional per-input converter; it is registration data, not IR.
+    converter: Option<Converter>,
 }
 
 impl Param {
@@ -802,6 +963,7 @@ impl Param {
             declared: "Option".to_string(),
             r#type: "str".to_string(),
             variadic: false,
+            converter: None,
         }
     }
 
@@ -822,6 +984,7 @@ impl Param {
             declared: "Argument".to_string(),
             r#type: "str".to_string(),
             variadic: false,
+            converter: None,
         }
     }
 
@@ -843,6 +1006,7 @@ impl Param {
             declared: "Field".to_string(),
             r#type: "str".to_string(),
             variadic: false,
+            converter: None,
         }
     }
 
@@ -856,6 +1020,17 @@ impl Param {
     /// `str | None`, an enum's name.
     pub fn r#type(mut self, r#type: impl Into<String>) -> Self {
         self.r#type = r#type.into();
+        self
+    }
+
+    /// Override conversion for this input only. The callback receives the
+    /// raw token and returns the JSON representation used by the pipeline;
+    /// it takes precedence over a type converter registered on the builder.
+    pub fn convert<F>(mut self, convert: F) -> Self
+    where
+        F: Fn(&str) -> Result<Value, Failure> + Send + Sync + 'static,
+    {
+        self.converter = Some(Arc::new(convert));
         self
     }
 
@@ -1149,5 +1324,6 @@ fn shell() -> Builder {
         apps: Vec::new(),
         providers: Vec::new(),
         renderers: Vec::new(),
+        converters: HashMap::new(),
     }
 }

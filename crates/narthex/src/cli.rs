@@ -24,6 +24,7 @@ use narthex_core::failures::Failure;
 use narthex_core::host::{
     BoxFuture, Capabilities, Cx, Function, Host, PromptKind, Provision, Provisioned, Question, Sink,
 };
+use narthex_core::ir::model::Input;
 use narthex_core::pipeline::{self, Config, Executor, Report, ThreadExecutor};
 use narthex_core::serde_json::{Map, Value};
 
@@ -207,6 +208,17 @@ impl Host for Native<'_> {
     fn finish(&self) {
         self.stdout.flush();
         self.stderr.flush();
+    }
+
+    fn convert(
+        &self,
+        path: &[String],
+        param: &Input,
+        raw: &str,
+        what: &str,
+        item: bool,
+    ) -> Result<Value, Failure> {
+        self.app.convert(path, param, raw, what, item)
     }
 
     fn call(

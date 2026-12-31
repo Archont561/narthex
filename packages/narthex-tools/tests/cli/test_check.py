@@ -94,6 +94,18 @@ class TestCheck:
         assert code == 1
         assert "tool: the manifest has gone stale: line " in out
 
+    def test_a_converters_module_is_part_of_the_canonical_layout(self, sandbox: Sandbox) -> None:
+        sandbox.project(
+            canonical_project(
+                "converted",
+                TOOL,
+                extra={"converted/converters.py": '"""Application token conversions."""\n'},
+            )
+        )
+        code, records, _, _ = run("--json", "check", "--path", str(sandbox.tmp))
+        assert code == 0
+        assert records[0]["findings"] == []
+
     def test_no_manifest_is_not_a_finding(self, sandbox: Sandbox) -> None:
         """A project that was never given a manifest is not in drift: nothing was written to go stale."""
         sandbox.project(canonical_project("tool", TOOL))

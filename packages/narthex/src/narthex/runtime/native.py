@@ -43,6 +43,8 @@ import copy
 import inspect
 import json
 import math
+from contextlib import suppress
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any, TypeVar, cast
@@ -143,75 +145,193 @@ async def _await(awaitable: Any) -> Any:
     return awaitable
 
 
-class _Loop:
-    """Drive Python async bodies without blocking an asyncio caller.
+_ACTIVE_INVOCATION: ContextVar[Any] = ContextVar("narthex_native_invocation", default=None)
 
-    A synchronous invocation owns one loop on its calling thread and keeps it
-    for the whole run: an async generator can therefore survive from its
-    provider's first yield to its disposer. An asynchronous public invocation
-    runs the Rust entry on a worker thread and submits each body to the
-    caller's running loop instead. The latter is important for futures created
-    on that loop; it also avoids trying to nest ``run_until_complete`` inside
-    an already-running loop.
+
+_TASK_FACTORY_ATTR = "_narthex_native_task_factory_state"
+
+
+class _TaskFactoryState:
+    """One task factory per loop, shared by concurrent native invocations."""
+
+    def __init__(self, loop: asyncio.AbstractEventLoop) -> None:
+        self.loop = loop
+        self.previous = loop.get_task_factory()
+        self.trackers: list[_Loop] = []
+        loop.set_task_factory(self._factory)
+
+    def _factory(self, loop: asyncio.AbstractEventLoop, coro: Any, **kwargs: Any) -> asyncio.Future[Any]:
+        previous = self.previous
+        task = asyncio.Task(coro, loop=loop, **kwargs) if previous is None else previous(loop, coro, **kwargs)
+        context = kwargs.get("context")
+        marker = context.get(_ACTIVE_INVOCATION) if context is not None else _ACTIVE_INVOCATION.get()
+        if marker is not None:
+            for tracker in tuple(self.trackers):
+                if marker is tracker:
+                    tracker._owned.add(task)
+                    break
+        return task
+
+    def remove(self, tracker: _Loop) -> None:
+        if tracker in self.trackers:
+            self.trackers.remove(tracker)
+        if self.trackers:
+            return
+        if self.loop.get_task_factory() == self._factory:
+            self.loop.set_task_factory(self.previous)
+        if getattr(self.loop, _TASK_FACTORY_ATTR, None) is self:
+            delattr(self.loop, _TASK_FACTORY_ATTR)
+
+
+class _Loop:
+    """Track and drain the Python loop belonging to one native invocation.
+
+    The loop is created by the public entry when necessary and is passed to
+    Rust, so there is never a second loop on a Tokio worker. A shared scoped
+    task factory records tasks created while a Host body has the invocation
+    marker in its context. Cleanup can therefore cancel only those tasks on a
+    caller-owned loop; an owned loop can drain everything before closing.
     """
 
-    def __init__(self, event_loop: asyncio.AbstractEventLoop | None = None) -> None:
+    def __init__(
+        self,
+        event_loop: asyncio.AbstractEventLoop | None = None,
+        *,
+        owned: bool = False,
+        previous_event_loop: asyncio.AbstractEventLoop | None = None,
+    ) -> None:
         self._event_loop = event_loop
-        self._loop: asyncio.AbstractEventLoop | None = None
-        self._owned: set[asyncio.Task[Any]] = set()
+        self._loop = event_loop
+        self._owned_loop = owned
+        self._previous_event_loop = previous_event_loop
+        self._owned: set[asyncio.Future[Any]] = set()
+        self._state: _TaskFactoryState | None = None
+        if event_loop is not None:
+            state = getattr(event_loop, _TASK_FACTORY_ATTR, None)
+            if not isinstance(state, _TaskFactoryState):
+                state = _TaskFactoryState(event_loop)
+                setattr(event_loop, _TASK_FACTORY_ATTR, state)
+            state.trackers.append(self)
+            self._state = state
 
-    async def _track(self, awaitable: Any) -> Any:
-        """Run on an external loop and remember tasks belonging to this run."""
-        before = set(asyncio.all_tasks())
-        try:
-            return await _await(awaitable)
-        finally:
-            self._owned.update(set(asyncio.all_tasks()) - before)
+    def mark(self) -> Any:
+        """Mark tasks created by the current Host body as belonging to this run."""
+        return _ACTIVE_INVOCATION.set(self)
 
-    def run(self, awaitable: Any) -> Any:
-        """Run one awaitable to completion on the appropriate loop."""
-        if self._event_loop is not None and self._event_loop.is_running():
-            try:
-                current = asyncio.get_running_loop()
-            except RuntimeError:
-                current = None
-            if current is self._event_loop:
-                raise RuntimeError("a native invocation cannot block its own running event loop")
-            return asyncio.run_coroutine_threadsafe(self._track(awaitable), self._event_loop).result()
-        if self._loop is None or self._loop.is_closed():
-            self._loop = asyncio.new_event_loop()
-            asyncio.set_event_loop(self._loop)
-        return self._loop.run_until_complete(_await(awaitable))
+    def unmark(self, token: Any) -> None:
+        _ACTIVE_INVOCATION.reset(token)
 
-    async def _drain_external(self) -> None:
-        """Cancel and drain only tasks this invocation created on the caller's loop."""
-        pending = [task for task in self._owned if not task.done()]
-        for task in pending:
-            task.cancel()
-        if pending:
+    def _tasks(self, *, everything: bool = False) -> list[asyncio.Future[Any]]:
+        loop = self._loop
+        if loop is None or loop.is_closed():
+            return []
+        tasks = asyncio.all_tasks(loop)
+        if everything:
+            return list(tasks)
+        return [task for task in tasks if task in self._owned]
+
+    @staticmethod
+    def _consume(task: asyncio.Future[Any]) -> None:
+        """Retrieve a finished task's exception during invocation cleanup."""
+        if not task.done() or task.cancelled():
+            return
+        with suppress(BaseException):
+            task.exception()
+
+    async def _drain(self, *, everything: bool = False) -> None:
+        """Cancel and gather until no invocation task remains."""
+        while True:
+            pending = self._tasks(everything=everything)
+            if not pending:
+                break
+            for task in pending:
+                task.cancel()
             await asyncio.gather(*pending, return_exceptions=True)
+        for task in self._owned:
+            self._consume(task)
         self._owned.clear()
 
+    async def _drain_external(self) -> None:
+        await self._drain()
+
+    def _drain_sync(self) -> None:
+        """Drain a loop that is not running, without blocking a running loop."""
+        loop = self._loop
+        if loop is None or loop.is_closed() or loop.is_running():
+            return
+        while True:
+            pending = self._tasks(everything=self._owned_loop)
+            if not pending:
+                break
+            for task in pending:
+                task.cancel()
+            loop.run_until_complete(asyncio.gather(*pending, return_exceptions=True))
+        for task in self._owned:
+            self._consume(task)
+        self._owned.clear()
+
+    def _restore_factory(self) -> None:
+        state = self._state
+        self._state = None
+        if state is not None:
+            state.remove(self)
+
+    async def _finish_external(self) -> None:
+        try:
+            await self._drain_external()
+        finally:
+            self._restore_factory()
+
     def close(self) -> None:
-        """Drain every future left by the run, without closing a caller's loop."""
-        if self._event_loop is not None and self._event_loop.is_running():
-            try:
-                current = asyncio.get_running_loop()
-            except RuntimeError:
-                current = None
-            if current is not self._event_loop:
-                asyncio.run_coroutine_threadsafe(self._drain_external(), self._event_loop).result()
-                return
+        """Drain this invocation and close only a loop owned by the entry."""
         loop = self._loop
         if loop is None or loop.is_closed():
             return
-        pending = asyncio.all_tasks(loop)
-        for task in pending:
-            task.cancel()
-        if pending:
-            loop.run_until_complete(asyncio.gather(*pending, return_exceptions=True))
-        loop.close()
-        self._loop = None
+        if loop.is_running():
+            try:
+                current = asyncio.get_running_loop()
+            except RuntimeError:
+                current = None
+            if current is loop:
+                raise RuntimeError("an invocation's running loop must be drained with aclose")
+            future = asyncio.run_coroutine_threadsafe(self._finish_external(), loop)
+            future.result()
+            return
+        try:
+            self._drain_sync()
+            if self._owned_loop:
+                loop.run_until_complete(loop.shutdown_asyncgens())
+                if hasattr(loop, "shutdown_default_executor"):
+                    loop.run_until_complete(loop.shutdown_default_executor())
+        finally:
+            self._restore_factory()
+            if self._owned_loop:
+                try:
+                    loop.close()
+                finally:
+                    self._loop = None
+                    if self._event_loop is loop:
+                        self._event_loop = None
+                        previous = self._previous_event_loop
+                        asyncio.set_event_loop(previous if previous is not None and not previous.is_closed() else None)
+
+    async def aclose(self) -> None:
+        """Drain without blocking or closing the caller's running loop."""
+        loop = self._loop
+        if loop is None or loop.is_closed():
+            return
+        if loop.is_running():
+            try:
+                current = asyncio.get_running_loop()
+            except RuntimeError:
+                current = None
+            if current is loop:
+                await self._finish_external()
+                return
+            future = asyncio.run_coroutine_threadsafe(self._finish_external(), loop)
+            await asyncio.wrap_future(future)
+            return
+        self.close()
 
 
 # -------------------------------------------------------------------- plan
@@ -276,13 +396,15 @@ class HostAdapter:
         cwd: Path,
         argv: Sequence[str],
         event_loop: asyncio.AbstractEventLoop | None = None,
+        loop_owned: bool = False,
+        previous_event_loop: asyncio.AbstractEventLoop | None = None,
     ) -> None:
         self.app = app
         self.terminal = host
         self.env = env
         self.cwd = cwd
         self.argv = tuple(argv)
-        self._loop = _Loop(event_loop)
+        self._loop = _Loop(event_loop, owned=loop_owned, previous_event_loop=previous_event_loop)
         self._inv: Any = None
         self._forwarder: _PlanForwarder | None = None
         self._json_mode = False
@@ -761,6 +883,23 @@ class HostAdapter:
         except BaseException as exc:
             raise CrossingFailure(self._failure_of(exc)) from exc
 
+    async def _cross_async(self, body: Callable[[], Any]) -> T:
+        """Run a crossing on asyncio and translate errors after it is awaited.
+
+        The invocation marker is the ownership boundary: tasks started by a
+        body are drained with that body, rather than leaking into the caller's
+        loop or an invocation-owned loop.
+        """
+        token = self._loop.mark()
+        try:
+            return cast("T", await _await(body()))
+        except CrossingFailure:
+            raise
+        except BaseException as exc:
+            raise CrossingFailure(self._failure_of(exc)) from exc
+        finally:
+            self._loop.unmark(token)
+
     # ------------------------------------------------------------ conversion
 
     def convert(self, path: list[str], param_json: str, raw: str, what: str, item: bool) -> str:
@@ -780,35 +919,33 @@ class HostAdapter:
 
     # ------------------------------------------------------------ crossing 1
 
-    def call(self, module: str, qualname: str, args_json: str, cx: Mapping[str, Any]) -> str:
+    async def call(self, module: str, qualname: str, args_json: str, cx: Mapping[str, Any]) -> str:
         """Run one handler, hook or renderer body with the arguments the pipeline built."""
-        return self._cross(lambda: self._call(module, qualname, args_json, cx))
+        return await self._cross_async(lambda: self._call(module, qualname, args_json, cx))
 
-    def _call(self, module: str, qualname: str, args_json: str, cx: Mapping[str, Any]) -> str:
+    async def _call(self, module: str, qualname: str, args_json: str, cx: Mapping[str, Any]) -> str:
         invocation = self._context(cx)
         args = json.loads(args_json)
         declaration = self.declaration(module, qualname)
         kind = getattr(declaration, "kind", "")
         if hasattr(declaration, "slots"):
-            result = self._call_command(declaration, args, invocation)
+            result = await self._call_command(declaration, args, invocation)
         elif kind == "hook":
-            result = self._loop.run(
-                declaration.call(
-                    ctx=invocation.ctx,
-                    plan=invocation.plan,
-                    outcome=self._outcome(args.get("outcome"), invocation),
-                )
+            result = declaration.call(
+                ctx=invocation.ctx,
+                plan=invocation.plan,
+                outcome=self._outcome(args.get("outcome"), invocation),
             )
         elif kind == "renderer":
             result = invocation._call_renderer(declaration, self._decode(args.get("value")))
         else:
             result = declaration.fn()
         if inspect.isgenerator(result) or inspect.isasyncgen(result):
-            self._write_stream(result, declaration)
+            await self._write_stream(result, declaration)
             self._sync_plan()
             return "null"
         if inspect.isawaitable(result):
-            result = self._loop.run(result)
+            result = await result
         self._sync_plan()
         try:
             encoded = self._encode(result)
@@ -822,13 +959,13 @@ class HostAdapter:
             self._remember_result(result, encoded)
         return json.dumps(encoded, ensure_ascii=False)
 
-    def _call_command(self, command: Command, args: Mapping[str, Any], invocation: Any) -> Any:
+    async def _call_command(self, command: Command, args: Mapping[str, Any], invocation: Any) -> Any:
         """The handler's values: inputs decoded, dependencies by their provider's key."""
         values: dict[str, Any] = {}
         dependency_index = 0
         for slot in command.slots:
             if slot.kind == "input" and slot.input is not None:
-                values[slot.name] = self._input_value(slot.input, args.get(slot.name))
+                values[slot.name] = await self._input_value(slot.input, args.get(slot.name))
             elif slot.kind == "depends" and slot.dependency is not None:
                 dependency = slot.dependency
                 fn = dependency.fn
@@ -852,7 +989,7 @@ class HostAdapter:
         positional, keywords = call_arguments(command, values)
         return command.fn(*positional, **keywords)
 
-    def _input_value(self, param: Input, value: Any) -> Any:
+    async def _input_value(self, param: Input, value: Any) -> Any:
         """One input as Python sees it, using the provenance the binder settled."""
         converted, original = self._converted_input(value)
         if converted:
@@ -872,7 +1009,10 @@ class HostAdapter:
                 # position, including generator cleanup on failure. Do not
                 # run a stateful validator a second time in the handler.
                 return self._decode(value)
-            resolved = self._resolve_factory(param.default_factory) if param.default_factory is not None else param.default
+            if param.default_factory is not None:
+                resolved = await self._resolve_factory(param.default_factory)
+            else:
+                resolved = param.default
             return validate(resolved, what=param.what, validator=param.validate)
         if origin is not None and param.repeatable and isinstance(value, list):
             # A repeatable argv value is a list of independently converted
@@ -898,7 +1038,10 @@ class HostAdapter:
         # fallback; the Rust host always sends it.
         ir_default = None if param.default_factory is not None else redacted(plain(param.default))
         if not param.required and value == ir_default:
-            resolved = self._resolve_factory(param.default_factory) if param.default_factory is not None else param.default
+            if param.default_factory is not None:
+                resolved = await self._resolve_factory(param.default_factory)
+            else:
+                resolved = param.default
             self._origin(param, "default")
             return validate(resolved, what=param.what, validator=param.validate)
         if param.env is not None and self.env.get(param.env):
@@ -917,7 +1060,7 @@ class HostAdapter:
             return
         invocation.origins.append(Origin(param.name, source, param.secret))
 
-    def _resolve_factory(self, factory: Callable[..., Any]) -> Any:
+    async def _resolve_factory(self, factory: Callable[..., Any]) -> Any:
         """A default factory, resolved the way a dependency is: the context if it asks."""
         factory = self.app.dependency_overrides.get(factory, factory)
         signature = inspect.signature(factory)
@@ -935,22 +1078,18 @@ class HostAdapter:
                 )
         result = factory(**kwargs)
         if inspect.isawaitable(result):
-            result = self._loop.run(result)
+            result = await result
         return result
 
-    def _write_stream(self, result: Any, command: Command) -> None:
+    async def _write_stream(self, result: Any, command: Command) -> None:
         """A handler that yields: each record goes out through the invocation, as Python's does."""
         shape = command.returns.record
         if inspect.isasyncgen(result):
-
-            async def drain() -> None:
-                try:
-                    async for value in result:
-                        self._inv.emit(value, shape=shape)
-                finally:
-                    await result.aclose()
-
-            self._loop.run(drain())
+            try:
+                async for value in result:
+                    self._inv.emit(value, shape=shape)
+            finally:
+                await result.aclose()
             return
         try:
             for value in result:
@@ -967,7 +1106,7 @@ class HostAdapter:
 
     # ------------------------------------------------------------ crossing 2
 
-    def provide(
+    async def provide(
         self,
         module: str,
         qualname: str,
@@ -976,13 +1115,13 @@ class HostAdapter:
         cx: Mapping[str, Any],
     ) -> Any:
         """Run one provider body: its signature first, then its value and its unwind."""
-        return self._cross(lambda: self._provide(module, qualname, phase, args_json, cx))
+        return await self._cross_async(lambda: self._provide(module, qualname, phase, args_json, cx))
 
-    def _validate_factory_value(
+    async def _validate_factory_value(
         self,
         param: Input | None,
         value: Any,
-        dispose: Callable[[str | None], str | None] | None = None,
+        dispose: Callable[[str | None], Any] | None = None,
     ) -> None:
         """Validate a factory at its input position, unwinding if it fails."""
         if param is None:
@@ -992,12 +1131,12 @@ class HostAdapter:
         except BaseException as exc:
             failure = self._failure_of(exc)
             if dispose is not None:
-                cleanup = dispose(json.dumps(failure, ensure_ascii=False))
+                cleanup = await _await(dispose(json.dumps(failure, ensure_ascii=False)))
                 if cleanup is not None:
                     raise CrossingFailure(json.loads(cleanup)) from None
             raise
 
-    def _provide(self, module: str, qualname: str, phase: str, args_json: str, cx: Mapping[str, Any]) -> Any:
+    async def _provide(self, module: str, qualname: str, phase: str, args_json: str, cx: Mapping[str, Any]) -> Any:
         self._context(cx)
         key = f"{module}:{qualname}"
         factory_param = self._factory_params.get(key)
@@ -1016,12 +1155,12 @@ class HostAdapter:
         if inspect.isasyncgenfunction(target):
             agen = result
             try:
-                value = self._loop.run(agen.__anext__())
+                value = await agen.__anext__()
             except StopAsyncIteration:
                 raise RuntimeError(f"dependency {name} did not yield") from None
             self._sync_plan()
             dispose = self._async_disposer(agen, name)
-            self._validate_factory_value(factory_param, value, dispose)
+            await self._validate_factory_value(factory_param, value, dispose)
             self._provided[key] = value
             return {"value": self._encode_provider(value), "disposer": dispose}
         if inspect.isgeneratorfunction(target):
@@ -1032,13 +1171,13 @@ class HostAdapter:
                 raise RuntimeError(f"dependency {name} did not yield") from None
             self._sync_plan()
             dispose = self._sync_disposer(generator, name)
-            self._validate_factory_value(factory_param, value, dispose)
+            await self._validate_factory_value(factory_param, value, dispose)
             self._provided[key] = value
             return {"value": self._encode_provider(value), "disposer": dispose}
         if inspect.isawaitable(result):
-            result = self._loop.run(result)
+            result = await result
         self._sync_plan()
-        self._validate_factory_value(factory_param, result)
+        await self._validate_factory_value(factory_param, result)
         self._provided[key] = result
         return {"value": self._encode_provider(result), "disposer": None}
 
@@ -1122,36 +1261,40 @@ class HostAdapter:
 
         return dispose
 
-    def _async_disposer(self, agen: Any, name: str) -> Callable[[str | None], str | None]:
+    def _async_disposer(self, agen: Any, name: str) -> Callable[[str | None], Any]:
         """Unwind an async generator provider on the run's loop."""
 
-        def dispose(error_json: str | None) -> str | None:
+        def dispose(error_json: str | None) -> Any:
             error = self._exception_of(json.loads(error_json)) if error_json else None
 
-            async def unwind() -> None:
-                if error is not None:
-                    await agen.athrow(error)
-                else:
-                    await agen.__anext__()
-                    raise RuntimeError(f"dependency {name} yielded more than once")
+            async def unwind() -> str | None:
+                token = self._loop.mark()
+                try:
+                    try:
+                        if error is not None:
+                            await agen.athrow(error)
+                        else:
+                            await agen.__anext__()
+                            raise RuntimeError(f"dependency {name} yielded more than once")
+                    except (StopIteration, StopAsyncIteration):
+                        return None
+                    except BaseException as exc:
+                        return json.dumps(self._failure_of(exc))
+                    return None
+                finally:
+                    self._loop.unmark(token)
 
-            try:
-                self._loop.run(unwind())
-            except (StopIteration, StopAsyncIteration):
-                return None
-            except BaseException as exc:
-                return json.dumps(self._failure_of(exc))
-            return None
+            return unwind()
 
         return dispose
 
     # ------------------------------------------------------------ crossing 3
 
-    def ask(self, question_json: str, cx: Mapping[str, Any]) -> str:
+    async def ask(self, question_json: str, cx: Mapping[str, Any]) -> str:
         """Put one question to the Python host and answer with what it answered."""
-        return self._cross(lambda: self._ask(question_json, cx))
+        return await self._cross_async(lambda: self._ask(question_json, cx))
 
-    def _ask(self, question_json: str, cx: Mapping[str, Any]) -> str:
+    async def _ask(self, question_json: str, cx: Mapping[str, Any]) -> str:
         self._context(cx)
         question = json.loads(question_json)
         param = self._input_named(question.get("what"))
@@ -1168,7 +1311,7 @@ class HostAdapter:
                 type=question.get("type") or str,
                 secret=bool(question.get("secret")),
             )
-        answer = self.terminal.ask(spec)
+        answer = await _await(self.terminal.ask(spec))
         if param is not None:
             self._prompt_answers[param.name] = answer
             self._origin(param, "prompt")
@@ -1189,17 +1332,17 @@ class HostAdapter:
 
     # ------------------------------------------------------- host callbacks
 
-    def view(self, value_json: str, cx: Mapping[str, Any]) -> str:
+    async def view(self, value_json: str, cx: Mapping[str, Any]) -> str:
         """Draw a built-in record through the app's own output port."""
-        return self._cross(lambda: self._view(value_json, cx))
+        return await self._cross_async(lambda: self._view(value_json, cx))
 
     def _view(self, value_json: str, cx: Mapping[str, Any]) -> str:
         invocation = self._context(cx)
         return cast("str", invocation.output.view(self._decode(json.loads(value_json))))
 
-    def help(self, path: list[str], asked: bool, cx: Mapping[str, Any]) -> str | None:
+    async def help(self, path: list[str], asked: bool, cx: Mapping[str, Any]) -> str | None:
         """Render help with the app's Jinja templates and output port."""
-        return self._cross(lambda: self._help(path, asked, cx))
+        return await self._cross_async(lambda: self._help(path, asked, cx))
 
     def _help(self, path: list[str], asked: bool, cx: Mapping[str, Any]) -> str | None:
         node = self._nodes.get(tuple(path))
@@ -1224,8 +1367,12 @@ class HostAdapter:
         self.terminal.finish()
 
     def close(self) -> None:
-        """Drain and close the run's event loop."""
+        """Drain this invocation and close only its owned loop."""
         self._loop.close()
+
+    async def aclose(self) -> None:
+        """Drain without blocking or closing the caller's running loop."""
+        await self._loop.aclose()
 
 
 # -------------------------------------------------------------------- entry
@@ -1238,6 +1385,57 @@ def _layout_of(app: App[Any]) -> str:
     except ImportError:
         return "plain"
     return "rich" if isinstance(app.output, RichOutput) else "plain"
+
+
+def _native_result(adapter: HostAdapter, outcome: Mapping[str, Any], host: Host) -> NativeResult:
+    """Decode one native outcome and put its streams back on the host."""
+    stdout = str(outcome["stdout"])
+    stderr = str(outcome["stderr"])
+    if stdout and host.stdout is not None:
+        host.stdout.write(stdout)
+    if stderr and host.stderr is not None:
+        host.stderr.write(stderr)
+    host.flush()
+    records = adapter.records
+    records.extend(adapter._decode(item) for item in json.loads(outcome["records"]))
+    error = adapter._outcome_error(outcome)
+    return NativeResult(
+        exit_code=int(outcome["exit_code"]),
+        records=records,
+        stdout=stdout,
+        stderr=stderr,
+        error=error,
+    )
+
+
+def _sync_outcome(outcome: Any) -> Mapping[str, Any]:
+    """Reject an accidental nested-loop call with the old, useful error."""
+    if inspect.isawaitable(outcome):
+        if inspect.iscoroutine(outcome):
+            outcome.close()
+        raise RuntimeError("a native invocation cannot block its own running event loop")
+    return cast("Mapping[str, Any]", outcome)
+
+
+def _invocation_loop(
+    event_loop: asyncio.AbstractEventLoop | None,
+) -> tuple[asyncio.AbstractEventLoop, bool, asyncio.AbstractEventLoop | None]:
+    """Return the invocation loop, its ownership, and the prior policy loop."""
+    if event_loop is not None:
+        if event_loop.is_running():
+            raise RuntimeError("a synchronous native invocation cannot use a running event loop; use drive")
+        return event_loop, False, None
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        try:
+            previous = asyncio.get_event_loop()
+        except RuntimeError:
+            previous = None
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        return loop, True, previous
+    raise RuntimeError("a synchronous native invocation cannot run inside an event loop; use drive")
 
 
 def run_native(
@@ -1267,10 +1465,21 @@ def run_native(
         return NativeResult(exit_code=code, records=[], stdout="", stderr="")
 
     document = app.document()
-    adapter = HostAdapter(app, host=host, env=env, cwd=cwd, argv=argv, event_loop=event_loop)
-    document = adapter.transport_document(document)
+    event_loop, loop_owned, previous_event_loop = _invocation_loop(event_loop)
+    adapter = HostAdapter(
+        app,
+        host=host,
+        env=env,
+        cwd=cwd,
+        argv=argv,
+        event_loop=event_loop,
+        loop_owned=loop_owned,
+        previous_event_loop=previous_event_loop,
+    )
+    token = adapter._loop.mark()
     try:
-        outcome = narthex_native.run(
+        document = adapter.transport_document(document)
+        outcome: Any = narthex_native.run(
             json.dumps(document, ensure_ascii=False),
             list(argv),
             env=dict(env),
@@ -1282,26 +1491,15 @@ def run_native(
             color=host.color,
             unicode=host.unicode,
             layout=_layout_of(app),
+            event_loop=event_loop,
         )
+        outcome = _sync_outcome(outcome)
     finally:
-        adapter.close()
-    stdout = str(outcome["stdout"])
-    stderr = str(outcome["stderr"])
-    if stdout and host.stdout is not None:
-        host.stdout.write(stdout)
-    if stderr and host.stderr is not None:
-        host.stderr.write(stderr)
-    host.flush()
-    records = adapter.records
-    records.extend(adapter._decode(item) for item in json.loads(outcome["records"]))
-    error = adapter._outcome_error(outcome)
-    return NativeResult(
-        exit_code=int(outcome["exit_code"]),
-        records=records,
-        stdout=stdout,
-        stderr=stderr,
-        error=error,
-    )
+        try:
+            adapter.close()
+        finally:
+            adapter._loop.unmark(token)
+    return _native_result(adapter, outcome, host)
 
 
 def _options_payload(options: Options) -> dict[str, Any]:
@@ -1333,14 +1531,25 @@ def run_bound_native(
     """Run an already converted input map through the native pipeline."""
     import narthex_native
 
-    document = app.document()
     # MCP supplies converted values, not a command line. Keep the invocation
     # argv empty; `node.path` is solely the native binding's command identity.
-    adapter = HostAdapter(app, host=host, env=env, cwd=cwd, argv=(), event_loop=event_loop)
+    document = app.document()
+    event_loop, loop_owned, previous_event_loop = _invocation_loop(event_loop)
+    adapter = HostAdapter(
+        app,
+        host=host,
+        env=env,
+        cwd=cwd,
+        argv=(),
+        event_loop=event_loop,
+        loop_owned=loop_owned,
+        previous_event_loop=previous_event_loop,
+    )
+    token = adapter._loop.mark()
     try:
         document = adapter.transport_document(document)
         bound = {name: adapter._bound_value(value) for name, value in given.items()}
-        outcome = narthex_native.run_bound(
+        outcome: Any = narthex_native.run_bound(
             json.dumps(document, ensure_ascii=False),
             list(node.path),
             json.dumps(bound, ensure_ascii=False),
@@ -1354,26 +1563,15 @@ def run_bound_native(
             unicode=host.unicode,
             layout=_layout_of(app),
             report_failures=report_failures,
+            event_loop=event_loop,
         )
+        outcome = _sync_outcome(outcome)
     finally:
-        adapter.close()
-    stdout = str(outcome["stdout"])
-    stderr = str(outcome["stderr"])
-    if stdout and host.stdout is not None:
-        host.stdout.write(stdout)
-    if stderr and host.stderr is not None:
-        host.stderr.write(stderr)
-    host.flush()
-    records = adapter.records
-    records.extend(adapter._decode(item) for item in json.loads(outcome["records"]))
-    error = adapter._outcome_error(outcome)
-    return NativeResult(
-        exit_code=int(outcome["exit_code"]),
-        records=records,
-        stdout=stdout,
-        stderr=stderr,
-        error=error,
-    )
+        try:
+            adapter.close()
+        finally:
+            adapter._loop.unmark(token)
+    return _native_result(adapter, outcome, host)
 
 
 async def drive_bound(
@@ -1388,19 +1586,38 @@ async def drive_bound(
     report_failures: bool = False,
 ) -> NativeResult:
     """Async counterpart of :func:`run_bound_native`, on the caller's loop."""
+    import narthex_native
+
     loop = asyncio.get_running_loop()
-    return await asyncio.to_thread(
-        run_bound_native,
-        app,
-        node,
-        given,
-        options,
-        host=host,
-        env=env,
-        cwd=cwd,
-        event_loop=loop,
-        report_failures=report_failures,
-    )
+    document = app.document()
+    adapter = HostAdapter(app, host=host, env=env, cwd=cwd, argv=(), event_loop=loop)
+    token = adapter._loop.mark()
+    try:
+        document = adapter.transport_document(document)
+        bound = {name: adapter._bound_value(value) for name, value in given.items()}
+        outcome: Any = narthex_native.run_bound(
+            json.dumps(document, ensure_ascii=False),
+            list(node.path),
+            json.dumps(bound, ensure_ascii=False),
+            json.dumps(_options_payload(options), ensure_ascii=False),
+            env=dict(env),
+            host=narthex_native.PyHost(adapter),
+            width=host.width,
+            tty=host.tty,
+            interactive=host.interactive,
+            color=host.color,
+            unicode=host.unicode,
+            layout=_layout_of(app),
+            report_failures=report_failures,
+            event_loop=loop,
+        )
+        outcome = await _await(outcome)
+    finally:
+        try:
+            await adapter.aclose()
+        finally:
+            adapter._loop.unmark(token)
+    return _native_result(adapter, outcome, host)
 
 
 def cli(
@@ -1449,21 +1666,44 @@ async def drive(
     env: Mapping[str, str],
     cwd: Path,
 ) -> tuple[int, list[Any]]:
-    """Run the public asynchronous entry without nesting event loops.
+    """Run the public asynchronous entry on the caller's event loop.
 
-    The Rust entry is synchronous and drives the core to completion. It runs
-    on a worker thread; the adapter sends Python async bodies back to this
-    caller's loop, so async handlers and providers keep the caller's loop and
-    any futures they already own.
+    The native entry returns an awaitable when it finds this running loop.
+    Rust drives the core on Tokio while Python bodies and their futures stay
+    on this loop; no worker-thread fallback or nested loop is involved.
     """
+    import narthex_native
+
+    if argv and argv[0] == "__complete":
+        code = app.shell.complete_line(app, list(argv[1:]), host=host, env=env, cwd=cwd)
+        host.finish()
+        return code, []
+
     loop = asyncio.get_running_loop()
-    result = await asyncio.to_thread(
-        run_native,
-        app,
-        list(argv),
-        host=host,
-        env=env,
-        cwd=cwd,
-        event_loop=loop,
-    )
+    document = app.document()
+    adapter = HostAdapter(app, host=host, env=env, cwd=cwd, argv=argv, event_loop=loop)
+    token = adapter._loop.mark()
+    try:
+        document = adapter.transport_document(document)
+        outcome: Any = narthex_native.run(
+            json.dumps(document, ensure_ascii=False),
+            list(argv),
+            env=dict(env),
+            version=app.version or None,
+            host=narthex_native.PyHost(adapter),
+            width=host.width,
+            tty=host.tty,
+            interactive=host.interactive,
+            color=host.color,
+            unicode=host.unicode,
+            layout=_layout_of(app),
+            event_loop=loop,
+        )
+        outcome = await _await(outcome)
+    finally:
+        try:
+            await adapter.aclose()
+        finally:
+            adapter._loop.unmark(token)
+    result = _native_result(adapter, outcome, host)
     return result.exit_code, result.records

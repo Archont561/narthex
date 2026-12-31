@@ -37,8 +37,8 @@ class TestNew:
         assert code == 0, err
         assert records[0]["package"] == "demo_tool"
         assert records[0]["name"] == "demo-tool"
-        assert "wrote 20 files" in err
-        assert len(records[0]["files"]) == 20
+        assert "wrote 21 files" in err
+        assert len(records[0]["files"]) == 21
         project = sandbox.tmp / "demo-tool"
         path = f"{project / 'src'}{os.pathsep}{SRC}"
         done = python("demo_tool", "hello", "--name", "Ada", cwd=project, path=path)
@@ -62,13 +62,13 @@ class TestNew:
         tool = Scaffold().plan("demo-tool", cwd=sandbox.tmp)
         golden = json.loads((GOLDEN / "scaffold" / "demo-tool.json").read_text())
         assert tool.files == golden
-        assert len(tool.files) == 20
+        assert len(tool.files) == 21
 
     def test_entry_shims_are_marked_hashed_and_deterministic(self, sandbox: Sandbox) -> None:
         tool = Scaffold().plan("demo-tool", cwd=sandbox.tmp)
 
         assert tool == Scaffold().plan("demo-tool", cwd=sandbox.tmp)
-        assert len(tool.files) == 20
+        assert len(tool.files) == 21
         assert set(tool.generated) == {"src/demo_tool/__init__.py", "src/demo_tool/__main__.py"}
         forbidden = {"cli", "clientgen", "command_groups", "templates", "project"}
         assert not any(forbidden.intersection(relative.split("/")) for relative in tool.files)
@@ -80,7 +80,7 @@ class TestNew:
 
     def test_the_generated_manifest_validates_the_scaffold(self, sandbox: Sandbox) -> None:
         tool = Scaffold().plan("demo-tool", cwd=sandbox.tmp)
-        assert len(Scaffold().write(tool)) == 20
+        assert len(Scaffold().write(tool)) == 21
         declared = load_project(tool.root)
 
         assert declared is not None
@@ -119,7 +119,7 @@ class TestNew:
         assert changed.read_text(encoding="utf-8") == "user edit\n"
         assert not (tool.root / "README.md").exists()
         written = scaffold.write(tool, force=True)
-        assert len(written) == 20
+        assert len(written) == 21
         assert changed.read_text(encoding="utf-8") == tool.files["src/demo_tool/__main__.py"]
 
     def test_a_modified_user_owned_file_is_also_protected(self, sandbox: Sandbox) -> None:
@@ -147,7 +147,7 @@ class TestNew:
     def test_a_dry_run_writes_nothing(self, sandbox: Sandbox) -> None:
         code, records, _, _ = self.new(sandbox, "dry-tool", "--dry-run")
         assert code == 0
-        assert records[0] == {"dry_run": True, "steps": [f"write 20 file(s) under {sandbox.tmp / 'dry-tool'}"]}
+        assert records[0] == {"dry_run": True, "steps": [f"write 21 file(s) under {sandbox.tmp / 'dry-tool'}"]}
         assert not (sandbox.tmp / "dry-tool").exists()
 
     def test_existing_files_are_kept_unless_forced(self, sandbox: Sandbox) -> None:

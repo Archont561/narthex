@@ -74,6 +74,7 @@ class Scaffold:
             "__main__.py": "__main__.py.j2",
             "app.py": "app.py.j2",
             "providers.py": "providers.py.j2",
+            "converters.py": "converters.py.j2",
             "context.py": "context.py.j2",
             "settings.py": "settings.py.j2",
             "commands/__init__.py": "commands/__init__.py.j2",

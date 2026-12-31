@@ -5,14 +5,14 @@ Feature: narthex new
   Scenario: the new tool is written
     When I run "narthex new demo-tool" in a directory of its own
     Then the exit code is 0
-    And the error says "wrote 20 files"
+    And the error says "wrote 21 files"
     And the file "demo-tool/src/demo_tool/app.py" exists
     And the file "demo-tool/pyproject.toml" contains demo-tool = "demo_tool.app:main"
 
   Scenario: a dry run writes nothing
     When I run "narthex new dry-tool --dry-run" in a directory of its own
     Then the exit code is 0
-    And the output says "would write 20 file(s)"
+    And the output says "would write 21 file(s)"
     And there is no file "dry-tool"
 
   Scenario: an existing tool is kept unless it is forced

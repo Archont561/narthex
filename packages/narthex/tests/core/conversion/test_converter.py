@@ -7,6 +7,7 @@ Run from the project root::
 
 from __future__ import annotations
 
+import importlib
 import os
 import subprocess
 import sys
@@ -220,6 +221,42 @@ class TestCustom:
         converter.unregister(Money)
         assert converter.conversion_for(Money) is None
         assert convert(Money, "1.50", what="n") == "1.50"
+
+    def test_an_application_converters_module_registers_before_the_native_run(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        """The conventional module is imported explicitly, not discovered by filename."""
+        package = tmp_path / "converter_sample"
+        package.mkdir()
+        (package / "__init__.py").write_text("", encoding="utf-8")
+        (package / "types.py").write_text(
+            "from dataclasses import dataclass\n\n@dataclass\nclass Token:\n    value: str\n",
+            encoding="utf-8",
+        )
+        (package / "converters.py").write_text(
+            "from narthex import converter\nfrom .types import Token\n\n@converter(Token)\ndef token(raw: str) -> Token:\n    return Token(raw)\n",
+            encoding="utf-8",
+        )
+        (package / "app.py").write_text(
+            "from narthex import App, Argument\n"
+            "from . import converters  # noqa: F401\n"
+            "from .types import Token\n\n"
+            "app = App('sample')\n\n"
+            "@app.cmd\n"
+            "def show(value: Token = Argument()) -> str:\n"
+            "    return type(value).__name__\n",
+            encoding="utf-8",
+        )
+        monkeypatch.syspath_prepend(str(tmp_path))
+        try:
+            module: Any = importlib.import_module("converter_sample.app")
+            code, records = module.app.invoke(["show", "abc"])
+            assert (code, records) == (0, ["Token"]), (code, records)
+        finally:
+            converters_module: Any = sys.modules.get("converter_sample.converters")
+            if converters_module is not None:
+                converter.unregister(converters_module.token)
+            for name in tuple(sys.modules):
+                if name == "converter_sample" or name.startswith("converter_sample."):
+                    del sys.modules[name]
 
     def test_a_converter_can_be_given_exactly_its_conversions(self) -> None:
         only = Converter([Conversion(bool, boolean, "boolean")])

@@ -1,5 +1,7 @@
 """Types for the private PyO3 extension built by maturin."""
 
+import asyncio
+from collections.abc import Awaitable
 from typing import Any
 
 class PyHost:
@@ -20,7 +22,8 @@ def run(
     color: bool = False,
     unicode: bool = True,
     layout: str | None = None,
-) -> dict[str, Any]: ...
+    event_loop: asyncio.AbstractEventLoop | None = None,
+) -> dict[str, Any] | Awaitable[dict[str, Any]]: ...
 def run_bound(
     document: str,
     path: list[str],
@@ -36,7 +39,8 @@ def run_bound(
     unicode: bool = True,
     layout: str | None = None,
     report_failures: bool = True,
-) -> dict[str, Any]: ...
+    event_loop: asyncio.AbstractEventLoop | None = None,
+) -> dict[str, Any] | Awaitable[dict[str, Any]]: ...
 def cursor(document: str, argv: list[str]) -> str: ...
 def inspect(document: str, argv: list[str], *, host: PyHost) -> str: ...
 def version() -> str: ...

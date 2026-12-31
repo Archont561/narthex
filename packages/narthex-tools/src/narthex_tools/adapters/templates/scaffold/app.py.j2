@@ -2,6 +2,8 @@
 
 from narthex import App
 
+# Import for @converter registration; application modules are not discovered.
+from . import converters  # noqa: F401
 from . import settings
 from .commands import register
 
