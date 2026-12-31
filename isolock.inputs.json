@@ -942,10 +942,10 @@
     {
       "registry": "cargo",
       "name": "proc-macro2",
-      "version": "1.0.107",
-      "sha256": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
-      "filename": "proc-macro2-1.0.107.crate",
-      "source": "https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.107.crate",
+      "version": "1.0.113",
+      "sha256": "00f528c9ee4b908f08eb962dc889d0131b4f10de6eecd9e83c18fbaee1bef229",
+      "filename": "proc-macro2-1.0.113.crate",
+      "source": "https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.113.crate",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -1446,10 +1446,10 @@
     {
       "registry": "cargo",
       "name": "syn",
-      "version": "3.0.15",
-      "sha256": "6748d478e5cb88a3b8c8c10c8fc0923473780cb4dd5daab8a4218d868aa75347",
-      "filename": "syn-3.0.15.crate",
-      "source": "https://static.crates.io/crates/syn/syn-3.0.15.crate",
+      "version": "3.0.14",
+      "sha256": "eb102dd243519ded5f695c9d8e4dcf10756668fc35e65f6ed224d41b6f616c01",
+      "filename": "syn-3.0.14.crate",
+      "source": "https://static.crates.io/crates/syn/syn-3.0.14.crate",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -4764,8 +4764,8 @@
     {
       "registry": "generic",
       "name": "cargo-lock",
-      "version": "290ccd60add9",
-      "sha256": "290ccd60add90dce8a95fa3c47ff3c28c9b48c540c03fa2738cf30800a20bb26",
+      "version": "80403c45a57b",
+      "sha256": "80403c45a57be08baa8a1f0c627fddad92287a5abcf82b973556e1f89b4bda4c",
       "filename": "Cargo.lock",
       "source": "file://Cargo.lock",
       "metadata": {
