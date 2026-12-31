@@ -65,6 +65,8 @@ syn = { version = "3", features = ["full"] }
 trybuild = { version = "1" }
 assert_cmd = { version = "2" }
 proptest = { version = "1" }
+# The dependency contract checker is restored with Cargo rather than Pixi.
+cargo-strata = { version = "=0.5.2" }
 # The workspace's own crates: members depend on each other with
 # `{ workspace = true }` and never a relative path. The version travels with
 # the path: locally the path wins, a published crate carries the version
