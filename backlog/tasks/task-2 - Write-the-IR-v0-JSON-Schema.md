@@ -39,10 +39,10 @@ written from `core/serialize.py` and the document the reference app emits. The a
 rewritten rather than met, because meeting them literally would have made the code worse:
 
 - **AC1 wanted `spec/ir.schema.json` validating the reference app's IR.** There is no
-  such file and no validator, and writing one now would be a schema that describes a
-  document nothing reads through it. The spec is prose plus the shape, and `narthex
-  check` reads the document. A machine-checkable schema is worth adding when something
-  consumes the IR without being written in Python.
+  such JSON Schema file. The strict contract is implemented by
+  `narthex.core.ir_schema.validate_document` and the native reader, and `narthex
+  check` reads the document. A machine-checkable schema is still worth adding when
+  something consumes the IR without either strict reader.
 - **AC2 wanted `command.id` and `param.id`, stable across renames.** The IR has none,
   deliberately: identity is the *path* — the words from the root to the node — which is
   what a user types, what help prints, and what a second implementation can reproduce
@@ -51,9 +51,10 @@ rewritten rather than met, because meeting them literally would have made the co
 - **AC2's "twelve v0 types with their constraints"** is §3.1, and the twelve are the
   registered conversions in `conversion/builtins.py` — checked one by one against the
   converter, not listed from memory.
-- **AC3 (a validator that rejects unknown fields and reports the JSON path)** is §6, and
-  the reading is already strict in `serialize.py`; the spec states the rule the reader
-  follows, so a second reader can follow it too.
+- **AC3 (a validator that rejects unknown fields and reports the JSON path)** is §6.
+  `serialize.validate_document` and the native reader are strict; the lightweight
+  `serialize.walk` projection intentionally is not. The spec states the rule both
+  strict readers follow.
 - **AC4 (referenced by the scenario format and the manifest)** is §8. The manifest does
   not exist yet (task 16); the spec says what it will read.
 

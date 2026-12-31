@@ -1,8 +1,9 @@
 """Small, framework-independent, version-checked readers for IR-shaped mappings.
 
 The walkers are lightweight projections, not strict IR validators. Strict
-schema validation belongs to the native IR reader; these helpers check only the
-root version before traversing command descriptors.
+schema validation is available through ``narthex.core.ir_schema.validate_document``
+(also re-exported by ``narthex.core.serialize``) and the native IR reader; these
+helpers check only the root version before traversing command descriptors.
 """
 
 from __future__ import annotations

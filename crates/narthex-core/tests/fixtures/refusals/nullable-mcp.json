@@ -1,0 +1,11 @@
+{
+  "document": {
+    "ir": 1,
+    "kind": "group",
+    "name": "x",
+    "problems": [],
+    "help": "",
+    "mcp": 1
+  },
+  "error": "expected boolean or null at mcp, found integer"
+}

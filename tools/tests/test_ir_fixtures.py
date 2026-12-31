@@ -5,15 +5,22 @@ writes, and ``crates/narthex-core/tests/fixtures`` is that contract checked in.
 This test regenerates the fixtures from ``ir_documents`` and fails when the two
 differ, so a change to the writer is either a regeneration (the command is in
 that module's docstring) or a failing test here -- the fixtures are checked
-against the code they describe, not merely kept.
+against the code they describe, not merely kept. The refusal messages are also
+checked against the explicitly strict Python schema validator.
 """
 
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
+
+import pytest
+
+from narthex.core.errors import NarthexError
+from narthex.core.ir_schema import validate_document
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -53,3 +60,16 @@ def test_documents_are_the_reference_writers_bytes() -> None:
 
 def test_refusals_are_the_reference_writers_bytes() -> None:
     _assert_fresh("refusals", _load().refusals())
+
+
+def test_the_python_schema_validator_accepts_every_reference_document() -> None:
+    for text in _load().documents().values():
+        validate_document(json.loads(text))
+
+
+def test_the_python_schema_validator_is_the_refusal_message_oracle() -> None:
+    for text in _load().refusals().values():
+        envelope = json.loads(text)
+        with pytest.raises(NarthexError) as caught:
+            validate_document(envelope["document"])
+        assert str(caught.value) == envelope["error"]

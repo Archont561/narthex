@@ -1,10 +1,11 @@
 //! The strict reader: every key known, every required key there, the version refused
-//! exactly as the Python reference refuses it.
+//! exactly as the Python strict validator refuses it.
 //!
 //! Three refusals, in the order the IR document names them: an unknown key is an
 //! error naming its JSON path, a missing required key is an error naming the path
 //! of the place it was needed, and a value of the wrong JSON shape is an error
-//! naming both. The version messages are `core.serialize.version()`'s, byte for byte.
+//! naming both. The refusal fixtures derive their messages from the Python schema
+//! validator, so the version and shape messages are byte-for-byte oracles.
 
 use serde_json::{Map, Value};
 

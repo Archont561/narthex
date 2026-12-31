@@ -49,9 +49,10 @@ entry before this task.
   factory that raises, and `--version` still prints. It is a root word (§7 of doc-18),
   so it works wherever it stands before `--`, and an unknown option suggests it.
 - **AC4.** Two runs of the same app are byte-identical (`test_the_same_app_writes_the_same_manifest_twice`).
-  The *schema* is the reader's: `serialize` is strict about unknown keys and the IR
-  version, and `tests/test_ir*.py` already pin every key doc-19 lists. No schema file is
-  produced, and none is claimed.
+  The *schema* is the reader's: `serialize.validate_document` is strict about unknown
+  keys and the IR version, while the lightweight walkers check only the version, and
+  `tests/test_ir*.py` already pin every key doc-19 lists. No schema file is produced,
+  and none is claimed.
 - **`--check`** (doc-15 §2, rule C001) compares the file with the code and refuses with
   exit 5 and the first line that differs. A project with no manifest is not in drift:
   a manifest is written when asked for or by a build, not on every run.
