@@ -110,5 +110,7 @@ jobs:
           ISOLOCK_CONFIG: isolock.toml
           ISOLOCK_PROFILE: ${{ inputs.profile }}
           ISOLOCK_PLATFORM: ${{ inputs.platform }}
-        # Temporary: push the already validated export without fetching its new plan object first.
-        run: pixi run --locked -e lint -- isolock push --config "$ISOLOCK_CONFIG" --profile "$ISOLOCK_PROFILE" --platform "$ISOLOCK_PLATFORM" --remote origin
+        # Temporary: populate payload CAS, then push the validated export without a manifest-selected fetch.
+        run: |
+          pixi run --locked -e lint -- isolock fetch --config "$ISOLOCK_CONFIG" --profile "$ISOLOCK_PROFILE" --platform "$ISOLOCK_PLATFORM"
+          pixi run --locked -e lint -- isolock push --config "$ISOLOCK_CONFIG" --profile "$ISOLOCK_PROFILE" --platform "$ISOLOCK_PLATFORM" --remote origin
