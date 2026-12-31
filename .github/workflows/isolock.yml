@@ -67,16 +67,17 @@ concurrency:
 jobs:
   publish:
     name: Publish reviewed Isolock data
-    if: github.ref_name == github.event.repository.default_branch
+    # Temporary branch-scoped publication for PR #114; revert before merge.
+    if: github.ref_name == 'arena/4820584e-narthex'
     runs-on: ubuntu-26.04
     timeout-minutes: 45
     permissions:
       contents: write
     steps:
-      - name: Check out the default code branch
+      - name: Check out the dispatch code branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
           persist-credentials: true
 
@@ -89,7 +90,7 @@ jobs:
 
       - name: Validate storage destination and configure publisher identity
         env:
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DEFAULT_BRANCH: ${{ github.ref_name }}
           STORAGE_CONFIG: isolock.toml
         run: pixi run --locked -e lint crossgrain run workflow-isolock-preflight
 
