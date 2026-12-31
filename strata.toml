@@ -22,6 +22,43 @@ may_depend_on = []
 # manifest round-trips byte for byte.
 external_allow = ["toml_edit", "terminal_size", "rmcp", "serde_json"]
 
+# Module ownership for the portable core mirrors the Python core contracts:
+# IR and failures are foundations; argv sits above them; host also uses the
+# argv converters; help uses argv and IR; rendering uses help for wrapping;
+# and the pipeline is the only module that joins every layer. The crate-level
+# rule above still forbids core from reaching runtime, Python bindings, or
+# tools altogether.
+[[crate]]
+name = "narthex-core"
+
+[[crate.module]]
+path = "ir"
+depends_on = []
+
+[[crate.module]]
+path = "failures"
+depends_on = []
+
+[[crate.module]]
+path = "argv"
+depends_on = ["failures", "ir"]
+
+[[crate.module]]
+path = "host"
+depends_on = ["argv", "failures", "ir"]
+
+[[crate.module]]
+path = "help"
+depends_on = ["argv", "ir"]
+
+[[crate.module]]
+path = "render"
+depends_on = ["help"]
+
+[[crate.module]]
+path = "pipeline"
+depends_on = ["argv", "failures", "help", "host", "ir", "render"]
+
 [[layer]]
 name = "macros"
 crates = ["narthex-macros"]
@@ -49,11 +86,12 @@ external_allow = ["pyo3", "pyo3-async-runtimes", "tokio"]
 [[layer]]
 name = "tools"
 crates = ["conformance", "invoice-rs", "narthex-tools"]
-may_depend_on = ["runtime"]
-# The binaries that consume the facade (task-68): narthex-tools -> narthex ->
-# core, never reversed (task-67 AC#3) and never around the metacrate. The
-# two worked examples (task-38) sit beside it for the same reason -- they are
-# programs written against the public surface, and they may read nothing else.
+may_depend_on = ["runtime", "macros"]
+# The tools layer may use the facade and the macro layer: the facade
+# re-exports signature decorators, and a tool may also depend on macros
+# directly. The two worked examples sit beside it for the same reason -- they
+# are programs written against the public surface, and they may read nothing
+# else.
 external_allow = ["path_macro"]
 
 # Module ownership for the layered Rust tools crate. The crate-level tools

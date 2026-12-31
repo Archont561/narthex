@@ -126,3 +126,34 @@ ignore_imports = [
   "narthex_tools.providers -> narthex_tools.adapters.**",
   "narthex_tools.providers -> narthex_tools.services.**",
 ]
+
+# The package-internal counterpart of the Rust tools module rules. Keep the
+# entry point above the composition root, and presentation above commands;
+# vertical bars are sibling layers, so modules within one remain independent.
+[[tool.importlinter.contracts]]
+name = "tools internal layers"
+type = "layers"
+containers = ["narthex_tools"]
+layers = [
+  "__main__",
+  "app",
+  "renderers | codecs",
+  "commands",
+  "providers",
+  "adapters",
+  "services",
+  "domain",
+  "context",
+  "settings",
+  "contracts",
+]
+exhaustive = true
+
+# Make the one-way distribution boundary explicit as well as implied by the
+# layer order above: the runtime is installable without narthex-tools.
+[[tool.importlinter.contracts]]
+name = "runtime never imports tools"
+type = "forbidden"
+source_modules = ["narthex"]
+forbidden_modules = ["narthex_tools"]
+allow_indirect_imports = false
