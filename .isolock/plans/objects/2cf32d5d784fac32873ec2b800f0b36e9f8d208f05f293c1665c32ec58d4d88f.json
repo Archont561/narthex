@@ -2,7 +2,7 @@
   "schema-version": 1,
   "profile": "dev",
   "platform": "linux-64",
-  "configuration-digest": "1eb56489150fe17d1b9d2a323040fd4b0f0af3c72ff2ebf995d4f4d5353002a5",
+  "configuration-digest": "3fb3f05a7349c7ffaeffc09ffd9abf4c3e30a830de0a5c3d2c331204549f708b",
   "specification": {
     "provider": "pixi",
     "platforms": [
@@ -59,7 +59,7 @@
     "commit": "8fc1f11b18f3e6b6d3a1cc4fb5705850860c0967"
   },
   "inputs": {
-    "Cargo.lock": "81caf6b07eb846958d0a36c7732d2a8ded81879b153ee34c821d164ae2550e1d",
+    "Cargo.lock": "72e98dd7d1c93f540629994115aabdec1c58dc19eb580b9ed9cc3bd2e01da8a8",
     "pixi.lock": "b25ad67260e588841a41d5a385929ae60e1d17147f8a75a895795bd4d86816b0",
     "pixi.toml": "b10a1c8d36aa581c52e2366914c8d681db2ff2f40acf282bcc4036d37a2af925"
   },
@@ -851,6 +851,18 @@
       "platform": "linux-64",
       "digest": "229ca13b8a15bb0d1487b81ab975bfcd97513416499a8312011b6036e42e0de4",
       "filename": "pyo3-0.30.1.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "pyo3-async-runtimes",
+      "version": "0.30.0",
+      "platform": "linux-64",
+      "digest": "b877331c7817ccb6379e9d19a06993160141f1d0a386e55276128717df85e3fc",
+      "filename": "pyo3-async-runtimes-0.30.0.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -8472,9 +8484,9 @@
     }
   ],
   "cargo-payloads": {
-    "30d6716cc3ce5cc40f60d8fb4d7a8cdb5011d03e2d4222c4e60a7368fbc07047": {
+    "5da525a7365f09563567f85d5cd1a38e625adc86e02679941d6f7bd8f7ea04a8": {
       "schema-version": 1,
-      "lock-digest": "81caf6b07eb846958d0a36c7732d2a8ded81879b153ee34c821d164ae2550e1d",
+      "lock-digest": "72e98dd7d1c93f540629994115aabdec1c58dc19eb580b9ed9cc3bd2e01da8a8",
       "platform": "linux-64",
       "policy": {
         "cargo-version": "1.100.1",

@@ -927,6 +927,20 @@
     },
     {
       "registry": "cargo",
+      "name": "pyo3-async-runtimes",
+      "version": "0.30.0",
+      "sha256": "b877331c7817ccb6379e9d19a06993160141f1d0a386e55276128717df85e3fc",
+      "filename": "pyo3-async-runtimes-0.30.0.crate",
+      "source": "https://static.crates.io/crates/pyo3-async-runtimes/pyo3-async-runtimes-0.30.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
       "name": "pyo3-build-config",
       "version": "0.30.1",
       "sha256": "70130e2b6dd1ee589a8788026a429561ca5c40fa7a2fa7914c2282eddae24700",
@@ -4680,8 +4694,8 @@
     {
       "registry": "generic",
       "name": "cargo-lock",
-      "version": "81caf6b07eb8",
-      "sha256": "81caf6b07eb846958d0a36c7732d2a8ded81879b153ee34c821d164ae2550e1d",
+      "version": "72e98dd7d1c9",
+      "sha256": "72e98dd7d1c93f540629994115aabdec1c58dc19eb580b9ed9cc3bd2e01da8a8",
       "filename": "Cargo.lock",
       "source": "file://Cargo.lock",
       "metadata": {
