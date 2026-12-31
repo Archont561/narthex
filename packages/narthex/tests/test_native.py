@@ -1087,6 +1087,88 @@ def test_public_ainvoke_uses_the_callers_loop_and_drains_its_tasks() -> None:
     asyncio.run(scenario())
 
 
+def test_sync_native_invocation_drains_its_owned_loop() -> None:
+    app = App("demo", output=PlainOutput())
+    background: asyncio.Task[None] | None = None
+
+    @app.cmd
+    async def hello() -> str:
+        nonlocal background
+        background = asyncio.create_task(asyncio.sleep(60))
+        await asyncio.sleep(0)
+        return "done"
+
+    result = run_native(app, ["hello"], host=ScriptedHost(), env={}, cwd=Path("."))
+    assert result.exit_code == 0
+    assert result.records == ["done"]
+    assert background is not None
+    assert background.done()
+    assert background.get_loop().is_closed()
+
+
+def test_direct_native_entry_drains_its_owned_loop() -> None:
+    app = App("demo", output=PlainOutput())
+    background: asyncio.Task[None] | None = None
+
+    @app.cmd
+    async def hello() -> str:
+        nonlocal background
+        background = asyncio.create_task(asyncio.sleep(60))
+        return "done"
+
+    host = ScriptedHost()
+    adapter = HostAdapter(app, host=host, env={}, cwd=Path("."), argv=["hello"])
+    document = adapter.transport_document(app.document())
+    try:
+        outcome = narthex_native.run(
+            json.dumps(document, ensure_ascii=False),
+            ["hello"],
+            env={},
+            version=None,
+            host=narthex_native.PyHost(adapter),
+            width=80,
+            tty=False,
+            interactive=False,
+            color=False,
+            unicode=True,
+            layout="plain",
+        )
+    finally:
+        adapter.close()
+    assert outcome["exit_code"] == 0
+    assert json.loads(outcome["records"]) == ["done"]
+    assert background is not None
+    assert background.done()
+    assert background.get_loop().is_closed()
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize(
+    "error",
+    [Refused("the same refusal"), ValueError("the same foreign message")],
+)
+def test_python_failures_keep_kind_and_message(error: BaseException, asynchronous: bool) -> None:
+    app = App("demo", output=PlainOutput())
+    if asynchronous:
+
+        @app.cmd
+        async def fail() -> str:
+            await asyncio.sleep(0)
+            raise error
+
+    else:
+
+        @app.cmd
+        def fail() -> str:
+            raise error
+
+    result = run_native(app, ["fail"], host=ScriptedHost(), env={}, cwd=Path("."))
+    assert result.exit_code == getattr(error, "exit_code", 1)
+    assert result.error is not None
+    assert type(result.error) is type(error)
+    assert str(result.error) == str(error)
+
+
 def test_list_items_keep_their_python_shape_for_renderers() -> None:
     from narthex.testing import run as public_run
 

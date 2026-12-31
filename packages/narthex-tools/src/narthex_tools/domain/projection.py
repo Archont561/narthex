@@ -164,6 +164,7 @@ def _conventional_paths(package: str, cli_separated: bool | None) -> tuple[str, 
         "domain/__init__.py",
         "renderers.py",
         "codecs.py",
+        "converters.py",
     )
     modular = (
         "cli/__init__.py",
@@ -188,6 +189,7 @@ def _conventional_paths(package: str, cli_separated: bool | None) -> tuple[str, 
         "domain/__init__.py",
         "renderers.py",
         "codecs.py",
+        "converters.py",
     )
     names: tuple[str, ...]
     if cli_separated is False:
@@ -215,10 +217,10 @@ CANONICAL_PACKAGE_FILES = (
     "adapters/__init__.py",
 )
 
-#: Package-level presentation modules are allowed, but not required, in a
-#: canonical application. Small apps need not create empty renderers.py or
-#: codecs.py files just to satisfy the layout checker.
-CANONICAL_OPTIONAL_PACKAGE_FILES = ("renderers.py", "codecs.py")
+#: Package-level presentation and conversion modules are allowed, but not
+#: required, in a canonical application. Small apps need not create empty
+#: renderers.py, codecs.py or converters.py files just to satisfy the checker.
+CANONICAL_OPTIONAL_PACKAGE_FILES = ("renderers.py", "codecs.py", "converters.py")
 
 
 def _canonical_base(project: NarthexProject) -> str:

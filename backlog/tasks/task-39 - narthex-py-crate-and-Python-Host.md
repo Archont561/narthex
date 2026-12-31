@@ -1,10 +1,10 @@
 ---
 id: TASK-39
 title: narthex-py crate and Python Host
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-03T22:58:51Z'
-updated_date: '2026-12-18T00:00:00Z'
+updated_date: '2026-12-17T00:00:00Z'
 labels:
   - rust
   - python
@@ -26,16 +26,16 @@ The Python engine is replaced by the Rust core through PyO3. The Python API stay
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 narthex-py exposes run(ir, argv, host) and the Python Host implements call, provide and ask
-- [ ] #2 Async handlers and providers bridge between Tokio and asyncio without blocking
-- [ ] #3 Every future is drained before the process exits
-- [ ] #4 Python exceptions become failures with the same kind and message
+- [x] #1 narthex-py exposes run(ir, argv, host) and the Python Host implements call, provide and ask
+- [x] #2 Async handlers and providers bridge between Tokio and asyncio without blocking
+- [x] #3 Every future is drained before the process exits
+- [x] #4 Python exceptions become failures with the same kind and message
 <!-- AC:END -->
 
 # Reconciliation
 
 Reopened 2026-12-18 under decision-28: narthex 0.2 is Rust-based through PyO3.
-The PyO3 host and native Python path are implemented; the async bridge and the remaining acceptance criteria are still open.
+The PyO3 host, owned Tokio/asyncio bridge, invocation-scoped task draining, and exception translation are implemented. Current-source verification: 55 native tests passed, the full Python package suite passed 1399 tests with 2 skipped, strict mypy passed 217 files, and isolated `cargo clippy -p narthex-py -- -D warnings` passed. The repository-wide offline Cargo check remains blocked before compilation by the missing vendored `cliclack`; no TASK-38 release gate is claimed.
 
 # History
 

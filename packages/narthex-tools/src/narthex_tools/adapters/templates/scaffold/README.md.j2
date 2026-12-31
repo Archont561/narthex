@@ -26,6 +26,7 @@ Without installing anything: `PYTHONPATH=src python -m {{ package }} hello`.
     src/{{ package }}/app.py         application assembly and entry point
     src/{{ package }}/commands/     command declarations
     src/{{ package }}/providers.py  service factories
+    src/{{ package }}/converters.py token conversions, imported by app.py
     src/{{ package }}/services/     pure use-cases
     src/{{ package }}/domain/       pure domain model
     src/{{ package }}/adapters/     framework-independent adapters

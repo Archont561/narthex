@@ -82,8 +82,13 @@ src/<app_name>/
 ├── adapters/            # only when needed
 ├── domain/              # only when domain rules exist
 ├── renderers.py         # only when needed
-└── codecs.py            # only when needed
+├── codecs.py            # only when needed
+└── converters.py        # optional token conversions, imported by app.py
 ```
+
+`converters.py` is optional. When an application declares conversions with
+`@converter`, `app.py` imports that module explicitly for its registration side
+effects; the runtime does not discover modules by filename.
 
 A larger application may use an optional `cli/` package instead of flattening those modules. Tool-specific generator and command-group directories are not application conventions. Templates, if needed, are user-owned assets whose keys and locations are declared by the project model; no top-level `templates/` directory is mandated.
 

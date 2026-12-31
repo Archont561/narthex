@@ -139,7 +139,8 @@ mod macros;
 mod schema;
 
 pub use crate::app::{
-    Answer, App, Application, Body, Builder, Command, Commands, Depend, Param, Produces, Provider,
+    Answer, App, Application, Body, Builder, Command, Commands, Converter, Depend, Param, Produces,
+    Provider,
 };
 pub use crate::macros::IntoIr;
 pub use crate::schema::{FromValue, Schema, arg};
