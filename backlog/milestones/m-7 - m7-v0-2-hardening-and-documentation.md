@@ -62,17 +62,16 @@ compatibility matrix, and a thin macro error-test surface.
 The decoder and formatter work lives in `crates/narthex-core/src/render/value.rs`
 and `crates/narthex-core/src/render/format.rs`, with the duplicated float
 formatter also in `crates/narthex-core/src/ir/error.rs`; the canonical
-formatting contract is
-[decision-10](../decisions/decision-10 - Canonical-formatting-for-parity.md)
+formatting contract is `backlog/decisions/decision-10 - Canonical-formatting-for-parity.md`
 and the deduplication policy is
-[doc-31](../docs/doc-31 - Deduplication-moving-the-logic-to-the-Rust-core.md).
+`backlog/docs/doc-31 - Deduplication-moving-the-logic-to-the-Rust-core.md`.
 The Rust authoring surface is specified in
-[doc-13](../docs/doc-13 - One-Rust-runtime-three-authoring-experiences.md) and
-[doc-30](../docs/doc-30 - Rust-authoring-parity-crates-features-and-macros.md).
+`backlog/docs/doc-13 - One-Rust-runtime-three-authoring-experiences.md` and
+`backlog/docs/doc-30 - Rust-authoring-parity-crates-features-and-macros.md`.
 The compatibility matrix is in `.github/workflows/validate.yml`, and the
 release/migration context is in
-[m-6](m-6 - m6-release-readiness.md) and the decisions in `backlog/decisions/`
-(decision-27 and decision-28).
+`backlog/milestones/m-6 - m6-release-readiness.md` and the decisions in
+`backlog/decisions/` (decision-27 and decision-28).
 
 # Status
 
