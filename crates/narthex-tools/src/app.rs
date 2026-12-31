@@ -10,11 +10,6 @@ use narthex::{Builder, Commands, Schema, app, commands, ir};
 use crate::context::{Failure, Value};
 use crate::{commands as command_declarations, providers, settings};
 
-#[app(
-    name = "narthex",
-    help = "Build command-line tools: check one, start one, run one.",
-    commands
-)]
 pub struct ToolsApp;
 
 /// The old authoring examples, kept outside the installed toolkit so the
@@ -85,6 +80,20 @@ impl DogfoodCommands {
     #[command]
     async fn ir(&self) -> Result<Value, Failure> {
         Ok(ir!(<DogfoodApp as narthex::Application>::app()))
+    }
+}
+
+impl narthex::Application for ToolsApp {
+    fn app() -> narthex::App {
+        let app = <ToolsApp as Commands>::commands(
+            narthex::App::builder("narthex")
+                .help("Build command-line tools: check one, start one, run one."),
+        )
+        .build();
+        // The target loader is below the composition root. Register the
+        // assembled document here rather than making it import ToolsApp.
+        crate::target::set_own_document(app.document().clone());
+        app
     }
 }
 

@@ -65,17 +65,17 @@ name = "narthex-tools"
 
 [[crate.module]]
 path = "app"
-depends_on = ["commands", "providers", "adapters", "services", "context", "settings"]
+depends_on = ["commands", "providers", "adapters", "services", "target", "context", "settings"]
 
 [[crate.module]]
 path = "commands"
 depends_on = ["providers", "context", "settings"]
 # Commands use provider factories, never lower implementation layers directly.
-deny = ["app", "adapters", "services"]
+deny = ["app", "adapters", "services", "target"]
 
 [[crate.module]]
 path = "providers"
-depends_on = ["adapters", "services", "context", "settings"]
+depends_on = ["adapters", "services", "target", "context", "settings"]
 deny = ["app", "commands"]
 
 [[crate.module]]
@@ -85,8 +85,13 @@ deny = ["app", "commands", "providers"]
 
 [[crate.module]]
 path = "services"
-depends_on = ["context", "settings"]
+depends_on = ["context", "settings", "target"]
 deny = ["app", "commands", "providers", "adapters"]
+
+[[crate.module]]
+path = "target"
+depends_on = []
+deny = ["app", "commands", "providers", "adapters", "services", "context", "settings"]
 
 [[crate.module]]
 path = "context"
