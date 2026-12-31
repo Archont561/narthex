@@ -50,8 +50,8 @@ TASK-38 through TASK-42, TASK-71, and the NRX parity tasks.
   relying on an ambient Maturin or other build backend.
 - [ ] Produce and inspect current-version artifacts for every supported
   platform and format.
-- [ ] Smoke-test wheel and sdist pairs in clean venvs with declared dependencies
-  and build requirements.
+- [ ] Smoke-test wheel and sdist pairs in clean virtual environments with
+  declared dependencies and build requirements.
 - [ ] Run parity with schema-aware location normalization, including model
   fields named `file`, `line`, and `source`.
 - [ ] Reconcile current full-suite and conformance results with the release
