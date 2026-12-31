@@ -91,6 +91,7 @@ markers = ["environment: the scenario's answer holds facts of the machine, so it
 
 [tool.importlinter]
 root_package = "narthex"
+include_external_packages = true
 exclude_type_checking_imports = true
 
 [[tool.importlinter.contracts]]
@@ -114,3 +115,141 @@ exhaustive = true
 name = "shell and agents do not import each other"
 type = "independence"
 modules = ["narthex.shell", "narthex.agents"]
+
+# Keep the public package boundaries above, and enforce the dependencies inside
+# each package separately. A colon keeps an intentional cycle in one group;
+# vertical bars make siblings independent.
+[[tool.importlinter.contracts]]
+name = "core layers"
+type = "layers"
+containers = ["narthex.core"]
+layers = [
+  "serialize",
+  "tree",
+  "ir_schema",
+  "declarations",
+  "secret",
+  "schemas",
+  "codecs | conversion",
+  "errors",
+  "problems",
+  "rules",
+  "flattening | origin | ports | reflect | source | vocabulary",
+]
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+name = "conversion layers"
+type = "layers"
+containers = ["narthex.core.conversion"]
+layers = [
+  "builtins",
+  "converter",
+]
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+name = "declaration layers"
+type = "layers"
+containers = ["narthex.core.declarations"]
+layers = [
+  "group | serialized",
+  "command | command_hook | renderer | setting",
+  "base",
+  "depends | field",
+]
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+name = "settings layers detailed"
+type = "layers"
+containers = ["narthex.settings"]
+layers = [
+  "commands",
+  "service",
+]
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+name = "runtime layers detailed"
+type = "layers"
+containers = ["narthex.runtime"]
+layers = [
+  "engine | native",
+  "invocation",
+  "argv",
+  "host",
+  "context",
+  "interaction",
+  "depends",
+  "models | ports",
+]
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+name = "argv layers detailed"
+type = "layers"
+containers = ["narthex.runtime.argv"]
+layers = [
+  "parsing",
+  "selection",
+  "parser",
+  "tokens | vocabulary",
+]
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+name = "output layers detailed"
+type = "layers"
+containers = ["narthex.output"]
+layers = [
+  "rich | plain | help | template | failures | json | tsv",
+  "blocks | shapes",
+  "ports",
+]
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+name = "agents layers detailed"
+type = "layers"
+containers = ["narthex.agents"]
+layers = [
+  "commands",
+  "service",
+  "mcp | skill",
+  "exposure",
+  "ports | tool | transport",
+]
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+name = "shell layers detailed"
+type = "layers"
+containers = ["narthex.shell"]
+layers = [
+  "commands",
+  "service",
+  "complete | session",
+  "kinds | models | ports",
+]
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+name = "templating layers detailed"
+type = "layers"
+containers = ["narthex.templating"]
+layers = [
+  "environment",
+  "registry",
+]
+exhaustive = true
+
+# Match the core boundary enforced by the repository import gate: the
+# foundational core remains usable without the optional Rich, Jinja2 and MCP
+# integrations, including through indirect imports.
+[[tool.importlinter.contracts]]
+name = "core avoids optional integrations"
+type = "forbidden"
+source_modules = ["narthex.core"]
+forbidden_modules = ["rich", "jinja2", "mcp"]
+allow_indirect_imports = false
