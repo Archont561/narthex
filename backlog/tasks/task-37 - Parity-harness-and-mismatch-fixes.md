@@ -37,7 +37,7 @@ Reconciled 2026-12-22 against the tree, criterion by criterion; the Rust parity 
 
 | AC | State | Evidence |
 |---|---|---|
-| #1 runs every scenario through both implementations, diffing stdout, stderr, exit code and manifest | **yes** | `narthex_repo.parity` runs the 21 pipeline cases through Python's `engine.drive` at this commit and through `crates/narthex/examples/parity.rs` (`run_with`); the exit code, the records, both streams, the trace and the document are compared per case -- six channels, nameable one by one |
+| #1 runs every scenario through both implementations, diffing stdout, stderr, exit code and manifest | **yes** | `narthex_repo.parity` runs the 21 pipeline cases through Python's `engine.drive` at this commit and through `examples/conformance/src/bin/parity.rs` (`run_with`); the exit code, the records, both streams, the trace and the document are compared per case -- six channels, nameable one by one |
 | #2 all scenarios byte-identical | **yes** | 21/21 cases, 6/6 channels, in the gate's `parity-check` leg |
 | #3 the report is reproducible in CI | **yes** | `crossgrain run parity-check` sits in `check-deps` after `rust-test`; the report is one digest per channel per case with no timestamps, durations or absolute paths, and lands under `target/`, which the gitignore already covers |
 | #4 remaining differences are recorded with a reason | **yes** | `conformance/known-differences.json`; an entry no case needed fails the leg, so the file cannot outlive the difference it excuses |

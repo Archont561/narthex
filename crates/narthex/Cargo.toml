@@ -31,11 +31,3 @@ assert_cmd = { workspace = true }
 default = ["cli", "macros"]
 cli = ["dep:cliclack"]
 macros = ["dep:narthex-macros"]
-
-[[example]]
-name = "parity"
-required-features = ["cli"]
-
-[[example]]
-name = "smoke"
-required-features = ["cli"]

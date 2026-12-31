@@ -121,7 +121,7 @@ reference suite through Python's `engine.drive` *now* — not through the copy
 the fixtures recorded — and through the Rust facade's `run_with`, then diffs
 the exit code, the records, both streams, the trace of what crossed and the
 document the declarations assemble. The Rust side is
-`crates/narthex/examples/parity.rs`, built from the same app declarations the
+`examples/conformance/src/bin/parity.rs`, built from the same app declarations the
 task-35 suite replays, so the comparison is between two implementations and
 never between two transcriptions of one.
 
