@@ -2,7 +2,7 @@
   "schema-version": 1,
   "profile": "gherkin",
   "platform": "linux-64",
-  "configuration-digest": "cf13151582ea3f29b722123dfcef330d677f8afcbf7ef4ab1b65fdfcf1bfe4ad",
+  "configuration-digest": "46a1af32ba61c290d97b1666d6ef8b111c7ecf2de4e56d2d2c007af1ae535dbb",
   "specification": {
     "provider": "pixi",
     "platforms": [
@@ -50,7 +50,7 @@
     "kind": "git",
     "repository": "https://github.com/Archont561/narthex.git",
     "reference": "isolock/v1",
-    "commit": "62e438a92b00757cf25ae82a8ffca35d69a1c7ba"
+    "commit": "8fc1f11b18f3e6b6d3a1cc4fb5705850860c0967"
   },
   "inputs": {
     "pixi.lock": "b6bf19104ab550bd06ce287e48ef81f5a39f193347fa3119b41bdf917c7ccf2e",
