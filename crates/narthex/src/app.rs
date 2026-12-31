@@ -26,6 +26,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use narthex_core::argv::ConversionType;
 use narthex_core::failures::Failure;
 use narthex_core::host::{
     BoxFuture, Function, FunctionKind, ParamNeed, Plan, Provided, ProviderParam,
@@ -639,48 +640,9 @@ fn register_input_converters(
 /// then strips that item's own optional union; the Rust registry follows the
 /// same order without changing the IR text.
 fn conversion_name(type_text: &str, item: bool) -> String {
-    let Ok(mut expression) = narthex_core::ir::types::parse(type_text) else {
-        return type_text.to_string();
-    };
-    if item {
-        expression = without_optional(expression);
-        expression = match expression {
-            narthex_core::ir::types::TypeExpr::Generic { args, .. } => args
-                .into_iter()
-                .next()
-                .unwrap_or(narthex_core::ir::types::TypeExpr::Str),
-            _ => narthex_core::ir::types::TypeExpr::Str,
-        };
-    }
-    without_optional(expression).to_text()
-}
-
-/// Strip the optional union the way Python's `base` does, recursively when
-/// the remaining member is optional too.
-fn without_optional(
-    mut expression: narthex_core::ir::types::TypeExpr,
-) -> narthex_core::ir::types::TypeExpr {
-    loop {
-        let next = match &expression {
-            narthex_core::ir::types::TypeExpr::Union(members) => {
-                let rest: Vec<&narthex_core::ir::types::TypeExpr> = members
-                    .iter()
-                    .filter(|member| !matches!(member, narthex_core::ir::types::TypeExpr::NoneType))
-                    .collect();
-                if rest.len() == 1 && members.len() > 1 {
-                    Some(rest[0].clone())
-                } else {
-                    None
-                }
-            }
-            _ => None,
-        };
-        match next {
-            Some(inner) => expression = inner,
-            None => break,
-        }
-    }
-    expression
+    ConversionType::parse(type_text)
+        .map(|annotation| annotation.conversion_annotation(item).to_text())
+        .unwrap_or_else(|_| type_text.to_string())
 }
 
 /// One command's IR, its body filed under the names it carries.

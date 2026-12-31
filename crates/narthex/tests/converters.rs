@@ -141,6 +141,30 @@ fn an_optional_repeated_item_uses_the_item_annotation() {
 }
 
 #[test]
+fn an_optional_repeated_input_converts_every_token_through_native() {
+    let app = App::builder("demo")
+        .converter(Temperature::NAME, temperature)
+        .command(
+            Command::new("show")
+                .param(
+                    Param::option("readings")
+                        .r#type("list[Temperature] | None")
+                        .required(true),
+                )
+                .handler("demo", "show", |args| async move {
+                    let readings = arg::<Option<Vec<Temperature>>>(&args, "readings")?.unwrap();
+                    Ok(json!(
+                        readings.iter().map(|item| item.0).collect::<Vec<_>>()
+                    ))
+                }),
+        )
+        .build();
+
+    let report = run(&app, &["show", "--readings", "23", "--readings", "24.5"]);
+    assert_eq!(report.records, [json!([23.0, 24.5])]);
+}
+
+#[test]
 fn an_input_converter_overrides_the_type_converter() {
     let app = App::builder("demo")
         .converter(Temperature::NAME, |_| Ok(json!(0.0)))

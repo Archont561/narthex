@@ -12,9 +12,10 @@
 use serde_json::Value;
 
 use crate::ir::model::Input;
-use crate::ir::types::{self, TypeExpr};
+use crate::ir::types::TypeExpr;
 
 use super::Refusal;
+use super::annotation::ConversionType;
 use super::suggest::near;
 use super::vocab::py_str;
 
@@ -42,10 +43,9 @@ pub fn for_item(param: &Input, raw: &str, what: &str) -> Result<Value, Refusal> 
 /// The element type of a sequence annotation, `str` when it has none --
 /// Python's `item_type`.
 fn item_type(type_text: &str) -> String {
-    match types::parse(type_text) {
-        Ok(TypeExpr::Generic { args, .. }) if !args.is_empty() => args[0].to_text(),
-        _ => "str".to_string(),
-    }
+    ConversionType::parse(type_text)
+        .map(|annotation| annotation.conversion_annotation(true).to_text())
+        .unwrap_or_else(|_| "str".to_string())
 }
 
 /// One raw token to the value of a scalar type; `choices`, when the type
@@ -62,22 +62,26 @@ pub fn scalar(
 }
 
 fn inner(type_text: &str, choices: Option<&[Value]>, raw: &str) -> Result<Value, String> {
-    let Ok(expr) = types::parse(type_text) else {
+    let Ok(annotation) = ConversionType::parse(type_text) else {
         return Ok(Value::String(raw.to_string()));
     };
+    inner_expr(annotation.conversion_annotation(false), choices, raw)
+}
+
+fn inner_expr(expr: &TypeExpr, choices: Option<&[Value]>, raw: &str) -> Result<Value, String> {
     match expr {
         TypeExpr::Bool => boolean(raw),
         TypeExpr::Int => integer(raw),
         TypeExpr::Float => real(raw),
         TypeExpr::Str => Ok(Value::String(raw.to_string())),
-        TypeExpr::Literal(members) => member(raw, &members),
+        TypeExpr::Literal(members) => member(raw, members),
         TypeExpr::Union(members) => {
             let rest: Vec<&TypeExpr> = members
                 .iter()
                 .filter(|member| !matches!(member, TypeExpr::NoneType))
                 .collect();
             if rest.len() == 1 && members.len() > 1 {
-                inner(&rest[0].to_text(), choices, raw)
+                inner_expr(rest[0], choices, raw)
             } else {
                 Ok(Value::String(raw.to_string()))
             }

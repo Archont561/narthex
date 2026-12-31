@@ -11,6 +11,7 @@
 //! Every message here is the Python implementation's message, byte for byte;
 //! `suggest` is difflib's own rule for "did you mean".
 
+mod annotation;
 mod bind;
 pub(crate) mod convert;
 mod cursor;
@@ -22,6 +23,7 @@ mod walk;
 
 use std::fmt;
 
+pub use annotation::ConversionType;
 pub use bind::{
     Bound, Inspection, Options, Origin, Outcome, Source, bind, bind_with, inspect_with,
 };

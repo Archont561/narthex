@@ -14,11 +14,11 @@ use std::collections::HashMap;
 
 use serde_json::{Map, Value};
 
-use crate::argv::{Origin, Source, Supply, humanize, supply_with};
+use crate::argv::{ConversionType, Origin, Source, Supply, humanize, supply_with};
 use crate::failures::Failure;
 use crate::host::{Cx, Host, PromptKind, Question};
 use crate::ir::model::{Descriptor, Input};
-use crate::ir::types::{self, TypeExpr};
+use crate::ir::types::TypeExpr;
 
 use super::di::Resolver;
 
@@ -252,39 +252,10 @@ fn question(param: &Input) -> Question {
 /// optional `bool` is a confirmation — Python's `is_sequence` and
 /// `base` over the type the IR spells.
 fn shape(param: &Input) -> (bool, bool) {
-    let Ok(expr) = types::parse(&param.r#type) else {
+    let Ok(annotation) = ConversionType::parse(&param.r#type) else {
         return (false, false);
     };
-    let base = base(&expr);
-    let repeatable = match base {
-        TypeExpr::Generic { name, .. } => matches!(
-            name.as_str(),
-            "list"
-                | "List"
-                | "tuple"
-                | "Tuple"
-                | "set"
-                | "Set"
-                | "frozenset"
-                | "FrozenSet"
-                | "Sequence"
-                | "Iterable"
-        ),
-        _ => false,
-    };
-    let negatable = matches!(base, TypeExpr::Bool) && !repeatable;
+    let repeatable = annotation.repeatable();
+    let negatable = matches!(annotation.scalar(), TypeExpr::Bool) && !repeatable;
     (repeatable, negatable)
-}
-
-/// Strip a single `| None` the way Python's `base` does.
-fn base(expr: &TypeExpr) -> &TypeExpr {
-    if let TypeExpr::Union(members) = expr
-        && members.len() == 2
-        && let Some(only) = members
-            .iter()
-            .find(|member| !matches!(member, TypeExpr::NoneType))
-    {
-        return only;
-    }
-    expr
 }
