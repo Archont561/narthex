@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "cargo-strata",
+  "version": "0.5.2",
+  "sha256": "3b2d28a315ef2ad77b2a6dc7328e584dc5da239e038d67bb41b5cb95a2d1b613",
+  "filename": "cargo-strata-0.5.2.crate",
+  "source": "https://static.crates.io/crates/cargo-strata/cargo-strata-0.5.2.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}
