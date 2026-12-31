@@ -109,11 +109,11 @@ fn outcome_records(args: &Map<String, Value>) -> String {
         .unwrap_or_default()
 }
 
-/// The app one case runs: the reference's declaration for that case,
-/// spelled with the builder. Cases that share a declaration share the
-/// function, exactly as the fixtures share `help_app`.
-pub fn app_for(case: &str, trace: &Trace) -> App {
-    match case {
+/// The app one case runs, or an error when the suite names no declaration.
+/// Cases that share a declaration share the function, exactly as the fixtures
+/// share `help_app`.
+pub fn try_app_for(case: &str, trace: &Trace) -> Result<App, String> {
+    let app = match case {
         "hooks-order" => hooks_order(trace),
         "before-refuses" => before_refuses(trace),
         "after-sees-outcome" => after_sees_outcome(trace),
@@ -135,8 +135,15 @@ pub fn app_for(case: &str, trace: &Trace) -> App {
         "pipe-records" => rows_app(),
         "dry-run" => dry_run_app(),
         "unknown-option" => silent_app(),
-        other => panic!("no reference app declares {other}"),
-    }
+        other => return Err(format!("no reference app declares {other}")),
+    };
+    Ok(app)
+}
+
+/// The app one case runs, preserving the test suite's panic-on-unknown-name
+/// behavior for callers that already require a declared fixture.
+pub fn app_for(case: &str, trace: &Trace) -> App {
+    try_app_for(case, trace).unwrap_or_else(|error| panic!("{error}"))
 }
 
 /// `demo show` and `demo tools go`, with `shell` behind them — the app
