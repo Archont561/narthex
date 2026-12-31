@@ -14,6 +14,7 @@ rust-version.workspace = true
 [dependencies]
 narthex-core = { workspace = true }
 narthex-macros = { workspace = true, optional = true }
+cliclack = { workspace = true, optional = true }
 
 [dev-dependencies]
 # Binary-level tests for the `narthex` [[bin]] (task-68; clifacet-proven,
@@ -28,7 +29,7 @@ assert_cmd = { workspace = true }
 # Host) with no runner in it.
 [features]
 default = ["cli", "macros"]
-cli = []
+cli = ["dep:cliclack"]
 macros = ["dep:narthex-macros"]
 
 [[example]]

@@ -44,7 +44,8 @@ an `App.invoke` command, and execute the invoice list renderer. Public
 `App.run`, `narthex.testing.run`, and the tools console entry have native
 dispatch regressions. Host call/provide/ask, async caller-loop draining,
 exception mapping, and renderer result provenance are covered by
-`packages/narthex/tests/test_native.py`.
+`packages/narthex/tests/test_native.py`. The wheel/sdist smoke description above
+is historical 0.1.0 evidence, not current 0.2.0 sign-off.
 
 There is no `NARTHEX_ENGINE` selector in the runtime/tools source and no Python
 fallback on the public App/testing/console paths; historical backlog references
@@ -52,10 +53,10 @@ to the removed flag are documentation only. `runtime.engine` remains
 only as the differential oracle required by NRX-5 and as the Python-owned
 service implementation where decision-28 assigns it; the new regression
 `test_public_entries_do_not_fall_back_to_the_python_engine` pins the public
-boundary. The consolidated differential report is
-`target/parity/final-report.json` (68/68 identical); milestone m-5 links it and
-the current runtime, tools, repository, and Rust workspace logs. The current
-offline wheel/sdist evidence is `target/release-build-offline-current.log` and
-`target/release-smoke-offline-current.log`, with artifacts in
-`target/release-candidate-offline/`; the older release-candidate directory is
-historical.
+boundary. The historical consolidated differential report is
+`target/parity/final-report.json` (68/68 identical); it is not current toolkit
+or release evidence. Milestone m-5 qualifies the historical runtime, tools,
+repository, and Rust workspace logs. The offline wheel/sdist artifacts and logs
+under `target/release-candidate-offline/` and
+`target/release-smoke-offline-current.log` are historical 0.1.0 evidence, not
+current 0.2.0 sign-off.

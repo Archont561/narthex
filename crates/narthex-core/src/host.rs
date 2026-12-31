@@ -1,9 +1,12 @@
-//! The Host SPI: `call`, `provide` and `ask` — the three crossings (doc-13 §2.2, task-34).
+//! The Host SPI: `call`, `provide` and `ask` — the three body crossings
+//! (doc-13 §2.2, task-34).
 //!
 //! The core owns the pipeline; the host owns the bodies. Every piece of
 //! Python-shaped work a run needs — handler and hook bodies, provider
-//! construction, a prompt — crosses through exactly one of three methods,
-//! and nothing else reaches out of the crate.
+//! construction, a prompt — crosses through one of those three methods.
+//! Declaration metadata such as a default factory's private identity is a
+//! separate, non-executing lookup; terminal facts and conversion use the
+//! other host methods already defined here.
 //!
 //! **The GIL contract (doc-13 §5.1, task-34 AC#1).** A crossing into a
 //! Python host holds the GIL for the duration of the Python call and
@@ -20,6 +23,7 @@ use std::sync::{Arc, Mutex};
 use serde_json::{Map, Value};
 
 use crate::failures::Failure;
+use crate::ir::model::Input;
 
 /// A crossing's future: `Send`, because the pipeline is driven by any
 /// executor that moves futures between threads.
@@ -361,8 +365,8 @@ pub enum Provisioned {
     Ready(Provided),
 }
 
-/// The Host SPI: the three crossings a run makes, plus the terminal facts
-/// the pipeline itself reads and writes through.
+/// The Host SPI: the three body crossings a run makes, plus terminal facts,
+/// conversion and declaration metadata the pipeline itself reads.
 ///
 /// Every method's future is `Send` so any executor can drive it; the GIL
 /// contract above says what a Python implementation does inside one.
@@ -385,6 +389,38 @@ pub trait Host: Send + Sync {
     /// silently without its model.
     fn settings_in_host(&self) -> bool {
         false
+    }
+
+    /// The private provider identity of an input's default factory, when the
+    /// declaration has one. The public IR deliberately carries only the
+    /// JSON default; this host-only lookup lets the pipeline resolve the
+    /// factory through its normal dependency graph.
+    fn default_factory(
+        &self,
+        _path: &[String],
+        _param: &Input,
+    ) -> Result<Option<Function>, Failure> {
+        Ok(None)
+    }
+
+    /// Convert one raw token while the argv stage binds it.  The default is
+    /// the core's built-in conversion; a Python host overrides this to use its
+    /// registered converter and to preserve the declaration's own codec.
+    /// `item` is true for one element of a repeatable input.
+    fn convert(
+        &self,
+        _path: &[String],
+        param: &Input,
+        raw: &str,
+        what: &str,
+        item: bool,
+    ) -> Result<Value, Failure> {
+        let converted = if item {
+            crate::argv::convert::for_item(param, raw, what)
+        } else {
+            crate::argv::convert::for_param(param, raw, what)
+        };
+        converted.map_err(|refusal| Failure::usage(refusal.message()))
     }
 
     /// Draw one built-in terminal view. The default host keeps the core's

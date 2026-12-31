@@ -1,9 +1,10 @@
 //! The PyO3 binding crate for narthex (decision-28).
 //!
 //! This is the Python host over the core's crossings (task-34): a Python
-//! object with `call`, `provide` and `ask` -- the three crossings of the
-//! Host SPI -- driven by `pipeline::run`. The protocol crosses as JSON
-//! text so neither side owes the other a value model:
+//! object with `call`, `provide` and `ask` -- the three body crossings of the
+//! Host SPI -- driven by `pipeline::run`. Declaration metadata also crosses
+//! through `default_factory(path, param_name)` without executing a body. The
+//! protocol crosses as JSON text so neither side owes the other a value model:
 //!
 //! * `call(module, qualname, args_json) -> value_json`
 //! * `provide(module, qualname, "plan", "{}") -> params_json`, then
@@ -236,6 +237,8 @@ pub struct PyHandle {
     host: Py<PyHost>,
     stdout: BufferSink,
     stderr: BufferSink,
+    report_sink: BufferSink,
+    suppress_reports: AtomicBool,
     caps: Capabilities,
     no_input: AtomicBool,
     options: Mutex<narthex_core::argv::Options>,
@@ -248,6 +251,8 @@ impl PyHandle {
             host,
             stdout: BufferSink::new(),
             stderr: BufferSink::new(),
+            report_sink: BufferSink::new(),
+            suppress_reports: AtomicBool::new(false),
             caps,
             no_input: AtomicBool::new(false),
             options: Mutex::new(narthex_core::argv::Options::default()),
@@ -275,6 +280,56 @@ pub struct RunOutcome {
     pub stdout: String,
     /// Everything the run wrote to stderr.
     pub stderr: String,
+    /// The complete failure, when the run failed, as JSON.
+    pub failure: Option<String>,
+}
+
+/// The complete failure shape understood by the Python host adapter.
+fn failure_transport(failure: &Failure) -> Value {
+    let mut value = failure.body();
+    if let Some(object) = value.as_object_mut() {
+        object.insert(
+            "hint".to_string(),
+            failure
+                .hint
+                .clone()
+                .map(Value::String)
+                .unwrap_or(Value::Null),
+        );
+        object.insert("foreign".to_string(), Value::Bool(failure.foreign));
+        object.insert(
+            "startup".to_string(),
+            failure
+                .startup
+                .clone()
+                .map(|lines| Value::Array(lines.into_iter().map(Value::String).collect()))
+                .unwrap_or(Value::Null),
+        );
+        object.insert(
+            "cause".to_string(),
+            failure
+                .cause
+                .clone()
+                .map(|(kind, message)| {
+                    Value::Array(vec![Value::String(kind), Value::String(message)])
+                })
+                .unwrap_or(Value::Null),
+        );
+    }
+    value
+}
+
+fn outcome_from_report(report: Report, host: &PyHandle) -> RunOutcome {
+    let failure = report.failure.as_ref().map(|failure| {
+        serde_json::to_string(&failure_transport(failure)).unwrap_or_else(|_| "null".to_owned())
+    });
+    RunOutcome {
+        exit_code: report.exit_code,
+        records: serde_json::to_string(&report.records).unwrap_or_else(|_| "[]".to_owned()),
+        stdout: host.stdout.text(),
+        stderr: host.stderr.text(),
+        failure,
+    }
 }
 
 /// Read the document and drive it through the core's pipeline on `host`.
@@ -308,6 +363,7 @@ pub fn run_document_with_layout(
     layout: narthex_core::render::Layout,
     host: &PyHandle,
 ) -> Result<RunOutcome, Failure> {
+    host.suppress_reports.store(false, Ordering::SeqCst);
     let document = ir::read_document(document)
         .map_err(|error| Failure::internal(format!("the document does not read: {error}")))?;
     *host.options.lock().expect("the options are not poisoned") =
@@ -319,12 +375,119 @@ pub fn run_document_with_layout(
         layout,
     };
     let report: Report = ThreadExecutor.block_on(pipeline::run(&document, &config, host));
-    Ok(RunOutcome {
-        exit_code: report.exit_code,
-        records: serde_json::to_string(&report.records).unwrap_or_else(|_| "[]".to_owned()),
-        stdout: host.stdout.text(),
-        stderr: host.stderr.text(),
+    Ok(outcome_from_report(report, host))
+}
+
+fn options_to_value(options: &narthex_core::argv::Options) -> Value {
+    json!({
+        "json": options.json,
+        "table": options.table,
+        "dry_run": options.dry_run,
+        "no_input": options.no_input,
+        "yes": options.yes,
+        "debug": options.debug,
+        "no_color": options.no_color,
+        "overrides": options.overrides,
     })
+}
+
+fn options_from_value(value: &Value) -> Result<narthex_core::argv::Options, Failure> {
+    let object = value
+        .as_object()
+        .ok_or_else(|| Failure::internal("the host's options are not an object"))?;
+    let mut options = narthex_core::argv::Options::default();
+    options.json = object.get("json").and_then(Value::as_bool).unwrap_or(false);
+    options.table = object
+        .get("table")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    options.dry_run = object
+        .get("dry_run")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    options.no_input = object
+        .get("no_input")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    options.yes = object.get("yes").and_then(Value::as_bool).unwrap_or(false);
+    options.debug = object
+        .get("debug")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    options.no_color = object
+        .get("no_color")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    options.overrides = object
+        .get("overrides")
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
+    Ok(options)
+}
+
+/// Drive an already converted value map through the native command pipeline.
+pub fn run_bound_document(
+    document: &str,
+    path: Vec<String>,
+    values: Value,
+    options: Value,
+    env: &HashMap<String, String>,
+    layout: narthex_core::render::Layout,
+    report_failures: bool,
+    host: &PyHandle,
+) -> Result<RunOutcome, Failure> {
+    host.suppress_reports
+        .store(!report_failures, Ordering::SeqCst);
+    let document = ir::read_document(document)
+        .map_err(|error| Failure::internal(format!("the document does not read: {error}")))?;
+    let values = values
+        .as_object()
+        .cloned()
+        .ok_or_else(|| Failure::internal("the host's bound values are not an object"))?;
+    let options = options_from_value(&options)?;
+    *host.options.lock().expect("the options are not poisoned") = options.clone();
+    let bound = narthex_core::argv::Bound {
+        path,
+        values,
+        origins: Vec::new(),
+        options,
+    };
+    let report = ThreadExecutor.block_on(pipeline::run_bound(&document, bound, env, layout, host));
+    Ok(outcome_from_report(report, host))
+}
+
+/// Inspect a line without applying environment/default precedence or running
+/// a command.  The returned values may contain the private converted-input
+/// tokens; the Python adapter decodes them before exposing the record.
+pub fn inspect_document(
+    document: &str,
+    argv: &[String],
+    host: &PyHandle,
+) -> Result<Value, Failure> {
+    let document = ir::read_document(document)
+        .map_err(|error| Failure::internal(format!("the document does not read: {error}")))?;
+    *host.options.lock().expect("the options are not poisoned") =
+        narthex_core::argv::options_in(argv);
+    match narthex_core::argv::inspect_with(&document.node, argv, |path, param, raw, what, item| {
+        host.convert(path, param, raw, what, item)
+    })? {
+        narthex_core::argv::Inspection::Help { path, asked } => Ok(json!({
+            "outcome": "help",
+            "path": path,
+            "asked": asked,
+        })),
+        narthex_core::argv::Inspection::Run {
+            path,
+            values,
+            options,
+        } => Ok(json!({
+            "outcome": "run",
+            "path": path,
+            "values": values,
+            "options": options_to_value(&options),
+        })),
+    }
 }
 
 /// One crossing: attach to the interpreter, call the Python method, and
@@ -476,12 +639,65 @@ fn disposer_of(object: Py<PyAny>) -> Disposer {
 }
 
 impl Host for PyHandle {
+    fn default_factory(
+        &self,
+        path: &[String],
+        param: &narthex_core::ir::model::Input,
+    ) -> Result<Option<Function>, Failure> {
+        let path = path.to_vec();
+        let param_name = param.name.clone();
+        let identity: Option<String> = attached(&self.host, |py, inner| {
+            inner
+                .call_method1(py, "default_factory", (path, param_name))?
+                .extract(py)
+        })?;
+        Ok(identity.map(|identity| {
+            Function::new(
+                "__narthex_default_factory__",
+                identity,
+                narthex_core::host::FunctionKind::Provider,
+            )
+        }))
+    }
+
+    fn convert(
+        &self,
+        path: &[String],
+        param: &narthex_core::ir::model::Input,
+        raw: &str,
+        what: &str,
+        item: bool,
+    ) -> Result<Value, Failure> {
+        let path = path.to_vec();
+        let param = json!({
+            "name": param.name,
+            "type": param.r#type,
+            "flag": param.flag,
+            "positional": param.positional,
+        })
+        .to_string();
+        let raw = raw.to_owned();
+        let what = what.to_owned();
+        let answer: String = attached(&self.host, |py, inner| {
+            inner
+                .call_method1(py, "convert", (path, param, raw, what, item))?
+                .extract(py)
+        })?;
+        serde_json::from_str(&answer).map_err(|error| {
+            Failure::internal(format!("the host's converted value is not JSON: {error}"))
+        })
+    }
+
     fn stdout(&self) -> &dyn Sink {
         &self.stdout
     }
 
     fn stderr(&self) -> &dyn Sink {
-        &self.stderr
+        if self.suppress_reports.load(Ordering::SeqCst) {
+            &self.report_sink
+        } else {
+            &self.stderr
+        }
     }
 
     fn capabilities(&self) -> Capabilities {
@@ -551,13 +767,13 @@ impl Host for PyHandle {
         let path = path.to_vec();
         let cx = CxOwned::new(cx, self.options());
         Box::pin(async move {
-            let answer: String = attached(host, |py, inner| {
+            let answer: Option<String> = attached(host, |py, inner| {
                 let context = cx_dict(py, &cx)?;
                 inner
                     .call_method1(py, "help", (path, asked, context))?
                     .extract(py)
             })?;
-            Ok(Some(answer))
+            Ok(answer)
         })
     }
 
@@ -667,10 +883,13 @@ mod narthex_native {
     use std::collections::HashMap;
 
     use narthex_core::host::Capabilities;
+    use narthex_core::ir;
+    use narthex_core::serde_json::{self, Value, json};
     use pyo3::prelude::*;
     use pyo3::types::PyDict;
 
-    use super::{PyHandle, run_document_with_layout};
+    use super::{PyHandle, inspect_document, run_bound_document, run_document_with_layout};
+    use narthex_core::argv::cursor as native_cursor;
 
     /// `PyHost` is declared at the crate root so the Rust side can name
     /// it; re-exporting it here is what registers the class with the
@@ -741,7 +960,129 @@ mod narthex_native {
         dict.set_item("records", outcome.records)?;
         dict.set_item("stdout", outcome.stdout)?;
         dict.set_item("stderr", outcome.stderr)?;
+        dict.set_item("failure", outcome.failure)?;
         Ok(dict.unbind().into_any())
+    }
+
+    /// Run one command with values that its caller has already converted.
+    #[pyfunction]
+    #[pyo3(signature = (document, path, values, options, *, env = None, host, width = 80, tty = false, interactive = false, color = false, unicode = true, layout = None, report_failures = true))]
+    #[allow(clippy::too_many_arguments)]
+    fn run_bound(
+        py: Python<'_>,
+        document: String,
+        path: Vec<String>,
+        values: String,
+        options: String,
+        env: Option<HashMap<String, String>>,
+        host: Bound<'_, PyHost>,
+        width: usize,
+        tty: bool,
+        interactive: bool,
+        color: bool,
+        unicode: bool,
+        layout: Option<String>,
+        report_failures: bool,
+    ) -> PyResult<Py<PyAny>> {
+        let layout = match layout.as_deref() {
+            None | Some("rich") => narthex_core::render::Layout::Rich,
+            Some("plain") => narthex_core::render::Layout::Plain,
+            Some(other) => {
+                return Err(pyo3::exceptions::PyValueError::new_err(format!(
+                    "unknown layout {other:?}: choose \"plain\" or \"rich\""
+                )));
+            }
+        };
+        let values: Value = serde_json::from_str(&values)
+            .map_err(|error| pyo3::exceptions::PyValueError::new_err(error.to_string()))?;
+        let options: Value = serde_json::from_str(&options)
+            .map_err(|error| pyo3::exceptions::PyValueError::new_err(error.to_string()))?;
+        let handle = PyHandle::new(
+            host.unbind(),
+            Capabilities {
+                width,
+                color,
+                tty,
+                unicode,
+                interactive,
+                cancelled: false,
+            },
+        );
+        let outcome = py.detach(|| {
+            run_bound_document(
+                &document,
+                path,
+                values,
+                options,
+                &env.unwrap_or_default(),
+                layout,
+                report_failures,
+                &handle,
+            )
+            .map_err(|failure| failure.text_error())
+        });
+        let outcome = outcome.map_err(pyo3::exceptions::PyRuntimeError::new_err)?;
+        let dict = PyDict::new(py);
+        dict.set_item("exit_code", outcome.exit_code)?;
+        dict.set_item("records", outcome.records)?;
+        dict.set_item("stdout", outcome.stdout)?;
+        dict.set_item("stderr", outcome.stderr)?;
+        dict.set_item("failure", outcome.failure)?;
+        Ok(dict.unbind().into_any())
+    }
+
+    /// The native completion cursor and the root options of the same line.
+    #[pyfunction]
+    #[pyo3(signature = (document, argv))]
+    fn cursor(_py: Python<'_>, document: String, argv: Vec<String>) -> PyResult<String> {
+        let document = ir::read_document(&document)
+            .map_err(|error| pyo3::exceptions::PyValueError::new_err(error.to_string()))?;
+        let at = native_cursor(&document.node, &argv);
+        let options = narthex_core::argv::options_in(&argv);
+        let value = json!({
+            "kind": at.kind.as_str(),
+            "path": at.path,
+            "prefix": at.prefix,
+            "input": at.input,
+            "flag": at.flag,
+            "options": super::options_to_value(&options),
+        });
+        serde_json::to_string(&value)
+            .map_err(|error| pyo3::exceptions::PyRuntimeError::new_err(error.to_string()))
+    }
+
+    /// Inspect argv without running a command.  The answer is JSON text so
+    /// callers can decode it with their own codecs; failures use the same
+    /// transport shape as a run outcome.
+    #[pyfunction]
+    #[pyo3(signature = (document, argv, *, host))]
+    fn inspect(
+        py: Python<'_>,
+        document: String,
+        argv: Vec<String>,
+        host: Bound<'_, PyHost>,
+    ) -> PyResult<String> {
+        let handle = PyHandle::new(
+            host.unbind(),
+            Capabilities {
+                width: 80,
+                color: false,
+                tty: false,
+                unicode: true,
+                interactive: false,
+                cancelled: false,
+            },
+        );
+        let answer = py.detach(|| inspect_document(&document, &argv, &handle));
+        let value = match answer {
+            Ok(value) => value,
+            Err(failure) => json!({
+                "outcome": "refuse",
+                "failure": super::failure_transport(&failure),
+            }),
+        };
+        serde_json::to_string(&value)
+            .map_err(|error| pyo3::exceptions::PyRuntimeError::new_err(error.to_string()))
     }
 
     /// The extension's own version, read through the engine crate.

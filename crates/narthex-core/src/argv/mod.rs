@@ -12,7 +12,8 @@
 //! `suggest` is difflib's own rule for "did you mean".
 
 mod bind;
-mod convert;
+pub(crate) mod convert;
+mod cursor;
 pub(crate) mod parsing;
 mod suggest;
 mod token;
@@ -21,13 +22,16 @@ mod walk;
 
 use std::fmt;
 
-pub use bind::{Bound, Options, Origin, Outcome, Source, bind};
+pub use bind::{
+    Bound, Inspection, Options, Origin, Outcome, Source, bind, bind_with, inspect_with,
+};
+pub use cursor::{Cursor, CursorKind, cursor};
 pub use token::{is_option, partition};
 pub use walk::{Nav, Walk, options_in, walk};
 
 // The pipeline continues the binder's loop and spells a prompt label the
 // way the reference does; both halves live in this module.
-pub(crate) use bind::{Supply, supply};
+pub(crate) use bind::{Supply, supply_with};
 pub(crate) use vocab::humanize;
 
 /// A line the grammar refuses, with the message it refuses with.

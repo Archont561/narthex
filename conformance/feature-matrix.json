@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "decision": "decision-28",
-  "scope": "Shared rows require executable Python and Rust coverage of exit codes, records, stdout, stderr, and IR/manifest output. Python-host rows name the Python owner and the Host SPI crossing; they are not silently counted as Rust implementations.",
+  "scope": "Shared rows require executable Python and Rust coverage of exit codes, records, stdout, stderr, and IR/manifest output. Python-host rows name the Python owner and the Host SPI crossing; they are not silently counted as Rust implementations. Tool rows separately name the Python narthex console and Rust cargo-narthex entry points. The python_host classification means not a shared runtime Host row, not that no native toolkit implementation exists. Native toolkit coverage does not establish cross-entry-point parity.",
   "channels": [
     "exit_code",
     "records",
@@ -232,12 +232,19 @@
       "id": "tools.project-scaffolding",
       "surface": "project loading, checking, and scaffolding",
       "classification": "python_host",
-      "python_owner": "narthex-tools CLI services and domain model",
-      "rust_owner": "not a shared runtime row; Python CLI wiring stays Python under decision-28",
-      "host_spi": "not a runtime Host crossing",
+      "python_owner": "Python narthex console and narthex-tools CLI services/domain model",
+      "rust_owner": "Rust cargo-narthex and native scaffolding in crates/narthex-tools",
+      "host_spi": "not a runtime Host crossing; entry-point parity is a separate question",
+      "entry_points": {
+        "python": "narthex (Python console script)",
+        "rust": "cargo-narthex (Rust binary)"
+      },
+      "coverage": "Native scaffolding and CLI coverage exist; Python/Rust entry-point and output parity is not established.",
       "evidence": [
         "packages/narthex-tools/tests/cli/test_new.py",
         "packages/narthex-tools/tests/cli/test_check.py",
+        "crates/narthex-tools/src/services/scaffold.rs",
+        "crates/narthex-tools/tests/cli.rs",
         "tools/src/narthex_repo/build_distribution.py"
       ]
     },
@@ -245,13 +252,19 @@
       "id": "tools.client-generation",
       "surface": "Python, Rust, and TypeScript client generation",
       "classification": "python_host",
-      "python_owner": "narthex_tools.adapters.clientgen",
-      "rust_owner": "generated Rust client code only; the generator is not reimplemented in Rust",
-      "host_spi": "not a runtime Host crossing",
+      "python_owner": "Python narthex console and narthex_tools.adapters.clientgen",
+      "rust_owner": "Rust cargo-narthex and native client generation in crates/narthex-tools",
+      "host_spi": "not a runtime Host crossing; entry-point parity is a separate question",
+      "entry_points": {
+        "python": "narthex (Python console script)",
+        "rust": "cargo-narthex (Rust binary)"
+      },
+      "coverage": "Native client generation and CLI coverage exist; Python/Rust entry-point and generated-output parity is not established.",
       "evidence": [
         "packages/narthex-tools/tests/cli/test_clients.py",
         "packages/narthex-tools/src/narthex_tools/adapters/clientgen",
-        "crates/narthex-tools/tests"
+        "crates/narthex-tools/src/services/clients.rs",
+        "crates/narthex-tools/tests/cli.rs"
       ]
     }
   ]

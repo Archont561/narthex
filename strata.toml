@@ -36,7 +36,7 @@ external_allow = ["proc-macro2", "quote", "syn"]
 name = "runtime"
 crates = ["narthex"]
 may_depend_on = ["core", "macros"]
-external_allow = []
+external_allow = ["cliclack"]
 
 [[layer]]
 name = "python"
@@ -54,7 +54,7 @@ may_depend_on = ["runtime"]
 # core, never reversed (task-67 AC#3) and never around the metacrate. The
 # two worked examples (task-38) sit beside it for the same reason -- they are
 # programs written against the public surface, and they may read nothing else.
-external_allow = []
+external_allow = ["path_macro"]
 
 # Module ownership for the layered Rust tools crate. The crate-level tools
 # layer above remains responsible for the workspace/runtime dependency edge;

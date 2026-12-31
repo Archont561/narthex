@@ -17,13 +17,14 @@ path.
 from __future__ import annotations
 
 import inspect
+import json
 from typing import TYPE_CHECKING, Any, cast
 
 from ..core.reflect import hints_of, instance_of, is_context, is_path, is_plan
 from ..core.vocabulary import GLOBAL_HELP
-from ..runtime.argv import cursor, options_in
 from ..runtime.context import Plan
 from ..runtime.invocation import new_invocation
+from ..runtime.models import Cursor, Options
 from .kinds import ShellKind
 from .models import FILE, NONE, Completion
 
@@ -160,9 +161,46 @@ def _values(param: Input, prefix: str, *, context: Callable[[], AppContext[Any]]
     return [(str(choice), "") for choice in (param.choices or ()) if str(choice).startswith(prefix)]
 
 
-def _context(root: App[Any], node: Node, words: Sequence[str], *, host: Host, env: Mapping[str, str], cwd: Path) -> AppContext[Any]:
+def _node_at(root: Node, path: Sequence[str]) -> Node:
+    """Resolve a native path back to the live command tree."""
+    node = root
+    for name in path[1:]:
+        node = node.commands[name] if name in node.commands else node.apps[name]
+    return node
+
+
+def _native_cursor(root: App[Any], words: Sequence[str]) -> tuple[Cursor, Mapping[str, Any]]:
+    """Read the native cursor and map its names to live declarations."""
+    import narthex_native
+
+    answer = json.loads(narthex_native.cursor(json.dumps(root.document(), ensure_ascii=False), list(words)))
+    node = _node_at(root.tree(), answer["path"])
+    input_name = answer.get("input")
+    param = next((item for item in (node.command.inputs if node.command is not None else ()) if item.name == input_name), None)
+    at = Cursor(
+        kind=cast("Any", answer["kind"]),
+        node=node,
+        prefix=answer.get("prefix") or "",
+        input=param,
+        flag=answer.get("flag"),
+    )
+    return at, answer.get("options") or {}
+
+
+def _context(
+    root: App[Any],
+    node: Node,
+    words: Sequence[str],
+    *,
+    host: Host,
+    env: Mapping[str, str],
+    cwd: Path,
+    options: Mapping[str, Any],
+) -> AppContext[Any]:
     """The context a ``Option(complete=...)`` callable is given: the node's own, with the root flags of the line."""
-    return new_invocation(root, node, options=options_in(list(words)), host=host, env=env, cwd=cwd, argv=words).ctx
+    raw = dict(options)
+    raw["overrides"] = dict(raw.get("overrides") or {})
+    return new_invocation(root, node, options=Options(**raw), host=host, env=env, cwd=cwd, argv=words).ctx
 
 
 def complete(root: App[Any], words: Sequence[str], *, host: Host, env: Mapping[str, str], cwd: Path) -> Completion:
@@ -173,14 +211,17 @@ def complete(root: App[Any], words: Sequence[str], *, host: Host, env: Mapping[s
     a half-typed line never prints an error.
     """
     try:
-        tree = root.tree()
-    except BaseException:
+        root.tree()
+    except Exception:
+        # An app that cannot build has no live declarations to complete.
         return Completion([])
-    at = cursor(tree, words)
+    # Do not turn a missing or broken native extension into an empty completion:
+    # M-6 requires the extension, and hiding that installation error is a fallback.
+    at, native_options = _native_cursor(root, words)
     out: list[tuple[str, str]] = []
     if at.kind == "value" and at.input is not None:
         param = at.input
-        out = _values(param, at.prefix, context=lambda: _context(root, at.node, words, host=host, env=env, cwd=cwd))
+        out = _values(param, at.prefix, context=lambda: _context(root, at.node, words, host=host, env=env, cwd=cwd, options=native_options))
         if at.flag is not None:
             out = [(f"{at.flag}={value}", description) for value, description in out]
         elif param.positional:

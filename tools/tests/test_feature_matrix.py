@@ -64,3 +64,15 @@ def test_every_proposed_surface_has_an_explicit_ownership_row() -> None:
         "tools.project-scaffolding",
         "tools.client-generation",
     } <= identifiers
+
+
+def test_tool_rows_distinguish_entry_points_without_claiming_parity() -> None:
+    for row in rows():
+        if not row["id"].startswith("tools."):
+            continue
+        assert row["entry_points"] == {
+            "python": "narthex (Python console script)",
+            "rust": "cargo-narthex (Rust binary)",
+        }
+        assert "parity is not established" in row["coverage"]
+        assert any(path.startswith("crates/narthex-tools/") for path in row["evidence"])

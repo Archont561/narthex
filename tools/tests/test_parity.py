@@ -10,11 +10,14 @@ a missing case instead of passing quietly.
 from __future__ import annotations
 
 import json
+import sys
+from dataclasses import make_dataclass
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from narthex import App
 from narthex_repo import parity
 
 REPOSITORY = Path(__file__).resolve().parents[2]
@@ -42,17 +45,97 @@ def sides(**channels: Any) -> tuple[dict[str, dict[str, Any]], dict[str, dict[st
     return want, got
 
 
-def test_strip_locations_drops_the_reflector_keys_at_any_depth() -> None:
-    document = {
-        "file": "app.py",
-        "line": 3,
-        "commands": [{"name": "show", "file": "app.py", "line": 9, "source": "def show()"}],
+def test_strip_locations_only_normalizes_declaration_provenance() -> None:
+    payload = {"file": "payload.py", "line": 12, "source": "payload"}
+    schema = {
+        "demo.Model": {
+            "properties": {
+                "file": {"type": "string"},
+                "line": {"type": "integer"},
+                "source": {"type": "string"},
+            }
+        }
+    }
+    document: dict[str, Any] = {
+        "ir": 1,
+        "kind": "app",
+        "name": "demo",
+        "commands": [
+            {
+                "kind": "command",
+                "name": "show",
+                "command": {
+                    "kind": "command",
+                    "name": "show",
+                    "file": "app.py",
+                    "line": 9,
+                    "source": "def show()",
+                    "params": [{"kind": "input", "name": "value", "default": payload}],
+                    "depends": [{"kind": "dependency", "name": "get", "file": "dep.py", "line": 10}],
+                    "problems": [{"kind": "problem", "path": ["show"], "message": "bad", "file": "problem.py", "line": 11}],
+                },
+            }
+        ],
+        "apps": [
+            {
+                "kind": "group",
+                "name": "sub",
+                "hooks": [{"kind": "hook", "name": "before", "file": "hook.py", "line": 13, "source": "hook"}],
+                "renderers": [{"kind": "renderer", "name": "demo", "file": "render.py", "line": 14, "source": "render"}],
+                "problems": [{"kind": "problem", "path": ["sub"], "message": "bad", "file": "app.py", "line": 15}],
+            }
+        ],
         "help": {"text": "demo", "line": 1},
+        "$defs": schema,
     }
-    assert parity.strip_locations(document) == {
-        "commands": [{"name": "show"}],
-        "help": {"text": "demo"},
-    }
+
+    normalized = parity.strip_locations(document)
+    command = normalized["commands"][0]["command"]
+    assert not {"file", "line", "source"} & command.keys()
+    assert command["depends"] == [{"kind": "dependency", "name": "get"}]
+    assert command["problems"] == [{"kind": "problem", "path": ["show"], "message": "bad"}]
+    assert command["params"][0]["default"] == payload
+    assert normalized["apps"][0]["hooks"] == [{"kind": "hook", "name": "before"}]
+    assert normalized["apps"][0]["renderers"] == [{"kind": "renderer", "name": "demo"}]
+    assert normalized["apps"][0]["problems"] == [{"kind": "problem", "path": ["sub"], "message": "bad"}]
+    assert normalized["help"] == document["help"]
+    assert normalized["$defs"] == schema
+    assert document["commands"][0]["command"]["file"] == "app.py"
+
+
+def test_location_normalization_preserves_dataclass_schema_properties(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A schema property named like a location is data, not declaration provenance."""
+
+    def document_of(model: type) -> dict[str, Any]:
+        monkeypatch.setattr(sys.modules[__name__], model.__name__, model, raising=False)
+        app = App("demo")
+
+        def show() -> Any:
+            return None
+
+        show.__annotations__["return"] = model
+        app.cmd(show)
+        return app.document()
+
+    string_model = make_dataclass(
+        "LocationResult",
+        [("file", str), ("line", str), ("source", str)],
+        module=__name__,
+    )
+    integer_model = make_dataclass(
+        "LocationResult",
+        [("file", str), ("line", int), ("source", str)],
+        module=__name__,
+    )
+    locations = {"id": "source-locations", "kind": "strip-locations", "channel": "document", "reason": "test"}
+    report = parity.build_report(
+        {"case": artifact("case", document=document_of(string_model))},
+        {"case": artifact("case", document=document_of(integer_model))},
+        [locations],
+    )
+
+    assert report["summary"]["differing"] == ["case"]
+    assert report["cases"][0]["differing"] == ["document"]
 
 
 def test_canonical_ignores_key_order_and_spacing() -> None:
@@ -83,11 +166,20 @@ def test_a_case_one_side_did_not_run_is_named_not_skipped() -> None:
 
 def test_a_recorded_difference_is_applied_and_counted() -> None:
     locations = {"id": "source-locations", "kind": "strip-locations", "channel": "document", "reason": "test"}
-    want = {"case": artifact("case", document={"ir": 1, "file": "app.py", "line": 2})}
-    got = {"case": artifact("case", document={"ir": 1})}
+    want_document = {
+        "ir": 1,
+        "commands": [{"kind": "command", "name": "show", "command": {"kind": "command", "file": "app.py", "line": 2}}],
+    }
+    got_document = {
+        "ir": 1,
+        "commands": [{"kind": "command", "name": "show", "command": {"kind": "command"}}],
+    }
+    want = {"case": artifact("case", document=want_document)}
+    got = {"case": artifact("case", document=got_document)}
     report = parity.build_report(want, got, [locations])
     assert report["summary"]["identical"] == 1
     assert report["recorded_differences"][0]["cases"] == 1
+    assert report["recorded_differences"][0]["scope"] == parity.NORMALIZATION_SCOPES["strip-locations"]
     assert report["summary"]["stale_differences"] == []
 
 

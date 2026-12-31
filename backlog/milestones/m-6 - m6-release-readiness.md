@@ -12,24 +12,29 @@ TASK-38 through TASK-42, TASK-71, and the NRX parity tasks.
 
 # Scope decisions required
 
-- [ ] Decide whether 0.2.0 promises Linux-only delivery or Linux, macOS, and
+- [x] Decide whether 0.2.0 promises Linux-only delivery or Linux, macOS, and
   Windows wheels on x86_64 and arm64; align TASK-41, the release workflow, and
-  the artifact inspector with that choice.
-- [ ] Decide whether a missing native extension may use a Python fallback.
-  Reconcile TASK-41 AC#3 with NRX-6, TASK-40, and TASK-71.
-- [ ] Decide whether the Tokio/asyncio bridge and native launcher/startup
+  the artifact inspector with that choice. **Decision:** the cross-platform
+  matrix remains required; the implementation work is still open.
+- [x] Decide whether a missing native extension may use a Python fallback.
+  Reconcile TASK-41 AC#3 with NRX-6, TASK-40, and TASK-71. **Decision:** no
+  fallback; the native extension is required, consistent with NRX-6.
+- [x] Decide whether the Tokio/asyncio bridge and native launcher/startup
   budget are required for this release; reconcile TASK-39 and TASK-42 with
-  the public scope documentation.
-- [ ] Decide the supported Python range and align the package metadata with
-  the interpreters that are actually tested.
+  the public scope documentation. **Decision:** both are required for 0.2.0;
+  TASK-39 and TASK-42 remain open.
+- [x] Decide the supported Python range and align the package metadata with
+  the interpreters that are actually tested. **Decision:** Python 3.11 through
+  3.15; metadata, documentation, and compatibility coverage still need to be
+  aligned and verified.
 
 # Reconciliation tasks
 
 - [ ] NRX-7: make parity location normalization schema-safe.
 - [ ] NRX-8: make release artifact smoke tests hermetic and regenerate
   current-version evidence.
-- [ ] NRX-9: reconcile the strict IR reader contract.
-- [ ] NRX-10: reconcile native toolkit ownership and parity evidence.
+- [x] NRX-9: reconcile the strict IR reader contract.
+- [x] NRX-10: reconcile native toolkit ownership and parity evidence.
 
 # Carried-forward release work
 
@@ -76,5 +81,6 @@ TASK-38 through TASK-42, TASK-71, and the NRX parity tasks.
 
 # Status
 
-To Do. Adding this milestone does not close an acceptance criterion or make a
-release claim.
+In Progress. NRX-7 is being implemented; the scope decisions, other
+reconciliation tasks, and carried-forward release work remain open. Adding
+this milestone does not close an acceptance criterion or make a release claim.

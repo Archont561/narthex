@@ -1,4 +1,9 @@
-"""Small, framework-independent readers for versioned IR-shaped mappings."""
+"""Small, framework-independent, version-checked readers for IR-shaped mappings.
+
+The walkers are lightweight projections, not strict IR validators. Strict
+schema validation belongs to the native IR reader; these helpers check only the
+root version before traversing command descriptors.
+"""
 
 from __future__ import annotations
 
@@ -43,7 +48,7 @@ def walk_unchecked(
 
 
 def walk(document: typing.Mapping[str, Any], path: tuple[str, ...] = ()) -> typing.Iterator[tuple[tuple[str, ...], typing.Mapping[str, Any]]]:
-    """Validate the IR version and walk its command descriptors."""
+    """Check the root version and walk commands without strict schema validation."""
     version(document)
     yield from walk_unchecked(document, path)
 

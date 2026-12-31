@@ -18,7 +18,7 @@ pub mod argv;
 
 pub mod failures;
 pub mod help;
-/// The Host SPI: `call`, `provide` and `ask` — the three crossings a run makes (task-34).
+/// The Host SPI: `call`, `provide` and `ask` — the three body crossings a run makes (task-34).
 pub mod host;
 /// The pipeline: policy, DI, middleware and the pluggable executor, core-owned (task-34).
 pub mod pipeline;

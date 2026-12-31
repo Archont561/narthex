@@ -11,13 +11,17 @@ an ``ir`` key equal to ``IR_VERSION``.
   ``App.document()``.
 * ``command(fn)`` is the descriptor of one command function, mounted or not.
 * ``walk(document, path)`` yields every command descriptor with its path after
-  checking the root version; ``walk_unchecked`` shares the traversal for readers
-  that own a different version boundary.
+  checking the root version. It is a lightweight traversal, not a strict IR
+  validator: unknown keys and malformed child shapes are outside its boundary.
+  Strict document validation belongs to the native ``narthex-core`` reader;
+  ``walk_unchecked`` shares the traversal for readers that own a different
+  version boundary.
 * ``version(document)`` requires the exact current IR version; missing, older,
   and unknown version markers are rejected without migration.
 * ``SerializedCommand(descriptor)`` (``narthex.core.declarations.serialized``)
   is a command read back from its descriptor, the shape a linter asks about a
-  document it did not write.
+  document it did not write. It is a projection for lint rules, not a strict
+  document validator.
 
 A descriptor is a plain mapping that ``json.dumps`` takes as it is. Nothing here
 judges what it describes: that is the linter's job
@@ -111,7 +115,11 @@ def command(
 
 
 def walk(document: Mapping[str, Any], path: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], Mapping[str, Any]]]:
-    """Every command of a current-version serialized tree, with its path; parents before children."""
+    """Walk commands after checking only the root version, parents before children.
+
+    This deliberately does not reject unknown keys or validate child shapes.
+    Use the native IR reader when strict document validation is required.
+    """
     version(document)
     yield from walk_unchecked(document, path)
 

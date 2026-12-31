@@ -344,7 +344,7 @@ pub(crate) fn rewrite(desc: &Descriptor, tokens: &[String]) -> Prepared {
 /// The parser that stands in for argparse: one pass over the rewritten
 /// tokens, filling the command's own options, the root flags and the
 /// positionals, and leaving the rest over for `_collect` to word.
-fn parse(desc: &Descriptor, prepared: &Prepared) -> Result<Scratch, Refusal> {
+pub(crate) fn parse(desc: &Descriptor, prepared: &Prepared) -> Result<Scratch, Refusal> {
     let mut scratch = Scratch {
         raw: BTreeMap::new(),
         switches: HashSet::new(),
