@@ -16,6 +16,7 @@ dataclass::
 from __future__ import annotations
 
 import dataclasses
+import inspect
 from typing import TYPE_CHECKING, Annotated, Any, cast, get_args, get_origin
 
 from ..reflect import instance_of
@@ -92,7 +93,11 @@ class _DeclarationField(dataclasses.Field[Any]):
         field_default: Any = default if default_factory is None else dataclasses.MISSING
         factory: Any = default_factory if default_factory is not None else dataclasses.MISSING
         kw_only: Any = dataclasses.MISSING
-        super().__init__(field_default, factory, True, True, None, True, metadata, kw_only)
+        args: tuple[Any, ...] = (field_default, factory, True, True, None, True, metadata, kw_only)
+        # Python 3.14 added the optional field documentation argument to Field.
+        if "doc" in inspect.signature(dataclasses.Field.__init__).parameters:
+            args += (None,)
+        super().__init__(*args)
 
 
 if TYPE_CHECKING:
