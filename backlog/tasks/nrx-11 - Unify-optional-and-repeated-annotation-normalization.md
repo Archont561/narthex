@@ -48,7 +48,7 @@ The public `Native`/`run_with` regression failed before the fix with
 both values converted and read through `FromValue`.
 
 Verified in the isolated offline Rust workspace: core and facade
-library/integration tests, all three facade feature modes, Clippy with
+library/integration tests, all three facade feature modes, Rust lint checks with
 `-D warnings`, formatting, and `git diff --check` passed. The full Pixi task
-graph was not run because `pixi` is unavailable; doctests could not run
-because the isolated toolchain has no `rustdoc`.
+graph was not run because `pixi` is unavailable; documentation tests could not
+run because the isolated toolchain has no `rustdoc`.
