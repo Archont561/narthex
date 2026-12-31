@@ -2,9 +2,9 @@
 
 `examples/invoice-py` is the reference: a small ledger of invoices with nine
 commands, a text view, a template, hooks, a secret and a dry run. This is the
-same ledger declared with the Rust authoring API — the builder, providers,
-hooks, the failure kinds, the same JSON file on disk — so the two directories
-can be read side by side.
+same ledger declared with the Rust attribute macros — commands, dependencies,
+providers, hooks, renderers, the failure kinds, the same JSON file on disk —
+so the two directories can be read side by side.
 
 The two are meant to answer alike, and `crossgrain run invoices-parity` is what
 says so: it runs one script through both apps and compares the exit code, both
@@ -49,7 +49,7 @@ here exactly as there, and `summary` prints
 `Ada Lovelace          1200.00  (1 invoice)`.
 
 The plan is one too (TASK-72's third criterion): `new`, `send` and `pay` take
-it with `handler_plan`, so `--dry-run` records the step and writes nothing, and
+it with `#[command(plan)]`, so `--dry-run` records the step and writes nothing, and
 the before hook reads `plan.dry_run()` — Python's `ctx.dry` — to say so.
 
 ```console
@@ -71,7 +71,7 @@ The framework's own drawing is the engine's, not the app's, so an app-declared
 renderer cannot cover it: the box table and the error tree are what
 `crates/narthex-core/src/render/rich.rs` draws, the port of the reference's
 `output/rich.py` (TASK-74). An app picks that layout with
-`App::builder(...).output(Layout::Rich)`; the plain one is the default, and the
+`#[app(output = "rich")]`; the plain one is the default, and the
 pipeline's own fixtures are recorded on it.
 
 ## The differential run
@@ -92,7 +92,7 @@ exit code, stdout, stderr and the ledger. The report lands in
 $ cargo test -p invoice-rs
 ```
 
-Eleven tests, and the same claims as `invoice-py`'s: a new invoice is open and
+Twelve tests, and the same claims as `invoice-py`'s: a new invoice is open and
 numbered from one, the ledger stays written, `report` is TSV on a pipe, a move
 backwards is refused with exit 5, a missing invoice is exit 4 with its hint, the
 token never reaches the output, a missing token is a usage error, and a dry run

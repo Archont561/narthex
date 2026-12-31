@@ -2,7 +2,7 @@
 
 The Rust developer-tools crate provides the `cargo-narthex` command. It is a
 consumer of the public `narthex` authoring and runner API, so it also serves as
-a living example of that API.
+a living example of that API and its attribute macros.
 
 ## Install
 

@@ -16,6 +16,9 @@ mod settings;
 mod target;
 
 pub use app::ToolsApp;
+/// The builder-based parameter-macro example, retained without mounting it as
+/// an additional public CLI command.
+pub use commands::declare;
 
 use std::process::ExitCode;
 

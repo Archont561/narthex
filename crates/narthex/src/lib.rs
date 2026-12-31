@@ -69,9 +69,13 @@
 //! read the same declarations off a function's signature: `#[argument]`
 //! and `#[option]` mark the inputs, the doc comment becomes the summary
 //! (its first line) and the description (the rest), and the [`Schema`]
-//! derive gives a custom parameter type its name in the IR. An expansion
-//! is builder calls, which is why the two spellings of one app serialise
-//! to the same bytes — the crate's own tests assert exactly that.
+//! derive gives a custom parameter type its name in the IR.
+//! `#[command(plan)]` injects a leading `plan: Plan` parameter for commands
+//! that declare writes. `#[depend]` declares provider injection, and the
+//! `#[before]`, `#[after]`, `#[provider]`, and `#[renderer]` marks declare the
+//! app-level bodies in the same block. An expansion is builder calls, which is
+//! why the two spellings of one app serialise to the same bytes — the crate's
+//! own tests assert exactly that.
 //!
 //! ```
 //! # #[cfg(feature = "macros")]

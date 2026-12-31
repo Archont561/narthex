@@ -210,3 +210,52 @@ fn the_macro_app_runs_its_command() {
         assert_eq!(report.records, expected, "the body answered the run");
     });
 }
+
+/// A command that writes receives the invocation's plan, just like the
+/// builder's `handler_plan`, without exposing the plan as a CLI parameter.
+#[app(name = "planned", commands)]
+struct PlannedDemo;
+
+#[commands]
+impl PlannedDemo {
+    /// Write a value.
+    #[command(plan)]
+    async fn write(
+        &self,
+        plan: narthex::host::Plan,
+        #[argument] value: String,
+    ) -> Result<Value, Failure> {
+        let written = plan
+            .step(format!("write {value}"), || Ok::<(), Failure>(()))
+            .transpose()?;
+        Ok(json!({ "value": value, "written": written.is_some() }))
+    }
+}
+
+fn builder_planned_demo() -> App {
+    App::builder("planned")
+        .command(
+            Command::new("write")
+                .summary("Write a value.")
+                .param(Param::argument("value").r#type("str"))
+                .handler_plan(module_path!(), "write", |plan, args| async move {
+                    let value = narthex::arg::<String>(&args, "value")?;
+                    let written = plan
+                        .step(format!("write {value}"), || Ok::<(), Failure>(()))
+                        .transpose()?;
+                    Ok(json!({ "value": value, "written": written.is_some() }))
+                }),
+        )
+        .build()
+}
+
+#[test]
+fn planned_commands_have_the_builder_ir() {
+    guarded("planned parity", || {
+        assert_eq!(
+            document_json(&<PlannedDemo as Application>::app()),
+            document_json(&builder_planned_demo()),
+            "plan injection changes the handler, not the command declaration"
+        );
+    });
+}

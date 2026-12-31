@@ -37,7 +37,7 @@ not a set of extras: `default-features = false` carries the library surface
 Two worked examples live in the repository, and both are runnable:
 [`examples/invoice-py`](../../examples/invoice-py/README.md) is the reference
 app, [`examples/invoice-rs`](../../examples/invoice-rs/README.md) declares the
-same ledger with this crate, and
+same ledger with this crate's attribute macros, and
 [`examples/conformance`](../../examples/conformance/README.md) runs the
 pipeline suite as a program.
 

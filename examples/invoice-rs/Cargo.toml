@@ -1,7 +1,8 @@
 # The worked example, written the other way (task-38): `examples/invoice-py`
 # is the reference app, and this crate declares the same commands with the
-# Rust authoring API -- builder, providers, hooks, a secret, the failure
-# kinds -- so a reader can put the two files side by side.
+# Rust attribute macros -- commands, dependencies, providers, hooks,
+# renderers, a secret, and plan-backed writes -- so a reader can put the two
+# files side by side.
 #
 # It is also the differential harness's second subject: `conformance/invoices`
 # carries the script both apps are run through, and what the Rust facade
