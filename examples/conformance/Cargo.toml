@@ -13,6 +13,9 @@ license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
 publish = false
+# Relocating the parity harness adds a second binary. Keep the documented
+# `cargo run -p conformance` command unambiguous.
+default-run = "conformance"
 
 [[bin]]
 name = "conformance"
