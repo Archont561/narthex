@@ -28,8 +28,8 @@ reimplemented in Rust. Native implementations now exist under
 `crates/narthex-tools/src/services/scaffold.rs` and `clients.rs`, with CLI
 coverage. The Python distribution still owns the direct `narthex` console
 script, while the Rust crate owns `cargo-narthex`; the matrix must distinguish
-those entry points rather than claiming one unwired implementation or
-silently dropping the native toolkit.
+those entry points rather than claiming that an implementation is not connected
+or silently dropping the native toolkit.
 <!-- SECTION:DESCRIPTION:END -->
 
 # Acceptance Criteria
