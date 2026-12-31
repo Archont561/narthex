@@ -21,4 +21,22 @@ def run(
     unicode: bool = True,
     layout: str | None = None,
 ) -> dict[str, Any]: ...
+def run_bound(
+    document: str,
+    path: list[str],
+    values: str,
+    options: str,
+    *,
+    env: dict[str, str] | None = None,
+    host: PyHost,
+    width: int = 80,
+    tty: bool = False,
+    interactive: bool = False,
+    color: bool = False,
+    unicode: bool = True,
+    layout: str | None = None,
+    report_failures: bool = True,
+) -> dict[str, Any]: ...
+def cursor(document: str, argv: list[str]) -> str: ...
+def inspect(document: str, argv: list[str], *, host: PyHost) -> str: ...
 def version() -> str: ...
