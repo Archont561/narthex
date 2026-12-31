@@ -1,5 +1,5 @@
 ---
-id: NRX-2
+id: TASK-76
 title: Define source-layout projection and generated entry points
 status: Done
 assignee: []
@@ -9,7 +9,7 @@ labels:
   - python
   - cli
 dependencies:
-  - NRX-1
+  - TASK-75
 documentation:
   - backlog/docs/doc-33 - CLI-project-and-source-layout-model.md
 priority: medium
@@ -35,5 +35,5 @@ Define how the static project model projects required, optional, generated, and 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-Implemented the tools-owned static layout projection, required/optional/generated/user-owned validation, explicit asset discovery with canonical keys, and protected deterministic entry shims with manifest hashes. Generated applications retain the existing nine-file scaffold and require no tool-specific application directories; runtime and NRX-3 diagnostics are unchanged. Verified with 237 passed, 12 skipped (including `--goldens`), mypy, Ruff, rude, pyflakes, import-linter, and wheel-content checks.
+Implemented the tools-owned static layout projection, required/optional/generated/user-owned validation, explicit asset discovery with canonical keys, and protected deterministic entry shims with manifest hashes. Generated applications retain the existing nine-file scaffold and require no tool-specific application directories; runtime and TASK-77 diagnostics are unchanged. Verified with 237 passed, 12 skipped (including `--goldens`), mypy, Ruff, rude, pyflakes, import-linter, and wheel-content checks.
 <!-- SECTION:FINAL_SUMMARY:END -->

@@ -119,6 +119,6 @@ Follow-up tasks reference this note and should resolve these decisions before im
 
 ## Follow-up tasks
 
-- NRX-1: Define the static NarthexProject model and ownership.
-- NRX-2: Define source-layout projection and generated entry points.
-- NRX-3: Add project and settings diagnostics to check and doctor.
+- TASK-75: Define the static NarthexProject model and ownership.
+- TASK-76: Define source-layout projection and generated entry points.
+- TASK-77: Add project and settings diagnostics to check and doctor.

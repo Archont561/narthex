@@ -66,10 +66,10 @@ parametrize-names-type = "csv"
 python_version = "3.12"
 strict = true
 warn_unreachable = true
-explicit_package_bases = true
+explicit_package_bases = false
 mypy_path = [
-  "types",
   "packages/narthex/src",
+  "packages/narthex/src/narthex",
   "packages/narthex-tools/src",
   "examples/invoice-py",
   "examples/wrapper",
@@ -79,7 +79,7 @@ files = ["packages/narthex/src", "packages/narthex-tools/src", "examples", "tool
 # The examples have separate pytest roots with a same-named `conftest.py`;
 # their executable code and tests are checked, while those two fixture loaders
 # stay under pytest's own validation rather than creating duplicate mypy modules.
-exclude = '(^|/)conftest\.py$'
+exclude = '(^|/)conftest\.py$|(^|/)narthex_native\.pyi$'
 
 # `warn_unreachable` reads `Declaration.signature` as "always a Signature", but it is
 # `Signature | None` and really is None when `inspect.signature` refuses a callable

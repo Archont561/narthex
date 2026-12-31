@@ -1,5 +1,5 @@
 ---
-id: NRX-3
+id: TASK-77
 title: Add project and settings diagnostics to check and doctor
 status: Done
 assignee: []
@@ -8,8 +8,8 @@ labels:
   - python
   - cli
 dependencies:
-  - NRX-1
-  - NRX-2
+  - TASK-75
+  - TASK-76
 documentation:
   - backlog/docs/doc-33 - CLI-project-and-source-layout-model.md
 priority: medium

@@ -27,7 +27,16 @@ import narthex
 import narthex.testing as testing_api
 
 ROOT = Path(__file__).resolve().parents[1]
-DOC = (ROOT / "backlog" / "docs" / "doc-20 - The-public-API.md").resolve()
+REPOSITORY = next(
+    (parent for parent in ROOT.parents if (parent / "packages" / "narthex-tools" / "pyproject.toml").is_file()),
+    ROOT,
+)
+DOC = (REPOSITORY / "backlog" / "docs" / "doc-20 - The-public-API.md").resolve()
+
+pytestmark = pytest.mark.skipif(
+    not DOC.is_file(),
+    reason="the public API contract is in the repository backlog, outside the package",
+)
 
 
 def documented() -> tuple[set[str], set[str]]:

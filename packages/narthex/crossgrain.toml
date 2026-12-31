@@ -4,16 +4,7 @@ description = "The Narthex Python runtime framework"
 kind = "library"
 languages = ["python"]
 tags = ["package", "runtime"]
-sources = [
-  "src/**/*",
-  "tests/**/*",
-  "features/**/*",
-  "pyproject.toml",
-  "README.md",
-  "LICENSE",
-  "docs/**/*",
-  "backlog/docs/**/*",
-]
+sources = ["src/**/*", "tests/**/*", "features/**/*", "pyproject.toml", "README.md", "LICENSE"]
 
 [documentation]
 readme_template = "templates/package-scaffold-readme.md.j2"
@@ -21,15 +12,7 @@ agents_template = "templates/package-scaffold-agents.md.j2"
 
 [tasks.test]
 command = "python -m pytest"
-inputs = [
-  "src/**/*",
-  "tests/**/*",
-  "features/**/*",
-  "pyproject.toml",
-  "pytest.toml",
-  "README.md",
-  "LICENSE",
-]
+inputs = ["src/**/*", "tests/**/*", "features/**/*", "pyproject.toml", "README.md", "LICENSE"]
 cache = false
 tags = ["test", "python", "package", "runtime"]
 
@@ -39,15 +22,7 @@ locked = true
 
 [tasks.coverage]
 command = "python -m pytest --cov=narthex --cov-report=xml:coverage.xml"
-inputs = [
-  "src/**/*",
-  "tests/**/*",
-  "features/**/*",
-  "pyproject.toml",
-  "pytest.toml",
-  "README.md",
-  "LICENSE",
-]
+inputs = ["src/**/*", "tests/**/*", "features/**/*", "pyproject.toml", "README.md", "LICENSE"]
 cache = false
 tags = ["test", "coverage", "python", "package", "runtime"]
 
@@ -62,15 +37,7 @@ locked = true
 
 [tasks.goldens]
 command = "python -m pytest --goldens"
-inputs = [
-  "src/**/*",
-  "tests/**/*",
-  "features/**/*",
-  "pyproject.toml",
-  "pytest.toml",
-  "README.md",
-  "LICENSE",
-]
+inputs = ["src/**/*", "tests/**/*", "features/**/*", "pyproject.toml", "README.md", "LICENSE"]
 cache = false
 tags = ["test", "goldens", "python", "package", "runtime"]
 
