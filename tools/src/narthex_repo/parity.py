@@ -5,7 +5,7 @@ Python reference, and that is demonstrated rather than assumed: every case in
 ``crates/narthex-core/tests/fixtures/pipeline/cases.json`` is run through
 Python's ``engine.drive`` *now* -- not read from the fixture's recorded copy --
 and through the Rust facade's own ``run_with`` in
-``crates/narthex/examples/parity.rs``; the harness then diffs the four
+``examples/conformance/src/bin/parity.rs``; the harness then diffs the four
 channels the acceptance criteria name -- the exit code, the records, the two
 streams -- plus the trace of what crossed and the document the declarations
 assemble.
@@ -56,8 +56,8 @@ DIFFERENCES = REPOSITORY / "conformance" / "known-differences.json"
 #: already carries: a report is an answer about a tree, not a source file.
 REPORT = REPOSITORY / "target" / "parity" / "report.json"
 
-#: The crate and example that answer for the Rust implementation.
-EXAMPLE_CRATE = "narthex"
+#: The root example crate and binary that answer for the Rust implementation.
+EXAMPLE_CRATE = "conformance"
 EXAMPLE = "parity"
 
 #: What both sides are asked to agree on, in the order the report lists them.
@@ -117,7 +117,7 @@ def rust() -> dict[str, dict[str, Any]]:
     if cargo is None:
         raise Missing("cargo is not on PATH: the Rust side cannot be run")
     done = subprocess.run(
-        [cargo, "run", "--quiet", "--locked", "-p", EXAMPLE_CRATE, "--example", EXAMPLE, "--", str(SUITE)],
+        [cargo, "run", "--quiet", "--locked", "-p", EXAMPLE_CRATE, "--bin", EXAMPLE, "--", str(SUITE)],
         capture_output=True,
         text=True,
         check=False,

@@ -18,6 +18,12 @@ publish = false
 name = "conformance"
 path = "src/main.rs"
 
+# The live differential harness remains a root example program, but it is no
+# longer an example target belonging to the `narthex` crate itself.
+[[bin]]
+name = "parity"
+path = "src/bin/parity.rs"
+
 [dependencies]
 # The public facade and nothing else from the workspace -- the run, the host,
 # the JSON the suite is written in.

@@ -10,7 +10,7 @@
 //! still keeps its side of the bargain.
 //!
 //! The declarations are not copied: `crates/narthex/tests/support` is included
-//! as a module, the way the crate's own parity example includes it, so this
+//! as a module, the way the crate's parity binary includes it, so this
 //! compares an implementation against the suite and never two transcriptions
 //! of one. That is also why the suite file is an argument rather than an
 //! `include_str!`: it belongs to another crate, and a path into another

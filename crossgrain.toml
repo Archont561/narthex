@@ -193,7 +193,7 @@ locked = true
 # exit code, the records, both streams, the trace of what crossed and the
 # document the declarations assemble. Python's side is live -- driven through
 # `engine.drive` now, not read from the fixture's recorded copy -- and the
-# Rust side is `crates/narthex/examples/parity.rs`, so a drift in either
+# Rust side is `examples/conformance/src/bin/parity.rs`, so a drift in either
 # implementation fails here instead of waiting for a golden to be regenerated.
 # What cannot be compared yet is recorded, with its reason, in
 # `conformance/known-differences.json`; an entry no case needs fails the leg,

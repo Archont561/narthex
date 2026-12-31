@@ -23,7 +23,7 @@
 // Every declaration in `tests/support` is reached by at least one case or
 // by the suite's assertions; this runner reaches a subset of them, and a
 // lint that called the rest unused would be asking for them deleted.
-#[path = "../tests/support/mod.rs"]
+#[path = "../../../../crates/narthex/tests/support/mod.rs"]
 #[allow(dead_code)]
 mod support;
 

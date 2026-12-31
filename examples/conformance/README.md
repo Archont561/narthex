@@ -29,14 +29,14 @@ a step in a pipeline and not only a demonstration.
 
 ## What it is not
 
-It is not the differential harness. `crates/narthex/examples/parity.rs` runs the
-same suite and compares it against **Python's live answers**
+It is not the differential harness. `examples/conformance/src/bin/parity.rs`
+runs the same suite and compares it against **Python's live answers**
 (`crossgrain run parity-check`); this compares it against **the answers the
 suite recorded**, which is what a consumer of the crate has: no Python, no
 fixtures module, one `cargo run`.
 
 The applications are not copied either — `crates/narthex/tests/support` is
-included as a module, the way the parity example includes it, so this is the
+included as a module, the way the parity binary includes it, so this is the
 same implementation being judged and never a transcription of it. That is also
 why the suite file is an argument rather than an `include_str!`: it lives in
 another crate, and a path into another package's sources is a workspace fact,
