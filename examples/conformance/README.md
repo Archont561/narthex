@@ -17,8 +17,7 @@ conformance: 22 case(s) identical
 Five channels are compared per case — the exit code, the records, both streams,
 and the trace of what crossed the host in that order — and the divergence is
 named. Recorded comparisons use compact serialized JSON with model field order;
-the separate Python parity harness canonicalizes keys when comparing live
-answers:
+the separate Python parity harness sorts keys when comparing live answers:
 
 ```console
 $ cargo run --quiet -p conformance
