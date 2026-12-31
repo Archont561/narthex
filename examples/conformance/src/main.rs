@@ -1,4 +1,5 @@
 //! The runner's command line: one suite file, one verdict, one exit code.
+//! Malformed input and unreadable files are usage errors (exit 2).
 
 use std::path::PathBuf;
 use std::process::ExitCode;
