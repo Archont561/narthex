@@ -1,5 +1,5 @@
 ---
-id: NRX-9
+id: TASK-83
 title: Reconcile the strict IR reader contract
 status: Done
 assignee: []

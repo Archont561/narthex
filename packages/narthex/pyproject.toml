@@ -82,6 +82,8 @@ narthex = ["py.typed"]
 "narthex.shell" = ["templates/*.j2"]
 
 [tool.pytest.ini_options]
+# The package directory is runnable on its own; repository examples remain in
+# the root Crossgrain project.
 testpaths = ["tests"]
 pythonpath = [".", "src"]
 bdd_features_base_dir = "features"

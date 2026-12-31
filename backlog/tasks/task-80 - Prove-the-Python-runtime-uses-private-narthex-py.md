@@ -1,5 +1,5 @@
 ---
-id: NRX-6
+id: TASK-80
 title: Prove the Python runtime uses private narthex-py
 status: Done
 assignee: []
@@ -11,7 +11,7 @@ labels:
   - conformance
 milestone: m-5
 dependencies:
-  - NRX-5
+  - TASK-79
 documentation:
   - backlog/milestones/m-5 - m5-python-and-rust-feature-parity.md
   - backlog/docs/doc-31 - Deduplication-moving-the-logic-to-the-Rust-core.md
@@ -23,7 +23,7 @@ ordinal: 6000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Complete the engine cutover after NRX-5, using TASK-39, TASK-40, TASK-41, and TASK-71 as the related implementation work. Keep crates/narthex-py private with publish = false and deliver its native extension through the Python wheel. Prove that Python executes the Rust pipeline rather than merely importing the binding.
+Complete the engine cutover after TASK-79, using TASK-39, TASK-40, TASK-41, and TASK-71 as the related implementation work. Keep crates/narthex-py private with publish = false and deliver its native extension through the Python wheel. Prove that Python executes the Rust pipeline rather than merely importing the binding.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -50,7 +50,7 @@ is historical 0.1.0 evidence, not current 0.2.0 sign-off.
 There is no `NARTHEX_ENGINE` selector in the runtime/tools source and no Python
 fallback on the public App/testing/console paths; historical backlog references
 to the removed flag are documentation only. `runtime.engine` remains
-only as the differential oracle required by NRX-5 and as the Python-owned
+only as the differential oracle required by TASK-79 and as the Python-owned
 service implementation where decision-28 assigns it; the new regression
 `test_public_entries_do_not_fall_back_to_the_python_engine` pins the public
 boundary. The historical consolidated differential report is

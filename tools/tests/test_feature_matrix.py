@@ -1,4 +1,4 @@
-"""The NRX-4 feature matrix remains an explicit, checkable contract."""
+"""The TASK-78 feature matrix remains an explicit, checkable contract."""
 
 from __future__ import annotations
 

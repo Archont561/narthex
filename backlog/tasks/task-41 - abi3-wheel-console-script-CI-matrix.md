@@ -38,7 +38,7 @@ Maturin and the native wheel build exist; the cross-platform wheel matrix and in
 
 M-6 decision (2026-12-17): Linux, macOS, and Windows wheels on x86_64 and
 arm64 remain required. A missing native extension does not enable the former
-pure-Python fallback; that wording is superseded by NRX-6 and the native-only
+pure-Python fallback; that wording is superseded by TASK-80 and the native-only
 decision. This task remains open.
 
 # History

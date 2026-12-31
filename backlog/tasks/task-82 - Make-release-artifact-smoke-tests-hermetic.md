@@ -1,5 +1,5 @@
 ---
-id: NRX-8
+id: TASK-82
 title: Make release artifact smoke tests hermetic
 status: To Do
 assignee: []
@@ -42,6 +42,6 @@ current 0.2.0 release evidence.
 
 This task covers the artifact-gate defect found by the audit. It does not
 replace TASK-41's broader wheel/platform work or TASK-38's registry
-publication criterion; NRX-8 supplies the clean build and smoke evidence
+publication criterion; TASK-82 supplies the clean build and smoke evidence
 those tasks need. The smoke-test environments must not inherit packages from
 the outer Python environment.

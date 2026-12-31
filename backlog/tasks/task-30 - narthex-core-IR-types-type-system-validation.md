@@ -40,7 +40,7 @@ Reopened 2026-12-18 under decision-28: narthex 0.2 is Rust-based through PyO3.
 Criteria #1–#4 have fixture evidence. The explicitly strict Python validator is
 `narthex.core.ir_schema.validate_document` (re-exported as
 `serialize.validate_document`); the lightweight walkers remain version-only under
-NRX-9. The refusal fixtures derive their expected messages from that validator,
+TASK-83. The refusal fixtures derive their expected messages from that validator,
 and the Rust stage test checks the same documents and messages byte for byte.
 
 | AC | Where |
@@ -70,7 +70,7 @@ Decisions resolved while implementing:
 - **§6 messages have a Python schema-validator oracle.** The explicit strict
   validator writes the JSON-path messages (`unknown key 'x' at
   commands[0].command.params[0]`), while `serialize.walk` and
-  `walk_unchecked` retain their lightweight NRX-9 boundary. Refusal fixtures
+  `walk_unchecked` retain their lightweight TASK-83 boundary. Refusal fixtures
   derive their messages from `validate_document`; the Rust reader must match
   them, including nullable-type wording and Python-compatible version `repr`.
 - **The stage-fixture format was written inside this task**, not in task-8:

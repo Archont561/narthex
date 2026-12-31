@@ -25,19 +25,20 @@ import narthex
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = next((parent for parent in ROOT.parents if (parent / "packages" / "narthex-tools" / "pyproject.toml").is_file()), ROOT)
 IN_A_CHECKOUT = REPOSITORY != ROOT
-DOCS = REPOSITORY / "docs" if IN_A_CHECKOUT else ROOT / "docs"
+DOCS = (REPOSITORY / "docs").resolve()
 
-#: The backlog lives at the repository root; this package reads it through
-#: ``backlog/docs``, which is a symlink to it (TASK-64). The reader docs live in
-#: the root Fumadocs content tree, linked into this package for sdist builds.
-#: Resolving the docs path above keeps a checkout on the canonical content.
-#: Resolving the backlog means a test compares the *live* documents, and
-#: `TestTheBacklogIsOneDirectory` fails if anything replaces the link with a copy.
-BACKLOG = (ROOT / "backlog" / "docs").resolve()
+#: Repository documentation and backlog stay outside the package. In a checkout,
+#: resolve both from the repository root; source distributions contain neither.
+BACKLOG = (REPOSITORY / "backlog" / "docs").resolve()
 FREEZE = BACKLOG / "doc-20 - The-public-API.md"
 REFERENCE = DOCS / "src" / "content" / "docs" / "reference" / "api-reference.md"
 TUTORIAL = DOCS / "src" / "content" / "docs" / "tutorials" / "ten-minute-cli.md"
 WRITTEN = (FREEZE, REFERENCE, TUTORIAL)
+
+checkout_only = pytest.mark.skipif(
+    not IN_A_CHECKOUT,
+    reason="repository docs and backlog are not included in the package",
+)
 
 
 def sections(text: str) -> dict[str, str]:
@@ -51,6 +52,7 @@ def with_examples(text: str) -> str:
     return re.sub(r"```.*?```", "", text, flags=re.DOTALL)
 
 
+@checkout_only
 class TestEveryPublicNameIsCovered:
     """AC #2 and #3 of task 27, as a test rather than a wish.
 
@@ -73,6 +75,7 @@ class TestEveryPublicNameIsCovered:
         assert "tests/test_api.py" in FREEZE.read_text(encoding="utf-8")
 
 
+@checkout_only
 class TestTheTutorial:
     """What it says about itself, and what it must not leave out."""
 
@@ -88,6 +91,7 @@ class TestTheTutorial:
             assert word in text, word
 
 
+@checkout_only
 class TestEveryLinkResolves:
     """A reader who follows a link finds a file."""
 
@@ -104,6 +108,7 @@ class TestEveryLinkResolves:
         assert broken == [], f"{document.name}: {broken}"
 
 
+@checkout_only
 class TestTheNamesAreTheFrameworksOwn:
     """AC #4: the documents use narthex naming, not a former one."""
 
@@ -114,56 +119,11 @@ class TestTheNamesAreTheFrameworksOwn:
             assert former not in text, f"{document.name} still says {former}"
 
 
-#: `backlog/docs` is a checkout-only link into the repository. Source distributions
-#: now contain runtime source and required build metadata, not the backlog, so these
-#: structural claims are skipped when there is no checkout above the package.
-checkout_only = pytest.mark.skipif(
-    not IN_A_CHECKOUT,
-    reason="these are checkout layout invariants; an sdist has no repository above it",
-)
+class TestPackageHasNoRepositoryDocsOrBacklog:
+    """The runtime package does not carry repository documentation or backlog."""
 
-
-@checkout_only
-class TestPackageDocsUseTheRootContentTree:
-    """The package exposes canonical site docs for sdist builds without a second copy."""
-
-    def test_package_docs_is_a_link_to_the_root_docs(self) -> None:
-        link = ROOT / "docs"
-        assert link.is_symlink(), "narthex/docs must link to the canonical root docs"
-        assert link.resolve() == (REPOSITORY / "docs").resolve()
-
-
-@checkout_only
-class TestTheBacklogIsOneDirectory:
-    """TASK-64: the package reads the live backlog, and there is no second copy.
-
-    This used to be a copy. The package's ``backlog/docs/`` held 20 documents, the
-    repository root held 28, and the test read the stale package copy. The checkout
-    now has one canonical tree exposed through a link; release source archives no
-    longer include repository docs or backlog. These assertions keep the checkout
-    link from becoming a second copy again.
-    """
-
-    def test_the_link_resolves_to_the_repository_backlog(self) -> None:
-        link = ROOT / "backlog" / "docs"
-        assert link.is_symlink(), "backlog/docs must be a link to the repository's backlog, not a copy"
-        assert link.resolve() == (REPOSITORY / "backlog" / "docs").resolve()
-
-    def test_every_root_document_is_readable_through_it(self) -> None:
-        root = REPOSITORY / "backlog" / "docs"
-        seen = {path.name for path in BACKLOG.iterdir() if path.is_file()}
-        assert seen == {path.name for path in root.iterdir() if path.is_file()}
-        assert "doc-28 - What-the-move-found-a-red-gate-that-said-green.md" in seen
-        assert "doc-29 - Scaffold-state.md" in seen
-
-    def test_there_is_no_second_copy_under_the_package(self) -> None:
-        """The whole point: a copy cannot sit beside the link without one of the two going stale.
-
-        Written as a filesystem fact rather than as "the documents are equal",
-        because equal documents is the state a copy *starts* in. What must not
-        exist is the second directory.
-        """
-        allowed = {ROOT / "backlog" / "docs"}
-        found = {path for path in (ROOT / "backlog").glob("*/") if path.name == "docs"}
-        assert found == allowed
-        assert not any(path.is_dir() and not path.is_symlink() for path in (ROOT / "backlog").iterdir())
+    def test_docs_and_backlog_are_absent(self) -> None:
+        for name in ("docs", "backlog"):
+            path = ROOT / name
+            assert not path.is_symlink(), f"{path} must not be a link"
+            assert not path.exists(), f"{path} must not exist in the package"

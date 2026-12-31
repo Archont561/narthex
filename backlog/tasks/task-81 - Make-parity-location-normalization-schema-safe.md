@@ -1,5 +1,5 @@
 ---
-id: NRX-7
+id: TASK-81
 title: Make parity location normalization schema-safe
 status: Done
 assignee: []

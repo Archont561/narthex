@@ -8,7 +8,7 @@ title: "M6 Release readiness and reconciliation"
 Track the remaining work to make the 0.2.0 release reproducible and its claims
 supported by current evidence. This is a reconciliation milestone, not a claim
 that release work is complete. It supplements, rather than reassigns,
-TASK-38 through TASK-42, TASK-71, and the NRX parity tasks.
+TASK-38 through TASK-42, TASK-71, and TASK-78 through TASK-80.
 
 # Scope decisions required
 
@@ -17,8 +17,8 @@ TASK-38 through TASK-42, TASK-71, and the NRX parity tasks.
   the artifact inspector with that choice. **Decision:** the cross-platform
   matrix remains required; the implementation work is still open.
 - [x] Decide whether a missing native extension may use a Python fallback.
-  Reconcile TASK-41 AC#3 with NRX-6, TASK-40, and TASK-71. **Decision:** no
-  fallback; the native extension is required, consistent with NRX-6.
+  Reconcile TASK-41 AC#3 with TASK-80, TASK-40, and TASK-71. **Decision:** no
+  fallback; the native extension is required, consistent with TASK-80.
 - [x] Decide whether the Tokio/asyncio bridge and native launcher/startup
   budget are required for this release; reconcile TASK-39 and TASK-42 with
   the public scope documentation. **Decision:** both are required for 0.2.0;
@@ -30,11 +30,11 @@ TASK-38 through TASK-42, TASK-71, and the NRX parity tasks.
 
 # Reconciliation tasks
 
-- [x] NRX-7: make parity location normalization schema-safe.
-- [ ] NRX-8: make release artifact smoke tests hermetic and regenerate
+- [x] TASK-81: make parity location normalization schema-safe.
+- [ ] TASK-82: make release artifact smoke tests hermetic and regenerate
   current-version evidence.
-- [x] NRX-9: reconcile the strict IR reader contract.
-- [x] NRX-10: reconcile native toolkit ownership and parity evidence.
+- [x] TASK-83: reconcile the strict IR reader contract.
+- [x] TASK-84: reconcile native toolkit ownership and parity evidence.
 
 # Carried-forward release work
 
@@ -76,13 +76,13 @@ TASK-38 through TASK-42, TASK-71, and the NRX parity tasks.
   reconciled by the Python `validate_document` validator and the native reader;
   the lightweight walkers remain a separate, version-only boundary.
 - `conformance/feature-matrix.json`, `backlog/milestones/m-5 - m5-python-and-rust-feature-parity.md`,
-  and NRX-4/NRX-5/NRX-6: ownership and evidence claims need reconciliation.
+  and TASK-78/TASK-79/TASK-80: ownership and evidence claims need reconciliation.
 - `target/release-candidate-offline/` and
   `target/release-smoke-offline-current.log`: historical 0.1.0 evidence, not
   current 0.2.0 sign-off.
 
 # Status
 
-In Progress. NRX-7 and TASK-30 are complete; the other reconciliation tasks and
+In Progress. TASK-81 and TASK-30 are complete; the other reconciliation tasks and
 carried-forward release work remain open. Adding this milestone does not close
 an acceptance criterion or make a release claim.
