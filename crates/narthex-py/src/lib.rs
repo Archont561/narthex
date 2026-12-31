@@ -395,38 +395,41 @@ fn options_from_value(value: &Value) -> Result<narthex_core::argv::Options, Fail
     let object = value
         .as_object()
         .ok_or_else(|| Failure::internal("the host's options are not an object"))?;
-    let mut options = narthex_core::argv::Options::default();
-    options.json = object.get("json").and_then(Value::as_bool).unwrap_or(false);
-    options.table = object
-        .get("table")
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
-    options.dry_run = object
-        .get("dry_run")
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
-    options.no_input = object
-        .get("no_input")
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
-    options.yes = object.get("yes").and_then(Value::as_bool).unwrap_or(false);
-    options.debug = object
-        .get("debug")
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
-    options.no_color = object
-        .get("no_color")
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
-    options.overrides = object
-        .get("overrides")
-        .and_then(Value::as_object)
-        .cloned()
-        .unwrap_or_default();
-    Ok(options)
+    Ok(narthex_core::argv::Options {
+        json: object.get("json").and_then(Value::as_bool).unwrap_or(false),
+        table: object
+            .get("table")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        dry_run: object
+            .get("dry_run")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        no_input: object
+            .get("no_input")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        yes: object.get("yes").and_then(Value::as_bool).unwrap_or(false),
+        debug: object
+            .get("debug")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        no_color: object
+            .get("no_color")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        overrides: object
+            .get("overrides")
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default(),
+    })
 }
 
 /// Drive an already converted value map through the native command pipeline.
+// The bound entry's configuration stays explicit at its sole call site, just
+// as it does for the Python `run` entry above.
+#[allow(clippy::too_many_arguments)]
 pub fn run_bound_document(
     document: &str,
     path: Vec<String>,

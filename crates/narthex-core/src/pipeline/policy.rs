@@ -134,11 +134,11 @@ pub async fn complete_all<H: Host>(
                 .find(|origin| origin.name == param.name)
                 .cloned();
             if let Some(origin) = existing {
-                if origin.source == Source::Default {
-                    if let Some(function) = host.default_factory(cx.path, param)? {
-                        let value = resolver.resolve(&function, false).await?;
-                        values.insert(param.name.clone(), value);
-                    }
+                if origin.source == Source::Default
+                    && let Some(function) = host.default_factory(cx.path, param)?
+                {
+                    let value = resolver.resolve(&function, false).await?;
+                    values.insert(param.name.clone(), value);
                 }
                 completed.push(origin);
                 continue;
