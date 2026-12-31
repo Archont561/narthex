@@ -30,7 +30,7 @@ TASK-38 through TASK-42, TASK-71, and the NRX parity tasks.
 
 # Reconciliation tasks
 
-- [ ] NRX-7: make parity location normalization schema-safe.
+- [x] NRX-7: make parity location normalization schema-safe.
 - [ ] NRX-8: make release artifact smoke tests hermetic and regenerate
   current-version evidence.
 - [x] NRX-9: reconcile the strict IR reader contract.
@@ -81,6 +81,6 @@ TASK-38 through TASK-42, TASK-71, and the NRX parity tasks.
 
 # Status
 
-In Progress. NRX-7 is being implemented; the scope decisions, other
-reconciliation tasks, and carried-forward release work remain open. Adding
-this milestone does not close an acceptance criterion or make a release claim.
+In Progress. NRX-7 is complete; the other reconciliation tasks and
+carried-forward release work remain open. Adding this milestone does not close
+an acceptance criterion or make a release claim.
