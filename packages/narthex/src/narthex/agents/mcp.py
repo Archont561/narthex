@@ -29,9 +29,9 @@ from ..core.codecs import codec
 from ..core.conversion import convert_json
 from ..core.declarations.field import UNSET
 from ..core.errors import Refused, UsageError, failure_body, first_leaf
-from ..runtime.engine import run_command
-from ..runtime.invocation import Result, json_line
+from ..output.json import json_line
 from ..runtime.models import Options, ProgressEvent, PromptSpec
+from ..runtime.native import NativeResult, drive_bound
 from .exposure import exposed, walk
 from .tool import tool_definition
 from .transport import Answering, Draining, Owed, stdio
@@ -276,14 +276,25 @@ class McpServer:
             return self._failure(exc)
         options = Options(json=True, dry_run=dry_run, no_input=True, no_color=True)
         host = McpHost(ctx.session, stderr=self._stderr)
-        result = await run_command(self._root, node, given, options, host=host, env=self._env, cwd=self._cwd, argv=(params.name,))
+        result = await drive_bound(
+            self._root,
+            node,
+            given,
+            options,
+            host=host,
+            env=self._env,
+            cwd=self._cwd,
+            # MCP returns the structured error itself; do not also print a CLI
+            # failure report to the server log.
+            report_failures=False,
+        )
         error = result.error
         if error is not None and isinstance(first_leaf(error), asyncio.CancelledError):
             raise error  # the client gave up on this call: let the cancellation run its course
         await host.close()
         return self._result(result)
 
-    def _result(self, result: Result) -> types.CallToolResult:
+    def _result(self, result: NativeResult) -> types.CallToolResult:
         if result.error is not None and not isinstance(first_leaf(result.error), SystemExit):
             return self._failure(result.error)
         if not result.records:

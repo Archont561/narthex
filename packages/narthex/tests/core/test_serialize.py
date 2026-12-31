@@ -98,7 +98,7 @@ class TestCommand:
 
 
 class TestIr:
-    """Readers require the exact current version and reject missing or unknown markers."""
+    """Version checks and the deliberately lightweight traversal boundary."""
 
     def test_a_document_says_which_version_it_is(self) -> None:
         document = App("demo").document()
@@ -107,6 +107,17 @@ class TestIr:
             serialize.version({"name": "demo"})
         with pytest.raises(NarthexError, match="missing IR version"):
             list(serialize.walk({"name": "demo"}))
+
+    def test_walk_checks_the_version_but_does_not_validate_unknown_keys(self) -> None:
+        descriptor = {"name": "status", "typee": "int"}
+        document = {
+            "ir": 1,
+            "kind": "app",
+            "name": "demo",
+            "param": [],
+            "commands": [{"name": "status", "command": descriptor}],
+        }
+        assert list(serialize.walk(document, ("demo",))) == [(("demo", "status"), descriptor)]
 
     @pytest.mark.parametrize("unsupported", [0, 2, 99, True, "1", None])
     def test_unsupported_versions_are_rejected_without_migration(self, unsupported: Any) -> None:

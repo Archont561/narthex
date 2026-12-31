@@ -41,6 +41,9 @@ the invoice application differential is `target/invoices/report.json`. The
 native PyO3 differential tests exercise the same public runtime scenarios,
 including async providers, generator unwinding, renderers, settings, and
 public entry points. Full Rust workspace and Python package/tools gates are
-recorded in milestone m-5. The five `python_host` matrix rows remain
-Python-owned by design; they are not counted as Rust implementations, and the
-MCP transport remains on the Python `run_command` service.
+recorded in milestone m-5. The five `python_host` matrix rows are not shared
+runtime Host rows. Settings, shell, and agents remain Python-owned; the
+scaffolding and client rows additionally record native `cargo-narthex`
+implementations and do not claim cross-entry-point parity. The MCP transport
+remains on the Python `run_command` service. Historical `target/` reports are
+not current toolkit or release evidence.

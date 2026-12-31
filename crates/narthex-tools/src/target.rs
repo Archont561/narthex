@@ -11,6 +11,7 @@ use std::sync::OnceLock;
 
 use narthex::failures::Failure;
 use narthex::ir::{Document, read_document};
+use path_macro::path;
 
 // The composition root registers the assembled tools document after building
 // it. Keeping that registration here avoids a target -> app -> commands ->
@@ -36,7 +37,7 @@ pub(crate) fn base(path: &str) -> PathBuf {
     if path.is_absolute() {
         path
     } else {
-        cwd.join(path)
+        path!(cwd / path)
     }
 }
 
@@ -49,7 +50,7 @@ pub(crate) fn target_path(target: &str, path: &str) -> PathBuf {
     } else if target.as_os_str().is_empty() || target == Path::new(".") {
         base
     } else {
-        base.join(target)
+        path!(base / target)
     }
 }
 
@@ -74,9 +75,9 @@ fn manifest_at(candidate: &Path) -> Option<PathBuf> {
         return None;
     }
     [
-        candidate.join("narthex.json"),
-        candidate.join("target").join("narthex.json"),
-        candidate.join(".narthex").join("narthex.json"),
+        path!(candidate / "narthex.json"),
+        path!(candidate / "target" / "narthex.json"),
+        path!(candidate / ".narthex" / "narthex.json"),
     ]
     .into_iter()
     .find(|path| path.is_file())
@@ -91,14 +92,14 @@ fn in_tools_checkout() -> bool {
     };
     if cwd
         .ancestors()
-        .any(|directory| directory.join("crates/narthex-tools/Cargo.toml").is_file())
+        .any(|directory| path!(directory / "crates" / "narthex-tools" / "Cargo.toml").is_file())
     {
         return true;
     }
     // Cargo tests commonly run with the crate itself as cwd rather than the
     // workspace root.
-    cwd.join("Cargo.toml").is_file()
-        && std::fs::read_to_string(cwd.join("Cargo.toml"))
+    path!(cwd / "Cargo.toml").is_file()
+        && std::fs::read_to_string(path!(cwd / "Cargo.toml"))
             .map(|text| text.contains("name = \"narthex-tools\""))
             .unwrap_or(false)
 }
@@ -107,7 +108,7 @@ fn own_target() -> Option<LoadedTarget> {
     let document = OWN_DOCUMENT.get()?.clone();
     Some(LoadedTarget {
         document,
-        manifest: PathBuf::from("crates/narthex-tools/src/app.rs"),
+        manifest: path!("crates" / "narthex-tools" / "src" / "app.rs"),
         root: std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")),
     })
 }
@@ -163,7 +164,7 @@ fn read_manifest(manifest: &Path) -> Result<LoadedTarget, Failure> {
 
 /// The manifest path used by drift checks, whether or not it exists yet.
 pub(crate) fn manifest_path(path: &str) -> PathBuf {
-    base(path).join("narthex.json")
+    path!(base(path) / "narthex.json")
 }
 
 /// Find the native executable associated with a target.
@@ -189,11 +190,11 @@ pub(crate) fn executable(target: &str, path: &str) -> Result<PathBuf, Failure> {
             .map(Path::to_path_buf)
             .unwrap_or_else(|| PathBuf::from("."))
     };
-    let explicit = directory.join("narthex-runner");
+    let explicit = path!(directory / "narthex-runner");
     if explicit.is_file() {
         return Ok(explicit);
     }
-    let package = cargo_package_name(&directory.join("Cargo.toml"));
+    let package = cargo_package_name(&path!(directory / "Cargo.toml"));
     let mut names = Vec::new();
     if let Some(package) = package {
         names.push(package.clone());
@@ -205,10 +206,9 @@ pub(crate) fn executable(target: &str, path: &str) -> Result<PathBuf, Failure> {
     names.dedup();
     for profile in ["debug", "release"] {
         for name in &names {
-            let binary = directory
-                .join("target")
-                .join(profile)
-                .join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
+            let binary = path!(
+                directory / "target" / profile / format!("{name}{}", std::env::consts::EXE_SUFFIX)
+            );
             if binary.is_file() {
                 return Ok(binary);
             }
@@ -218,7 +218,7 @@ pub(crate) fn executable(target: &str, path: &str) -> Result<PathBuf, Failure> {
     // native binary is present, use it rather than guessing from a Python-like
     // module name.
     for profile in ["debug", "release"] {
-        let entries = directory.join("target").join(profile);
+        let entries = path!(directory / "target" / profile);
         let mut binaries = std::fs::read_dir(entries)
             .ok()
             .into_iter()

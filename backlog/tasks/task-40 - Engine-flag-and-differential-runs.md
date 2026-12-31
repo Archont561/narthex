@@ -35,6 +35,11 @@ Both engines stay runnable during the transition, so that a divergence is caught
 Reopened 2026-12-18 under decision-28: narthex 0.2 is Rust-based through PyO3.
 The differential harness exists; the NARTHEX_ENGINE selector and the remaining acceptance criteria are still open.
 
+M-6 decision (2026-12-17): the 0.2.0 runtime is native-only and has no
+missing-extension Python fallback. The selector/fallback wording above is
+stale and must be reconciled with NRX-6 and TASK-71; this task is not marked
+complete by that decision.
+
 # History
 
 Dropped under decision-27 on 2026-12-10; reopened under decision-28 on

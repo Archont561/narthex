@@ -199,6 +199,34 @@
     },
     {
       "registry": "cargo",
+      "name": "cliclack",
+      "version": "0.5.8",
+      "sha256": "1d5846cbd91c5167d3cc9409630089c3542ac0cd2491c399a5fddf5e1792feb4",
+      "filename": "cliclack-0.5.8.crate",
+      "source": "https://static.crates.io/crates/cliclack/cliclack-0.5.8.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "console",
+      "version": "0.16.8",
+      "sha256": "dd750a4de70c5061be919fd94fc5a79d6edb134ca5c1b18e0826c8de9e4f72f3",
+      "filename": "console-0.16.8.crate",
+      "source": "https://static.crates.io/crates/console/console-0.16.8.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
       "name": "core_detect",
       "version": "1.0.0",
       "sha256": "7f8f80099a98041a3d1622845c271458a2d73e688351bf3cb999266764b81d48",
@@ -246,6 +274,20 @@
       "sha256": "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555",
       "filename": "dyn-clone-1.0.20.crate",
       "source": "https://static.crates.io/crates/dyn-clone/dyn-clone-1.0.20.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "encode_unicode",
+      "version": "1.0.0",
+      "sha256": "34aa73646ffb006b8f5147f3dc182bd4bcb190227ce861fc4a4844bf8e3cb2c0",
+      "filename": "encode_unicode-1.0.0.crate",
+      "source": "https://static.crates.io/crates/encode_unicode/encode_unicode-1.0.0.crate",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -521,6 +563,20 @@
     },
     {
       "registry": "cargo",
+      "name": "indicatif",
+      "version": "0.18.6",
+      "sha256": "9433806cd6b4ec1aba79c021c7e4c58fb4c3b9977c085062e611ac929998fb0c",
+      "filename": "indicatif-0.18.6.crate",
+      "source": "https://static.crates.io/crates/indicatif/indicatif-0.18.6.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
       "name": "itoa",
       "version": "1.0.19",
       "sha256": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4",
@@ -694,6 +750,20 @@
       "sha256": "7a28d003a040eac4d70a6c40185593e79451f27a6e870dcdfb90b53fa7b2083b",
       "filename": "pastey-0.2.4.crate",
       "source": "https://static.crates.io/crates/pastey/pastey-0.2.4.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "path_macro",
+      "version": "1.0.0",
+      "sha256": "a6e819bbd49d5939f682638fa54826bf1650abddcd65d000923de8ad63cc7d15",
+      "filename": "path_macro-1.0.0.crate",
+      "source": "https://static.crates.io/crates/path_macro/path_macro-1.0.0.crate",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -1235,11 +1305,53 @@
     },
     {
       "registry": "cargo",
+      "name": "smawk",
+      "version": "0.3.3",
+      "sha256": "e8e2fb0f499abb4d162f2bedad68f5ef91a1682b5a03596ddb67efd37768d100",
+      "filename": "smawk-0.3.3.crate",
+      "source": "https://static.crates.io/crates/smawk/smawk-0.3.3.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
       "name": "socket2",
       "version": "0.6.7",
       "sha256": "6c82ecb6d3ec0fdcb95f7888314ae961077031c05fb6977ed0f27dab5433f17b",
       "filename": "socket2-0.6.7.crate",
       "source": "https://static.crates.io/crates/socket2/socket2-0.6.7.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "strsim",
+      "version": "0.11.1",
+      "sha256": "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f",
+      "filename": "strsim-0.11.1.crate",
+      "source": "https://static.crates.io/crates/strsim/strsim-0.11.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "syn",
+      "version": "2.0.119",
+      "sha256": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297",
+      "filename": "syn-2.0.119.crate",
+      "source": "https://static.crates.io/crates/syn/syn-2.0.119.crate",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -1324,6 +1436,20 @@
       "sha256": "8f50febec83f5ee1df3015341d8bd429f2d1cc62bcba7ea2076759d315084683",
       "filename": "termtree-0.5.1.crate",
       "source": "https://static.crates.io/crates/termtree/termtree-0.5.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "textwrap",
+      "version": "0.16.4",
+      "sha256": "6ecfad6c3abc80a577f2b91c1e412ee57e7a060d430b553c1b0c940974ebcd49",
+      "filename": "textwrap-0.16.4.crate",
+      "source": "https://static.crates.io/crates/textwrap/textwrap-0.16.4.crate",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -1599,6 +1725,34 @@
     },
     {
       "registry": "cargo",
+      "name": "unicode-width",
+      "version": "0.2.3",
+      "sha256": "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557",
+      "filename": "unicode-width-0.2.3.crate",
+      "source": "https://static.crates.io/crates/unicode-width/unicode-width-0.2.3.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "unit-prefix",
+      "version": "0.5.2",
+      "sha256": "81e544489bf3d8ef66c953931f56617f423cd4b5494be343d9b9d3dda037b9a3",
+      "filename": "unit-prefix-0.5.2.crate",
+      "source": "https://static.crates.io/crates/unit-prefix/unit-prefix-0.5.2.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
       "name": "uuid",
       "version": "1.30.0",
       "sha256": "22fba122fa19a06b197404c06a270ca3f71336b6be37e3caacbb1f8060bd844b",
@@ -1697,6 +1851,20 @@
     },
     {
       "registry": "cargo",
+      "name": "web-time",
+      "version": "1.1.0",
+      "sha256": "5a6580f308b1fad9207618087a65c04e7a10bc77e02c8e84e9b00dd4b12fa0bb",
+      "filename": "web-time-1.1.0.crate",
+      "source": "https://static.crates.io/crates/web-time/web-time-1.1.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
       "name": "winapi-util",
       "version": "0.1.11",
       "sha256": "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22",
@@ -1772,6 +1940,34 @@
       "sha256": "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef",
       "filename": "winnow-1.0.5.crate",
       "source": "https://static.crates.io/crates/winnow/winnow-1.0.5.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "zeroize",
+      "version": "1.9.2",
+      "sha256": "85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa",
+      "filename": "zeroize-1.9.2.crate",
+      "source": "https://static.crates.io/crates/zeroize/zeroize-1.9.2.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "zeroize_derive",
+      "version": "1.5.0",
+      "sha256": "3c50655cbb0fe3fc43170059e702f1ce5e19b84cec58dc87b037a09935c2f328",
+      "filename": "zeroize_derive-1.5.0.crate",
+      "source": "https://static.crates.io/crates/zeroize_derive/zeroize_derive-1.5.0.crate",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -4484,8 +4680,8 @@
     {
       "registry": "generic",
       "name": "cargo-lock",
-      "version": "6a15c16edf3d",
-      "sha256": "6a15c16edf3de3972a1c276229c89cf28b7648a5716aa808a5df1c6722469c49",
+      "version": "eee818a1350c",
+      "sha256": "eee818a1350c8889d45ef16192852d6bdb32aeee394792c466a1059698276c35",
       "filename": "Cargo.lock",
       "source": "file://Cargo.lock",
       "metadata": {

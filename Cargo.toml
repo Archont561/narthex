@@ -41,6 +41,13 @@ rmcp = { version = "3", default-features = false, features = ["server", "transpo
 # The Tokio ↔ asyncio bridge (task-39, doc-13): every future drained before
 # exit, nothing blocking the GIL (doc-32 §2).
 pyo3-async-runtimes = { version = "0.30" }
+# Interactive terminal prompts for the Rust `cli` feature. Keep the optional
+# Unicode line-breaking feature off: its ICU closure carries Unicode-3.0
+# licenses, which are not part of this workspace's dependency policy.
+cliclack = { version = "0.5", default-features = false }
+# Compose path components without hand-written `PathBuf::from(...).join(...)`
+# chains in the native tools.
+path_macro = "1.0"
 # tokio enters with defaults off and `rt` only -- the pluggable-executor
 # pattern (doc-32 §2).
 tokio = { version = "1", default-features = false, features = ["rt"] }

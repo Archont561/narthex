@@ -3,13 +3,17 @@
 This module is the other half of the PyO3 seam. Python reflects the app into
 the IR and hands the whole invocation to `narthex_native.run`; the Rust
 `narthex-core` pipeline tokenizes, binds, validates, resolves the dependency
-graph, runs the hooks, renders and reports. Everything Python-shaped crosses
-back through exactly three methods on the host object below:
+graph, runs the hooks, renders and reports. Python-shaped bodies cross back
+through three methods on the host object below:
 
 * ``call(module, qualname, args_json, cx)`` -- a handler, hook or renderer body
 * ``provide(module, qualname, phase, args_json, cx)`` -- a dependency body, in
   its signature (``plan``) and run (``run``) phases
 * ``ask(question_json, cx)`` -- a prompt, drawn by the Python host
+
+``default_factory(path, param_name)`` is declaration metadata, not another
+body crossing: it names a private provider for the Rust resolver without
+calling the factory or introducing a Python-engine fallback.
 
 The reflection stays here: the declarations the IR was written from are
 walked once into a registry keyed by ``module:qualname``, so a body is called
@@ -61,10 +65,10 @@ from ..core.errors import (
     first_leaf,
 )
 from ..core.origin import Origin, Source
-from ..core.reflect import hints_of, is_context, is_plan
+from ..core.reflect import hints_of, is_context, is_plan, item_type
 from ..core.secret import Secret, redacted
 from ..output.shapes import as_mapping
-from .invocation import new_invocation, prompt_spec
+from .invocation import new_invocation, prompt_spec, template_dirs
 from .models import Options, PromptSpec
 
 if TYPE_CHECKING:
@@ -76,7 +80,7 @@ if TYPE_CHECKING:
     from ..core.tree import Node
     from .ports import Host
 
-__all__ = ["CrossingFailure", "NativeResult", "run_native"]
+__all__ = ["CrossingFailure", "NativeResult", "drive_bound", "run_bound_native", "run_native"]
 
 T = TypeVar("T")
 
@@ -252,6 +256,7 @@ class NativeResult:
     records: list[Any]
     stdout: str
     stderr: str
+    error: BaseException | None = None
 
 
 class HostAdapter:
@@ -282,6 +287,8 @@ class HostAdapter:
         self._forwarder: _PlanForwarder | None = None
         self._json_mode = False
         self._declarations: dict[tuple[str, str], Any] = {}
+        self._providers: dict[str, Callable[..., Any]] = {}
+        self._factory_params: dict[str, Input] = {}
         self._nodes: dict[tuple[str, ...], Node] = {}
         self._provided: dict[str, Any] = {}
         self._prompt_answers: dict[str, Any] = {}
@@ -295,8 +302,40 @@ class HostAdapter:
         # happens to equal a path's text form must decode to that string, not
         # to the path used earlier in the run.
         self._record_originals: dict[str, Any] = {}
+        self._converted_inputs: dict[str, Any] = {}
+        self._bound_inputs: dict[str, Any] = {}
         self._exceptions: dict[str, BaseException] = {}
         self._collect()
+
+    @classmethod
+    def for_inspection(cls, app: App[Any], argv: Sequence[str]) -> HostAdapter:
+        """An adapter that can convert tokens without a terminal or a run."""
+        return cls(
+            app,
+            host=cast("Host", None),
+            env={},
+            cwd=cast("Path", None),
+            argv=argv,
+        )
+
+    def decode_inspected(self, values: Mapping[str, Any]) -> dict[str, Any]:
+        """Restore the Python objects behind native inspection values.
+
+        A repeatable input is an array of independently converted items, so
+        each item can carry its own private conversion token.
+        """
+        return {name: self._decode_inspected_value(value) for name, value in values.items()}
+
+    def _decode_inspected_value(self, value: Any) -> Any:
+        """Restore explicit input tokens without guessing from equal JSON values."""
+        converted, original = self._converted_input(value)
+        if converted:
+            return original
+        if isinstance(value, list):
+            return [self._decode_inspected_value(item) for item in value]
+        if isinstance(value, dict):
+            return {name: self._decode_inspected_value(item) for name, item in value.items()}
+        return value
 
     # ---------------------------------------------------------- declarations
 
@@ -422,6 +461,53 @@ class HostAdapter:
         except KeyError:
             raise RuntimeError(f"the app declares no body {module}:{qualname}") from None
 
+    @staticmethod
+    def _factory_identity(path: Sequence[str], param_name: str) -> str:
+        """A private, collision-free provider name for one input factory."""
+        return "\0".join([*path, param_name])
+
+    def _register_provider(self, target: Callable[..., Any]) -> None:
+        """Index a provider and every ``Depends`` in its signature.
+
+        Factory signatures are not part of the command IR, so their nested
+        providers have to be registered when the factory is selected. The
+        transport key includes the callable identity, just as it does for
+        declarations in the public document.
+        """
+        module, qualname = _transport_key(target)
+        key = f"{module}:{qualname}"
+        if key in self._providers:
+            return
+        self._providers[key] = target
+        try:
+            signature = inspect.signature(target)
+        except (TypeError, ValueError):
+            return
+        for param in signature.parameters.values():
+            if isinstance(param.default, Depends):
+                self._register_provider(param.default.dependency)
+
+    def default_factory(self, path: list[str], param_name: str) -> str | None:
+        """Register and name a selected input's factory for the Rust resolver.
+
+        The public IR has no callable field. This private crossing supplies
+        only the identity needed to run the factory through the same provider
+        graph as an ordinary ``Depends``; it is not part of a document.
+        """
+        node = self._nodes.get(tuple(path))
+        command = node.command if node is not None else None
+        param = next(
+            (item for item in (command.inputs if command is not None else ()) if item.name == param_name),
+            None,
+        )
+        if param is None or param.default_factory is None:
+            return None
+        identity = self._factory_identity(path, param_name)
+        key = f"__narthex_default_factory__:{identity}"
+        self._providers[key] = param.default_factory
+        self._factory_params[key] = param
+        return identity
+
     # ------------------------------------------------------------- context
 
     def _context(self, cx: Mapping[str, Any]) -> Any:
@@ -493,6 +579,30 @@ class HostAdapter:
         if not _is_json_native(original):
             self._registry[_canonical(encoded)] = original
         return encoded
+
+    def _converted_value(self, value: Any) -> dict[str, str]:
+        """Keep a converted Python input beside an opaque native token."""
+        encoded = self._encode_json(value)
+        key = _canonical(encoded)
+        self._converted_inputs[key] = value
+        return {"$narthex_converted": key}
+
+    def _bound_value(self, value: Any) -> dict[str, str]:
+        """Keep an already converted MCP value without converting it again."""
+        encoded = self._encode_json(value)
+        key = _canonical(encoded)
+        self._bound_inputs[key] = value
+        return {"$narthex_bound": key}
+
+    def _converted_input(self, value: Any) -> tuple[bool, Any]:
+        """Read either private input token, returning its original object."""
+        if not isinstance(value, dict):
+            return False, value
+        for marker, registry in (("$narthex_converted", self._converted_inputs), ("$narthex_bound", self._bound_inputs)):
+            key = value.get(marker)
+            if isinstance(key, str) and key in registry:
+                return True, registry[key]
+        return False, value
 
     def _encode_json(self, value: Any, path: str = "$") -> Any:
         """The value as Python's JSON codecs write it, remembering the original."""
@@ -624,9 +734,23 @@ class HostAdapter:
             return SystemExit(failure.get("exit_code"))
         if code == "BrokenPipeError":
             return BrokenPipeError(message)
+        if code == "CancelledError":
+            return asyncio.CancelledError()
         if failure.get("foreign"):
             return RuntimeError(message)
         return NarthexError(message, hint=hint)
+
+    def _outcome_error(self, outcome: Mapping[str, Any]) -> BaseException | None:
+        """Rebuild the exception behind a native run outcome's failure payload.
+
+        The Rust facade keeps ``RunOutcome.failure`` as JSON text for its own
+        Rust callers; the Python boundary has already decoded records and
+        streams, so it decodes this payload here as well.
+        """
+        failure = outcome.get("failure")
+        if isinstance(failure, str):
+            failure = json.loads(failure) if failure else None
+        return self._exception_of(failure)
 
     def _cross(self, body: Callable[[], T]) -> T:
         """Run one crossing body, translating any exception into a ``CrossingFailure``."""
@@ -636,6 +760,23 @@ class HostAdapter:
             raise
         except BaseException as exc:
             raise CrossingFailure(self._failure_of(exc)) from exc
+
+    # ------------------------------------------------------------ conversion
+
+    def convert(self, path: list[str], param_json: str, raw: str, what: str, item: bool) -> str:
+        """Convert one raw token with the declaration's Python converter."""
+        return self._cross(lambda: self._convert(path, param_json, raw, what, item))
+
+    def _convert(self, path: list[str], param_json: str, raw: str, what: str, item: bool) -> str:
+        node = self._nodes.get(tuple(path))
+        command = node.command if node is not None else None
+        declared = json.loads(param_json)
+        param = next((item for item in (command.inputs if command is not None else ()) if item.name == declared.get("name")), None)
+        if param is None:
+            raise RuntimeError(f"the run has no input {declared.get('name')!r} at {path!r}")
+        annotation = item_type(param.type) if item else param.type
+        value = converter.convert(annotation, raw, what=what, converter=param.convert)
+        return json.dumps(self._converted_value(value), ensure_ascii=False)
 
     # ------------------------------------------------------------ crossing 1
 
@@ -713,6 +854,9 @@ class HostAdapter:
 
     def _input_value(self, param: Input, value: Any) -> Any:
         """One input as Python sees it, using the provenance the binder settled."""
+        converted, original = self._converted_input(value)
+        if converted:
+            return validate(original, what=param.what, validator=param.validate)
         invocation = self._inv
         origin = next((item for item in invocation.origins if item.name == param.name), None) if invocation is not None else None
         if param.name in self._prompt_answers:
@@ -720,10 +864,30 @@ class HostAdapter:
             return self._prompt_answers[param.name]
         if origin is not None and origin.source == "default":
             # The IR's default is a JSON-safe transcription (and secrets are
-            # masked). The Python declaration owns the actual default object
-            # and its factory, including test overrides.
+            # masked). A factory resolved by the core arrives as an explicit
+            # provider token; decode that object instead of calling the
+            # factory a second time. The helper remains for other hosts.
+            if param.default_factory is not None and isinstance(value, dict) and "$narthex_provider" in value:
+                # The provider crossing validated this value at its input
+                # position, including generator cleanup on failure. Do not
+                # run a stateful validator a second time in the handler.
+                return self._decode(value)
             resolved = self._resolve_factory(param.default_factory) if param.default_factory is not None else param.default
             return validate(resolved, what=param.what, validator=param.validate)
+        if origin is not None and param.repeatable and isinstance(value, list):
+            # A repeatable argv value is a list of independently converted
+            # items. Decode each provenance token instead of asking the
+            # sequence converter to convert the tokens as though they were
+            # MCP JSON strings.
+            annotation = item_type(param.type)
+            decoded: list[Any] = []
+            for item in value:
+                was_converted, original = self._converted_input(item)
+                if was_converted:
+                    decoded.append(original)
+                else:
+                    decoded.append(converter.convert_json(annotation, item, what=param.what, converter=param.convert))
+            return validate(decoded, what=param.what, validator=param.validate)
         if origin is not None:
             # Token, environment and prompt values have already been converted
             # by the core's binder. Convert the JSON form back with Python's
@@ -814,11 +978,35 @@ class HostAdapter:
         """Run one provider body: its signature first, then its value and its unwind."""
         return self._cross(lambda: self._provide(module, qualname, phase, args_json, cx))
 
+    def _validate_factory_value(
+        self,
+        param: Input | None,
+        value: Any,
+        dispose: Callable[[str | None], str | None] | None = None,
+    ) -> None:
+        """Validate a factory at its input position, unwinding if it fails."""
+        if param is None:
+            return
+        try:
+            validate(value, what=param.what, validator=param.validate)
+        except BaseException as exc:
+            failure = self._failure_of(exc)
+            if dispose is not None:
+                cleanup = dispose(json.dumps(failure, ensure_ascii=False))
+                if cleanup is not None:
+                    raise CrossingFailure(json.loads(cleanup)) from None
+            raise
+
     def _provide(self, module: str, qualname: str, phase: str, args_json: str, cx: Mapping[str, Any]) -> Any:
         self._context(cx)
-        declaration = self.declaration(module, qualname)
-        target = self.app.dependency_overrides.get(declaration.fn, declaration.fn)
         key = f"{module}:{qualname}"
+        factory_param = self._factory_params.get(key)
+        original = self._providers.get(key)
+        if original is None:
+            declaration = self.declaration(module, qualname)
+            original = declaration.fn
+        target = self.app.dependency_overrides.get(original, original)
+        self._register_provider(target)
         name = getattr(target, "__name__", key)
         if phase == "plan":
             return json.dumps(self._plan_of(target))
@@ -831,29 +1019,40 @@ class HostAdapter:
                 value = self._loop.run(agen.__anext__())
             except StopAsyncIteration:
                 raise RuntimeError(f"dependency {name} did not yield") from None
-            self._provided[key] = value
             self._sync_plan()
-            return {"value": self._encode_provider(value), "disposer": self._async_disposer(agen, name)}
+            dispose = self._async_disposer(agen, name)
+            self._validate_factory_value(factory_param, value, dispose)
+            self._provided[key] = value
+            return {"value": self._encode_provider(value), "disposer": dispose}
         if inspect.isgeneratorfunction(target):
             generator = result
             try:
                 value = next(generator)
             except StopIteration:
                 raise RuntimeError(f"dependency {name} did not yield") from None
-            self._provided[key] = value
             self._sync_plan()
-            return {"value": self._encode_provider(value), "disposer": self._sync_disposer(generator, name)}
+            dispose = self._sync_disposer(generator, name)
+            self._validate_factory_value(factory_param, value, dispose)
+            self._provided[key] = value
+            return {"value": self._encode_provider(value), "disposer": dispose}
         if inspect.isawaitable(result):
             result = self._loop.run(result)
-        self._provided[key] = result
         self._sync_plan()
+        self._validate_factory_value(factory_param, result)
+        self._provided[key] = result
         return {"value": self._encode_provider(result), "disposer": None}
 
     def _plan_of(self, target: Callable[..., Any]) -> list[dict[str, Any]]:
         """What the body asks for: other providers, the context, the plan."""
-        source = target.__init__ if inspect.isclass(target) else target
-        signature = inspect.signature(target)
-        hints = hints_of(source) or {}
+        try:
+            source = target.__init__ if inspect.isclass(target) else target
+            signature = inspect.signature(target)
+            hints = hints_of(source) or {}
+        except (TypeError, ValueError):
+            # Some built-in factories (notably dict, str and int) are
+            # callable but have no readable signature. They need no injected
+            # arguments, so they are ordinary zero-argument providers.
+            return []
         entries: list[dict[str, Any]] = []
         for param in signature.parameters.values():
             if isinstance(param.default, Depends):
@@ -875,9 +1074,12 @@ class HostAdapter:
 
     def _provider_arguments(self, target: Callable[..., Any], args: Mapping[str, Any]) -> dict[str, Any]:
         """The run phase's arguments: resolved values, with ctx and plan substituted."""
-        source = target.__init__ if inspect.isclass(target) else target
-        signature = inspect.signature(target)
-        hints = hints_of(source) or {}
+        try:
+            source = target.__init__ if inspect.isclass(target) else target
+            signature = inspect.signature(target)
+            hints = hints_of(source) or {}
+        except (TypeError, ValueError):
+            return {}
         kwargs: dict[str, Any] = {}
         for param in signature.parameters.values():
             if is_context(hints.get(param.name)):
@@ -995,17 +1197,23 @@ class HostAdapter:
         invocation = self._context(cx)
         return cast("str", invocation.output.view(self._decode(json.loads(value_json))))
 
-    def help(self, path: list[str], asked: bool, cx: Mapping[str, Any]) -> str:
-        """Render help with the templates and output port of its node."""
+    def help(self, path: list[str], asked: bool, cx: Mapping[str, Any]) -> str | None:
+        """Render help with the app's Jinja templates and output port."""
         return self._cross(lambda: self._help(path, asked, cx))
 
-    def _help(self, path: list[str], asked: bool, cx: Mapping[str, Any]) -> str:
+    def _help(self, path: list[str], asked: bool, cx: Mapping[str, Any]) -> str | None:
         node = self._nodes.get(tuple(path))
         if node is None:
             raise RuntimeError(f"the run resolved no node at {path!r}")
-        from .engine import help_text
+        from ..output.help import HELP_TEMPLATE, render_help
 
-        return help_text(self.app, node, self.terminal)
+        template = HELP_TEMPLATE
+        for group in node.chain:
+            named = getattr(group, "help_template", None)
+            if named is not None:
+                template = named
+        text = render_help(node, templates=template_dirs(node), template=template)
+        return self.app.output.for_terminal(self.terminal).help(text)
 
     def configure(self, no_input: bool, no_color: bool) -> None:
         """The root switches, applied to the Python terminal as well as the core."""
@@ -1086,7 +1294,113 @@ def run_native(
     host.flush()
     records = adapter.records
     records.extend(adapter._decode(item) for item in json.loads(outcome["records"]))
-    return NativeResult(exit_code=int(outcome["exit_code"]), records=records, stdout=stdout, stderr=stderr)
+    error = adapter._outcome_error(outcome)
+    return NativeResult(
+        exit_code=int(outcome["exit_code"]),
+        records=records,
+        stdout=stdout,
+        stderr=stderr,
+        error=error,
+    )
+
+
+def _options_payload(options: Options) -> dict[str, Any]:
+    """The root options as the native binding's JSON shape."""
+    return {
+        "json": options.json,
+        "table": options.table,
+        "dry_run": options.dry_run,
+        "no_input": options.no_input,
+        "yes": options.yes,
+        "debug": options.debug,
+        "no_color": options.no_color,
+        "overrides": dict(options.overrides),
+    }
+
+
+def run_bound_native(
+    app: App[Any],
+    node: Node,
+    given: Mapping[str, Any],
+    options: Options,
+    *,
+    host: Host,
+    env: Mapping[str, str],
+    cwd: Path,
+    event_loop: asyncio.AbstractEventLoop | None = None,
+    report_failures: bool = False,
+) -> NativeResult:
+    """Run an already converted input map through the native pipeline."""
+    import narthex_native
+
+    document = app.document()
+    # MCP supplies converted values, not a command line. Keep the invocation
+    # argv empty; `node.path` is solely the native binding's command identity.
+    adapter = HostAdapter(app, host=host, env=env, cwd=cwd, argv=(), event_loop=event_loop)
+    try:
+        document = adapter.transport_document(document)
+        bound = {name: adapter._bound_value(value) for name, value in given.items()}
+        outcome = narthex_native.run_bound(
+            json.dumps(document, ensure_ascii=False),
+            list(node.path),
+            json.dumps(bound, ensure_ascii=False),
+            json.dumps(_options_payload(options), ensure_ascii=False),
+            env=dict(env),
+            host=narthex_native.PyHost(adapter),
+            width=host.width,
+            tty=host.tty,
+            interactive=host.interactive,
+            color=host.color,
+            unicode=host.unicode,
+            layout=_layout_of(app),
+            report_failures=report_failures,
+        )
+    finally:
+        adapter.close()
+    stdout = str(outcome["stdout"])
+    stderr = str(outcome["stderr"])
+    if stdout and host.stdout is not None:
+        host.stdout.write(stdout)
+    if stderr and host.stderr is not None:
+        host.stderr.write(stderr)
+    host.flush()
+    records = adapter.records
+    records.extend(adapter._decode(item) for item in json.loads(outcome["records"]))
+    error = adapter._outcome_error(outcome)
+    return NativeResult(
+        exit_code=int(outcome["exit_code"]),
+        records=records,
+        stdout=stdout,
+        stderr=stderr,
+        error=error,
+    )
+
+
+async def drive_bound(
+    app: App[Any],
+    node: Node,
+    given: Mapping[str, Any],
+    options: Options,
+    *,
+    host: Host,
+    env: Mapping[str, str],
+    cwd: Path,
+    report_failures: bool = False,
+) -> NativeResult:
+    """Async counterpart of :func:`run_bound_native`, on the caller's loop."""
+    loop = asyncio.get_running_loop()
+    return await asyncio.to_thread(
+        run_bound_native,
+        app,
+        node,
+        given,
+        options,
+        host=host,
+        env=env,
+        cwd=cwd,
+        event_loop=loop,
+        report_failures=report_failures,
+    )
 
 
 def cli(

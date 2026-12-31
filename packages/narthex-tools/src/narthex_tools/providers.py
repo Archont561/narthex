@@ -12,9 +12,8 @@ import shlex
 from typing import TYPE_CHECKING, Any, cast
 
 from narthex.core import serialize
-from narthex.core.errors import Conflict, NarthexError, StartupError
+from narthex.core.errors import Conflict, NarthexError, StartupError, UsageError
 from narthex.core.problems import Problem
-from narthex.runtime.argv import parsing
 from narthex.settings import Settings
 from narthex.templating.environment import render
 from narthex_tools import __version__
@@ -175,14 +174,41 @@ class Toolchain:
 
     def explain(self, target: str, *, path: Path, words: list[str]) -> dict[str, Any]:
         """Explain the command and values that a command line would resolve."""
+        import narthex_native
+
+        from narthex.runtime.native import HostAdapter
+
         app = self.load(target, path=path)
-        document = self.document(target, path=path)
-        resolved = parsing.resolve(app.tree(), words)
-        node = resolved.node
-        if node.command is None:
-            raise NarthexError(f"{' '.join(node.path)!r} is a group; explain one of its commands")
-        parsed = parsing.parse(node.command, resolved.tokens)
-        return analysis.explain_record(document, node.path, args=" ".join(words), values=parsed.values)
+        # Use one loaded app for both the live declarations and the IR. Loading
+        # twice can give the transport a different function identity from the
+        # document it annotates.
+        document = app.document(base=path)
+        if not document.get("commands") and not document.get("apps"):
+            raise StartupError.of([Problem.from_ir(item) for item in document["problems"]])
+        adapter = HostAdapter.for_inspection(app, words)
+        try:
+            transported = adapter.transport_document(document)
+            answer = json.loads(
+                narthex_native.inspect(
+                    json.dumps(transported, ensure_ascii=False),
+                    list(words),
+                    host=narthex_native.PyHost(adapter),
+                )
+            )
+        finally:
+            adapter.close()
+        if answer.get("outcome") == "refuse":
+            error = adapter._exception_of(answer.get("failure"))
+            if error is None:
+                failure = answer.get("failure") or {}
+                error = UsageError(str(failure.get("message") or "the command line was refused"))
+            raise error
+        path_words = list(answer.get("path") or ())
+        node = adapter._nodes.get(tuple(path_words))
+        if answer.get("outcome") == "help" or node is None or node.command is None:
+            raise NarthexError(f"{' '.join(path_words)!r} is a group; explain one of its commands")
+        values = adapter.decode_inspected(answer.get("values") or {})
+        return analysis.explain_record(document, path_words, args=" ".join(words), values=values)
 
     def version(self) -> str:
         """Return the installed framework or tools version."""

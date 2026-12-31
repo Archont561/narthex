@@ -40,4 +40,8 @@ two engines never become the way it is.
 - [ ] #2 `NARTHEX_ENGINE` and the Python fallback path are removed; one engine runs the suite
 - [ ] #3 decision-27's reflector files and the services (settings, shell, templating, agents) remain Python -- deletion stops at the seam named in doc-31 section 2
 - [ ] #4 the final differential report (both engines, byte-identical, full suite) is recorded as the evidence the deletions were safe
+
+M-6 decision (2026-12-17): the native-only decision confirms that no
+missing-extension Python fallback may be introduced. TASK-71 remains open;
+this note does not mark any deletion or acceptance criterion complete.
 <!-- AC:END -->

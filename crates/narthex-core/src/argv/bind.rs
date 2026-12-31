@@ -15,6 +15,7 @@ use std::collections::HashMap;
 
 use serde_json::{Map, Value};
 
+use crate::failures::Failure;
 use crate::ir::model::{Descriptor, Input, Node};
 
 use super::parsing::{self, Collected, Raw};
@@ -120,6 +121,30 @@ pub(crate) fn supply(
     origins: &mut Vec<Origin>,
     env: &HashMap<String, String>,
 ) -> Result<Supply, Refusal> {
+    let mut convert = |_path: &[String], param: &Input, raw: &str, what: &str, item: bool| {
+        if item {
+            convert::for_item(param, raw, what)
+        } else {
+            convert::for_param(param, raw, what)
+        }
+    };
+    supply_with(param, values, origins, env, &[], &mut convert)
+}
+
+/// The same precedence with a host supplied conversion.  Keeping the error
+/// type generic lets the pure stage return `Refusal` and the PyO3 pipeline
+/// return the host's complete `Failure`.
+pub(crate) fn supply_with<E, F>(
+    param: &Input,
+    values: &mut Map<String, Value>,
+    origins: &mut Vec<Origin>,
+    env: &HashMap<String, String>,
+    path: &[String],
+    convert: &mut F,
+) -> Result<Supply, E>
+where
+    F: FnMut(&[String], &Input, &str, &str, bool) -> Result<Value, E>,
+{
     if values.contains_key(&param.name) {
         origins.push(Origin {
             name: param.name.clone(),
@@ -131,7 +156,7 @@ pub(crate) fn supply(
         && let Some(text) = env.get(variable)
         && !text.is_empty()
     {
-        let value = convert::for_param(param, text, variable)?;
+        let value = convert(path, param, text, variable, false)?;
         values.insert(param.name.clone(), value);
         origins.push(Origin {
             name: param.name.clone(),
@@ -279,10 +304,129 @@ pub fn bind(
     }))
 }
 
+/// Host-aware binding for an embedding pipeline.  Parsing and provenance are
+/// identical to [`bind`], but conversion failures retain the host's complete
+/// `Failure` rather than being flattened to a message.
+pub fn bind_with<F>(
+    root: &Node,
+    argv: &[String],
+    env: &HashMap<String, String>,
+    mut convert: F,
+) -> Result<Outcome, Failure>
+where
+    F: FnMut(&[String], &Input, &str, &str, bool) -> Result<Value, Failure>,
+{
+    if version_flag(argv) {
+        return Ok(Outcome::Version);
+    }
+    let resolved = resolve(root, argv).map_err(|refusal| Failure::usage(refusal.message()))?;
+    if resolved.help {
+        return Ok(Outcome::Help {
+            path: resolved.node.path().to_vec(),
+            asked: true,
+        });
+    }
+    let Some(desc) = resolved.node.command() else {
+        return Ok(Outcome::Help {
+            path: resolved.node.path().to_vec(),
+            asked: false,
+        });
+    };
+    let collected = parsing::collect(desc, &resolved.tokens)
+        .map_err(|refusal| Failure::usage(refusal.message()))?;
+    let path = resolved.node.path().to_vec();
+    let mut values = convert_all_with(desc, &collected, &path, &mut convert)?;
+    let mut origins: Vec<Origin> = Vec::new();
+    for param in &desc.params {
+        match supply_with(param, &mut values, &mut origins, env, &path, &mut convert)? {
+            Supply::Done => {}
+            Supply::Prompt => {
+                return Ok(Outcome::Prompt {
+                    name: param.name.clone(),
+                    bound: Box::new(Bound {
+                        path,
+                        values,
+                        origins,
+                        options: collected.options,
+                    }),
+                });
+            }
+        }
+    }
+    Ok(Outcome::Run(Bound {
+        path,
+        values,
+        origins,
+        options: collected.options,
+    }))
+}
+
+/// The answer of an inspection: a command with only its explicitly supplied
+/// values, or the node that named no command.  Unlike [`bind`], this never
+/// reads the environment, applies defaults, or asks for a missing input.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Inspection {
+    Help {
+        path: Vec<String>,
+        asked: bool,
+    },
+    Run {
+        path: Vec<String>,
+        values: Map<String, Value>,
+        options: Options,
+    },
+}
+
+/// Resolve and parse a line for `narthex explain` and other inspection
+/// callers.  Conversion still goes through the host, but no value is filled
+/// from the environment or a declaration default.
+pub fn inspect_with<F>(root: &Node, argv: &[String], mut convert: F) -> Result<Inspection, Failure>
+where
+    F: FnMut(&[String], &Input, &str, &str, bool) -> Result<Value, Failure>,
+{
+    let resolved = resolve(root, argv).map_err(|refusal| Failure::usage(refusal.message()))?;
+    let path = resolved.node.path().to_vec();
+    if resolved.help {
+        return Ok(Inspection::Help { path, asked: true });
+    }
+    let Some(desc) = resolved.node.command() else {
+        return Ok(Inspection::Help { path, asked: false });
+    };
+    let collected = parsing::collect(desc, &resolved.tokens)
+        .map_err(|refusal| Failure::usage(refusal.message()))?;
+    let values = convert_all_with(desc, &collected, &path, &mut convert)?;
+    Ok(Inspection::Run {
+        path,
+        values,
+        options: collected.options,
+    })
+}
+
 /// The value of every input that was given, in the order the command declares
 /// them (Python's `_convert`): conversions run before the environment is
 /// looked at, so an argv error and an env error cannot trade places.
 fn convert_all(desc: &Descriptor, collected: &Collected) -> Result<Map<String, Value>, Refusal> {
+    let mut convert = |_path: &[String], param: &Input, raw: &str, what: &str, item: bool| {
+        if item {
+            convert::for_item(param, raw, what)
+        } else {
+            convert::for_param(param, raw, what)
+        }
+    };
+    convert_all_with(desc, collected, &[], &mut convert)
+}
+
+/// Convert every explicitly supplied input, with the caller's conversion.
+/// The path is the resolved command path, not the individual token's position.
+fn convert_all_with<E, F>(
+    desc: &Descriptor,
+    collected: &Collected,
+    path: &[String],
+    convert: &mut F,
+) -> Result<Map<String, Value>, E>
+where
+    F: FnMut(&[String], &Input, &str, &str, bool) -> Result<Value, E>,
+{
     let mut values: Map<String, Value> = Map::new();
     for param in &desc.params {
         let Some(raw) = collected.raw.get(&param.name) else {
@@ -296,7 +440,7 @@ fn convert_all(desc: &Descriptor, collected: &Collected) -> Result<Map<String, V
             };
             let mut items = Vec::with_capacity(words.len());
             for word in words {
-                items.push(convert::for_item(param, word, &parsing::what(param))?);
+                items.push(convert(path, param, word, &parsing::what(param), true)?);
             }
             values.insert(param.name.clone(), Value::Array(items));
             continue;
@@ -305,7 +449,7 @@ fn convert_all(desc: &Descriptor, collected: &Collected) -> Result<Map<String, V
             let Raw::One(Some(word)) = raw else {
                 continue;
             };
-            let value = convert::for_param(param, word, &parsing::what(param))?;
+            let value = convert(path, param, word, &parsing::what(param), false)?;
             values.insert(param.name.clone(), value);
             continue;
         }
@@ -313,7 +457,9 @@ fn convert_all(desc: &Descriptor, collected: &Collected) -> Result<Map<String, V
             // A switch whose `=`-value was not a boolean is reported now --
             // not when it was written, so it cannot jump the queue (§5).
             let value = match collected.invalid.get(&param.name) {
-                Some(Value::String(raw)) => convert::for_param(param, raw, &parsing::what(param))?,
+                Some(Value::String(raw)) => {
+                    convert(path, param, raw, &parsing::what(param), false)?
+                }
                 Some(_) => continue,
                 None => match raw {
                     Raw::Flag(Some(truth)) => Value::Bool(*truth),
@@ -329,7 +475,7 @@ fn convert_all(desc: &Descriptor, collected: &Collected) -> Result<Map<String, V
             };
             let mut items = Vec::with_capacity(words.len());
             for word in words {
-                items.push(convert::for_item(param, word, &parsing::what(param))?);
+                items.push(convert(path, param, word, &parsing::what(param), true)?);
             }
             values.insert(param.name.clone(), Value::Array(items));
             continue;
@@ -337,7 +483,7 @@ fn convert_all(desc: &Descriptor, collected: &Collected) -> Result<Map<String, V
         let Raw::One(Some(word)) = raw else {
             continue;
         };
-        let value = convert::for_param(param, word, &parsing::what(param))?;
+        let value = convert(path, param, word, &parsing::what(param), false)?;
         values.insert(param.name.clone(), value);
     }
     Ok(values)

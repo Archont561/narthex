@@ -58,18 +58,21 @@ parity.
 The matrix is [conformance/feature-matrix.json](<../../conformance/feature-matrix.json>):
 schema 1 under decision-28, with 11 `shared` rows and 5 `python_host` rows.
 The shared rows name their fixture scenario, six compared channels, owners, and
-evidence. Settings, shell completion, agents/MCP, project scaffolding, and
-client generation remain Python-owned; their rows do not claim a second Rust
-implementation. In particular, `narthex.agents.mcp` still uses the Python
-`run_command` service.
+evidence. Settings, shell completion, and agents/MCP remain Python-host runtime
+surfaces. Project scaffolding and client generation have separate Python
+`narthex` and Rust `cargo-narthex` entry points; native implementations exist
+under `crates/narthex-tools`. The tool rows record that coverage but do not
+claim cross-entry-point parity. In particular, `narthex.agents.mcp` still uses
+the Python `run_command` service.
 
-The consolidated differential report `target/parity/final-report.json`
+The historical consolidated differential report `target/parity/final-report.json`
 contains the complete pipeline and invoice reports. Its summary is **68/68
 identical**: the pipeline report `target/parity/report.json` is
 **22/22 identical** over `exit_code`, `records`, `stdout`, `stderr`, `trace`,
 and `document` (including the real dry-run plan case), and the
 invoice report `target/invoices/report.json` is **46/46 identical**.
-There are no differing, stale, or unknown cases.
+There are no differing, stale, or unknown cases in that historical report. It
+does not demonstrate native toolkit/client parity or current release evidence.
 
 The private-engine proof is in
 [`packages/narthex/tests/test_native.py`](<../../packages/narthex/tests/test_native.py>),
@@ -78,7 +81,7 @@ regression forbidding Python `engine.drive`/`engine.cli` fallback, Host
 crossings, async draining, and exception mapping. The tools console proof is
 [`packages/narthex-tools/tests/cli/test_app.py`](<../../packages/narthex-tools/tests/cli/test_app.py>).
 
-Current full-suite results are:
+Historical full-suite results (not current release sign-off) are:
 
 - Runtime: `target/full-package-native-final.log` —
   1381 passed, 2 skipped.
@@ -91,13 +94,15 @@ Current full-suite results are:
 - Focused native and matrix gates: `target/native-current.log` —
   43 passed; `target/matrix-current.log` — 3 passed.
 
-`crates/narthex-py/Cargo.toml` remains `publish = false`. The current offline
-release set is in `target/release-candidate-offline/`; its build and smoke logs
-are `target/release-build-offline-current.log`
-and `target/release-smoke-offline-current.log`.
-Both wheel and sdist pairs install and pass native import, CLI, and invoice
-renderer probes. The offline rebuild used the provisioned build backend with
-`--no-isolation` because the local package mirror has no Maturin wheel; the
-normal isolated release build path is unchanged. The older
-`target/release-candidate/` artifacts are historical and are not current-source
-evidence.
+These logs and the `target/` reports are historical, ignored evidence, not
+current 0.2.0 sign-off. A fresh schema-aware comparison passed 22/22 pipeline
+and 46/46 invoice cases using prebuilt Rust binaries; the normal Cargo rebuild
+could not download its dependencies because the registry TLS connection failed.
+That comparison does not establish toolkit/client parity or current release
+artifact evidence.
+
+`crates/narthex-py/Cargo.toml` remains `publish = false`. The directories and
+logs under `target/release-candidate-offline/` and
+`target/release-smoke-offline-current.log` are historical 0.1.0 evidence, not
+current 0.2.0 sign-off. No current cross-platform artifact or registry claim is
+made here.

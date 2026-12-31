@@ -36,6 +36,11 @@ The Rust-backed package has to install everywhere the pure-Python one did, with 
 Reopened 2026-12-18 under decision-28: narthex 0.2 is Rust-based through PyO3.
 Maturin and the native wheel build exist; the cross-platform wheel matrix and installed-package matrix remain open.
 
+M-6 decision (2026-12-17): Linux, macOS, and Windows wheels on x86_64 and
+arm64 remain required. A missing native extension does not enable the former
+pure-Python fallback; that wording is superseded by NRX-6 and the native-only
+decision. This task remains open.
+
 # History
 
 Dropped under decision-27 on 2026-12-10; reopened under decision-28 on

@@ -1,7 +1,7 @@
 ---
 id: NRX-10
 title: Reconcile native toolkit ownership and parity evidence
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-17T00:00:00Z'
 updated_date: '2026-12-17T00:00:00Z'
@@ -35,9 +35,9 @@ or silently dropping the native toolkit.
 # Acceptance Criteria
 
 <!-- AC:BEGIN -->
-- [ ] #1 Update the feature matrix to distinguish the Python console, Rust `cargo-narthex`, and native scaffolding/client generation.
-- [ ] #2 Add executable toolkit/client parity coverage or explicitly record Python-host ownership and untested surfaces; do not infer toolkit parity from runtime reports alone.
-- [ ] #3 Reconcile m-5 and NRX-4/NRX-5/NRX-6 claims and replace or qualify stale ignored `target/` evidence with current results.
+- [x] #1 Update the feature matrix to distinguish the Python console, Rust `cargo-narthex`, and native scaffolding/client generation.
+- [x] #2 Add executable toolkit/client parity coverage or explicitly record Python-host ownership and untested surfaces; do not infer toolkit parity from runtime reports alone.
+- [x] #3 Reconcile m-5 and NRX-4/NRX-5/NRX-6 claims and replace or qualify stale ignored `target/` evidence with current results.
 <!-- AC:END -->
 
 # Reconciliation
@@ -46,3 +46,12 @@ The historical consolidated report is 68/68 (22 pipeline plus 46 invoice
 cases), but its pipeline document channel includes the `source-locations`
 normalization. The invoice report has no recorded differences or unexercised
 entries. Neither report demonstrates native toolkit/client parity by itself.
+
+Decision (2026-12-17): the matrix names the Python `narthex` console and Rust
+`cargo-narthex` entry points, native scaffolding/client implementations, and
+explicitly records that cross-entry-point parity is not established. The
+matrix contract test checks that boundary. M-5 and NRX-4/5/6 now qualify the
+historical `target/` evidence and the 0.1.0 release artifacts. Fresh
+schema-aware comparisons passed 22/22 pipeline and 46/46 invoice cases using
+prebuilt Rust binaries; the normal Cargo rebuild was blocked by registry TLS,
+so those results are not toolkit parity or current release sign-off.

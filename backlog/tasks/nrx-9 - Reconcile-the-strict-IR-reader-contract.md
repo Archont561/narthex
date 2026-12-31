@@ -1,7 +1,7 @@
 ---
 id: NRX-9
 title: Reconcile the strict IR reader contract
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-17T00:00:00Z'
 updated_date: '2026-12-17T00:00:00Z'
@@ -34,9 +34,9 @@ decision before IR consumers can rely on either behavior.
 # Acceptance Criteria
 
 <!-- AC:BEGIN -->
-- [ ] #1 Decide and document whether `serialize.walk` is version-only or strict, and align doc-19, the Python readers, and the Rust reader with that decision.
-- [ ] #2 If strict reading is required, reject unknown keys with JSON-path errors and add cross-language fixtures; otherwise revise doc-19 and identify the linter boundary explicitly.
-- [ ] #3 Reconcile stale IR shape/version wording and add regression tests for missing versions and unknown keys.
+- [x] #1 Decide and document whether `serialize.walk` is version-only or strict, and align doc-19, the Python readers, and the Rust reader with that decision.
+- [x] #2 If strict reading is required, reject unknown keys with JSON-path errors and add cross-language fixtures; otherwise revise doc-19 and identify the linter boundary explicitly.
+- [x] #3 Reconcile stale IR shape/version wording and add regression tests for missing versions and unknown keys.
 <!-- AC:END -->
 
 # Reconciliation
@@ -44,3 +44,8 @@ decision before IR consumers can rely on either behavior.
 This is a contract reconciliation, not an assumption that every malformed IR
 mapping must be rejected by the lightweight walker. The chosen boundary must
 be consistent for Python and Rust consumers.
+
+Decision (2026-12-17): Python `walk()` and `walk_unchecked()` are lightweight,
+version-checked traversal helpers. Strict schema validation belongs to the
+native IR reader, and linter projections are not validators. Regressions cover
+unknown keys and missing version markers on both Python walkers.

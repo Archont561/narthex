@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import asyncio
 import io
+import json
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -53,7 +54,7 @@ from narthex.output.plain import PlainOutput  # noqa: E402
 from narthex.runtime.context import Plan  # noqa: E402
 from narthex.runtime.engine import drive  # noqa: E402
 from narthex.runtime.models import PromptSpec  # noqa: E402, TC001
-from narthex.runtime.native import run_native  # noqa: E402
+from narthex.runtime.native import HostAdapter, run_native  # noqa: E402
 
 
 @dataclass
@@ -238,6 +239,30 @@ def test_repeatable_input() -> None:
     assert_same(factory, ["collect"])
     assert_same(factory, ["collect", "--tag", "a", "--tag", "b"])
     assert_same(factory, ["--json", "collect", "--tag=a"])
+
+
+def test_inspection_restores_repeatable_item_objects() -> None:
+    app = App("demo", output=PlainOutput())
+
+    @app.cmd
+    def collect(tag: list[State] = Option([])) -> list[State]:
+        """Collect states."""
+        return tag
+
+    words = ["collect", "--tag", "fast", "--tag", "slow"]
+    adapter = HostAdapter.for_inspection(app, words)
+    try:
+        answer = json.loads(
+            narthex_native.inspect(
+                json.dumps(adapter.transport_document(app.document())),
+                words,
+                host=narthex_native.PyHost(adapter),
+            )
+        )
+        assert answer["outcome"] == "run"
+        assert adapter.decode_inspected(answer["values"]) == {"tag": [State.FAST, State.SLOW]}
+    finally:
+        adapter.close()
 
 
 def test_records_and_tables() -> None:
@@ -707,6 +732,111 @@ def test_default_factory() -> None:
         return app
 
     assert_same(factory, ["tags"])
+
+
+def test_default_factory_resolves_nested_generators() -> None:
+    def factory() -> App[Any]:
+        app = App("demo", output=PlainOutput())
+
+        def inner() -> Iterator[str]:
+            yield "inner"
+
+        def outer(dep: str = Depends(inner)) -> Iterator[str]:
+            yield dep + "+outer"
+
+        @app.cmd
+        def go(value: str = Field(default_factory=outer)) -> str:
+            return value
+
+        return app
+
+    assert_same(factory, ["go"])
+
+
+def test_default_factory_supports_async_bodies() -> None:
+    async def make_value() -> str:
+        return "async"
+
+    def factory() -> App[Any]:
+        app = App("demo", output=PlainOutput())
+
+        @app.cmd
+        def go(value: str = Field(default_factory=make_value)) -> str:
+            return value
+
+        return app
+
+    assert_same(factory, ["go"])
+
+
+def test_default_factory_failure_precedes_a_later_prompt() -> None:
+    def factory() -> App[Any]:
+        app = App("demo", output=PlainOutput())
+
+        def bad() -> str:
+            raise NarthexError("factory failed")
+
+        @app.cmd
+        def go(*, first: str = Field(default_factory=bad), second: str) -> str:
+            return first + second
+
+        return app
+
+    assert_same(factory, ["go"])
+
+
+def test_default_factory_validator_runs_once() -> None:
+    events: list[str] = []
+
+    def check(value: str) -> None:
+        events.append(f"validate:{value}")
+
+    def factory() -> App[Any]:
+        app = App("demo", output=PlainOutput())
+
+        def make() -> str:
+            events.append("factory")
+            return "ok"
+
+        @app.cmd
+        def go(value: str = Field(default_factory=make, validate=check)) -> str:
+            events.append("handler")
+            return value
+
+        return app
+
+    assert_same(factory, ["go"])
+    assert events == ["factory", "validate:ok", "handler"] * 2
+
+
+def test_default_factory_validation_unwinds_generator() -> None:
+    events: list[str] = []
+
+    def check(value: str) -> None:
+        events.append("validate")
+        raise ValueError("bad factory value")
+
+    def factory() -> App[Any]:
+        app = App("demo", output=PlainOutput())
+
+        def make() -> Iterator[str]:
+            events.append("factory")
+            try:
+                yield "bad"
+            except BaseException as exc:
+                events.append(type(exc).__name__)
+                raise
+            finally:
+                events.append("closed")
+
+        @app.cmd
+        def go(*, first: str = Field(default_factory=make, validate=check), second: str) -> str:
+            return first + second
+
+        return app
+
+    assert_same(factory, ["go"])
+    assert events == ["factory", "validate", "UsageError", "closed"] * 2
 
 
 # ---------------------------------------------------- the second batch

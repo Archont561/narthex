@@ -39,7 +39,10 @@ Create the milestone-level contract that says which proposed runtime and develop
 shared rows name the scenario, suite, six compared channels, owners, and
 evidence. Its `python_host` rows name the Python service owner and Host SPI
 boundary instead of presenting Python-only settings, shell, agents, or
-developer-tool process features as Rust implementations. The schema gate is
-`tools/tests/test_feature_matrix.py`; milestone m-5 links the matrix and the
-generated differential reports, including the consolidated
-`target/parity/final-report.json` (68/68 identical).
+developer-tool process features as shared runtime implementations. Tool rows
+now distinguish the Python `narthex` console, Rust `cargo-narthex`, and native
+scaffolding/client generation without claiming cross-entry-point parity. The
+schema gate is `tools/tests/test_feature_matrix.py`; milestone m-5 links the
+matrix and generated differential reports. The historical consolidated
+`target/parity/final-report.json` (68/68 identical) is not current toolkit or
+release evidence.

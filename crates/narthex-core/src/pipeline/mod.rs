@@ -6,7 +6,8 @@
 //! builds the dependencies, the handler crosses, the value is written
 //! through the renderers (task-33), and the failure — if there is one —
 //! is reported with the taxonomy of decision-7 (task-32). Python touches
-//! nothing except through the three crossings of [`Host`](crate::host::Host).
+//! nothing except through [`Host`](crate::host::Host): its three body
+//! crossings, plus conversion, terminal facts and declaration metadata.
 //!
 //! The entry is [`run`]: one document, one line, one host, a [`Report`].
 //! It is an `async fn` and drives nothing itself — a pluggable
@@ -23,7 +24,8 @@ pub mod renderers;
 pub use di::Resolver;
 pub use executor::{Executor, ThreadExecutor};
 pub use middleware::{Chain, Outcome, chain, run_after, run_before};
-pub use policy::{complete, known_arguments};
+use policy::complete_all;
+pub use policy::{complete, complete_prebound, known_arguments};
 
 use std::collections::HashMap;
 
@@ -48,6 +50,10 @@ pub struct Report {
     pub exit_code: i32,
     /// Every value the command wrote, in write order.
     pub records: Vec<Value>,
+    /// The failure that produced the status, when there was one.  Keeping the
+    /// complete value (not only its printed body) lets embedders such as MCP
+    /// report the same structured error without parsing stderr.
+    pub failure: Option<Failure>,
 }
 
 /// The configuration of one run: the line, the environment it may read
@@ -77,22 +83,28 @@ pub async fn run<H: Host>(document: &Document, config: &Config<'_>, host: &H) ->
     host.configure(options.no_input, options.no_color);
 
     let unbuildable = document.node.full.is_none();
-    let line = match argv::bind(&document.node, config.argv, config.env) {
+    let line = match argv::bind_with(
+        &document.node,
+        config.argv,
+        config.env,
+        |path, param, raw, what, item| host.convert(path, param, raw, what, item),
+    ) {
         Ok(line) => line,
-        Err(refusal) => {
+        Err(failure) => {
             // Python builds the tree before it resolves the line. A document
             // that does not build therefore reports its declaration problems,
             // not an unknown command or another argv refusal.
             let failure = if unbuildable {
                 startup_failure(document)
             } else {
-                Failure::usage(refusal.message())
+                failure
             };
             let code = failure_report(document, &options, config.layout, Some(&failure), host);
             host.finish();
             return Report {
                 exit_code: code,
                 records: Vec::new(),
+                failure: Some(failure),
             };
         }
     };
@@ -105,6 +117,7 @@ pub async fn run<H: Host>(document: &Document, config: &Config<'_>, host: &H) ->
         return Report {
             exit_code: code,
             records: Vec::new(),
+            failure: Some(failure),
         };
     }
     match line {
@@ -121,30 +134,66 @@ pub async fn run<H: Host>(document: &Document, config: &Config<'_>, host: &H) ->
             Report {
                 exit_code: 0,
                 records: Vec::new(),
+                failure: None,
             }
         }
         // Help dominates everything the line got wrong (§11.2), and a
         // group with no command answers with its own.
         Line::Help { path, asked } => {
-            if let Err(failure) = write_help(document, &path, asked, &options, host).await {
+            if let Err(failure) =
+                write_help(document, &path, asked, &options, config.layout, host).await
+            {
                 let code = failure_report(document, &options, config.layout, Some(&failure), host);
                 host.finish();
                 return Report {
                     exit_code: code,
                     records: Vec::new(),
+                    failure: Some(failure),
                 };
             }
             host.finish();
             Report {
                 exit_code: 0,
                 records: Vec::new(),
+                failure: None,
             }
         }
-        Line::Prompt { name, bound } => {
-            run_command(document, *bound, Some(name), config, host).await
-        }
-        Line::Run(bound) => run_command(document, bound, None, config, host).await,
+        Line::Prompt { bound, .. } => run_command(document, *bound, config, host).await,
+        Line::Run(bound) => run_command(document, bound, config, host).await,
     }
+}
+
+/// Run one command whose input values have already been converted by its
+/// caller.  This is the non-argv counterpart of [`run`]: the path and values
+/// are already bound, while policy, prompts for absent inputs, hooks,
+/// dependencies, rendering and failure reporting remain the native pipeline.
+pub async fn run_bound<H: Host>(
+    document: &Document,
+    bound: Bound,
+    env: &HashMap<String, String>,
+    layout: Layout,
+    host: &H,
+) -> Report {
+    let options = bound.options.clone();
+    host.configure(options.no_input, options.no_color);
+    if document.node.full.is_none() {
+        let failure = startup_failure(document);
+        let code = failure_report(document, &options, layout, Some(&failure), host);
+        host.finish();
+        return Report {
+            exit_code: code,
+            records: Vec::new(),
+            failure: Some(failure),
+        };
+    }
+    let argv: [String; 0] = [];
+    let config = Config {
+        argv: &argv,
+        env,
+        version: None,
+        layout,
+    };
+    run_command(document, bound, &config, host).await
 }
 
 /// The declaration problems of a problems-only document, in Python's
@@ -172,7 +221,6 @@ fn startup_failure(document: &Document) -> Failure {
 async fn run_command<H: Host>(
     document: &Document,
     bound: Bound,
-    missing: Option<String>,
     config: &Config<'_>,
     host: &H,
 ) -> Report {
@@ -187,6 +235,7 @@ async fn run_command<H: Host>(
         return Report {
             exit_code: failure_report(document, &options, config.layout, Some(&failure), host),
             records: Vec::new(),
+            failure: Some(failure),
         };
     };
     host.configure(options.no_input, options.no_color);
@@ -233,17 +282,19 @@ async fn run_command<H: Host>(
         error = Some(failure);
     }
 
-    // The inputs: what the binder left to ask for, asked in declaration
-    // order with the environment behind each prompt.
+    // The inputs are completed in declaration order with the same resolver
+    // used by the command's declared dependencies. This is where a selected
+    // default factory runs, before any later prompt or provider.
+    let mut resolver = Resolver::new(host, cx.clone());
     if error.is_none()
-        && let Err(failure) = complete(
+        && let Err(failure) = complete_all(
             desc,
-            missing.as_deref(),
             &mut values,
             &mut origins,
             config.env,
             host,
             &cx,
+            &mut resolver,
         )
         .await
     {
@@ -263,7 +314,6 @@ async fn run_command<H: Host>(
     // dependency by its provider, not by the handler's parameter, so its
     // value rides into the crossing under the provider's own key and the
     // host maps it onto the signature it holds.
-    let mut resolver = Resolver::new(host, cx.clone());
     if error.is_none() {
         for (index, dependency) in desc.depends.iter().enumerate() {
             let function = Function::new(
@@ -376,6 +426,7 @@ async fn run_command<H: Host>(
     Report {
         exit_code: code,
         records,
+        failure: error,
     }
 }
 
@@ -555,6 +606,7 @@ async fn write_help<H: Host>(
     path: &[String],
     asked: bool,
     options: &Options,
+    layout: Layout,
     host: &H,
 ) -> Result<(), Failure> {
     let out = host.stdout();
@@ -609,12 +661,17 @@ async fn write_help<H: Host>(
         });
         out.write(format!("{}\n", py_dumps(&tree)).as_bytes());
     } else {
+        // Built-in help is entirely native.  A Python host returns `None`
+        // for the stock template/output pair; custom Jinja templates and
+        // output ports take the host branch above and keep their extensions.
         let context = help::context(&document.node, path);
-        let text = help::render(&context);
-        let text = if text.ends_with('\n') {
-            text
+        let rendered = help::render(&context);
+        let text = if layout == Layout::Rich {
+            help::wrap(&rendered, host.capabilities().width.max(1))
+        } else if rendered.ends_with('\n') {
+            rendered
         } else {
-            format!("{text}\n")
+            format!("{rendered}\n")
         };
         out.write(text.as_bytes());
     }

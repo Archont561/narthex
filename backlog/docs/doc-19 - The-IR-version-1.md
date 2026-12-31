@@ -13,10 +13,12 @@ updated_date: '2026-12-03T00:00:00Z'
 > accepted or migrated. The stable ID remains `doc-19` because other documents and
 > tasks refer to it; the ID does not change when the subject does.
 >
-> Written after the fact, from the code. The IR exists (`narthex/core/serialize.py`,
-> `IR_VERSION = 1`) and is what `narthex check`, the linter and the MCP surface read;
-> this is the prose that says what it is, so that a second implementation has a
-> contract and not a blog post. Every JSON below was produced by this package.
+> Written after the fact, from the code. Python writes the IR
+> (`narthex/core/serialize.py`, `IR_VERSION = 1`); the native reader validates it
+> for execution, while Python walkers and linter projections consume it at their
+> own boundaries. This is the prose that says what it is, so that a second
+> implementation has a contract and not a blog post. Every JSON below was produced
+> by this package.
 
 The IR is the contract between the Python authoring surface and any other engine.
 Everything an app *declares* — its groups, commands, inputs, dependencies, renderers,
@@ -45,7 +47,7 @@ than of the Python objects.
 
 | Key | Type | Meaning |
 |---|---|---|
-| `ir` | integer | **The version.** Absent means version 1 (§7). |
+| `ir` | integer | **The required version marker.** A missing marker is an error (§7). |
 | `kind` | `"app"` \| `"group"` | What the node is. An app is a group that is a root. |
 | `name` | string | The word the node is invoked by. |
 | `help` | string | The one-line help; `""` when none was given. |
@@ -319,10 +321,19 @@ key or `legacy` wrapper. A function may call `ctx.render_template(...)` with a n
 chosen at runtime, or return custom text; a template name is therefore not a property of
 the renderer declaration.
 
-## 6. Reading a document: what a reader must refuse
+## 6. Reading a document: strict validation and lightweight walkers
 
-The reading in `narthex/core/serialize.py` is deliberately strict, and a second
-implementation should be too:
+The native reader (`narthex-core::ir::read_document`) is deliberately strict,
+and a second strict implementation should be too. Python's
+`narthex.core.serialize.walk` and `narthex_tools.services.ir.walk` are instead
+lightweight traversal helpers: they require a valid root `ir` marker but do not
+reject unknown keys or validate required child shapes. `walk_unchecked` performs
+neither version nor schema validation. The linter's `SerializedCommand` projections
+read only the fields their rules use; they are not strict document validators.
+Consumers that need strict validation must use the native reader, or an explicitly
+strict validator, before projecting commands.
+
+A strict reader must refuse:
 
 - **An unknown key is an error**, not ignored. A document with `"param": []` where
   `"params"` was meant is a typo that must not pass as an empty command. `$defs` is
@@ -344,7 +355,7 @@ versions 2, 3 and 4 are obsolete and refused; no older numbered format is upgrad
 The reader checks the version marker, then consumes v1 as-is; there is no migration or
 normalization step.
 
-- **No `ir` key means version 1.** A document without the marker is treated as v1.
+- **No `ir` key is an error.** A document without the required marker is not treated as v1.
 - **Only version 1 is supported.** A reader refuses versions 2–4 and any other value.
 - **A version bump is required when a key is added, removed or changes meaning.** Not
   for a new command, a new name, or a new value of `type`.
@@ -357,9 +368,10 @@ normalization step.
   a reading of the node, not of the whole document, so it never needs a template and
   never needs Jinja2 (which is why it is the one form that works on a bare install).
 - **`narthex check`** reads the document and reports its `problems`.
-- **The linter** (`narthex/cli/linter.py`) reads `SerializedCommand(descriptor)` — the
-  same shape, round-tripped through JSON, so a rule sees exactly what a second
-  implementation would.
+- **The linter** (`narthex_tools/services/linter.py`) reads
+  `SerializedCommand(descriptor)` — a projection of the same shape, so a rule
+  sees the fields it needs. It is not a strict document validator; strict
+  validation remains at the native reader boundary described in §6.
 - **The MCP tool list** is a projection of the document: each command with `mcp` true
   (or not false, under an app with `mcp: true`) becomes one tool whose input schema is
   `schema(annotation)` for each input, and whose description is `summary`.
@@ -379,7 +391,8 @@ normalization step.
 2. **Mount name is not function name** — `name` in the wrapper, `command.name` inside.
 3. **Defaults are typed JSON**, never tokens.
 4. **`required` and `default: null` are independent.**
-5. **An unknown key is refused**, with its JSON path.
+5. **A strict reader refuses an unknown key**, with its JSON path; lightweight
+   Python walkers do not claim that validation.
 6. **A non-v1 version is refused**, never guessed at.
 7. **Identity is the path**, until something needs an id that survives a rename.
 8. **The IR describes declarations, not runs** — provenance, origins and values are not

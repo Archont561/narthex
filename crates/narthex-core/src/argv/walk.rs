@@ -62,7 +62,7 @@ impl<'a> Nav<'a> {
 
     /// The child this word names: a sub-app first, then a command, as Python
     /// looks them up.
-    fn child(&self, word: &str) -> Option<Nav<'a>> {
+    pub(crate) fn child(&self, word: &str) -> Option<Nav<'a>> {
         match self {
             Nav::Node(node, path) => {
                 let node: &'a Node = node;

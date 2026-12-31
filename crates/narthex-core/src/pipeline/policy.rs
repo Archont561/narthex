@@ -14,11 +14,13 @@ use std::collections::HashMap;
 
 use serde_json::{Map, Value};
 
-use crate::argv::{Origin, Source, Supply, humanize, supply};
+use crate::argv::{Origin, Source, Supply, humanize, supply_with};
 use crate::failures::Failure;
 use crate::host::{Cx, Host, PromptKind, Question};
 use crate::ir::model::{Descriptor, Input};
 use crate::ir::types::{self, TypeExpr};
+
+use super::di::Resolver;
 
 /// Every value the line produced belongs to a parameter the command
 /// declares: the engine's unknown-argument check, kept because a parser
@@ -59,15 +61,131 @@ pub async fn complete<H: Host>(
     // The prompt stands where the loop stopped: ask for it first.
     ask(&desc.params[start], values, origins, host, cx).await?;
     // The rest of the declaration, in order.
+    let mut convert = |path: &[String], param: &Input, raw: &str, what: &str, item: bool| {
+        host.convert(path, param, raw, what, item)
+    };
     for param in &desc.params[start + 1..] {
-        match supply(param, values, origins, env)
-            .map_err(|refusal| Failure::usage(refusal.message()))?
-        {
+        match supply_with(param, values, origins, env, cx.path, &mut convert)? {
             Supply::Done => {}
             Supply::Prompt => ask(param, values, origins, host, cx).await?,
         }
     }
     Ok(())
+}
+
+/// Finish a pre-bound invocation. Values supplied by a non-argv caller are
+/// already converted; mark them as supplied without converting them a second
+/// time, then apply the usual environment/default/prompt precedence to the
+/// parameters that are absent.
+pub async fn complete_prebound<H: Host>(
+    desc: &Descriptor,
+    values: &mut Map<String, Value>,
+    origins: &mut Vec<Origin>,
+    env: &HashMap<String, String>,
+    host: &H,
+    cx: &Cx<'_>,
+) -> Result<(), Failure> {
+    let mut convert = |path: &[String], param: &Input, raw: &str, what: &str, item: bool| {
+        host.convert(path, param, raw, what, item)
+    };
+    for param in &desc.params {
+        if values.contains_key(&param.name) {
+            if !origins.iter().any(|origin| origin.name == param.name) {
+                origins.push(Origin {
+                    name: param.name.clone(),
+                    source: Source::Argv,
+                });
+            }
+            continue;
+        }
+        match supply_with(param, values, origins, env, cx.path, &mut convert)? {
+            Supply::Done => {}
+            Supply::Prompt => ask(param, values, origins, host, cx).await?,
+        }
+    }
+    Ok(())
+}
+
+/// Complete every input in declaration order with the invocation's resolver.
+///
+/// The binder has already converted argv and environment values and may have
+/// stopped at a required prompt. This routine keeps those settled values,
+/// resolves a selected default factory at its own position, and asks for the
+/// remaining required inputs. In particular, a factory never runs after a
+/// later prompt or dependency: Python's `_complete` resolves it inline.
+pub async fn complete_all<H: Host>(
+    desc: &Descriptor,
+    values: &mut Map<String, Value>,
+    origins: &mut Vec<Origin>,
+    env: &HashMap<String, String>,
+    host: &H,
+    cx: &Cx<'_>,
+    resolver: &mut Resolver<'_, H>,
+) -> Result<(), Failure> {
+    let previous = origins.clone();
+    let mut completed: Vec<Origin> = Vec::new();
+    let mut convert = |path: &[String], param: &Input, raw: &str, what: &str, item: bool| {
+        host.convert(path, param, raw, what, item)
+    };
+    let result: Result<(), Failure> = async {
+        for param in &desc.params {
+            let existing = previous
+                .iter()
+                .find(|origin| origin.name == param.name)
+                .cloned();
+            if let Some(origin) = existing {
+                if origin.source == Source::Default {
+                    if let Some(function) = host.default_factory(cx.path, param)? {
+                        let value = resolver.resolve(&function, false).await?;
+                        values.insert(param.name.clone(), value);
+                    }
+                }
+                completed.push(origin);
+                continue;
+            }
+
+            // A pre-bound caller, or a value the binder parsed after an
+            // earlier prompt, is already converted. Only its provenance is
+            // missing; do not convert it a second time.
+            if values.contains_key(&param.name) {
+                completed.push(Origin {
+                    name: param.name.clone(),
+                    source: Source::Argv,
+                });
+                continue;
+            }
+
+            let factory = host.default_factory(cx.path, param)?;
+            match supply_with(param, values, &mut completed, env, cx.path, &mut convert)? {
+                Supply::Done => {
+                    let is_default = completed
+                        .last()
+                        .is_some_and(|origin| origin.source == Source::Default);
+                    if is_default && let Some(function) = factory {
+                        match resolver.resolve(&function, false).await {
+                            Ok(value) => {
+                                values.insert(param.name.clone(), value);
+                            }
+                            Err(failure) => {
+                                // A factory that fails is not an origin in
+                                // Python: its value and provenance are both
+                                // absent from the invocation.
+                                completed.pop();
+                                return Err(failure);
+                            }
+                        }
+                    }
+                }
+                Supply::Prompt => ask(param, values, &mut completed, host, cx).await?,
+            }
+        }
+        Ok(())
+    }
+    .await;
+    // Keep the successful prefix even when a later body fails; after hooks
+    // and failure reporting use the same provenance as the reference.
+    *origins = completed;
+    result
 }
 
 /// One question, one answer in the values: the host applies the field's

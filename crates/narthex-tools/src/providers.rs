@@ -9,6 +9,7 @@ use std::path::PathBuf;
 use narthex::failures::Failure;
 use narthex::host::Plan;
 use narthex::serde_json::{Map, Value, json};
+use path_macro::path;
 
 use crate::context::CommandResult;
 use crate::services::{self, diagnostics};
@@ -89,7 +90,7 @@ pub(crate) fn clients(args: Map<String, Value>) -> CommandResult {
     let force = boolean(&args, "force")?;
     let loaded = target::load(&target_name, &path)?;
     let generated = services::clients::generate(&loaded.document, &language)?;
-    let destination = cwd().join(out).join(generated.filename);
+    let destination = path!(cwd() / out / generated.filename);
     if destination.exists() && !force {
         return Err(
             Failure::conflict(format!("{} is already there", destination.display()))
@@ -130,7 +131,7 @@ pub(crate) fn docs(args: Map<String, Value>) -> CommandResult {
     let loaded = target::load_or_own(&target_name, &path)?;
     let text = services::ir::reference(&loaded.document);
     if let Some(out) = out {
-        let destination = cwd().join(out);
+        let destination = path!(cwd() / out);
         if let Some(parent) = destination.parent() {
             std::fs::create_dir_all(parent).map_err(|error| {
                 Failure::internal(format!("cannot create {}: {error}", parent.display()))
@@ -237,7 +238,7 @@ pub(crate) fn new(plan: Plan, args: Map<String, Value>) -> CommandResult {
     if !existing.is_empty() && !force {
         return Err(Failure::conflict(format!(
             "{} already exists",
-            tool.root.join(&existing[0]).display()
+            path!(tool.root / &existing[0]).display()
         ))
         .with_hint("pass --force to overwrite it"));
     }

@@ -4,7 +4,7 @@
       "id": "source-locations",
       "kind": "strip-locations",
       "channel": "document",
-      "reason": "Python's reflector records where each declaration was written -- `file`, `line` and, for a template, `source` -- and Rust's compiled declarations have nowhere to carry them. Those keys locate a declaration for help and provenance -- what doc-19 has them do -- so they are not part of what both sides have to agree on, and the harness removes them from both sides before comparing. The deletion criterion (TASK-71) keeps them on the Python side: the reflector is what decision-28 leaves in Python."
+      "reason": "Python's reflector records declaration provenance that Rust's compiled declarations cannot carry: `file`, `line`, and, where emitted, `source`. The harness removes those keys only at the IR declaration paths for commands, hooks, renderers, dependencies, and problems. It does not traverse `$defs`, input defaults or choices, or payload mappings, so same-named schema properties and user data remain significant. Those keys locate a declaration for help and provenance (doc-19), not its behavior. The deletion criterion (TASK-71) keeps them on the Python side: the reflector is what decision-28 leaves in Python."
     }
   ]
 }

@@ -12,16 +12,15 @@ tool error.
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from ..core.codecs import codec
 from ..core.declarations.field import UNSET
-from ..core.errors import NarthexError, OutputError, check_text
+from ..core.errors import NarthexError, check_text
 from ..core.origin import Origin
 from ..core.reflect import base, item_type
 from ..core.vocabulary import humanize
+from ..output.json import json_line
 from ..output.shapes import candidates
 from ..output.template import TemplateRenderer
 from ..output.tsv import records
@@ -38,15 +37,6 @@ if TYPE_CHECKING:
     from ..core.tree import Node
     from ..output.ports import Output
     from .ports import Host
-
-
-def json_line(value: Any) -> str:
-    """One record as one compact JSON document."""
-    try:
-        data = codec.json_of(value)
-    except RecursionError:
-        raise OutputError("cannot encode a value that contains itself") from None
-    return json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
 
 def template_dirs(node: Node) -> list[Path]:

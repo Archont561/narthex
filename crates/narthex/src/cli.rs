@@ -22,7 +22,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use narthex_core::failures::Failure;
 use narthex_core::host::{
-    BoxFuture, Capabilities, Cx, Function, Host, Provision, Provisioned, Question, Sink,
+    BoxFuture, Capabilities, Cx, Function, Host, PromptKind, Provision, Provisioned, Question, Sink,
 };
 use narthex_core::pipeline::{self, Config, Executor, Report, ThreadExecutor};
 use narthex_core::serde_json::{Map, Value};
@@ -116,6 +116,9 @@ pub struct Native<'a> {
     no_input: AtomicBool,
     no_color: AtomicBool,
     answer: Option<Answerer>,
+    // `cliclack` owns the process terminal. Buffered and explicitly capped
+    // hosts keep the line-oriented fallback and their caller-provided sinks.
+    process_terminal: bool,
 }
 
 impl<'a> Native<'a> {
@@ -130,6 +133,7 @@ impl<'a> Native<'a> {
             no_input: AtomicBool::new(false),
             no_color: AtomicBool::new(false),
             answer: None,
+            process_terminal: false,
         }
     }
 
@@ -165,6 +169,8 @@ impl<'a> Native<'a> {
         let color = tty
             && std::env::var_os("NO_COLOR").is_none()
             && std::env::var("TERM").is_ok_and(|term| term != "dumb");
+        self.process_terminal =
+            std::io::stdin().is_terminal() && tty && std::io::stderr().is_terminal();
         self.caps = Capabilities {
             width,
             color,
@@ -272,6 +278,9 @@ impl Host for Native<'_> {
             if let Some(answer) = answer {
                 return answer(&question);
             }
+            if self.process_terminal {
+                return cliclack_answer(&question);
+            }
             // The process's own prompt: say it on stderr, read one line.
             self.stderr
                 .write(format!("{}: ", question.label).as_bytes());
@@ -285,6 +294,117 @@ impl Host for Native<'_> {
                 Err(error) => Err(Failure::internal(format!("the prompt failed: {error}"))),
             }
         })
+    }
+}
+
+/// Ask on the process terminal with the same prompt vocabulary as the core.
+/// The terminal constructor opts in to this adapter; hosts with caller-owned
+/// streams continue to use the line fallback below.
+fn cliclack_answer(question: &Question) -> Result<Value, Failure> {
+    match question.kind {
+        PromptKind::Text => {
+            let mut prompt = cliclack::input(&question.label);
+            if let Some(default) = question.default.as_ref().map(display_value) {
+                prompt = prompt.default_input(&default);
+            }
+            let answer = prompt
+                .interact::<String>()
+                .map_err(|error| prompt_error(question, error))?;
+            Ok(Value::String(answer))
+        }
+        PromptKind::Password => {
+            let mut prompt = cliclack::password(&question.label);
+            if question.default.is_some() {
+                prompt = prompt.allow_empty();
+            }
+            let answer = prompt
+                .interact()
+                .map_err(|error| prompt_error(question, error))?;
+            if answer.is_empty()
+                && let Some(default) = question.default.as_ref()
+            {
+                return Ok(default.clone());
+            }
+            Ok(Value::String(answer))
+        }
+        PromptKind::Confirm => {
+            let mut prompt = cliclack::confirm(&question.label);
+            if let Some(default) = question.default.as_ref().and_then(Value::as_bool) {
+                prompt = prompt.initial_value(default);
+            }
+            let answer = prompt
+                .interact()
+                .map_err(|error| prompt_error(question, error))?;
+            Ok(Value::Bool(answer))
+        }
+        PromptKind::Select => {
+            let mut prompt = cliclack::select::<Value>(&question.label);
+            for choice in &question.choices {
+                prompt = prompt.item(choice.clone(), display_value(choice), "");
+            }
+            if let Some(default) = question
+                .default
+                .as_ref()
+                .filter(|default| question.choices.contains(default))
+            {
+                prompt = prompt.initial_value(default.clone());
+            }
+            prompt
+                .interact()
+                .map_err(|error| prompt_error(question, error))
+        }
+        PromptKind::Checkbox => {
+            let mut prompt = cliclack::multiselect::<Value>(&question.label);
+            for choice in &question.choices {
+                prompt = prompt.item(choice.clone(), display_value(choice), "");
+            }
+            if let Some(default) = question.default.as_ref().and_then(Value::as_array) {
+                prompt = prompt.initial_values(default.clone());
+            }
+            let answer = prompt
+                .interact()
+                .map_err(|error| prompt_error(question, error))?;
+            Ok(Value::Array(answer))
+        }
+        PromptKind::Lines => {
+            let mut lines = Vec::new();
+            loop {
+                // An empty submission terminates the list, so the widget must
+                // allow it even though the completed list is required.
+                let mut prompt = cliclack::input(&question.label).required(false);
+                let line = prompt
+                    .interact::<String>()
+                    .map_err(|error| prompt_error(question, error))?;
+                if line.is_empty() {
+                    break;
+                }
+                lines.push(convert(&line, question));
+            }
+            if lines.is_empty() {
+                if let Some(default) = question.default.as_ref() {
+                    return Ok(default.clone());
+                }
+                return Err(Failure::usage(format!("{} is required", question.what)));
+            }
+            Ok(Value::Array(lines))
+        }
+    }
+}
+
+fn display_value(value: &Value) -> String {
+    match value {
+        Value::String(text) => text.clone(),
+        other => other.to_string(),
+    }
+}
+
+fn prompt_error(question: &Question, error: std::io::Error) -> Failure {
+    if error.kind() == std::io::ErrorKind::Interrupted {
+        // Esc and Ctrl-C have the same no-answer result as EOF in the line
+        // fallback, rather than becoming an internal host failure.
+        Failure::usage(format!("missing {}", question.what))
+    } else {
+        Failure::internal(format!("the prompt failed: {error}"))
     }
 }
 
