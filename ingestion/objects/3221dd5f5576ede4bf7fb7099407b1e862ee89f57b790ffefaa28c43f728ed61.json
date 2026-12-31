@@ -1,0 +1,19 @@
+{
+  "schema-version": 1,
+  "artifacts": [
+    {
+      "registry": "generic",
+      "name": "cargo-lock",
+      "version": "80403c45a57b",
+      "sha256": "80403c45a57be08baa8a1f0c627fddad92287a5abcf82b973556e1f89b4bda4c",
+      "filename": "Cargo.lock",
+      "source": "file://Cargo.lock",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    }
+  ]
+}
