@@ -142,10 +142,7 @@ exhaustive = true
 name = "conversion layers"
 type = "layers"
 containers = ["narthex.core.conversion"]
-layers = [
-  "builtins",
-  "converter",
-]
+layers = ["builtins", "converter"]
 exhaustive = true
 
 [[tool.importlinter.contracts]]
@@ -164,10 +161,7 @@ exhaustive = true
 name = "settings layers detailed"
 type = "layers"
 containers = ["narthex.settings"]
-layers = [
-  "commands",
-  "service",
-]
+layers = ["commands", "(service)"]
 exhaustive = true
 
 [[tool.importlinter.contracts]]
@@ -190,58 +184,35 @@ exhaustive = true
 name = "argv layers detailed"
 type = "layers"
 containers = ["narthex.runtime.argv"]
-layers = [
-  "parsing",
-  "selection",
-  "parser",
-  "tokens | vocabulary",
-]
+layers = ["parsing:selection", "(parser)", "(tokens) | vocabulary"]
 exhaustive = true
 
 [[tool.importlinter.contracts]]
 name = "output layers detailed"
 type = "layers"
 containers = ["narthex.output"]
-layers = [
-  "rich | plain | help | template | failures | json | tsv",
-  "blocks | shapes",
-  "ports",
-]
+layers = ["rich | plain | help | template | failures | json | tsv", "blocks | shapes", "ports"]
 exhaustive = true
 
 [[tool.importlinter.contracts]]
 name = "agents layers detailed"
 type = "layers"
 containers = ["narthex.agents"]
-layers = [
-  "commands",
-  "service",
-  "mcp | skill",
-  "exposure",
-  "ports | tool | transport",
-]
+layers = ["commands:service", "mcp | skill", "exposure", "ports | tool | transport"]
 exhaustive = true
 
 [[tool.importlinter.contracts]]
 name = "shell layers detailed"
 type = "layers"
 containers = ["narthex.shell"]
-layers = [
-  "commands",
-  "service",
-  "complete | session",
-  "kinds | models | ports",
-]
+layers = ["commands:service", "complete | session", "kinds | models | ports"]
 exhaustive = true
 
 [[tool.importlinter.contracts]]
 name = "templating layers detailed"
 type = "layers"
 containers = ["narthex.templating"]
-layers = [
-  "environment",
-  "registry",
-]
+layers = ["environment", "registry"]
 exhaustive = true
 
 # Match the core boundary enforced by the repository import gate: the
