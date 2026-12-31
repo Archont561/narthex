@@ -7,9 +7,21 @@
 //! in `narthex.json`; an explicit JSON file can be used instead.
 
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use narthex::failures::Failure;
 use narthex::ir::{Document, read_document};
+
+// The composition root registers the assembled tools document after building
+// it. Keeping that registration here avoids a target -> app -> commands ->
+// target dependency cycle while retaining the repository's dogfood fallback.
+static OWN_DOCUMENT: OnceLock<Document> = OnceLock::new();
+
+/// Register the tools application's own IR once the application has been built.
+pub(crate) fn set_own_document(document: Document) {
+    let _ = OWN_DOCUMENT.set(document);
+}
+
 /// One validated native target and the location its manifest came from.
 pub(crate) struct LoadedTarget {
     pub document: Document,
@@ -91,14 +103,13 @@ fn in_tools_checkout() -> bool {
             .unwrap_or(false)
 }
 
-fn own_target() -> LoadedTarget {
-    let app = <crate::ToolsApp as narthex::Application>::app();
-    let document = app.document().clone();
-    LoadedTarget {
+fn own_target() -> Option<LoadedTarget> {
+    let document = OWN_DOCUMENT.get()?.clone();
+    Some(LoadedTarget {
         document,
         manifest: PathBuf::from("crates/narthex-tools/src/app.rs"),
         root: std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")),
-    }
+    })
 }
 
 /// Load and strictly validate a native IR target.
@@ -118,8 +129,9 @@ pub(crate) fn load_or_own(target: &str, path: &str) -> Result<LoadedTarget, Fail
     if manifest_at(&candidate).is_none()
         && (target.is_empty() || target == ".")
         && in_tools_checkout()
+        && let Some(own) = own_target()
     {
-        return Ok(own_target());
+        return Ok(own);
     }
     load(target, path)
 }
