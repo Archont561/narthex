@@ -208,11 +208,12 @@ only for a commit already reachable from the default branch; the release job
 checks that ancestry. The tagged workflow does not rely on a separate
 branch-triggered CI run: it repeats the
 repository gate, dependency audit, Isolock configuration check, coverage suite,
-docs build, and both golden suites, and tests the supported Python 3.11 and 3.13
-interpreters (the regular gate uses the pinned 3.12 environment). Only after
-those checks pass does it build both wheels and both source distributions. The artifact gate
-checks filenames and embedded metadata, then installs each wheel and source distribution in a
-fresh environment and runs the installed `narthex --help` command before upload.
+docs build, and both golden suites, and tests the supported Python 3.11 and
+3.13–3.15 interpreters (the regular gate uses the pinned 3.12 environment).
+Only after those checks pass does it build both wheels and both source
+distributions. The artifact gate checks filenames and embedded metadata, then
+installs each wheel and source distribution in a fresh environment and runs
+the installed `narthex --help` command before upload.
 
 The workflow publishes with PyPI trusted publishing; the OIDC write permission
 is limited to the publish job. It generates the GitHub Release body from
@@ -244,7 +245,7 @@ After changing a generated document's template, run
 `pixi run --locked -e lint crossgrain run docs-generate`. Then
 `pixi run --locked -e lint crossgrain run check` must be green. CI also runs
 the coverage and golden tasks from the `py` environment and tests all package,
-example, and repository-script suites on Python 3.11 and 3.13.
+example, and repository-script suites on Python 3.11 and 3.13–3.15.
 
 Follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) in project spaces. For vulnerability
 reports, follow [SECURITY.md](SECURITY.md); do not post sensitive details publicly.

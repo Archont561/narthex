@@ -585,9 +585,10 @@ locked = true
 # The operation script carries the shell/Git/API details behind a testable boundary.
 
 # Build the private PyO3 extension in the caller's Python environment. The
-# compatibility matrix invokes this same task under py311 and py313, so each
-# interpreter gets a native module rather than silently skipping its differential
-# tests. Deliberately no task-level Pixi environment: the workflow selects it.
+# compatibility matrix invokes this same task under every versioned Pixi
+# environment, so each interpreter gets a native module rather than silently
+# skipping its differential tests. Deliberately no task-level Pixi environment:
+# the workflow selects it.
 [tasks.workflow-native-extension]
 command = "python -m pip install --no-deps --no-cache-dir --force-reinstall -e ./packages/narthex"
 inputs = [

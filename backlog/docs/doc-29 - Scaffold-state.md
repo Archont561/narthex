@@ -14,7 +14,7 @@ layout decisions remain in decision-27 (superseded), decision-28, TASK-61, and T
 ## Verification
 
 The authoritative results for a checkout are its pull-request checks: `validate / gate`,
-docs, goldens, and the Python 3.11/3.13 compatibility jobs. The local commands below
+docs, goldens, and the Python 3.11 and 3.13–3.15 compatibility jobs. The local commands below
 are the reproducible entry points; a historical result in this document is not a
 substitute for a current CI run.
 
