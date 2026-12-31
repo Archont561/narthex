@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "zeroize",
+  "version": "1.9.2",
+  "sha256": "85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa",
+  "filename": "zeroize-1.9.2.crate",
+  "source": "https://static.crates.io/crates/zeroize/zeroize-1.9.2.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

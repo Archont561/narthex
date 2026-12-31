@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "uuid",
+  "version": "1.30.1",
+  "sha256": "d565c3f46bc4b62bdbff868a5e8625e36af4ec6e6f1d95e4a0a224166335fdb7",
+  "filename": "uuid-1.30.1.crate",
+  "source": "https://static.crates.io/crates/uuid/uuid-1.30.1.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

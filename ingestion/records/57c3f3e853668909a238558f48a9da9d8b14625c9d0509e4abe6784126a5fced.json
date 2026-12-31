@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "zeroize_derive",
+  "version": "1.5.0",
+  "sha256": "3c50655cbb0fe3fc43170059e702f1ce5e19b84cec58dc87b037a09935c2f328",
+  "filename": "zeroize_derive-1.5.0.crate",
+  "source": "https://static.crates.io/crates/zeroize_derive/zeroize_derive-1.5.0.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "pyo3-async-runtimes",
+  "version": "0.30.0",
+  "sha256": "b877331c7817ccb6379e9d19a06993160141f1d0a386e55276128717df85e3fc",
+  "filename": "pyo3-async-runtimes-0.30.0.crate",
+  "source": "https://static.crates.io/crates/pyo3-async-runtimes/pyo3-async-runtimes-0.30.0.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "console",
+  "version": "0.16.8",
+  "sha256": "dd750a4de70c5061be919fd94fc5a79d6edb134ca5c1b18e0826c8de9e4f72f3",
+  "filename": "console-0.16.8.crate",
+  "source": "https://static.crates.io/crates/console/console-0.16.8.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

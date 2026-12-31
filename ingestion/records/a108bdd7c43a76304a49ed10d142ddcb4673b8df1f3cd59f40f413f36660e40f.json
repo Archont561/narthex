@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "unit-prefix",
+  "version": "0.5.2",
+  "sha256": "81e544489bf3d8ef66c953931f56617f423cd4b5494be343d9b9d3dda037b9a3",
+  "filename": "unit-prefix-0.5.2.crate",
+  "source": "https://static.crates.io/crates/unit-prefix/unit-prefix-0.5.2.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

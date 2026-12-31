@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "cliclack",
+  "version": "0.5.8",
+  "sha256": "1d5846cbd91c5167d3cc9409630089c3542ac0cd2491c399a5fddf5e1792feb4",
+  "filename": "cliclack-0.5.8.crate",
+  "source": "https://static.crates.io/crates/cliclack/cliclack-0.5.8.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}
