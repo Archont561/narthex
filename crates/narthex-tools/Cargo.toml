@@ -33,8 +33,7 @@ name = "cargo-narthex"
 path = "src/main.rs"
 
 [dependencies]
+cargo-strata = "=0.5.2"
 # The binary consumes only the facade's public authoring and runner surface.
 narthex = { workspace = true, features = ["cli", "macros"] }
 path_macro = { workspace = true }
-# Temporary bootstrap pin for the reviewed Isolock adoption workflow.
-cargo-strata = "=0.5.2"
