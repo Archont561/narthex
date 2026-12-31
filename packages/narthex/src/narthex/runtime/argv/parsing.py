@@ -9,6 +9,7 @@ declare is reported by name here, not by the walk.
 from __future__ import annotations
 
 import argparse
+import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, NoReturn, cast
 
@@ -28,6 +29,9 @@ if TYPE_CHECKING:
 
 #: The switches an option written before the command word is most often a misspelling of.
 _NEAR = (*GLOBAL_SWITCHES, VERSION_FLAG, *GLOBAL_ALIASES, *GLOBAL_VALUE_FLAGS)
+
+#: argparse's consumable negative-number rule, pinned across CPython versions.
+_ARGPARSE_NEGATIVE_NUMBER = re.compile(r"^-\d+$|^-\d*\.\d+$")
 
 
 def resolve(tree: Node, tokens: list[str]) -> Resolved:
@@ -105,6 +109,9 @@ class Parser(argparse.ArgumentParser):
 
     def __init__(self) -> None:
         super().__init__(prog="narthex", add_help=False, allow_abbrev=False, exit_on_error=False)
+        # CPython 3.14 broadened argparse's private matcher. The grammar pins
+        # the older strict rule for values and positional filling on every version.
+        self._negative_number_matcher = _ARGPARSE_NEGATIVE_NUMBER
 
     def error(self, message: str) -> NoReturn:
         """Fail the parse with a usage error; argparse prints nothing."""
