@@ -2513,6 +2513,12 @@
       "version": "1.0.28",
       "registry": "Cargo",
       "digest": "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
+    },
+    {
+      "name": "syn",
+      "version": "3.0.15",
+      "registry": "Cargo",
+      "digest": "6748d478e5cb88a3b8c8c10c8fc0923473780cb4dd5daab8a4218d868aa75347"
     }
   ],
   "artifact_metadata": [
@@ -5026,6 +5032,12 @@
     },
     {
       "filename": "semver-1.0.28.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "syn-3.0.15.crate",
       "subdir": null,
       "registry_metadata": null,
       "requires_python": null
