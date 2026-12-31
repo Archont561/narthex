@@ -1,7 +1,7 @@
 ---
 id: NRX-7
 title: Make parity location normalization schema-safe
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-17T00:00:00Z'
 updated_date: '2026-12-17T00:00:00Z'
@@ -34,7 +34,7 @@ normalization needs a path-aware contract rather than a global key filter.
 <!-- AC:BEGIN -->
 - [x] #1 Restrict location stripping to declaration provenance locations and preserve `$defs.properties`, payload mappings, and other same-named keys.
 - [x] #2 Add regression coverage using normal dataclass returns with fields named `file`, `line`, and `source`, including different schema types on the two sides.
-- [ ] #3 Update `conformance/known-differences.json` and report generation to state the exact normalization scope, then run the focused and full parity gates.
+- [x] #3 Update `conformance/known-differences.json` and report generation to state the exact normalization scope, then run the focused and full parity gates.
 <!-- AC:END -->
 
 # Reconciliation
@@ -45,7 +45,8 @@ report also includes the source-location normalization across all 22 pipeline
 document comparisons; it must not be presented as unqualified byte identity.
 
 Structural declaration normalization and the schema-safe regressions are
-implemented. Focused parity tests and prebuilt pipeline/invoice comparisons
-pass, but the normal Cargo-backed parity gate remains blocked by the crates.io
-TLS dependency-download failure. AC#3 therefore remains open; the prebuilt
-results are not full release or parity sign-off.
+implemented. The focused parity tests pass, and the repository gate's
+`parity-check` and `invoices-parity` legs pass on this tree. The report and
+`conformance/known-differences.json` state the declaration-only normalization
+scope. Historical consolidated reports remain historical evidence, not release
+or toolkit sign-off.
