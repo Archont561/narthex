@@ -365,6 +365,19 @@ pub enum Provisioned {
     Ready(Provided),
 }
 
+/// Convert one raw token with the core's built-in codecs.
+///
+/// Embedding hosts can use this when they do not provide their own converter;
+/// it is the same fallback as [`Host::convert`]'s default implementation.
+pub fn convert_input(param: &Input, raw: &str, what: &str, item: bool) -> Result<Value, Failure> {
+    let converted = if item {
+        crate::argv::convert::for_item(param, raw, what)
+    } else {
+        crate::argv::convert::for_param(param, raw, what)
+    };
+    converted.map_err(|refusal| Failure::usage(refusal.message()))
+}
+
 /// The Host SPI: the three body crossings a run makes, plus terminal facts,
 /// conversion and declaration metadata the pipeline itself reads.
 ///
@@ -415,12 +428,7 @@ pub trait Host: Send + Sync {
         what: &str,
         item: bool,
     ) -> Result<Value, Failure> {
-        let converted = if item {
-            crate::argv::convert::for_item(param, raw, what)
-        } else {
-            crate::argv::convert::for_param(param, raw, what)
-        };
-        converted.map_err(|refusal| Failure::usage(refusal.message()))
+        convert_input(param, raw, what, item)
     }
 
     /// Draw one built-in terminal view. The default host keeps the core's

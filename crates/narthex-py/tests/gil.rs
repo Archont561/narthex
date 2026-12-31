@@ -167,55 +167,66 @@ fn crossings_of(name: &str) -> Vec<String> {
     }
 }
 
+fn assert_crossings(name: &str, argv: Option<Vec<String>>, want: Vec<String>) {
+    let (document, bound_argv) = fixture_case(name);
+    let argv = argv.unwrap_or(bound_argv);
+    Python::attach(|py| {
+        let probe = Py::new(py, Probe::default()).expect("the probe");
+        let host = Py::new(py, PyHost::new(probe.clone_ref(py).into_any())).expect("the host");
+        let handle = PyHandle::new(
+            host,
+            Capabilities {
+                width: 80,
+                color: false,
+                tty: false,
+                unicode: true,
+                interactive: true,
+                cancelled: false,
+            },
+        );
+        // The GIL is released for the run: the crossings take it
+        // back themselves, or the Python side fails the assertion.
+        let outcome = py.detach(|| {
+            run_document(&document, &argv, &HashMap::new(), Some("1.2.3"), &handle).unwrap_or_else(
+                |failure| panic!("{name}: the run failed: {}", failure.text_error()),
+            )
+        });
+        let crossings = probe
+            .borrow(py)
+            .crossings
+            .lock()
+            .expect("the probe is not poisoned")
+            .clone();
+        // Diagnostic: a passing case stays silent and the failing one
+        // prints its whole state before the assert's panic, where the
+        // annotation window can still see it.
+        if outcome.exit_code != 0 || outcome.records != "[\"ok\"]" || crossings != want {
+            eprintln!(
+                "=== {name}: exit={} records={:?} stderr={:?} trace={crossings:?} want={want:?}",
+                outcome.exit_code, outcome.records, outcome.stderr
+            );
+        }
+        assert_eq!(
+            outcome.exit_code, 0,
+            "{name}: exit code\n{}",
+            outcome.stderr
+        );
+        assert_eq!(outcome.records, "[\"ok\"]", "{name}: records");
+        assert_eq!(crossings, want, "{name}: crossings, in order");
+    });
+}
+
 #[test]
 fn every_crossing_holds_the_gil_for_the_python_call() {
     for name in ["prompt-answered", "di-cache-chain-lifo"] {
-        let (document, argv) = fixture_case(name);
-        Python::attach(|py| {
-            let probe = Py::new(py, Probe::default()).expect("the probe");
-            let host = Py::new(py, PyHost::new(probe.clone_ref(py).into_any())).expect("the host");
-            let handle = PyHandle::new(
-                host,
-                Capabilities {
-                    width: 80,
-                    color: false,
-                    tty: false,
-                    unicode: true,
-                    interactive: true,
-                    cancelled: false,
-                },
-            );
-            // The GIL is released for the run: the crossings take it
-            // back themselves, or the Python side fails the assertion.
-            let outcome = py.detach(|| {
-                run_document(&document, &argv, &HashMap::new(), Some("1.2.3"), &handle)
-                    .unwrap_or_else(|failure| {
-                        panic!("{name}: the run failed: {}", failure.text_error())
-                    })
-            });
-            let crossings = probe
-                .borrow(py)
-                .crossings
-                .lock()
-                .expect("the probe is not poisoned")
-                .clone();
-            let want = crossings_of(name);
-            // Diagnostic: a passing case stays silent and the failing one
-            // prints its whole state before the assert's panic, where the
-            // annotation window can still see it.
-            if outcome.exit_code != 0 || outcome.records != "[\"ok\"]" || crossings != want {
-                eprintln!(
-                    "=== {name}: exit={} records={:?} stderr={:?} trace={crossings:?} want={want:?}",
-                    outcome.exit_code, outcome.records, outcome.stderr
-                );
-            }
-            assert_eq!(
-                outcome.exit_code, 0,
-                "{name}: exit code\n{}",
-                outcome.stderr
-            );
-            assert_eq!(outcome.records, "[\"ok\"]", "{name}: records");
-            assert_eq!(crossings, want, "{name}: crossings, in order");
-        });
+        let want = crossings_of(name);
+        assert_crossings(name, None, want);
     }
+}
+
+#[test]
+fn hosts_without_new_hooks_keep_builtin_conversion() {
+    let argv = vec!["go".to_owned(), "--name".to_owned(), "acme".to_owned()];
+    let want = vec!["call pipeline_fixtures:needs_name".to_owned()];
+    assert_crossings("prompt-answered", Some(argv), want);
 }

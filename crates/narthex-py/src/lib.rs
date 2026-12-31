@@ -650,6 +650,11 @@ impl Host for PyHandle {
         let path = path.to_vec();
         let param_name = param.name.clone();
         let identity: Option<String> = attached(&self.host, |py, inner| {
+            // Scripted hosts predate declaration metadata and implement only
+            // the three body crossings. Their default is no factory.
+            if !inner.bind(py).hasattr("default_factory")? {
+                return Ok(None);
+            }
             inner
                 .call_method1(py, "default_factory", (path, param_name))?
                 .extract(py)
@@ -671,6 +676,11 @@ impl Host for PyHandle {
         what: &str,
         item: bool,
     ) -> Result<Value, Failure> {
+        // A host with only the original body crossings keeps the core's
+        // built-in conversion rather than being required to grow a method.
+        if !attached(&self.host, |py, inner| inner.bind(py).hasattr("convert"))? {
+            return narthex_core::host::convert_input(param, raw, what, item);
+        }
         let path = path.to_vec();
         let param = json!({
             "name": param.name,
