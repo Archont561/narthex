@@ -157,6 +157,62 @@
     },
     {
       "registry": "cargo",
+      "name": "camino",
+      "version": "1.2.6",
+      "sha256": "bbbad30e4b4c14a39e3cc8aed085a12a327257c316619c93581e017bc52be591",
+      "filename": "camino-1.2.6.crate",
+      "source": "https://static.crates.io/crates/camino/camino-1.2.6.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "cargo-platform",
+      "version": "0.3.5",
+      "sha256": "f0aa8ee19b1d5c1b18522f23aa3a3d34781aea3ea82de3332bbb588df666b2b7",
+      "filename": "cargo-platform-0.3.5.crate",
+      "source": "https://static.crates.io/crates/cargo-platform/cargo-platform-0.3.5.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "cargo-strata",
+      "version": "0.5.2",
+      "sha256": "3b2d28a315ef2ad77b2a6dc7328e584dc5da239e038d67bb41b5cb95a2d1b613",
+      "filename": "cargo-strata-0.5.2.crate",
+      "source": "https://static.crates.io/crates/cargo-strata/cargo-strata-0.5.2.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "cargo_metadata",
+      "version": "0.23.1",
+      "sha256": "ef987d17b0a113becdd19d3d0022d04d7ef41f9efe4f3fb63ac44ba61df3ade9",
+      "filename": "cargo_metadata-0.23.1.crate",
+      "source": "https://static.crates.io/crates/cargo_metadata/cargo_metadata-0.23.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
       "name": "cfg-if",
       "version": "1.0.5",
       "sha256": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600",
@@ -1212,6 +1268,20 @@
       "sha256": "e1c3a92094fa7d61aa124645844facb6b554dfc797136d0f5fd1f890e2bffc69",
       "filename": "schemars_derive-1.2.3.crate",
       "source": "https://static.crates.io/crates/schemars_derive/schemars_derive-1.2.3.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "semver",
+      "version": "1.0.28",
+      "sha256": "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd",
+      "filename": "semver-1.0.28.crate",
+      "source": "https://static.crates.io/crates/semver/semver-1.0.28.crate",
       "metadata": {
         "filename": null,
         "subdir": null,

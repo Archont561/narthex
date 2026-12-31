@@ -2,7 +2,7 @@
   "schema-version": 1,
   "profile": "dev",
   "platform": "linux-64",
-  "configuration-digest": "38c21f513a4616f5813056e5981ee6e54fda3d9f29f5e7efe279493636236ccd",
+  "configuration-digest": "39ce95149d4ad2e4b18de6479fec75ac42b3f7f0f25453691929d00dba9a729f",
   "specification": {
     "provider": "pixi",
     "platforms": [
@@ -56,10 +56,10 @@
     "kind": "git",
     "repository": "https://github.com/Archont561/narthex.git",
     "reference": "isolock/v1",
-    "commit": "8fc1f11b18f3e6b6d3a1cc4fb5705850860c0967"
+    "commit": "ec18d283f693b57c342cf4f348fabdf151000755"
   },
   "inputs": {
-    "Cargo.lock": "72e98dd7d1c93f540629994115aabdec1c58dc19eb580b9ed9cc3bd2e01da8a8",
+    "Cargo.lock": "f0c569cf0e28546bf94fc0ac7b0c27a631f94f4d7b78a703010533f6b8902663",
     "pixi.lock": "b6bf19104ab550bd06ce287e48ef81f5a39f193347fa3119b41bdf917c7ccf2e",
     "pixi.toml": "b53695b381f885121d3d784546477c977f6abd29e8f5c6085af936b45f067f9f"
   },
@@ -191,6 +191,54 @@
       "platform": "linux-64",
       "digest": "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c",
       "filename": "bytes-1.12.2.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "camino",
+      "version": "1.2.6",
+      "platform": "linux-64",
+      "digest": "bbbad30e4b4c14a39e3cc8aed085a12a327257c316619c93581e017bc52be591",
+      "filename": "camino-1.2.6.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "cargo-platform",
+      "version": "0.3.5",
+      "platform": "linux-64",
+      "digest": "f0aa8ee19b1d5c1b18522f23aa3a3d34781aea3ea82de3332bbb588df666b2b7",
+      "filename": "cargo-platform-0.3.5.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "cargo-strata",
+      "version": "0.5.2",
+      "platform": "linux-64",
+      "digest": "3b2d28a315ef2ad77b2a6dc7328e584dc5da239e038d67bb41b5cb95a2d1b613",
+      "filename": "cargo-strata-0.5.2.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "cargo_metadata",
+      "version": "0.23.1",
+      "platform": "linux-64",
+      "digest": "ef987d17b0a113becdd19d3d0022d04d7ef41f9efe4f3fb63ac44ba61df3ade9",
+      "filename": "cargo_metadata-0.23.1.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1103,6 +1151,18 @@
       "platform": "linux-64",
       "digest": "e1c3a92094fa7d61aa124645844facb6b554dfc797136d0f5fd1f890e2bffc69",
       "filename": "schemars_derive-1.2.3.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "semver",
+      "version": "1.0.28",
+      "platform": "linux-64",
+      "digest": "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd",
+      "filename": "semver-1.0.28.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -8484,9 +8544,9 @@
     }
   ],
   "cargo-payloads": {
-    "5da525a7365f09563567f85d5cd1a38e625adc86e02679941d6f7bd8f7ea04a8": {
+    "d15d6a6386b5b7f537d1e5da9995992cfb9150c19105c9d6dd435a05034e35cb": {
       "schema-version": 1,
-      "lock-digest": "72e98dd7d1c93f540629994115aabdec1c58dc19eb580b9ed9cc3bd2e01da8a8",
+      "lock-digest": "f0c569cf0e28546bf94fc0ac7b0c27a631f94f4d7b78a703010533f6b8902663",
       "platform": "linux-64",
       "policy": {
         "cargo-version": "1.100.1",
