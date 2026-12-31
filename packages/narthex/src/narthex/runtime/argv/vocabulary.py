@@ -1,8 +1,8 @@
 """The words the parser and the walk agree on: one import, so the two halves cannot drift apart.
 
-They live apart from both ``narthex.runtime.argv.selection`` and
-``narthex.runtime.argv.parsing`` because each of the two needs all of them and neither
-may import the other: selection walks the line, parsing gives what is left to argparse.
+They live apart from the token and parser modules because both the walker and
+argparse need them. Command-path resolution and completion may depend on those
+lower levels, but the lower levels never depend back on them.
 """
 
 from __future__ import annotations
