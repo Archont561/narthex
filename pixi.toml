@@ -18,8 +18,8 @@ platforms = ["linux-64", "linux-aarch64", "osx-64", "osx-arm64", "win-64"]
 [feature.base.dependencies]
 # The published distributions support 3.11+ (see requires-python). Each
 # environment adds one of the narrow interpreter features below; development,
-# docs, and lint stay on 3.12, while CI also solves and tests 3.11 and 3.13.
-python = ">=3.11,<3.14"
+# docs, and lint stay on 3.12, while CI also solves and tests 3.11 and 3.13–3.15.
+python = ">=3.11,<3.16"
 jinja2 = ">=3.1,<4"
 tox = ">=4.0,<5"
 
@@ -31,6 +31,12 @@ python = ">=3.12,<3.13"
 
 [feature.py313.dependencies]
 python = ">=3.13,<3.14"
+
+[feature.py314.dependencies]
+python = ">=3.14,<3.15"
+
+[feature.py315.dependencies]
+python = ">=3.15,<3.16"
 
 [feature.py.dependencies]
 pytest = ">=9.0,<10"
@@ -149,5 +155,7 @@ py = { features = ["base", "py", "py312", "extras", "airlock"], solve-group = "d
 lint = { features = ["base", "py", "py312", "lint", "extras", "airlock"], solve-group = "default" }
 py311 = { features = ["base", "py", "py311", "extras", "airlock"] }
 py313 = { features = ["base", "py", "py313", "extras", "airlock"] }
+py314 = { features = ["base", "py", "py314", "extras", "airlock"] }
+py315 = { features = ["base", "py", "py315", "extras", "airlock"] }
 docs = { features = ["base", "docs", "py312"], solve-group = "docs" }
 gherkin = { features = ["base", "gherkin", "py312"], solve-group = "gherkin" }
