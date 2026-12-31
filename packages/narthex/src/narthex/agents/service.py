@@ -19,7 +19,7 @@ from .exposure import agent_problems
 from .ports import AgentPort  # noqa: TC001  # get_agent is a reflected dependency
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Callable, Mapping, Sequence
     from pathlib import Path
 
     from ..app import App
@@ -53,9 +53,9 @@ class Agent:
 
     def group(self) -> CommandGroup[Any]:
         """The built-in ``<app> agents`` commands: the service's own command group."""
-        from .commands import agents_group
+        # Registered by the app composition root.
 
-        return agents_group()
+        return command_group()
 
 
 def get_agent(ctx: AppContext[Any]) -> AgentPort:
@@ -64,3 +64,21 @@ def get_agent(ctx: AppContext[Any]) -> AgentPort:
     if agent is None:
         raise NarthexError("this app has no agent surface")
     return agent
+
+
+def _missing_group() -> CommandGroup[Any]:
+    raise RuntimeError("the built-in command group is not registered")
+
+
+_group_factory = _missing_group
+
+
+def register_group(factory: Callable[[], CommandGroup[Any]]) -> None:
+    """Register the built-in command group with the composition root."""
+    global _group_factory
+    _group_factory = factory
+
+
+def command_group() -> CommandGroup[Any]:
+    """Return the registered built-in command group."""
+    return _group_factory()

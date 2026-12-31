@@ -9,8 +9,8 @@ shell), the dependency overrides and ``invoke`` / ``ainvoke`` / ``run`` /
 
 The services are what the built-ins are made of. Each owns its command group —
 ``<app> config``, ``<app> agents``, ``<app> shell`` — and its dependency
-provider, ``get_settings``, ``get_agent``, ``get_shell``; the core asks the
-services for their groups and never imports the commands itself.
+provider, ``get_settings``, ``get_agent``, ``get_shell``. This module registers
+the built-in group factories, keeping command modules above the service layer.
 """
 
 from __future__ import annotations
@@ -308,3 +308,22 @@ class App(CommandGroup[CtxT], Generic[CtxT]):
         except StartupError as exc:
             return serialize.unbuildable(self, exc.problems, base=base)
         return serialize.with_defs({"ir": IR_VERSION, **self.to_ir(base=base, source=source)}, strict=strict)
+
+
+def _register_builtin_groups() -> None:
+    """Register command factories without making services import their commands."""
+    from .agents.commands import agents_group
+    from .agents.service import register_group as register_agent_group
+    from .settings.commands import config_group
+    from .settings.service import register_group as register_settings_group
+    from .shell.commands import shell_group
+    from .shell.service import register_group as register_shell_group
+
+    # The command modules import their service providers, so registration belongs
+    # here rather than in a service module that would import its commands back.
+    register_agent_group(agents_group)
+    register_settings_group(config_group)
+    register_shell_group(shell_group)
+
+
+_register_builtin_groups()

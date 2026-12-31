@@ -19,7 +19,7 @@ from .ports import ShellPort  # noqa: TC001  # get_shell is a reflected dependen
 from .session import session
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Callable, Mapping, Sequence
 
     from ..app import App
     from ..core.declarations.group import CommandGroup
@@ -76,11 +76,29 @@ class Shell:
 
     def group(self) -> CommandGroup[Any]:
         """The built-in ``<app> shell`` commands: the service's own command group."""
-        from .commands import shell_group
+        # Registered by the app composition root.
 
-        return shell_group()
+        return command_group()
 
 
 def get_shell(ctx: AppContext[Any]) -> ShellPort:
     """The shell service of the running app: what ``Depends(get_shell)`` provides."""
     return ctx.app.shell
+
+
+def _missing_group() -> CommandGroup[Any]:
+    raise RuntimeError("the built-in command group is not registered")
+
+
+_group_factory = _missing_group
+
+
+def register_group(factory: Callable[[], CommandGroup[Any]]) -> None:
+    """Register the built-in command group with the composition root."""
+    global _group_factory
+    _group_factory = factory
+
+
+def command_group() -> CommandGroup[Any]:
+    """Return the registered built-in command group."""
+    return _group_factory()

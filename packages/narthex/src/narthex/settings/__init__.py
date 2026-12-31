@@ -303,9 +303,9 @@ class Settings(Shape, Generic[T]):
 
     def group(self) -> CommandGroup[Any]:
         """The built-in ``<app> config`` commands: the service's own command group."""
-        from .commands import config_group
+        from .service import command_group
 
-        return config_group()
+        return command_group()
 
 
 def _from_file(annotation: Any, raw: Any, f: Setting, path: Path, wrong: Callable[[], NarthexError], item: int | None = None) -> Any:

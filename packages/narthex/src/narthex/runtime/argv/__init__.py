@@ -16,8 +16,9 @@ keeps walking past an option it cannot place yet, and says what the last word is
 name, a flag, the value of an input, or nothing. Completion is then the parser's
 answer, not a second parser.
 
-The three live in three modules — ``selection`` walks, ``parsing`` parses, ``vocabulary``
-holds the words both use — and this one is the face the rest of the framework imports.
+The walk, argparse implementation, shared tokens, and vocabulary are separate modules
+so their dependencies point downward; this package remains the face the rest of the
+framework imports.
 """
 
 from __future__ import annotations

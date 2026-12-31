@@ -13,7 +13,6 @@ Completion is then the parser's answer, not a second parser.
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, cast
 
@@ -21,6 +20,9 @@ from ...core.errors import UsageError
 from ...core.reflect import instance_of
 from ...core.vocabulary import GLOBAL_ALIASES, GLOBAL_SWITCHES, GLOBAL_VALUE_FLAGS, VERSION_FLAG
 from ..models import Cursor, Options
+from .parser import probe as _probe
+from .tokens import HELP_FLAGS
+from .tokens import is_option as is_option
 from .vocabulary import END_OF_OPTIONS, SENTINEL, SETS
 
 if TYPE_CHECKING:
@@ -28,15 +30,6 @@ if TYPE_CHECKING:
 
     from ...core.declarations.command import Command, Input
     from ...core.tree import Node
-
-#: The flags that ask for the help of the node they stand under, wherever on the line they stand.
-HELP_FLAGS = ("--help", "-h")
-_NEGATIVE = re.compile(r"-\.?\d")
-
-
-def is_option(token: str) -> bool:
-    """True for a token that is an option word: it starts with a dash and is not a negative number."""
-    return token.startswith("-") and _NEGATIVE.match(token) is None
 
 
 @dataclass(frozen=True)
@@ -148,8 +141,6 @@ def cursor(tree: Node, words: Sequence[str]) -> Cursor:
     typed, which may be empty. Nothing raises: a line the parser refuses
     completes nothing.
     """
-    from .parsing import probe  # deferred: parsing walks through this module, so the package would not import otherwise
-
     current = words[-1] if words else ""
     walked = walk(tree, list(words[:-1]), stop_at_help=False, last=True)
     node = walked.node
@@ -169,7 +160,7 @@ def cursor(tree: Node, words: Sequence[str]) -> Cursor:
     if command is None:
         return Cursor("name", node, current)
     try:
-        got, extras = probe(command, [*walked.tokens, SENTINEL])
+        got, extras = _probe(command, [*walked.tokens, SENTINEL])
     except UsageError:
         return Cursor("none", node, current)
     if any(is_option(token) for token in extras):
