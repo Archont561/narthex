@@ -2,7 +2,7 @@
   "schema-version": 1,
   "profile": "dev",
   "platform": "linux-64",
-  "configuration-digest": "3e8870b2955debd508259c55b0890226298c445b5e2ffe4216be52ea98eb1fd8",
+  "configuration-digest": "1eb56489150fe17d1b9d2a323040fd4b0f0af3c72ff2ebf995d4f4d5353002a5",
   "specification": {
     "provider": "pixi",
     "platforms": [
@@ -59,7 +59,7 @@
     "commit": "8fc1f11b18f3e6b6d3a1cc4fb5705850860c0967"
   },
   "inputs": {
-    "Cargo.lock": "eee818a1350c8889d45ef16192852d6bdb32aeee394792c466a1059698276c35",
+    "Cargo.lock": "81caf6b07eb846958d0a36c7732d2a8ded81879b153ee34c821d164ae2550e1d",
     "pixi.lock": "b25ad67260e588841a41d5a385929ae60e1d17147f8a75a895795bd4d86816b0",
     "pixi.toml": "b10a1c8d36aa581c52e2366914c8d681db2ff2f40acf282bcc4036d37a2af925"
   },
@@ -127,10 +127,10 @@
     {
       "kind": "cargo",
       "name": "bitflags",
-      "version": "2.13.3",
+      "version": "2.13.4",
       "platform": "linux-64",
-      "digest": "3b5a669bcc736fea33ebf6dd91582933f8a3a409fec6b08e0a36d401736a86a6",
-      "filename": "bitflags-2.13.3.crate",
+      "digest": "c2d47281998f4d2ec3a63acf067df95af90e24463102b0e318f2bc3a979722cf",
+      "filename": "bitflags-2.13.4.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -607,10 +607,10 @@
     {
       "kind": "cargo",
       "name": "js-sys",
-      "version": "0.3.108",
+      "version": "0.3.109",
       "platform": "linux-64",
-      "digest": "33915f1f0a132c7128a9498205a2a52446ad796544e3e3b95dda059c48b7a849",
-      "filename": "js-sys-0.3.108.crate",
+      "digest": "a1480b4ad6df5021934febb2496e2df2c0eaf8e9ae156d6abdf92aea7f95a111",
+      "filename": "js-sys-0.3.109.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1315,10 +1315,10 @@
     {
       "kind": "cargo",
       "name": "thiserror",
-      "version": "2.0.27",
+      "version": "2.0.28",
       "platform": "linux-64",
-      "digest": "ea02127266918ef4da7ab8c4599b7fbd21e7bc6627fc2454b9834b3a17cfb7c6",
-      "filename": "thiserror-2.0.27.crate",
+      "digest": "4dc5c747d4823c24c0773989248e657999da4f3e6eba09d54d797c5f3f74dced",
+      "filename": "thiserror-2.0.28.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1327,10 +1327,10 @@
     {
       "kind": "cargo",
       "name": "thiserror-impl",
-      "version": "2.0.27",
+      "version": "2.0.28",
       "platform": "linux-64",
-      "digest": "8affb847cf9e2042115052c2c7103652ebffd3a83225849e2434b0266e7a0e1f",
-      "filename": "thiserror-impl-2.0.27.crate",
+      "digest": "285a655135c72c8fd80c76908cedb9aeff76faef0b3dc113efee16578a50aa0d",
+      "filename": "thiserror-impl-2.0.28.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1567,10 +1567,10 @@
     {
       "kind": "cargo",
       "name": "uuid",
-      "version": "1.30.0",
+      "version": "1.30.1",
       "platform": "linux-64",
-      "digest": "22fba122fa19a06b197404c06a270ca3f71336b6be37e3caacbb1f8060bd844b",
-      "filename": "uuid-1.30.0.crate",
+      "digest": "d565c3f46bc4b62bdbff868a5e8625e36af4ec6e6f1d95e4a0a224166335fdb7",
+      "filename": "uuid-1.30.1.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1603,10 +1603,10 @@
     {
       "kind": "cargo",
       "name": "wasm-bindgen",
-      "version": "0.2.131",
+      "version": "0.2.132",
       "platform": "linux-64",
-      "digest": "18e5f814917065b8ddd19846d13f505774b4a5467eecb0bbe8d4b09212855868",
-      "filename": "wasm-bindgen-0.2.131.crate",
+      "digest": "45cc1476b9a4c61ec1b19912bdf1ccd03c8a8e4484e12ee90bc00f2cff4c3cbb",
+      "filename": "wasm-bindgen-0.2.132.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1615,10 +1615,10 @@
     {
       "kind": "cargo",
       "name": "wasm-bindgen-macro",
-      "version": "0.2.131",
+      "version": "0.2.132",
       "platform": "linux-64",
-      "digest": "d872aa2e0562d356030319721e531a8ed7d9a5993665fdbec34164f39b91b1a8",
-      "filename": "wasm-bindgen-macro-0.2.131.crate",
+      "digest": "442b7d8178db108ec5dda5f8e685c98e3b424dd1117af8e63273b572d6e8234c",
+      "filename": "wasm-bindgen-macro-0.2.132.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1627,10 +1627,10 @@
     {
       "kind": "cargo",
       "name": "wasm-bindgen-macro-support",
-      "version": "0.2.131",
+      "version": "0.2.132",
       "platform": "linux-64",
-      "digest": "7ee02243e690d838d8614750216a99a50c90d06273916bfe0fc863c708b95fe1",
-      "filename": "wasm-bindgen-macro-support-0.2.131.crate",
+      "digest": "5ba427587579bf98179c14059d8e1d2e5812770a37f20a65aeda29b9df624922",
+      "filename": "wasm-bindgen-macro-support-0.2.132.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1639,10 +1639,10 @@
     {
       "kind": "cargo",
       "name": "wasm-bindgen-shared",
-      "version": "0.2.131",
+      "version": "0.2.132",
       "platform": "linux-64",
-      "digest": "dade1fafdb9d96e4fe7a4797eab844745770c213fed7782d44f9315167bc87b4",
-      "filename": "wasm-bindgen-shared-0.2.131.crate",
+      "digest": "c9813275f14911f6a1794500ec1287dae4bfc2943f50e85aa6b1e9db1af7ed60",
+      "filename": "wasm-bindgen-shared-0.2.132.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -8472,9 +8472,9 @@
     }
   ],
   "cargo-payloads": {
-    "8da6b11e1d820356a527429885d7da0455852db1e99e82b576b1f84ae3d52be4": {
+    "30d6716cc3ce5cc40f60d8fb4d7a8cdb5011d03e2d4222c4e60a7368fbc07047": {
       "schema-version": 1,
-      "lock-digest": "eee818a1350c8889d45ef16192852d6bdb32aeee394792c466a1059698276c35",
+      "lock-digest": "81caf6b07eb846958d0a36c7732d2a8ded81879b153ee34c821d164ae2550e1d",
       "platform": "linux-64",
       "policy": {
         "cargo-version": "1.100.1",
