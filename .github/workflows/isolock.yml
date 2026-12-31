@@ -110,4 +110,5 @@ jobs:
           ISOLOCK_CONFIG: isolock.toml
           ISOLOCK_PROFILE: ${{ inputs.profile }}
           ISOLOCK_PLATFORM: ${{ inputs.platform }}
-        run: pixi run --locked -e lint crossgrain run workflow-isolock-publish-profile
+        # Temporary: push the already validated export without fetching its new plan object first.
+        run: pixi run --locked -e lint -- isolock push --config "$ISOLOCK_CONFIG" --profile "$ISOLOCK_PROFILE" --platform "$ISOLOCK_PLATFORM" --remote origin
