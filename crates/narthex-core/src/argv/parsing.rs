@@ -26,6 +26,7 @@ use serde_json::{Map, Value};
 use crate::ir::model::{Descriptor, Input};
 
 use super::Refusal;
+use super::annotation::ConversionType;
 use super::bind::Options;
 use super::convert;
 use super::token::{is_option, partition};
@@ -86,23 +87,16 @@ pub(crate) fn options_of(desc: &Descriptor) -> Vec<&Input> {
 /// True for an input that takes every word left -- `list[…]` and friends,
 /// as Python's `is_sequence` reads the annotation.
 pub(crate) fn repeatable(param: &Input) -> bool {
-    match crate::ir::types::parse(&param.r#type) {
-        Ok(crate::ir::types::TypeExpr::Generic { name, args }) => {
-            !args.is_empty()
-                && matches!(
-                    name.as_str(),
-                    "list" | "tuple" | "set" | "frozenset" | "Sequence" | "Set" | "Iterable"
-                )
-        }
-        _ => false,
-    }
+    ConversionType::parse(&param.r#type).is_ok_and(|annotation| annotation.repeatable())
 }
 
-/// True for a switch Python declares negatable: a plain `bool` that is not a
-/// sequence -- the declaration's `negatable = item is bool and not repeatable`,
-/// read back from the IR's type name (the IR itself carries no such field).
+/// True for a switch Python declares negatable: a boolean that is not a
+/// sequence. The shared annotation query applies the same optional-union
+/// normalization as the policy and conversion paths.
 pub(crate) fn negatable(param: &Input) -> bool {
-    param.r#type == "bool" && !repeatable(param)
+    ConversionType::parse(&param.r#type).is_ok_and(|annotation| {
+        matches!(annotation.scalar(), crate::ir::types::TypeExpr::Bool) && !annotation.repeatable()
+    })
 }
 
 /// What a refusal about this input calls it: its flag, or `<name>` for a
