@@ -2,7 +2,7 @@
   "schema-version": 1,
   "profile": "dev",
   "platform": "linux-64",
-  "configuration-digest": "fce9fea14d54377df7f6c6ece965e8c7b38d1658a0a73abca7f1ed77d5e62e10",
+  "configuration-digest": "39ce95149d4ad2e4b18de6479fec75ac42b3f7f0f25453691929d00dba9a729f",
   "specification": {
     "provider": "pixi",
     "platforms": [
@@ -56,12 +56,12 @@
     "kind": "git",
     "repository": "https://github.com/Archont561/narthex.git",
     "reference": "isolock/v1",
-    "commit": "c8ded28d6756e6f41ba58d6a718aa95cd07982b7"
+    "commit": "ec18d283f693b57c342cf4f348fabdf151000755"
   },
   "inputs": {
-    "Cargo.lock": "79290e86d277014e8053fdac15ca0d75314cbd2d9dd06702e1b80fd6587d9ea4",
-    "pixi.lock": "0274aa40392bb2d67de9f30dc03f5a75800723aba36ec9e6da6a4287c98e48df",
-    "pixi.toml": "76ac649fd66a2f595280655b4bcdb367e94e92f9d6fc7e2a9de5fee42e97ecfe"
+    "Cargo.lock": "f0c569cf0e28546bf94fc0ac7b0c27a631f94f4d7b78a703010533f6b8902663",
+    "pixi.lock": "b6bf19104ab550bd06ce287e48ef81f5a39f193347fa3119b41bdf917c7ccf2e",
+    "pixi.toml": "b53695b381f885121d3d784546477c977f6abd29e8f5c6085af936b45f067f9f"
   },
   "artifacts": [
     {
@@ -127,10 +127,10 @@
     {
       "kind": "cargo",
       "name": "bitflags",
-      "version": "2.13.3",
+      "version": "2.13.4",
       "platform": "linux-64",
-      "digest": "3b5a669bcc736fea33ebf6dd91582933f8a3a409fec6b08e0a36d401736a86a6",
-      "filename": "bitflags-2.13.3.crate",
+      "digest": "c2d47281998f4d2ec3a63acf067df95af90e24463102b0e318f2bc3a979722cf",
+      "filename": "bitflags-2.13.4.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -198,6 +198,54 @@
     },
     {
       "kind": "cargo",
+      "name": "camino",
+      "version": "1.2.6",
+      "platform": "linux-64",
+      "digest": "bbbad30e4b4c14a39e3cc8aed085a12a327257c316619c93581e017bc52be591",
+      "filename": "camino-1.2.6.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "cargo-platform",
+      "version": "0.3.5",
+      "platform": "linux-64",
+      "digest": "f0aa8ee19b1d5c1b18522f23aa3a3d34781aea3ea82de3332bbb588df666b2b7",
+      "filename": "cargo-platform-0.3.5.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "cargo-strata",
+      "version": "0.5.2",
+      "platform": "linux-64",
+      "digest": "3b2d28a315ef2ad77b2a6dc7328e584dc5da239e038d67bb41b5cb95a2d1b613",
+      "filename": "cargo-strata-0.5.2.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "cargo_metadata",
+      "version": "0.23.1",
+      "platform": "linux-64",
+      "digest": "ef987d17b0a113becdd19d3d0022d04d7ef41f9efe4f3fb63ac44ba61df3ade9",
+      "filename": "cargo_metadata-0.23.1.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
       "name": "cfg-if",
       "version": "1.0.5",
       "platform": "linux-64",
@@ -227,6 +275,30 @@
       "platform": "linux-64",
       "digest": "65c35e4b699c7e15ccbe7ee35c005e4fc0a278d22238a2857e6ce2dadeda1b06",
       "filename": "chacha20-0.10.2.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "cliclack",
+      "version": "0.5.8",
+      "platform": "linux-64",
+      "digest": "1d5846cbd91c5167d3cc9409630089c3542ac0cd2491c399a5fddf5e1792feb4",
+      "filename": "cliclack-0.5.8.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "console",
+      "version": "0.16.8",
+      "platform": "linux-64",
+      "digest": "dd750a4de70c5061be919fd94fc5a79d6edb134ca5c1b18e0826c8de9e4f72f3",
+      "filename": "console-0.16.8.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -275,6 +347,18 @@
       "platform": "linux-64",
       "digest": "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555",
       "filename": "dyn-clone-1.0.20.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "encode_unicode",
+      "version": "1.0.0",
+      "platform": "linux-64",
+      "digest": "34aa73646ffb006b8f5147f3dc182bd4bcb190227ce861fc4a4844bf8e3cb2c0",
+      "filename": "encode_unicode-1.0.0.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -510,6 +594,18 @@
     },
     {
       "kind": "cargo",
+      "name": "indicatif",
+      "version": "0.18.6",
+      "platform": "linux-64",
+      "digest": "9433806cd6b4ec1aba79c021c7e4c58fb4c3b9977c085062e611ac929998fb0c",
+      "filename": "indicatif-0.18.6.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
       "name": "itoa",
       "version": "1.0.19",
       "platform": "linux-64",
@@ -559,10 +655,10 @@
     {
       "kind": "cargo",
       "name": "js-sys",
-      "version": "0.3.108",
+      "version": "0.3.109",
       "platform": "linux-64",
-      "digest": "33915f1f0a132c7128a9498205a2a52446ad796544e3e3b95dda059c48b7a849",
-      "filename": "js-sys-0.3.108.crate",
+      "digest": "a1480b4ad6df5021934febb2496e2df2c0eaf8e9ae156d6abdf92aea7f95a111",
+      "filename": "js-sys-0.3.109.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -659,6 +755,18 @@
       "platform": "linux-64",
       "digest": "7a28d003a040eac4d70a6c40185593e79451f27a6e870dcdfb90b53fa7b2083b",
       "filename": "pastey-0.2.4.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "path_macro",
+      "version": "1.0.0",
+      "platform": "linux-64",
+      "digest": "a6e819bbd49d5939f682638fa54826bf1650abddcd65d000923de8ad63cc7d15",
+      "filename": "path_macro-1.0.0.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -791,6 +899,18 @@
       "platform": "linux-64",
       "digest": "229ca13b8a15bb0d1487b81ab975bfcd97513416499a8312011b6036e42e0de4",
       "filename": "pyo3-0.30.1.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "pyo3-async-runtimes",
+      "version": "0.30.0",
+      "platform": "linux-64",
+      "digest": "b877331c7817ccb6379e9d19a06993160141f1d0a386e55276128717df85e3fc",
+      "filename": "pyo3-async-runtimes-0.30.0.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1038,6 +1158,18 @@
     },
     {
       "kind": "cargo",
+      "name": "semver",
+      "version": "1.0.28",
+      "platform": "linux-64",
+      "digest": "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd",
+      "filename": "semver-1.0.28.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
       "name": "serde",
       "version": "1.0.230",
       "platform": "linux-64",
@@ -1087,10 +1219,10 @@
     {
       "kind": "cargo",
       "name": "serde_json",
-      "version": "1.0.157",
+      "version": "1.0.158",
       "platform": "linux-64",
-      "digest": "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc",
-      "filename": "serde_json-1.0.157.crate",
+      "digest": "32677bed4724cf5acfc0a6e253be59bdf934239bd35e0e5f7c67966db69bf39a",
+      "filename": "serde_json-1.0.158.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1122,6 +1254,18 @@
     },
     {
       "kind": "cargo",
+      "name": "smawk",
+      "version": "0.3.3",
+      "platform": "linux-64",
+      "digest": "e8e2fb0f499abb4d162f2bedad68f5ef91a1682b5a03596ddb67efd37768d100",
+      "filename": "smawk-0.3.3.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
       "name": "socket2",
       "version": "0.6.7",
       "platform": "linux-64",
@@ -1134,11 +1278,35 @@
     },
     {
       "kind": "cargo",
-      "name": "syn",
-      "version": "3.0.12",
+      "name": "strsim",
+      "version": "0.11.1",
       "platform": "linux-64",
-      "digest": "b72eeaa69e2cd64084ba427a92c2838858189ee7942021345e2e5cedf20f3ae5",
-      "filename": "syn-3.0.12.crate",
+      "digest": "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f",
+      "filename": "strsim-0.11.1.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "syn",
+      "version": "2.0.119",
+      "platform": "linux-64",
+      "digest": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297",
+      "filename": "syn-2.0.119.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "syn",
+      "version": "3.0.14",
+      "platform": "linux-64",
+      "digest": "eb102dd243519ded5f695c9d8e4dcf10756668fc35e65f6ed224d41b6f616c01",
+      "filename": "syn-3.0.14.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1206,11 +1374,23 @@
     },
     {
       "kind": "cargo",
-      "name": "thiserror",
-      "version": "2.0.27",
+      "name": "textwrap",
+      "version": "0.16.4",
       "platform": "linux-64",
-      "digest": "ea02127266918ef4da7ab8c4599b7fbd21e7bc6627fc2454b9834b3a17cfb7c6",
-      "filename": "thiserror-2.0.27.crate",
+      "digest": "6ecfad6c3abc80a577f2b91c1e412ee57e7a060d430b553c1b0c940974ebcd49",
+      "filename": "textwrap-0.16.4.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "thiserror",
+      "version": "2.0.28",
+      "platform": "linux-64",
+      "digest": "4dc5c747d4823c24c0773989248e657999da4f3e6eba09d54d797c5f3f74dced",
+      "filename": "thiserror-2.0.28.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1219,10 +1399,10 @@
     {
       "kind": "cargo",
       "name": "thiserror-impl",
-      "version": "2.0.27",
+      "version": "2.0.28",
       "platform": "linux-64",
-      "digest": "8affb847cf9e2042115052c2c7103652ebffd3a83225849e2434b0266e7a0e1f",
-      "filename": "thiserror-impl-2.0.27.crate",
+      "digest": "285a655135c72c8fd80c76908cedb9aeff76faef0b3dc113efee16578a50aa0d",
+      "filename": "thiserror-impl-2.0.28.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1434,11 +1614,35 @@
     },
     {
       "kind": "cargo",
-      "name": "uuid",
-      "version": "1.30.0",
+      "name": "unicode-width",
+      "version": "0.2.3",
       "platform": "linux-64",
-      "digest": "22fba122fa19a06b197404c06a270ca3f71336b6be37e3caacbb1f8060bd844b",
-      "filename": "uuid-1.30.0.crate",
+      "digest": "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557",
+      "filename": "unicode-width-0.2.3.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "unit-prefix",
+      "version": "0.5.2",
+      "platform": "linux-64",
+      "digest": "81e544489bf3d8ef66c953931f56617f423cd4b5494be343d9b9d3dda037b9a3",
+      "filename": "unit-prefix-0.5.2.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "uuid",
+      "version": "1.30.1",
+      "platform": "linux-64",
+      "digest": "d565c3f46bc4b62bdbff868a5e8625e36af4ec6e6f1d95e4a0a224166335fdb7",
+      "filename": "uuid-1.30.1.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1471,10 +1675,10 @@
     {
       "kind": "cargo",
       "name": "wasm-bindgen",
-      "version": "0.2.131",
+      "version": "0.2.132",
       "platform": "linux-64",
-      "digest": "18e5f814917065b8ddd19846d13f505774b4a5467eecb0bbe8d4b09212855868",
-      "filename": "wasm-bindgen-0.2.131.crate",
+      "digest": "45cc1476b9a4c61ec1b19912bdf1ccd03c8a8e4484e12ee90bc00f2cff4c3cbb",
+      "filename": "wasm-bindgen-0.2.132.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1483,10 +1687,10 @@
     {
       "kind": "cargo",
       "name": "wasm-bindgen-macro",
-      "version": "0.2.131",
+      "version": "0.2.132",
       "platform": "linux-64",
-      "digest": "d872aa2e0562d356030319721e531a8ed7d9a5993665fdbec34164f39b91b1a8",
-      "filename": "wasm-bindgen-macro-0.2.131.crate",
+      "digest": "442b7d8178db108ec5dda5f8e685c98e3b424dd1117af8e63273b572d6e8234c",
+      "filename": "wasm-bindgen-macro-0.2.132.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1495,10 +1699,10 @@
     {
       "kind": "cargo",
       "name": "wasm-bindgen-macro-support",
-      "version": "0.2.131",
+      "version": "0.2.132",
       "platform": "linux-64",
-      "digest": "7ee02243e690d838d8614750216a99a50c90d06273916bfe0fc863c708b95fe1",
-      "filename": "wasm-bindgen-macro-support-0.2.131.crate",
+      "digest": "5ba427587579bf98179c14059d8e1d2e5812770a37f20a65aeda29b9df624922",
+      "filename": "wasm-bindgen-macro-support-0.2.132.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1507,10 +1711,22 @@
     {
       "kind": "cargo",
       "name": "wasm-bindgen-shared",
-      "version": "0.2.131",
+      "version": "0.2.132",
       "platform": "linux-64",
-      "digest": "dade1fafdb9d96e4fe7a4797eab844745770c213fed7782d44f9315167bc87b4",
-      "filename": "wasm-bindgen-shared-0.2.131.crate",
+      "digest": "c9813275f14911f6a1794500ec1287dae4bfc2943f50e85aa6b1e9db1af7ed60",
+      "filename": "wasm-bindgen-shared-0.2.132.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "web-time",
+      "version": "1.1.0",
+      "platform": "linux-64",
+      "digest": "5a6580f308b1fad9207618087a65c04e7a10bc77e02c8e84e9b00dd4b12fa0bb",
+      "filename": "web-time-1.1.0.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1583,6 +1799,30 @@
       "platform": "linux-64",
       "digest": "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef",
       "filename": "winnow-1.0.5.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "zeroize",
+      "version": "1.9.2",
+      "platform": "linux-64",
+      "digest": "85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa",
+      "filename": "zeroize-1.9.2.crate",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "metadata": null,
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "cargo",
+      "name": "zeroize_derive",
+      "version": "1.5.0",
+      "platform": "linux-64",
+      "digest": "3c50655cbb0fe3fc43170059e702f1ce5e19b84cec58dc87b037a09935c2f328",
+      "filename": "zeroize_derive-1.5.0.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -2111,6 +2351,109 @@
         "subdir": "noarch",
         "timestamp": 1797046729836,
         "version": "8.0.5"
+      },
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "conda",
+      "name": "cargo-audit",
+      "version": "0.22.1",
+      "platform": "linux-64",
+      "digest": "dc0d51012c6ef6b1f5e2e41ab38700692493113e37591b71b69c0536e44492a5",
+      "filename": "cargo-audit-0.22.1-hb17b654_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/cargo-audit-0.22.1-hb17b654_0.conda",
+      "metadata": {
+        "arch": "x86_64",
+        "build": "hb17b654_0",
+        "build_number": 0,
+        "constrains": [
+          "__glibc >=2.17"
+        ],
+        "depends": [
+          "__glibc >=2.17,<3.0.a0",
+          "libgcc >=14"
+        ],
+        "license": "Apache-2.0 OR MIT",
+        "md5": "2619739164c9edb4a6cbd41a4455eb6b",
+        "name": "cargo-audit",
+        "platform": "linux",
+        "purls": [],
+        "run_exports": {},
+        "sha256": "dc0d51012c6ef6b1f5e2e41ab38700692493113e37591b71b69c0536e44492a5",
+        "size": 5318095,
+        "subdir": "linux-64",
+        "timestamp": 1771402755844,
+        "version": "0.22.1"
+      },
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "conda",
+      "name": "cargo-deny",
+      "version": "0.20.2",
+      "platform": "linux-64",
+      "digest": "98d4e0adbb07cff3891078d411c7b7871508c03c1830ba9be2e8c835529bc36a",
+      "filename": "cargo-deny-0.20.2-hb17b654_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/cargo-deny-0.20.2-hb17b654_0.conda",
+      "metadata": {
+        "arch": "x86_64",
+        "build": "hb17b654_0",
+        "build_number": 0,
+        "constrains": [
+          "__glibc >=2.17"
+        ],
+        "depends": [
+          "libgcc >=14",
+          "__glibc >=2.17,<3.0.a0"
+        ],
+        "license": "Apache-2.0 OR MIT",
+        "md5": "0b977c2b9739d1c0cc3e6b0621934191",
+        "name": "cargo-deny",
+        "platform": "linux",
+        "purls": [],
+        "run_exports": {},
+        "sha256": "98d4e0adbb07cff3891078d411c7b7871508c03c1830ba9be2e8c835529bc36a",
+        "size": 4507012,
+        "subdir": "linux-64",
+        "timestamp": 1783637133529,
+        "version": "0.20.2"
+      },
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "conda",
+      "name": "cargo-llvm-cov",
+      "version": "0.9.4",
+      "platform": "linux-64",
+      "digest": "118d3507bffa83b62ba2ddc45d1b20cb9829d6dd08e62bc55973d865108751f9",
+      "filename": "cargo-llvm-cov-0.9.4-h8569b68_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/cargo-llvm-cov-0.9.4-h8569b68_0.conda",
+      "metadata": {
+        "arch": "x86_64",
+        "build": "h8569b68_0",
+        "build_number": 0,
+        "constrains": [
+          "__glibc >=2.17"
+        ],
+        "depends": [
+          "__glibc >=2.17,<3.0.a0",
+          "libgcc >=15"
+        ],
+        "license": "Apache-2.0",
+        "license_family": "Apache",
+        "md5": "9d36b5ea7483f3f726a77c1e7628109c",
+        "name": "cargo-llvm-cov",
+        "platform": "linux",
+        "purls": [],
+        "run_exports": {},
+        "sha256": "118d3507bffa83b62ba2ddc45d1b20cb9829d6dd08e62bc55973d865108751f9",
+        "size": 1383250,
+        "subdir": "linux-64",
+        "timestamp": 1796581940545,
+        "version": "0.9.4"
       },
       "integrity": null,
       "destinations": []
@@ -3679,7 +4022,7 @@
         "name": "jsonschema",
         "noarch": "python",
         "purls": [
-          "pkg:pypi/jsonschema?source=compressed-mapping"
+          "pkg:pypi/jsonschema?source=hash-mapping"
         ],
         "run_exports": {},
         "sha256": "328756a4555941d57af4a5f553e5d8598e9f3b37db028f557e30f9f0b3086db6",
@@ -7307,7 +7650,7 @@
         "name": "truststore",
         "noarch": "python",
         "purls": [
-          "pkg:pypi/truststore?source=compressed-mapping"
+          "pkg:pypi/truststore?source=hash-mapping"
         ],
         "run_exports": {},
         "sha256": "4c7ef6ecf5304b1b2f6ead87b6b4baf4b47df3183915c60fe4d186fbe76388bc",
@@ -8201,9 +8544,9 @@
     }
   ],
   "cargo-payloads": {
-    "e1aee6e4cafeefe52edbeebdd9821359e24ec8f76f4c3531c11a1669d102ecde": {
+    "d15d6a6386b5b7f537d1e5da9995992cfb9150c19105c9d6dd435a05034e35cb": {
       "schema-version": 1,
-      "lock-digest": "79290e86d277014e8053fdac15ca0d75314cbd2d9dd06702e1b80fd6587d9ea4",
+      "lock-digest": "f0c569cf0e28546bf94fc0ac7b0c27a631f94f4d7b78a703010533f6b8902663",
       "platform": "linux-64",
       "policy": {
         "cargo-version": "1.100.1",
