@@ -120,13 +120,13 @@ def test_location_normalization_preserves_dataclass_schema_properties(monkeypatc
     string_model = make_dataclass(
         "LocationResult",
         [("file", str), ("line", str), ("source", str)],
-        module=__name__,
     )
+    string_model.__module__ = __name__
     integer_model = make_dataclass(
         "LocationResult",
         [("file", str), ("line", int), ("source", str)],
-        module=__name__,
     )
+    integer_model.__module__ = __name__
     locations = {"id": "source-locations", "kind": "strip-locations", "channel": "document", "reason": "test"}
     report = parity.build_report(
         {"case": artifact("case", document=document_of(string_model))},
