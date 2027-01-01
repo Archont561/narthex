@@ -68,6 +68,11 @@ ruff = ">=0.17,<1"
 mypy = ">=2.0,<3"
 pyflakes = ">=4.1,<5"
 import-linter = ">=2.3,<3"
+# TASK-41: the wheel and sdist are built by maturin, and until it was named here
+# `python -m build` downloaded it from PyPI on every release, outside the lock
+# and outside Isolock. As a conda member it rides the closure Isolock verifies,
+# so `--no-isolation` (build_distribution.py) can build from the profile alone.
+maturin = ">=1.16,<2"
 pip = "*"
 pip-audit = ">=2.10,<3"
 
