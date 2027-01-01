@@ -1,10 +1,10 @@
 ---
 id: TASK-47
 title: Draft the lesser specs, if a port needs them
-status: To Do
+status: Dropped
 assignee: []
 created_date: '2026-12-03T00:00:00Z'
-updated_date: '2026-12-18T00:00:00Z'
+updated_date: '2026-12-31T00:00:00Z'
 labels:
   - spec
 milestone: m-0
@@ -77,3 +77,22 @@ authority joined the same fixture format instead —
 `tools/tests/test_argv_fixtures.py`. Provenance and prompt outcomes are pinned
 there (source literal `argv`, per the 2026-12-17 decision), with the port's
 known gaps recorded in task-31's Reconciliation.
+
+# Dropped
+
+Dropped 2026-12-31 under decision-29, on the criterion the task itself set: a
+port author names one of the five prose subjects, or the task stays unstarted.
+No port author has asked, and the five subjects resolved the way the
+reconciliation above predicted -- the stage-fixture format and the argv grammar
+became fixtures the gate regenerates and compares, and the other three keep
+machine authorities: goldens for the help layout, exit-code scenarios for the
+error taxonomy, and the `Output` protocol for the renderers.
+
+A prose spec is a third copy of something already enforced, and the port is now
+a product surface rather than an experiment: the contract a Rust author actually
+needs is `doc-30 - Rust-authoring-parity-crates-features-and-macros.md`, and the
+evidence is the milestone gate in `m-8`, which fails when a row of
+`conformance/feature-matrix.json` stops being true. If a port author later needs
+one of the five as prose, the request belongs in that milestone, where the
+missing contract is visible, rather than in a task that waits for a trigger
+nobody pulls.

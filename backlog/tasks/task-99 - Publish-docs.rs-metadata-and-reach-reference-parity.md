@@ -1,0 +1,58 @@
+---
+id: TASK-99
+title: Publish docs.rs metadata and reach reference parity
+status: To Do
+assignee: []
+created_date: '2026-12-31T00:00:00Z'
+updated_date: '2026-12-31T00:00:00Z'
+labels:
+  - rust
+  - docs
+milestone: m-8
+dependencies:
+  - TASK-38
+documentation:
+  - backlog/docs/doc-30 - Rust-authoring-parity-crates-features-and-macros.md
+  - backlog/docs/doc-13 - One-Rust-runtime-three-authoring-experiences.md
+priority: medium
+type: docs
+ordinal: 76300
+---
+
+# Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+TASK-38's third criterion covered the crate docs -- the builder, the macros and
+the `Host` trait -- and closed. What it did not cover is where those docs are
+read. No crate in the workspace carries `[package.metadata.docs.rs]`, so a
+published crate's documentation is built by whatever features docs.rs guesses,
+and the facade's default features include `cli` and `macros`: a reader who lands
+on the page for a feature-gated item may see it as absent, or see the crate fail
+to document at all.
+
+The other half is depth. The Python reference is generated from the runtime and
+covers the full surface a Python author touches. `rust-api.mdx` on the docs site
+was written to introduce the Rust surface, not to answer for it, and the two
+faces are supposed to be equal. An author who moves from one face to the other
+should not have to change manuals.
+<!-- SECTION:DESCRIPTION:END -->
+
+# Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Each published crate carries `[package.metadata.docs.rs]` with the features its documentation needs, so a docs.rs build covers the surface rather than the default guess, and `all-features` or an explicit list is a recorded choice
+- [ ] #2 A docs.rs build of the published versions succeeds, and the build is verified rather than assumed -- a link to the built page for the release the milestone targets
+- [ ] #3 `rust-api.mdx` covers the builder, the macros, the `Host` trait and the service groups to the depth of the Python reference: every public item a Rust author can reach from `narthex`, `narthex-core` and `narthex-tools` has an entry with a signature and a runnable example
+- [ ] #4 Doc examples are compiled by the workspace's own tests -- `cargo test --doc` or an equivalent leg -- so an example cannot rot into a snippet that does not build
+- [ ] #5 `narthex-tools` documents `cargo narthex` the way the Python reference documents the `narthex` console script: the same fifteen commands, the same options, the same exit codes
+- [ ] #6 The docs gate (`docs:check`, markdown and links) stays green, and the Rust pages are reachable from the docs navigation rather than orphaned
+<!-- AC:END -->
+
+# Notes
+
+This depends on TASK-38's publication criterion, because a docs.rs link is only
+proof for a published crate, and because `cargo test --doc` against a workspace
+that has never been packaged can pass while the packaged crate fails.
+
+The two faces share a manual in the sense that matters: a reader should be able
+to look up `Option`, `Depends` or `App` in whichever reference they opened and
+find the same answer.
