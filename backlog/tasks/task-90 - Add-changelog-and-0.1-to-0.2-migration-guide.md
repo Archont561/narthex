@@ -1,7 +1,7 @@
 ---
 id: TASK-90
 title: Add changelog and 0.1 to 0.2 migration guide
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-31T00:00:00Z'
 updated_date: '2026-12-31T00:00:00Z'
@@ -51,9 +51,27 @@ required (a native extension, a supported toolchain), and what is unchanged.
 
 # Reconciliation
 
-Not started. This is a documentation task grounded in decisions that already
-exist, not new design: decision-27 and decision-28 are the authoritative record
-of the change, and M6 already records the release-readiness decisions (supported
-Python range, no Python fallback, cross-platform matrix) that the migration
-guide should reflect. The guide must not claim release completion that M6 has
-not signed off.
+Done. Grounded in decision-27 and decision-28 and the M6 release-readiness
+record; no new design.
+
+- **AC #1** -- `CHANGELOG.md` (repo root) records the 0.2.0 change set at the
+  user level: the Rust core behind PyO3, the native-extension requirement, the
+  preserved Python API and commands-only scope, and a `0.1.0` entry. It follows
+  Keep a Changelog so the release workflow can append per-release entries.
+- **AC #2** -- `docs/src/content/docs/how-to/migrate-0.1-to-0.2.mdx` states the
+  architectural change (the core moves from Python into the `crates/` Rust
+  workspace behind PyO3; Python keeps reflection, CLI wiring, and I/O), what a
+  0.1 user must do to upgrade (reinstall the distributions for the native
+  extension, reinstall editable checkouts, re-run `narthex check`, drop any
+  reliance on Python-only engine internals), and what is preserved (the Python
+  public API, one-declaration-many-surfaces, the commands-only scope, the IR
+  contract). It cites decision-27 and decision-28.
+- **AC #3** -- the guide is linked from the README `Status` section and the
+  docs index, and the CHANGELOG is linked from the README and the docs index.
+- **AC #4** -- the guide's claims match the actual 0.2.0 surface: the preserved
+  Python names match `packages/narthex`'s public exports, and the shared/owned
+  behavior is described per the `conformance/feature-matrix.json`. It does not
+  claim release completion M6 has not signed off: the guide and changelog frame
+  0.2.0 as the development line and note the M6 release-readiness work is still
+  open. The new docs pass `rumdl` and their links resolve; the docs gates run
+  in CI.
