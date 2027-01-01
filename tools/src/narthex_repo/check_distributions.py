@@ -56,10 +56,7 @@ def _check_release_platform(root: Path = ROOT) -> None:
     """
     platform_text = (root / "pixi.toml").read_text(encoding="utf-8")
     if "linux-64" not in platform_text:
-        raise DistributionArtifactError(
-            f"the release scope is Linux-only ({_RELEASE_PLATFORM}); "
-            "pixi.toml must list linux-64 in its platforms"
-        )
+        raise DistributionArtifactError(f"the release scope is Linux-only ({_RELEASE_PLATFORM}); pixi.toml must list linux-64 in its platforms")
 
 
 class DistributionArtifactError(ValueError):
