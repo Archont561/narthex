@@ -2519,6 +2519,12 @@
       "version": "3.0.15",
       "registry": "Cargo",
       "digest": "6748d478e5cb88a3b8c8c10c8fc0923473780cb4dd5daab8a4218d868aa75347"
+    },
+    {
+      "name": "maturin",
+      "version": "1.17.3",
+      "registry": "Conda",
+      "digest": "9acc6c387e635a0737b52f91557243761b38d2c6f3e31b743fc3184f345b27ca"
     }
   ],
   "artifact_metadata": [
@@ -5038,6 +5044,12 @@
     },
     {
       "filename": "syn-3.0.15.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "maturin-1.17.3-py311h9fc2d8e_0.conda",
       "subdir": null,
       "registry_metadata": null,
       "requires_python": null
