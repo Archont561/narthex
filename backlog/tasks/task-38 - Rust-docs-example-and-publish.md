@@ -4,7 +4,7 @@ title: Rust docs, example and publish
 status: To Do
 assignee: []
 created_date: '2026-12-03T22:58:51Z'
-updated_date: '2027-01-01T00:00:00Z'
+updated_date: '2026-12-31T00:00:00Z'
 labels:
   - rust
   - docs
@@ -131,3 +131,15 @@ under `--json`, and the ledger is the same file byte for byte.
 
 Dropped under decision-27 on 2026-12-10; reopened under decision-28 on
 2026-12-18. The drop note is historical, not the current status.
+
+# Entry ticket for the Rust face
+
+Criterion #1 is the gate for milestone m-8 (decision-29), not a trailing
+chore. `cargo narthex new` already generates a complete Rust application and
+writes `narthex = "0.2"` into its `Cargo.toml`, so until the four crates are
+published the documented onboarding path ends at a dependency that cannot
+resolve. TASK-99 (docs.rs) and TASK-100 (the Rust tutorial) depend on this
+criterion for the same reason: a docs.rs link proves nothing about an
+unpublished crate, and a tutorial whose first command fails is worse than none.
+
+Criteria #2 and #3 are closed and are not reopened by this note.
