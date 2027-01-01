@@ -12,6 +12,7 @@ match: $sentence
 exceptions:
   - Azure
   - CLI
+  - Codec
   - Cosmos
   - Docker
   - Emmet
@@ -22,7 +23,9 @@ exceptions:
   - macOS
   - Marketplace
   - MongoDB
+  - Python
   - REPL
+  - Rust
   - Studio
   - TypeScript
   - URLs
