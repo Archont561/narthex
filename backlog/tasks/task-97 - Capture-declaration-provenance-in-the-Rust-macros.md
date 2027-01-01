@@ -77,7 +77,7 @@ always available.
   always does.
 - `crates/narthex-macros/src/lib.rs`: the expansion starts the chain with
   `Command::new(name).declared_at(file, line)`, where the `file!()` and `line!()`
-  tokens carry the `fn` identifier's span -- `quote_spanned!` is what makes the
+  tokens carry the span of the `fn` name -- `quote_spanned!` is what makes the
   built-in macros answer with the declaration's file and line rather than this
   crate's.
 - `crates/narthex/tests/macros.rs` gains
