@@ -1,5 +1,7 @@
 error: `#[provider]` belongs inside a `#[commands] impl` block
- --> tests/ui/provider-outside-commands.rs:4:1
+ --> tests/ui/provider-outside-commands.rs:5:1
   |
-4 | fn provide() {}
-  | ^^
+5 | #[provider]
+  | ^^^^^^^^^^^
+  |
+  = note: this error originates in the attribute macro `provider` (in Nightly builds, run with -Z macro-backtrace for more info)

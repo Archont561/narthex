@@ -9,7 +9,7 @@ use std::fmt;
 
 use serde_json::Value;
 
-use crate::render::format::float_text;
+use crate::ir::format::float_text;
 
 /// Where in the document an error was found, spelled the way the IR document spells it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

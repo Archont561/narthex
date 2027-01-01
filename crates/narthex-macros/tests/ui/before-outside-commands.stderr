@@ -1,5 +1,7 @@
 error: `#[before]` belongs inside a `#[commands] impl` block
- --> tests/ui/before-outside-commands.rs:4:1
+ --> tests/ui/before-outside-commands.rs:5:1
   |
-4 | fn hook() {}
-  | ^^
+5 | #[before]
+  | ^^^^^^^^^
+  |
+  = note: this error originates in the attribute macro `before` (in Nightly builds, run with -Z macro-backtrace for more info)
