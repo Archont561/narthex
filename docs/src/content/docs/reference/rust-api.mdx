@@ -1,0 +1,231 @@
+---
+title: The Rust API reference
+description: Every public Narthex Rust name, with runnable examples.
+---
+
+# The Rust public surface
+
+Rust authors name one crate: `narthex`. With its default features it re-exports
+the engine (`narthex_core`) and the attribute macros (`narthex_macros`) the way
+`serde` is `serde_core` plus `serde_derive`, and owns the authoring surface:
+[`App::builder`] assembles an app, [`Application`] is the trait a macro's
+expansion implements, and [`run`] puts one on this process's line and answers
+with a [`std::process::ExitCode`]. This page is the Rust mirror of the
+[Python API reference](./api-reference.md); every snippet below is a real
+program that ran, and the outputs are the real ones.
+
+- [App](#app) · [Commands](#commands) · [Inputs](#inputs) · [Providers and context](#providers-and-context)
+- [Hooks](#hooks) · [Renderers](#renderers) · [The macros](#the-macros)
+- [Declarative macros](#declarative-macros) · [The Host and the runner](#the-host-and-the-runner) · [Errors](#errors)
+
+Import from `narthex`. With `default-features = false` the library surface (IR,
+builder, and `Host`) stays available while the runner and attribute macros are
+omitted; enable only `cli` or only `macros` by name when a consumer needs one
+mode without the defaults.
+
+---
+
+## App
+
+`App::builder(name)` answers a `Builder` that assembles the tree: a `Command`
+per sub-command, a `Param` per input, a `Depend` per dependency a `Provider`
+satisfies, and `.build()` for the `App` the runner works from. The builder is
+the surface, and the macros expand to it — the two spellings of one app
+serialise to the same bytes.
+
+```rust
+use std::collections::HashMap;
+
+use narthex::failures::Failure;
+use narthex::host::BufferSink;
+use narthex::serde_json::{json, Value};
+use narthex::{App, Command, Line, Native, Param, run_with};
+
+let app = App::builder("greet")
+    .version("1.0.0")
+    .command(
+        Command::new("hello")
+            .summary("Say hello.")
+            .param(Param::argument("name").r#type("str"))
+            .handler(module_path!(), "hello", |_args| async {
+                Ok::<Value, Failure>(json!({ "greeting": "hello" }))
+            }),
+    )
+    .build();
+
+let out = BufferSink::new();
+let err = BufferSink::new();
+let host = Native::new(&app, &out, &err);
+let argv = vec!["hello".to_string(), "Ada".to_string()];
+let env = HashMap::new();
+let report = run_with(&host, &Line { argv: &argv, env: &env });
+
+assert_eq!(report.exit_code, 0, "{}", err.text());
+assert_eq!(report.records, vec![json!({ "greeting": "hello" })]);
+```
+
+| Builder method | What it does |
+|---|---|
+| `App::builder(name)` / `App::group(name)` | start an app or a namespace group |
+| `.version(v)` / `.help(h)` / `.output(layout)` | set the version line, the help line, and the text layout |
+| `.command(cmd)` / `.default_command(cmd)` | mount a sub-command, or the one a bare invocation runs |
+| `.include(child)` | mount a sub-app or splice a group into its parent |
+| `.provider(depend, body)` | register a body that satisfies a `Depend` |
+| `.converter(type_name, convert)` | register a custom parameter type's conversion |
+| `.renderer(name, module, qualname, body)` | register a function as the text view of one record |
+| `.before(...)` / `.after(...)` / `.before_plan(...)` / `.after_plan(...)` | a hook around every command |
+| `.build()` | the `App` the runner runs |
+| `app.document()` / `app.convert(...)` | the IR as data: every command, input, hook, and renderer |
+
+## Commands
+
+A `Command` is a declaration: its **name**, a **summary** (its help line), a
+**description**, the **params** (its inputs), and a **handler** body. The handler
+answers `Result<Value, Failure>`; `#[command(plan)]` injects a leading `Plan`
+parameter for commands that declare writes.
+
+```rust
+use narthex::failures::Failure;
+use narthex::serde_json::{json, Value};
+use narthex::{Command, Param};
+
+let add = Command::new("add")
+    .summary("Add one thing.")
+    .param(Param::argument("title").r#type("str").help("What there is to do."))
+    .handler(module_path!(), "add", |_args| async {
+        Ok::<Value, Failure>(json!({ "added": "one thing" }))
+    });
+```
+
+| `Command` method | What it does |
+|---|---|
+| `Command::new(name)` | start a command declaration |
+| `.summary(s)` / `.description(d)` | set the help line and the long description |
+| `.param(param)` | add one input (`Param::argument` or `Param::option`) |
+| `.depend(depend)` | declare a dependency a provider must satisfy |
+| `.handler(module, qualname, body)` | the body, or `.handler_plan(...)` for a plan-backed write |
+| `.returns(type, qualnames)` / `.located(module, qualname)` | type the return, or fix its source location |
+| `.builtin()` / `.context()` | mark a builtin command, or one that takes the app context |
+
+## Inputs
+
+`Param::argument(name)` is a positional input; `Param::option(name)` is a flag.
+Both chain configuration: `.r#type(...)`, `.help(...)`, `.default(...)`,
+`.choices(...)`, `.convert(...)`, and `.flag(...)` for the flag a boolean option
+sets. `Param::field(name)` declares an output field.
+
+```rust
+use narthex::{Param};
+
+let name = Param::argument("name").r#type("str").help("Who to greet");
+let loud = Param::option("loud").r#type("bool").default(false);
+```
+
+## Providers and context
+
+A `Depend` names a dependency; a `.provider(depend, body)` on the builder
+registers the body that satisfies it. The body crosses the [`Host`] trait's
+`provide` method — the only place a provider reaches out of the engine — and the
+handler receives the resolved value through its arguments. This is the same
+`Host` the Python authoring language implements, which is how one engine runs
+both.
+
+## Hooks
+
+`.before(...)` and `.after(...)` wrap every command; `.before_plan(...)` and
+`.after_plan(...)` wrap every plan-backed write. Each takes the module path and
+qualname of the body plus the body itself, so the engine reports a hook's source
+location the same way it reports a command's.
+
+## Renderers
+
+`.renderer(name, module, qualname, body)` registers a function as the text view
+of one record shape, the Rust mirror of Python's `@app.renderer(Shape)`. A
+renderer may return custom text or delegate to a template through the context;
+native renderers are not adapters and do not belong in an adapters layer.
+
+## The macros
+
+Behind the `macros` feature, `#[app]` + `#[commands]` + `#[command]` read the
+same declarations off a function's signature: `#[argument]` and `#[option]` mark
+the inputs, the doc comment becomes the summary (its first line) and the
+description (the rest), and the `#[command(plan)]` form injects a leading
+`Plan` parameter. `#[depend]` declares provider injection, and the `#[before]`,
+`#[after]`, `#[provider]`, and `#[renderer]` marks declare the app-level bodies
+in the same block. The `Schema` derive gives a custom parameter type its name in
+the IR. An expansion is builder calls, so both spellings of one app serialise to
+the same bytes.
+
+```rust
+use narthex::failures::Failure;
+use narthex::serde_json::{json, Value};
+use narthex::{Application, app, commands};
+
+#[app(name = "demo", version = "0.1.0", help = "A demo.", commands)]
+struct Demo;
+
+#[commands]
+impl Demo {
+    /// Say hello.
+    #[command]
+    async fn hello(&self, #[argument] name: String) -> Result<Value, Failure> {
+        Ok(json!({ "greeting": name }))
+    }
+}
+
+let document = <Demo as Application>::app().document().to_value();
+assert_eq!(document["commands"][0]["name"], "hello");
+assert_eq!(document["commands"][0]["command"]["params"][0]["name"], "name");
+```
+
+The runner entry is a one-liner: `narthex::run::<MyApp>()` returns the process's
+`ExitCode`, the way Python's `app.run()` is the entry point.
+
+```rust
+use std::process::ExitCode;
+
+fn main() -> ExitCode {
+    narthex::run::<invoice_rs::Invoices>()
+}
+```
+
+## Declarative macros
+
+The `macro_rules!` family in `narthex::macros` provides expression and
+literal-token sugar without reading Rust signatures: `cli_main!` spells the
+process entry over `run`; `usage_error!`, `refused!`, `not_found!`, and
+`conflict!` spell the corresponding `Failure` constructors; `option!` and
+`argument!` spell builder calls; `ir!` converts builder declarations or literal
+objects to contract-1 JSON; and `assert_run!` asserts the `run_with` testing
+seam. The underlying builder and runner APIs remain usable without any of these
+macros.
+
+## The Host and the runner
+
+The core owns the pipeline; the host owns the bodies. Every piece of work a run
+hands out crosses the `host::Host` trait — `Host::call` for a handler or a hook,
+`Host::provide` for a provider, `Host::ask` for a prompt — and nothing else
+reaches out of the engine. With the `cli` feature, `Native` is the host this
+crate runs with: the bodies an `App` registered, behind those three crossings,
+over the streams a caller gives it. `run_with` is the seam that drives one line
+through it, which is what a test asserts on.
+
+| Runner entry | What it does |
+|---|---|
+| `run::<App>()` | put one app on this process's line; returns `ExitCode` |
+| `run_with(&host, &line)` | drive one line through a host; returns a `Report` |
+| `run_with_args(...)` | drive one line with an explicit environment |
+| `Line { argv, env }` | one command line and its environment |
+
+## Errors
+
+A `Failure` travels by value through every `Result` a body answers with. The
+`failures` module owns the taxonomy — `usage`, `refused`, `not_found`,
+`conflict`, `internal`, `startup`, `interrupted`, `closed_pipe`, and `foreign` —
+each carrying a hint and its records. The declarative macros
+(`usage_error!`, `refused!`, `not_found!`, `conflict!`) spell the common
+constructors; reach for the module directly for the rest.
+
+For the Python surface of the same engine, see the [Python API
+reference](./api-reference.md), and for the developer commands that check,
+inspect, and document an app, see [the toolchain reference](./toolchain.mdx).

@@ -1,7 +1,7 @@
 ---
 id: TASK-89
 title: Document the Rust authoring API and cargo narthex
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-31T00:00:00Z'
 updated_date: '2026-12-31T00:00:00Z'
@@ -57,10 +57,25 @@ highest-value documentation gap in the 0.2.0 tree.
 
 # Reconciliation
 
-Not started. The Rust API is specified in doc-13 and doc-30 and exercised by
-`crates/narthex/tests/` and `examples/invoice-rs/`, so the task is to move that
-existing, tested surface into the reader-facing docs rather than to design new
-behavior. The generated Python API pages under
-`docs/src/content/docs/reference/python-api/` are excluded from markdown linting
-and must not be edited by hand; the Rust reference should be authored directly,
-not generated from the same pipeline.
+Done. The existing, tested Rust surface is now in the reader-facing docs.
+
+- **AC #1** -- `docs/src/content/docs/reference/rust-api.mdx` is a reader-facing
+  Rust authoring reference that mirrors the Python `api-reference.md` structure
+  (App, Commands, Inputs, Providers, Hooks, Renderers, macros, declarative
+  macros, Host/runner, errors). Its examples are the existing rustdoc examples
+  from `crates/narthex/src/lib.rs`, which are the source. It is authored
+  directly, not generated; the generated `python-api/` pages were not touched.
+- **AC #2** -- `docs/src/content/docs/reference/toolchain.mdx` now documents the
+  `cargo narthex` developer command (the `cargo-narthex` binary) alongside the
+  Python `narthex` command: how to install it (`cargo install narthex-tools`,
+  or `cargo run -p narthex-tools` from a checkout) and a command table for its
+  fifteen commands.
+- **AC #3** -- `docs/src/content/docs/how-to/rust-cli.mdx` is a Rust how-to that
+  builds a small `todobox` CLI from an empty `cargo new` project end to end
+  (scaffold, declare with macros, run, add a file-backed command with
+  `#[depend]`/`#[provider]`/`#[command(plan)]`, check and document it), giving
+  a Rust reader the same end-to-end entry point the Python tutorial gives.
+- **AC #4** -- the new pages pass `rumdl` (the docs markdown gate) and their
+  relative links and in-document anchors resolve; the pages are registered in
+  `reference/meta.json` and `how-to/meta.json`. `docs:build` and the links gate
+  run in CI.
