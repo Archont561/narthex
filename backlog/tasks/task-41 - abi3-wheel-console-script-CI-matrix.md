@@ -25,7 +25,7 @@ The Rust-backed package has to install everywhere the pure-Python one did, with 
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 maturin builds an abi3 wheel and a console script
+- [x] #1 maturin builds an abi3 wheel and a console script
 - [ ] #2 CI builds wheels for Linux, macOS and Windows on x86_64 and arm64
 - [ ] #3 ~~The pure-Python engine is used when the extension is not available~~ -- superseded by TASK-80 and decision-28: native-only, no fallback exists (TASK-71 deleted the engine)
 - [ ] #4 The installed package passes the suite on every platform in the matrix
@@ -72,10 +72,26 @@ The fix, in the order it lands:
    `isolock fetch --profile dev` carries maturin and the wheel is built from
    verified storage alone.
 
+## AC#1: done, and how it was proven (2026-12-31)
+
+The closure published, the wheel built, the artifact gate asserts the tag:
+
+| Step | Evidence |
+| --- | --- |
+| maturin joined the closure | `pixi.lock` (write-back 94cd516) -> plan `dev-linux-64.lock` 346 artifacts -> `isolock` payloads `conda/maturin==1.17.3` (8.7 MB blob in `isolock/v1`) |
+| the six payloads the re-plan named were published | `cargo` jiff 1.2.0, jiff-core 1.1.2, jiff-static 1.2.0, thiserror 2.0.31, thiserror-impl 2.0.31; `conda` rust 1.100.1; `generic` cargo-lock, pixi-lock, pixi-toml from the workspace (`generic_source=workspace`) |
+| the profile was republished | `isolock` `operation=profile profile=dev platform=linux-64`, green |
+| the wheel built from the profile | release rehearsal <https://github.com/Archont561/narthex/actions/runs/53189236282> on `main`: `check-tag`, the whole `validate` suite, `release-notes` and `build` green, with `publish`, `crates` and `github-release` skipped because a dispatch is a rehearsal |
+| the abi3 claim is a gate, not a comment | `check_distributions._require_abi3_runtime_wheel`: the runtime wheel must carry an `abi3` ABI tag, tested both ways in `tools/tests/test_release_artifacts.py` |
+
+The order matters and will repeat for every new platform: **lock -> plan ->
+payloads (per registry, plus the workspace inputs) -> profile**. The profile
+publication fails loudly, naming the first blob the store lacks, which is how the
+five cargo crates and the three lockfile inputs were found.
+
 ## Still open, and what it needs
 
-- **AC#1** is proven by a release rehearsal (`workflow_dispatch` of `release.yml`,
-  which builds the four distributions and smoke-tests them without publishing).
+- **AC#2** and **AC#4**: see below.
 - **AC#2 (linux-aarch64)** -- add `linux-aarch64` to the profile's `platforms`
   plus a `.platform-tools.linux-aarch64.seeds` entry, and run on
   `ubuntu-24.04-arm`; no cross-compiler is planned (`cross`/`zig` are not in the
