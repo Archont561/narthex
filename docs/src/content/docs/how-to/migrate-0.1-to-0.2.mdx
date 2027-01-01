@@ -34,7 +34,7 @@ never reimplements CPython's typing semantics; the IR plus the Host SPI is the
 boundary between the two, and the conformance goldens arbitrate the two engines
 byte for byte.
 
-**A native extension is now required.** There is no Python fallback engine. A
+**A native extension is now required.** No Python fallback engine exists. A
 Narthex installation without the compiled native extension cannot run a
 command. This is the release-readiness decision recorded in the M6 milestone.
 
@@ -92,7 +92,7 @@ exposure carries over unchanged.
 - **One declaration, many surfaces.** A typed function still yields the
   command, its help, its `--json` machine surface, shell completion, and the
   MCP tool an agent calls. Nothing is written twice, so nothing disagrees.
-- **The commands-only scope.** There is still no HTTP surface (decision-26).
+- **The commands-only scope.** No HTTP surface exists yet (decision-26).
   The second surface remains MCP tools for agents.
 - **The IR contract.** The IR is still the cross-implementation contract, and
   the conformance goldens are still byte-exact. The
