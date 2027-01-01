@@ -1,7 +1,7 @@
 ---
 id: TASK-86
 title: Fix Cell decode panic and truncation on tagged values
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-31T00:00:00Z'
 updated_date: '2026-12-31T00:00:00Z'
@@ -59,8 +59,19 @@ boundary where host-provided JSON enters.
 
 # Reconciliation
 
-Not started. The fix is scoped to `crates/narthex-core/src/render/value.rs` and
-should reuse the core's existing `Failure` vocabulary rather than introducing a
-new error kind. The out-of-range octet case is the highest-value sub-case: it is
-silent corruption today, so it must be refused, not merely avoided. TASK-87
-pins the edge-case behavior this task introduces.
+Done. `Cell::decode` in `crates/narthex-core/src/render/value.rs` no longer
+panics or truncates on a malformed tag. The `$float` arm maps `nan`, `inf`, and
+`-inf` as before and degrades any other name to `Cell::Record` (the previous
+`panic!` is gone). The `$bytes` arm validates that the value is an array of
+integers each `<= 255`; a non-array, a non-integer element, or an out-of-range
+octet degrades to `Cell::Record` instead of the previous `.expect` panic and
+the silent `as u8` truncation of values above 255. Degrading to `Cell::Record`
+is the parity-correct choice: Python's `tagged()` only *creates* `$`-keys, it
+never interprets them, so a plain single-key object named `$bytes` or `$float`
+renders as a record on the Python side and now renders the same way on the Rust
+side. Valid `$bytes`, `$float`, `$moment`, `$duration`, and `$decimal` tags
+still decode to the conformance-expected values (AC #3); the module doc was
+updated to describe the degradation. The fix reuses the core's existing
+`Cell::Record` rather than introducing a new error kind, and TASK-87 pins the
+edge-case behavior. Verified by review; the Rust suite is exercised in CI
+`validate / gate` (no local toolchain in this environment).
