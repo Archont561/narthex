@@ -2,7 +2,7 @@
   "schema-version": 1,
   "profile": "dev",
   "platform": "linux-64",
-  "configuration-digest": "1c7f223e782b587cd38954f3ccd63937cf791f092a74c2e290fbfeecf6bbbfba",
+  "configuration-digest": "f9e637c58e46e0a143f7ebe9ea935001a2dea76c8918a29d7c6d2974e2a52572",
   "specification": {
     "provider": "pixi",
     "platforms": [
@@ -56,10 +56,10 @@
     "kind": "git",
     "repository": "https://github.com/Archont561/narthex.git",
     "reference": "isolock/v1",
-    "commit": "62e438a92b00757cf25ae82a8ffca35d69a1c7ba"
+    "commit": "5af09ecc2910f1d33480d2ba69ce513a8907870a"
   },
   "inputs": {
-    "Cargo.lock": "290ccd60add90dce8a95fa3c47ff3c28c9b48c540c03fa2738cf30800a20bb26",
+    "Cargo.lock": "dff2d820fd472a233a3d49f5372d63d517d070b6bb2ad411e54f0b270753a6ee",
     "pixi.lock": "b6bf19104ab550bd06ce287e48ef81f5a39f193347fa3119b41bdf917c7ccf2e",
     "pixi.toml": "b53695b381f885121d3d784546477c977f6abd29e8f5c6085af936b45f067f9f"
   },
@@ -619,10 +619,10 @@
     {
       "kind": "cargo",
       "name": "jiff",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "platform": "linux-64",
-      "digest": "9d5393684dfd5427b4d4082e58d89fcbf1d7ed781ccb099fa4abd2274a77c2ec",
-      "filename": "jiff-1.1.1.crate",
+      "digest": "a0555a5f2ac759c253a55f129e234c771e6fc23d9c904f4ac86b58a6628f1318",
+      "filename": "jiff-1.2.0.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -631,10 +631,10 @@
     {
       "kind": "cargo",
       "name": "jiff-core",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "platform": "linux-64",
-      "digest": "b1f918f02a7e79250969f68b51dd20caaf737427f9d48d66067690338cbce62c",
-      "filename": "jiff-core-1.1.1.crate",
+      "digest": "5696afae4d60b0c721d361e00360451209d2319fcf23867ad0563e6931f04726",
+      "filename": "jiff-core-1.1.2.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -643,10 +643,10 @@
     {
       "kind": "cargo",
       "name": "jiff-static",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "platform": "linux-64",
-      "digest": "b59343d353d716f83000dd6cb7aad197cdb44001e4ada78d71f93d4e57bb851b",
-      "filename": "jiff-static-1.1.1.crate",
+      "digest": "d9a9558b2642928ea592329a003faa905f360fd458e4abf7d5e9b801c67d300b",
+      "filename": "jiff-static-1.2.0.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1387,10 +1387,10 @@
     {
       "kind": "cargo",
       "name": "thiserror",
-      "version": "2.0.28",
+      "version": "2.0.30",
       "platform": "linux-64",
-      "digest": "4dc5c747d4823c24c0773989248e657999da4f3e6eba09d54d797c5f3f74dced",
-      "filename": "thiserror-2.0.28.crate",
+      "digest": "e72bd5725cd8a3a56d81a92de131c7ee547b4197a9936e3002faa58f2ab4fbf9",
+      "filename": "thiserror-2.0.30.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1399,10 +1399,10 @@
     {
       "kind": "cargo",
       "name": "thiserror-impl",
-      "version": "2.0.28",
+      "version": "2.0.30",
       "platform": "linux-64",
-      "digest": "285a655135c72c8fd80c76908cedb9aeff76faef0b3dc113efee16578a50aa0d",
-      "filename": "thiserror-impl-2.0.28.crate",
+      "digest": "8ae202eebd806adbad2b4f062a93543f8994f95f6fb710b3a6a57b4b1a3f6b38",
+      "filename": "thiserror-impl-2.0.30.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -8544,9 +8544,9 @@
     }
   ],
   "cargo-payloads": {
-    "fdc34722294276678cd46de28ca19b3566b8aa7a9f6cb5eab8f5c6bf9b95a077": {
+    "883e1b666c53978e8f6e7080ed3f0420f22d93591ba470a5a1c3312b62b1b9ea": {
       "schema-version": 1,
-      "lock-digest": "290ccd60add90dce8a95fa3c47ff3c28c9b48c540c03fa2738cf30800a20bb26",
+      "lock-digest": "dff2d820fd472a233a3d49f5372d63d517d070b6bb2ad411e54f0b270753a6ee",
       "platform": "linux-64",
       "policy": {
         "cargo-version": "1.100.1",
