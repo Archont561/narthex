@@ -86,7 +86,7 @@ The fix, in the order it lands:
   decision gains a per-platform profile (seeds for the macOS/Windows `isolock` and
   `pixi` binaries, wheel-repair tools such as `delocate`/`delvewheel`, and the
   `platform` choices in `isolock.yml` and `isolock-plan.yml`), or those legs stay
-  `pixi install --locked` -- locked, not airlocked.
+  `pixi install --locked` -- locked, but outside the airlock.
 - **AC#4** -- the interpreters already exist as Pixi environments (`py311` ..
   `py315`), and a profile names exactly one (`environment = "py"`). Because the
   wheel is abi3 (`pyo3` feature `abi3-py311`), one wheel per platform/arch covers
