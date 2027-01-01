@@ -83,3 +83,19 @@ Config path discovery is deliberately not a crate. The global and local paths
 must match Python's, so they follow its logic rather than a platform helper's
 conventions; a crate that resolves a config directory differently on one
 platform would be a parity defect that only shows up on that platform.
+
+# Decision: YAML is a feature, not a default
+
+Recorded 2026-12-31, before the implementation starts: the Rust face supports
+YAML settings behind a `settings-yaml` feature, matching the shape of Python's
+optional extra rather than pretending the format is universal. A YAML crate
+(`serde_norway` or `saphyr`; the choice is made when the code lands, with
+`serde_norway` the default candidate because it keeps the `serde` interface the
+rest of the tree already uses) enters then, through doc-32 section 6, and
+`service.settings`' closure records both halves: the typed model and the TOML
+and JSON formats leave `python_host`, and YAML is a feature of the Rust face
+like it is an extra of the Python one.
+
+This is why the matrix row keeps a task closure rather than a permanent one:
+the row moves for the core of the feature, and the format support is documented
+where a reader looks for it.

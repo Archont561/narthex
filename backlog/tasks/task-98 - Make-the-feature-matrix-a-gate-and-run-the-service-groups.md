@@ -1,7 +1,7 @@
 ---
 id: TASK-98
 title: Make the feature matrix a gate, and run the service groups
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-31T00:00:00Z'
 updated_date: '2026-12-31T00:00:00Z'
@@ -48,12 +48,12 @@ anything.
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Every `python_host` row names the backlog task that will close it, and `tools/tests/test_feature_matrix.py` fails when that task is Done while the row is still `python_host`
-- [ ] #2 Every `scenario` and `suite` a row names resolves to something that exists, and the guard fails when one does not -- a row may not point at a scenario the harness has dropped
+- [x] #1 Every `python_host` row names the backlog task that will close it, and `tools/tests/test_feature_matrix.py` fails when that task is Done while the row is still `python_host`
+- [x] #2 Every `scenario` and `suite` a row names resolves to something that exists, and the guard fails when one does not -- a row may not point at a scenario the harness has dropped
 - [ ] #3 `conformance/invoices/script.json` gains steps for the service groups: `shell completion` for each supported shell, `shell` reading piped lines, `config path` with and without a config file, and an `agents mcp` exchange over stdio, each run on both faces
 - [ ] #4 Each new step compares the channels the row claims -- exit code, records, stdout, stderr, trace and document -- and any difference is either closed or entered in `conformance/invoices/known-differences.json` with a reason
-- [ ] #5 The guards fail when the matrix is missing a row for a service group the app actually mounts, so a new service cannot arrive unclassified
-- [ ] #6 Both new rules are shown failing before they are shown passing: the change includes the mutation that trips each one, or a test that constructs it
+- [x] #5 The guards fail when the matrix is missing a row for a service group the app actually mounts, so a new service cannot arrive unclassified
+- [x] #6 Both new rules are shown failing before they are shown passing: the change includes the mutation that trips each one, or a test that constructs it
 <!-- AC:END -->
 
 # Notes
@@ -64,3 +64,28 @@ of this milestone that holds the other three accountable.
 
 The second half needs the implementations to compare against, so its steps will
 start as entries in the invoice diff ledger and end as removals from it.
+
+# Progress
+
+**The matrix half is done** (criteria #1, #2, #5 and #6), in the order the
+milestone needed it: the rules started failing on the rows they should.
+
+- `conformance/feature-matrix.json` moves to schema 2 and gains a `closure` on
+  every row that is not `shared`. The three service rows name the task that
+  will move them (TASK-94, TASK-95, TASK-96); the two tool rows are permanent
+  and say why -- there is no direct Rust `narthex` command by design, so
+  entry-point parity is not a row that closes -- with a reference the guard
+  resolves.
+- `tools/src/narthex_repo/feature_matrix.py` holds the rules so a test can hand
+  them a mutated copy: a closure whose task is `Done` while the row is still
+  `python_host`, a task that no longer exists, a permanent closure with no
+  reason or a reference that does not resolve, a scenario or suite the harness
+  no longer runs, and a service group the packages mount without a row.
+- `tools/tests/test_feature_matrix.py` keeps its four original contracts and
+  adds eight, four of them mutations: each rule is shown failing before the
+  clean tree is shown passing.
+
+What remains is the second half: #3 and #4 need the service groups to run on
+both faces, which is TASK-94, TASK-95 and TASK-96. Until then the script steps
+would only record differences in the invoice ledger, which is what this task
+exists to stop doing by accident.
