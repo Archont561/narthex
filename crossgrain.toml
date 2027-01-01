@@ -210,12 +210,13 @@ environment = "py"
 locked = true
 
 # The fast-path performance measurement (task-40 AC#4): the same suite run
-# through the pure-Python oracle, the native engine in-process, and the Rust
-# binary, with the wall-clock per engine and the native-vs-python speedup
-# recorded to a reproducible report. A measurement, not a gate on timing --
-# the leg passes when both engines ran and the report is written, so a
-# machine's speed never decides the answer. Runs after parity-check: same
-# environment, warm build, native extension already built by the gate.
+# through the binding in-process and through the Rust binary, with the
+# wall-clock per side and the binary-vs-binding ratio recorded to a reproducible
+# report. A measurement, not a gate on timing -- the leg passes when both sides
+# ran and the report is written, so a machine's speed never decides the answer.
+# Runs after parity-check: same environment, warm build, native extension
+# already built by the gate. (The pure-Python oracle was the third side until
+# task-71 deleted it.)
 [tasks.parity-profile]
 command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.parity import main; raise SystemExit(main(['--profile', 'target/parity/profile.json']))\""
 cache = false

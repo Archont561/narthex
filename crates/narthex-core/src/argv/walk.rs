@@ -1,5 +1,6 @@
 //! Where a command line points: the walk over the words, and the root flags
-//! it steps over (doc-18 §2, the Python `runtime.argv.selection` half).
+//! it steps over (doc-18 §2; the Python `runtime.argv.selection` half this was
+//! ported from was deleted by task-71 once the parity window closed).
 //!
 //! The walk takes command words and steps over the root flags, wherever they
 //! stand, so `myapp --json invoice list --state open` is the same command

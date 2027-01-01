@@ -74,11 +74,12 @@ invoice report `target/invoices/report.json` is **46/46 identical**.
 There are no differing, stale, or unknown cases in that historical report. It
 does not demonstrate native toolkit/client parity or current release evidence.
 
-The private-engine proof is in
-[`packages/narthex/tests/test_native.py`](<../../packages/narthex/tests/test_native.py>),
-including native execution through `App.run` and `narthex.testing.run`, the
-regression forbidding Python `engine.drive`/`engine.cli` fallback, Host
-crossings, async draining, and exception mapping. The tools console proof is
+The private-engine proof was
+[`packages/narthex/tests/test_native.py`](<../../packages/narthex/tests/test_native_entries.py>)
+(now `test_native_entries.py`, after TASK-71 deleted the Python engine the old
+file compared against), including native execution through `App.run` and
+`narthex.testing.run`, the regression forbidding a Python `engine.drive`/`engine.cli`
+fallback, Host crossings, async draining, and exception mapping. The tools console proof is
 [`packages/narthex-tools/tests/cli/test_app.py`](<../../packages/narthex-tools/tests/cli/test_app.py>).
 
 Historical full-suite results (not current release sign-off) are:

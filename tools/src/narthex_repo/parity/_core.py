@@ -1,12 +1,18 @@
-"""The differential core: run both engines, compare, and answer a report.
+"""The differential core: run both hosts, compare, and answer a report.
 
 Every case in ``crates/narthex-core/tests/fixtures/pipeline/cases.json`` is
-run through the in-process reference engine -- selected by ``NARTHEX_ENGINE``
-(task-40) -- and through the Rust binary
+run twice: in-process through the binding
+(``narthex.runtime.native.drive``) and through the Rust binary
 (``examples/conformance/src/bin/parity.rs``); the harness then diffs the six
 channels the acceptance criteria name: the exit code, the records, both
 streams, the trace of what crossed, and the document the declarations
 assemble.
+
+The Python oracle that this harness compared against until task-71 is gone,
+by design: the differential judged a port against the engine it replaced, and
+that engine no longer exists. What is left is the seam -- the same Rust core
+reached through the PyO3 binding and through its own binary -- where a
+difference means the binding and the binary disagree about one case.
 
 What is not compared is recorded: ``conformance/known-differences.json``
 carries one entry per normalization the harness applies, each with its reason,
@@ -33,7 +39,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Sequence
 
 from ._common import (
     CHANNELS,
@@ -50,65 +56,14 @@ from ._common import (
 from ._normalize import NORMALIZATION_SCOPES, NORMALIZATIONS
 from ._profile import profile
 
-#: The engines the differential's in-process reference side can be driven
-#: with, selected by ``NARTHEX_ENGINE`` (task-40). A transition mechanism for
-#: this harness -- the one place both engines legitimately coexist during the
-#: cutover -- not a production fallback. The default is ``"python"``: the
-#: differential's job is to judge the implementation against the pure-Python
-#: oracle, and that oracle is the reference side.
-ENGINES = ("python", "rust")
-
-#: The environment variable that names the engine the harness drives.
-ENGINE_FLAG = "NARTHEX_ENGINE"
-
-
-def select_engine(environ: Mapping[str, str]) -> str:
-    """Which engine the differential's in-process reference side drives.
-
-    Reads ``NARTHEX_ENGINE``: ``"python"`` drives the pure-Python oracle
-    through ``engine.drive``; ``"rust"`` drives the native engine in-process
-    through ``run_native``. The default is ``"python"`` so the differential
-    judges the implementation against the oracle.
-
-    An unset or unrecognized value is a clear error, never a silent fallback:
-    the native-only stance (TASK-80) rules out a hidden Python fallback, and
-    this selector is a transition mechanism, not one. ``Mapping`` is
-    structural -- ``os.environ`` itself answers this question.
-    """
-    name = (environ.get(ENGINE_FLAG, ENGINES[0]) or "").strip().lower()
-    if name not in ENGINES:
-        raise ValueError(
-            f"{ENGINE_FLAG} must be one of {ENGINES}, not {name!r}; "
-            "it is a transition selector for the differential harness, "
-            "not a production fallback (task-40, TASK-80)"
-        )
-    return name
-
-
-def _python_reference() -> dict[str, dict[str, Any]]:
-    """Run every case through the pure-Python oracle and answer what it produced.
-
-    ``Case.run`` drives ``engine.drive`` on the app the document came from, so
-    the answers are Python's behavior at this commit rather than the copy
-    recorded when the fixtures were written.
-    """
-    artifacts: dict[str, dict[str, Any]] = {}
-    for case in reference_module().cases():
-        ran = case.run()
-        name = ran["name"]
-        artifacts[name] = {"name": name, "document": ran["document"], **ran["expected"]}
-    return artifacts
-
 
 def _native_reference() -> dict[str, dict[str, Any]]:
-    """Run every case through the native engine in-process and answer what it produced.
+    """Run every case through the binding in-process and answer what it produced.
 
-    Mirrors ``Case.run`` but swaps the pure-Python ``drive`` for the native
-    ``drive`` (the public ``run_native`` path), so the differential can
-    validate the native engine against the Rust binary rather than against the
-    Python oracle. The host and the trace are the fixture's own: the same
-    scripted host answers prompts, and the same Python bodies that cross back
-    append to the same trace, so the channels are comparable.
+    This is ``Case.run``'s own road -- the fixture's scripted host, the fixture's
+    ``trace`` -- so the channels are the ones the Rust stage runner replays. The
+    binary side runs the same core with its own host, which is what makes the
+    comparison a statement about the seam rather than about the core.
     """
     import asyncio
 
@@ -141,17 +96,9 @@ def _native_reference() -> dict[str, dict[str, Any]]:
     return artifacts
 
 
-def reference(engine: str = ENGINES[0]) -> dict[str, dict[str, Any]]:
-    """Run every case through the reference engine named by ``engine``.
-
-    ``"python"`` drives the pure-Python oracle through ``engine.drive``;
-    ``"rust"`` drives the native engine in-process through ``run_native``.
-    The default is the oracle: the differential judges the implementation
-    against Python's behavior at this commit.
-    """
-    if engine == "rust":
-        return _native_reference()
-    return _python_reference()
+def reference() -> dict[str, dict[str, Any]]:
+    """Every case's answer from the binding -- the in-process side of the seam."""
+    return _native_reference()
 
 
 def rust() -> dict[str, dict[str, Any]]:
@@ -301,12 +248,9 @@ def _annotate(lines: Sequence[str]) -> None:
         print(f"::error title=parity::{line}")
 
 
-def _run(
-    rust_path: Path | None,
-    engine: str = ENGINES[0],
-) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
-    """Both sides' answers: the reference engine named by ``engine``, Rust from a file or from cargo."""
-    want = reference(engine)
+def _run(rust_path: Path | None) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
+    """Both sides' answers: the binding in-process, Rust from a recorded file or from cargo."""
+    want = reference()
     if rust_path is not None:
         payload = json.loads(rust_path.read_text(encoding="utf-8"))
         return want, {case["name"]: case for case in payload["cases"]}
@@ -318,22 +262,21 @@ class UsageError(Exception):
 
 
 class _Options(NamedTuple):
-    """What the command line asked for: the inputs, the outputs and the engine."""
+    """What the command line asked for: the inputs and the outputs."""
 
     rust: Path | None
     report: Path | None
-    engine: str | None
     profile: Path | None
 
 
 #: The value-taking flags, and the option each one fills in.
-_VALUED_FLAGS = {"--rust": "rust", "--report": "report", "--engine": "engine", "--profile": "profile"}
+_VALUED_FLAGS = {"--rust": "rust", "--report": "report", "--profile": "profile"}
 
 
 def _arguments(argv: Sequence[str] | None) -> _Options:
-    """Parse the harness command line, leaving the engine to be resolved from the environment."""
+    """Parse the harness command line."""
     args = list(sys.argv[1:] if argv is None else argv)
-    chosen: dict[str, Any] = {"rust": None, "report": REPORT, "engine": None, "profile": None}
+    chosen: dict[str, Any] = {"rust": None, "report": REPORT, "profile": None}
     while args:
         flag = args.pop(0)
         if flag == "--no-report":
@@ -343,8 +286,7 @@ def _arguments(argv: Sequence[str] | None) -> _Options:
             raise UsageError(f"unknown argument {flag!r}")
         if not args:
             raise UsageError(f"{flag} needs a value")
-        value = args.pop(0)
-        chosen[_VALUED_FLAGS[flag]] = value if flag == "--engine" else Path(value)
+        chosen[_VALUED_FLAGS[flag]] = Path(args.pop(0))
     return _Options(**chosen)
 
 
@@ -372,8 +314,9 @@ def _profile_run(profile_path: Path) -> int:
     except (Missing, Failed, OSError, ValueError, KeyError) as error:
         return _failed(error)
     _write(profile_path, measurement)
-    speedup = measurement["speedup"]["native_vs_python"]
-    print(f"parity-profile: {measurement['cases']} cases, native_vs_python speedup {speedup}x")
+    binary = measurement["engines"]["rust-binary"]["total_seconds"]
+    native = measurement["engines"]["rust-native-in-process"]["total_seconds"]
+    print(f"parity-profile: {measurement['cases']} cases, binding {native}s, binary {binary}s")
     return 0
 
 
@@ -397,17 +340,17 @@ def _differences(want: dict[str, dict[str, Any]], report: dict[str, Any], got: d
     return failures
 
 
-def _differential_run(rust_path: Path | None, report_path: Path | None, engine: str) -> int:
-    """Diff the two implementations over the suite, write the report and answer the exit code."""
+def _differential_run(rust_path: Path | None, report_path: Path | None) -> int:
+    """Diff the binding and the binary over the suite, write the report and answer the exit code."""
     try:
-        want, got = _run(rust_path, engine)
+        want, got = _run(rust_path)
         recorded = load_differences()
     except (Missing, Failed, OSError, ValueError, KeyError) as error:
         return _failed(error)
 
     report = build_report(want, got, recorded)
     summary = report["summary"]
-    print(f"parity: {summary['cases']} cases through both implementations, {len(CHANNELS)} channels")
+    print(f"parity: {summary['cases']} cases through the binding and the binary, {len(CHANNELS)} channels")
     for entry in report["recorded_differences"]:
         print(f"parity: recorded difference {entry['id']} ({entry['channel']}) applies to {entry['cases']} cases")
     failures = _differences(want, report, got)
@@ -425,37 +368,26 @@ def _differential_run(rust_path: Path | None, report_path: Path | None, engine: 
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the differential suite, print its answer and write the report.
 
-    ``--engine python|rust`` selects the engine the in-process reference side
-    drives (the ``NARTHEX_ENGINE`` environment variable does the same, and the
-    flag overrides it). ``--profile <path>`` measures the fast paths instead of
-    diffing, writing a reproducible report and returning.
+    ``--rust <path>`` diffs against a recorded binary answer instead of
+    running cargo; ``--no-report`` skips the report file; ``--profile <path>``
+    measures the fast paths instead of diffing, writing a reproducible report
+    and returning.
     """
     try:
         options = _arguments(argv)
     except UsageError as error:
         print(f"parity: {error}", file=sys.stderr)
         return 2
-    environ: Mapping[str, str] = os.environ
-    if options.engine is not None:
-        environ = {**os.environ, ENGINE_FLAG: options.engine}
-    try:
-        engine = select_engine(environ)
-    except ValueError as error:
-        print(f"parity: {error}", file=sys.stderr)
-        return 2
     if options.profile is not None:
         return _profile_run(options.profile)
-    return _differential_run(options.rust, options.report, engine)
+    return _differential_run(options.rust, options.report)
 
 
 __all__ = [
-    "ENGINES",
-    "ENGINE_FLAG",
     "canonical",
     "digest",
     "load_differences",
     "main",
     "reference",
     "rust",
-    "select_engine",
 ]

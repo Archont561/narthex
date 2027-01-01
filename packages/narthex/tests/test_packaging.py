@@ -269,7 +269,8 @@ class TestTheSourceDistribution:
         assert roots <= allowed_roots, sorted(roots - allowed_roots)
         assert "src/narthex/__init__.py" in names
         assert "src/narthex/runtime/native.py" in names
-        assert "src/narthex/runtime/argv/parsing.py" in names
+        assert "src/narthex/runtime/invocation.py" in names
+        assert not [name for name in names if "src/narthex/runtime/argv/" in name], "the deleted parser is gone from the sdist"
         assert "src/narthex/output/templates/help.txt.j2" in names
         assert "crates/narthex-py/Cargo.toml" in names
         assert "crates/narthex-py/src/lib.rs" in names

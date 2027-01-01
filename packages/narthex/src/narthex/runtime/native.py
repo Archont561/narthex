@@ -30,10 +30,11 @@ transcriptions of them. A Python exception is translated at the boundary into
 the failure the taxonomy already defines and raised as :class:`CrossingFailure`,
 which the binding reads into its own ``Failure``.
 
-Nothing here is a second engine. The public ``App`` and ``narthex.testing``
-paths call :func:`run_native` directly; there is no engine selector or Python
-fallback on those paths. ``runtime.engine`` remains the differential reference
-for the parity tests, not a production fallback for the public entry points.
+Nothing here is a second engine, and since task-71 there is no second engine to
+be: the public ``App``, ``narthex.testing`` and console paths call
+:func:`run_native` directly, the pure-Python pipeline and its argument parser are
+deleted, and the parity harness compares this binding against the Rust binary
+rather than against an oracle.
 """
 
 from __future__ import annotations
