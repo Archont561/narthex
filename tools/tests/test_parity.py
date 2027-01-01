@@ -19,6 +19,7 @@ import pytest
 
 from narthex import App
 from narthex_repo import parity
+from narthex_repo.parity._profile import _profile_report
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 
@@ -278,11 +279,31 @@ def test_a_profile_without_a_path_is_refused() -> None:
     assert parity.main(["--profile"]) == 2
 
 
+@pytest.mark.parametrize("flag", ["--rust", "--report", "--engine", "--profile"])
+def test_a_valued_flag_without_its_value_is_refused(flag: str) -> None:
+    """A flag at the end of the line is a usage error, not a silent default."""
+    assert parity.main([flag]) == 2
+
+
+def test_a_missing_native_build_is_named_with_its_fix(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    """``--engine rust`` without a built extension answers 127 and names the command that builds it."""
+    import importlib.util
+
+    real = importlib.util.find_spec
+
+    def absent(name: str, *args: Any, **kwargs: Any) -> Any:
+        return None if name == "narthex_native" else real(name, *args, **kwargs)
+
+    monkeypatch.setattr(importlib.util, "find_spec", absent)
+    assert parity.main(["--engine", "rust", "--no-report"]) == 127
+    assert "maturin develop" in capsys.readouterr().err
+
+
 # ---------------------------------------------------- the profile report (task-40)
 
 
 def test_the_profile_report_carries_each_engine_and_the_speedup() -> None:
-    report = parity._profile_report(
+    report = _profile_report(
         python_total=1.0,
         native_total=0.25,
         rust_total=0.20,
@@ -303,7 +324,7 @@ def test_the_profile_report_carries_each_engine_and_the_speedup() -> None:
 
 
 def test_the_profile_report_guards_a_zero_denominator() -> None:
-    report = parity._profile_report(0.0, 0.0, 0.0, {}, {}, 0)
+    report = _profile_report(0.0, 0.0, 0.0, {}, {}, 0)
     assert report["speedup"] == {
         "native_vs_python": None,
         "binary_vs_python": None,
@@ -313,6 +334,6 @@ def test_the_profile_report_guards_a_zero_denominator() -> None:
 
 def test_the_profile_report_is_byte_deterministic() -> None:
     args = (1.0, 0.25, 0.20, {"c1": 0.6, "c2": 0.4}, {"c1": 0.1, "c2": 0.15}, 2)
-    first = json.dumps(parity._profile_report(*args), indent=2, sort_keys=True)
-    second = json.dumps(parity._profile_report(*args), indent=2, sort_keys=True)
+    first = json.dumps(_profile_report(*args), indent=2, sort_keys=True)
+    second = json.dumps(_profile_report(*args), indent=2, sort_keys=True)
     assert first == second

@@ -32,9 +32,20 @@ Both engines stay runnable during the transition, so that a divergence is caught
 
 # Reconciliation
 
-Implemented 2026-12-31. The differential harness (`tools/src/narthex_repo/parity.py`)
+Implemented 2026-12-31. The differential harness (`tools/src/narthex_repo/parity/`)
 gained a transition `NARTHEX_ENGINE` selector, a native in-process reference
 engine, and a `--profile` fast-path measurement.
+
+The harness moved from one module to a package as part of this task: the selector,
+the profile measurement and their tests took `parity.py` past the module-size limit
+and the clean-code gate's complexity limit for `main`, so the differential now
+lives in `parity/_core.py`, the normalizations in `parity/_normalize.py`, the
+fast-path measurement in `parity/_profile.py` and the shared paths and exceptions
+in `parity/_common.py`, with `parity/__init__.py` re-exporting what callers
+(`crossgrain.toml`'s `from narthex_repo.parity import main`, `test_parity.py`)
+already imported. `main` parses the command line in `_arguments`, dispatches to
+`_differential_run` or `_profile_run`, and answers the exit code; the flags, the
+messages and the exit codes are unchanged.
 
 **Reconciled with TASK-80 and decision-28 (the M-6 native-only stance).** The
 selector wording in the original ACs is reconciled, not overridden: the
