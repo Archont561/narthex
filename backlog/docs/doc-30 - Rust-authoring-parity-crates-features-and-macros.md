@@ -59,6 +59,22 @@ rules are the ones a release cannot afford to discover late:
 - **A version already on the registry is skipped**, so re-running an
   interrupted release finishes it instead of failing on its own success.
 
+What the archives *are* is answered far earlier, because a rehearsal never
+publishes and a first tag would otherwise be the first build of them. The
+`rust-package` leg (`narthex_repo.crates_package`, in the gate's check list)
+packages each of the four with `cargo package --no-verify` and reads every
+archive back: the README travels inside it, the manifest names the workspace
+version, the description and the licence crates.io requires are present, no
+dependency still carries its `path` (a `.crate` is resolved against the
+registry), and `narthex-py` still refuses the registry. Two facts shape how it
+runs. `cargo package` *resolves* a packaged manifest against the registry before
+it writes the archive, and between releases the registry holds no 0.2.0 of
+these crates, so each crate is packaged with `crates-io` patched at this tree —
+the same sources, at the versions the tag would send; `--offline` cannot stand
+in for that. And `--no-verify` leaves the archive's own *build* to
+`cargo publish`, which is the step the registry asks for, in dependency order,
+with the retry above waiting for the index.
+
 `narthex-py` stays `publish = false`: the wheel is the Python delivery.
 `narthex-tools` has `publish = true` and is included in the release set after
 the facade; enabling that flag alone still does not publish a version or invoke
