@@ -231,6 +231,46 @@
       "view": "�A"
     },
     {
+      "label": "bytes-not-array",
+      "value": {
+        "$bytes": "not-an-array"
+      },
+      "json": "{\"$bytes\":\"not-an-array\"}",
+      "tsv": "$bytes\tnot-an-array",
+      "view": "$bytes  not-an-array"
+    },
+    {
+      "label": "bytes-non-integer-element",
+      "value": {
+        "$bytes": [
+          1.5
+        ]
+      },
+      "json": "{\"$bytes\":[1.5]}",
+      "tsv": "$bytes\t1.5",
+      "view": "$bytes  1.5"
+    },
+    {
+      "label": "bytes-out-of-range",
+      "value": {
+        "$bytes": [
+          300
+        ]
+      },
+      "json": "{\"$bytes\":[300]}",
+      "tsv": "$bytes\t300",
+      "view": "$bytes  300"
+    },
+    {
+      "label": "float-unknown-name",
+      "value": {
+        "$float": "seven"
+      },
+      "json": "{\"$float\":\"seven\"}",
+      "tsv": "$float\tseven",
+      "view": "$float  seven"
+    },
+    {
       "label": "empty-list",
       "value": [],
       "json": "[]",
