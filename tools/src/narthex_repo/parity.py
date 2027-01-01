@@ -20,6 +20,23 @@ The report is deterministic: no timestamps, no durations, no absolute paths,
 one digest per channel per case, so ``crossgrain run parity-check`` answers
 with the same bytes on every machine -- which is what makes it reproducible
 in CI rather than merely run there.
+
+``NARTHEX_ENGINE`` (task-40) selects which engine this harness drives its
+in-process reference side with: ``python`` drives the pure-Python oracle
+through ``engine.drive`` (the default -- the differential judges the
+implementation against the oracle); ``rust`` drives the native engine
+in-process through ``run_native`` (the public native path), so the same
+differential can validate the native engine against the Rust binary rather
+than against the Python oracle. This selector is a transition mechanism for
+this harness -- the one place both engines legitimately coexist during the
+cutover -- not a production fallback: the public ``App``/testing/console
+paths stay native-only (TASK-80, decision-28), and TASK-71 removes this
+selector and the pure-Python engine together when the parity window closes.
+
+``--profile`` (task-40 AC#4) measures the fast paths over the same suite:
+the pure-Python oracle, the native engine in-process, and the Rust binary,
+recording wall-clock per engine and the native-vs-python speedup to a
+reproducible report.
 """
 
 from __future__ import annotations
@@ -35,7 +52,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable, Mapping, Sequence
     from types import ModuleType
 
 #: The repository root: the suite, the differences file and the report are
@@ -59,6 +76,41 @@ REPORT = REPOSITORY / "target" / "parity" / "report.json"
 #: The root example crate and binary that answer for the Rust implementation.
 EXAMPLE_CRATE = "conformance"
 EXAMPLE = "parity"
+
+#: The engines the differential's in-process reference side can be driven
+#: with, selected by ``NARTHEX_ENGINE`` (task-40). A transition mechanism for
+#: this harness -- the one place both engines legitimately coexist during the
+#: cutover -- not a production fallback. The default is ``"python"``: the
+#: differential's job is to judge the implementation against the pure-Python
+#: oracle, and that oracle is the reference side.
+ENGINES = ("python", "rust")
+
+#: The environment variable that names the engine the harness drives.
+ENGINE_FLAG = "NARTHEX_ENGINE"
+
+
+def select_engine(environ: Mapping[str, str]) -> str:
+    """Which engine the differential's in-process reference side drives.
+
+    Reads ``NARTHEX_ENGINE``: ``"python"`` drives the pure-Python oracle
+    through ``engine.drive``; ``"rust"`` drives the native engine in-process
+    through ``run_native``. The default is ``"python"`` so the differential
+    judges the implementation against the oracle.
+
+    An unset or unrecognized value is a clear error, never a silent fallback:
+    the native-only stance (TASK-80) rules out a hidden Python fallback, and
+    this selector is a transition mechanism, not one. ``Mapping`` is
+    structural -- ``os.environ`` itself answers this question.
+    """
+    name = (environ.get(ENGINE_FLAG, ENGINES[0]) or "").strip().lower()
+    if name not in ENGINES:
+        raise ValueError(
+            f"{ENGINE_FLAG} must be one of {ENGINES}, not {name!r}; "
+            "it is a transition selector for the differential harness, "
+            "not a production fallback (task-40, TASK-80)"
+        )
+    return name
+
 
 #: What both sides are asked to agree on, in the order the report lists them.
 CHANNELS = ("exit_code", "records", "stdout", "stderr", "trace", "document")
@@ -96,8 +148,8 @@ def _reference_module() -> ModuleType:
     return module
 
 
-def reference() -> dict[str, dict[str, Any]]:
-    """Run every case through the reference engine and answer what it produced.
+def _python_reference() -> dict[str, dict[str, Any]]:
+    """Run every case through the pure-Python oracle and answer what it produced.
 
     ``Case.run`` drives ``engine.drive`` on the app the document came from, so
     the answers are Python's behavior at this commit rather than the copy
@@ -109,6 +161,57 @@ def reference() -> dict[str, dict[str, Any]]:
         name = ran["name"]
         artifacts[name] = {"name": name, "document": ran["document"], **ran["expected"]}
     return artifacts
+
+
+def _native_reference() -> dict[str, dict[str, Any]]:
+    """Run every case through the native engine in-process and answer what it produced.
+
+    Mirrors ``Case.run`` but swaps the pure-Python ``drive`` for the native
+    ``drive`` (the public ``run_native`` path), so the differential can
+    validate the native engine against the Rust binary rather than against the
+    Python oracle. The host and the trace are the fixture's own: the same
+    scripted host answers prompts, and the same Python bodies that cross back
+    append to the same trace, so the channels are comparable.
+    """
+    import asyncio
+
+    from narthex.runtime.native import drive as native_drive
+
+    fixture = _reference_module()
+    artifacts: dict[str, dict[str, Any]] = {}
+    for case in fixture.cases():
+        fixture.trace.clear()
+        host = fixture.ScriptedHost(case.host)
+        code, records = asyncio.run(
+            native_drive(case.app, case.argv, host=host, env=case.env, cwd=Path(".")),
+        )
+        expected = {
+            "exit_code": code,
+            "records": records,
+            "stdout": host.stdout.getvalue(),
+            "stderr": host.stderr.getvalue(),
+            "trace": list(fixture.trace),
+        }
+        name = case.name
+        artifacts[name] = {
+            "name": name,
+            "document": case.app.document(base=REPOSITORY),
+            **expected,
+        }
+    return artifacts
+
+
+def reference(engine: str = ENGINES[0]) -> dict[str, dict[str, Any]]:
+    """Run every case through the reference engine named by ``engine``.
+
+    ``"python"`` drives the pure-Python oracle through ``engine.drive``;
+    ``"rust"`` drives the native engine in-process through ``run_native``.
+    The default is the oracle: the differential judges the implementation
+    against Python's behavior at this commit.
+    """
+    if engine == "rust":
+        return _native_reference()
+    return _python_reference()
 
 
 def rust() -> dict[str, dict[str, Any]]:
@@ -131,6 +234,120 @@ def rust() -> dict[str, dict[str, Any]]:
     except json.JSONDecodeError as error:
         raise Failed(f"the Rust example did not answer with JSON: {error}") from error
     return {case["name"]: case for case in payload["cases"]}
+
+
+# ---------------------------------------------------------------- profile
+
+
+def _profile_cases(engine: str) -> tuple[dict[str, dict[str, Any]], dict[str, float], float]:
+    """Run every case through ``engine``, timing each; answer artifacts, per-case, total.
+
+    The two in-process engines are timed case by case so the report can name
+    where the time goes; the binary side is a single ``cargo run`` and is timed
+    as a whole. Durations are machine-dependent; the structure and the case set
+    are what make the report reproducible.
+    """
+    import asyncio
+    import time
+
+    fixture = _reference_module()
+    artifacts: dict[str, dict[str, Any]] = {}
+    per_case: dict[str, float] = {}
+    total = 0.0
+    for case in fixture.cases():
+        start = time.perf_counter()
+        if engine == "rust":
+            from narthex.runtime.native import drive as native_drive
+
+            fixture.trace.clear()
+            host = fixture.ScriptedHost(case.host)
+            code, records = asyncio.run(
+                native_drive(case.app, case.argv, host=host, env=case.env, cwd=Path(".")),
+            )
+            expected = {
+                "exit_code": code,
+                "records": records,
+                "stdout": host.stdout.getvalue(),
+                "stderr": host.stderr.getvalue(),
+                "trace": list(fixture.trace),
+            }
+            document = case.app.document(base=REPOSITORY)
+        else:
+            ran = case.run()
+            expected = ran["expected"]
+            document = ran["document"]
+        elapsed = time.perf_counter() - start
+        total += elapsed
+        per_case[case.name] = round(elapsed, 6)
+        artifacts[case.name] = {"name": case.name, "document": document, **expected}
+    return artifacts, per_case, total
+
+
+def _profile_report(
+    python_total: float,
+    native_total: float,
+    rust_total: float,
+    python_per_case: dict[str, float],
+    native_per_case: dict[str, float],
+    case_count: int,
+) -> dict[str, Any]:
+    """The profile report's deterministic shape, from three measured totals."""
+
+    def ratio(numerator: float, denominator: float) -> float | None:
+        return round(numerator / denominator, 3) if denominator else None
+
+    return {
+        "suite": str(SUITE.relative_to(REPOSITORY)).replace(os.sep, "/"),
+        "cases": case_count,
+        "engines": {
+            "python": {"total_seconds": round(python_total, 6), "per_case_seconds": python_per_case},
+            "rust-native-in-process": {
+                "total_seconds": round(native_total, 6),
+                "per_case_seconds": native_per_case,
+            },
+            "rust-binary": {"total_seconds": round(rust_total, 6)},
+        },
+        "speedup": {
+            "native_vs_python": ratio(python_total, native_total),
+            "binary_vs_python": ratio(python_total, rust_total),
+            "native_vs_binary": ratio(rust_total, native_total),
+        },
+    }
+
+
+def profile() -> dict[str, Any]:
+    """Measure the fast paths over the suite and answer a reproducible report.
+
+    Times three runs of the same suite: the pure-Python oracle (in-process),
+    the native engine in-process (the fast path Python consumers use), and the
+    Rust binary (``cargo run``). The first call to each engine warms the import
+    and the build, so what is measured is the steady state rather than first-run
+    cost. The report is deterministic in structure -- same keys, sorted, no
+    timestamps, no absolute paths -- though the durations themselves are
+    machine-dependent, which is what a performance measurement is.
+    """
+    import time
+
+    # Warm up: first-run import and cargo build are not what the report measures.
+    _python_reference()
+    _native_reference()
+    rust()
+
+    _, python_per_case, python_total = _profile_cases("python")
+    _, native_per_case, native_total = _profile_cases("rust")
+    # The binary side is timed as one cargo run; its per-case split is not
+    # observable from outside, so only its total is recorded.
+    start = time.perf_counter()
+    rust()
+    rust_total = time.perf_counter() - start
+    return _profile_report(
+        python_total,
+        native_total,
+        rust_total,
+        python_per_case,
+        native_per_case,
+        len(python_per_case),
+    )
 
 
 def _strip_declaration(value: Any, kind: str) -> Any:
@@ -327,9 +544,12 @@ def _annotate(lines: Sequence[str]) -> None:
         print(f"::error title=parity::{line}")
 
 
-def _run(rust_path: Path | None) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
-    """Both sides' answers: Python always live, Rust from a file or from cargo."""
-    want = reference()
+def _run(
+    rust_path: Path | None,
+    engine: str = ENGINES[0],
+) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
+    """Both sides' answers: the reference engine named by ``engine``, Rust from a file or from cargo."""
+    want = reference(engine)
     if rust_path is not None:
         payload = json.loads(rust_path.read_text(encoding="utf-8"))
         return want, {case["name"]: case for case in payload["cases"]}
@@ -337,10 +557,18 @@ def _run(rust_path: Path | None) -> tuple[dict[str, dict[str, Any]], dict[str, d
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run the differential suite, print its answer and write the report."""
+    """Run the differential suite, print its answer and write the report.
+
+    ``--engine python|rust`` selects the engine the in-process reference side
+    drives (the ``NARTHEX_ENGINE`` environment variable does the same, and the
+    flag overrides it). ``--profile <path>`` measures the fast paths instead of
+    diffing, writing a reproducible report and returning.
+    """
     args = list(sys.argv[1:] if argv is None else argv)
     rust_path: Path | None = None
     report_path: Path | None = REPORT
+    profile_path: Path | None = None
+    engine: str | None = None
     while args:
         flag = args.pop(0)
         if flag == "--rust":
@@ -355,12 +583,51 @@ def main(argv: Sequence[str] | None = None) -> int:
             report_path = Path(args.pop(0))
         elif flag == "--no-report":
             report_path = None
+        elif flag == "--engine":
+            if not args:
+                print("parity: --engine needs python|rust", file=sys.stderr)
+                return 2
+            engine = args.pop(0)
+        elif flag == "--profile":
+            if not args:
+                print("parity: --profile needs a path", file=sys.stderr)
+                return 2
+            profile_path = Path(args.pop(0))
         else:
             print(f"parity: unknown argument {flag!r}", file=sys.stderr)
             return 2
 
+    environ: Mapping[str, str] = os.environ
+    if engine is not None:
+        environ = {**os.environ, ENGINE_FLAG: engine}
     try:
-        want, got = _run(rust_path)
+        selected = select_engine(environ)
+    except ValueError as error:
+        print(f"parity: {error}", file=sys.stderr)
+        return 2
+
+    if profile_path is not None:
+        try:
+            report = profile()
+        except Missing as error:
+            print(f"parity: {error}", file=sys.stderr)
+            return 127
+        except Failed as error:
+            print(f"parity: {error}", file=sys.stderr)
+            _annotate(str(error).splitlines())
+            return 1
+        except (OSError, ValueError, KeyError) as error:
+            print(f"parity: {error}", file=sys.stderr)
+            return 1
+        profile_path.parent.mkdir(parents=True, exist_ok=True)
+        profile_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        speedup = report["speedup"]["native_vs_python"]
+        print(f"parity-profile: {report['cases']} cases, native_vs_python speedup {speedup}x")
+        print(f"parity: report written to {_display(profile_path)}")
+        return 0
+
+    try:
+        want, got = _run(rust_path, selected)
         differences = load_differences()
     except Missing as error:
         print(f"parity: {error}", file=sys.stderr)

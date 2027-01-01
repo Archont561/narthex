@@ -226,3 +226,93 @@ def test_a_difference_missing_its_reason_is_refused(tmp_path: Path) -> None:
 
 def test_an_unknown_argument_is_refused() -> None:
     assert parity.main(["nonesuch"]) == 2
+
+
+# ------------------------------------------------- the engine selector (task-40)
+
+
+def test_select_engine_defaults_to_the_python_oracle() -> None:
+    """The differential's reference side is the pure-Python oracle by default."""
+    assert parity.select_engine({}) == "python"
+
+
+def test_select_engine_accepts_python_and_rust() -> None:
+    assert parity.select_engine({"NARTHEX_ENGINE": "python"}) == "python"
+    assert parity.select_engine({"NARTHEX_ENGINE": "rust"}) == "rust"
+
+
+def test_select_engine_strips_and_lowercases() -> None:
+    assert parity.select_engine({"NARTHEX_ENGINE": "  RUST  "}) == "rust"
+
+
+@pytest.mark.parametrize("value", ["", "auto", "native", "py", "ru", "Rust2"])
+def test_select_engine_rejects_an_unknown_value(value: str) -> None:
+    """An unrecognized engine is a clear error, never a silent fallback (TASK-80)."""
+    with pytest.raises(ValueError, match="NARTHEX_ENGINE must be one of"):
+        parity.select_engine({"NARTHEX_ENGINE": value})
+
+
+def test_the_engines_are_the_two_transition_engines() -> None:
+    assert parity.ENGINES == ("python", "rust")
+
+
+def test_an_invalid_engine_flag_is_refused_by_the_cli() -> None:
+    assert parity.main(["--engine", "bogus"]) == 2
+
+
+def test_an_invalid_engine_environment_is_refused_by_the_cli() -> None:
+    import os
+
+    original = os.environ.get("NARTHEX_ENGINE")
+    os.environ["NARTHEX_ENGINE"] = "bogus"
+    try:
+        assert parity.main(["--no-report"]) == 2
+    finally:
+        if original is None:
+            del os.environ["NARTHEX_ENGINE"]
+        else:
+            os.environ["NARTHEX_ENGINE"] = original
+
+
+def test_a_profile_without_a_path_is_refused() -> None:
+    assert parity.main(["--profile"]) == 2
+
+
+# ---------------------------------------------------- the profile report (task-40)
+
+
+def test_the_profile_report_carries_each_engine_and_the_speedup() -> None:
+    report = parity._profile_report(
+        python_total=1.0,
+        native_total=0.25,
+        rust_total=0.20,
+        python_per_case={"c1": 0.6, "c2": 0.4},
+        native_per_case={"c1": 0.1, "c2": 0.15},
+        case_count=2,
+    )
+    assert report["cases"] == 2
+    assert report["engines"]["python"]["total_seconds"] == 1.0
+    assert report["engines"]["python"]["per_case_seconds"] == {"c1": 0.6, "c2": 0.4}
+    assert report["engines"]["rust-native-in-process"]["total_seconds"] == 0.25
+    assert report["engines"]["rust-binary"]["total_seconds"] == 0.20
+    assert report["speedup"] == {
+        "native_vs_python": 4.0,
+        "binary_vs_python": 5.0,
+        "native_vs_binary": 0.8,
+    }
+
+
+def test_the_profile_report_guards_a_zero_denominator() -> None:
+    report = parity._profile_report(0.0, 0.0, 0.0, {}, {}, 0)
+    assert report["speedup"] == {
+        "native_vs_python": None,
+        "binary_vs_python": None,
+        "native_vs_binary": None,
+    }
+
+
+def test_the_profile_report_is_byte_deterministic() -> None:
+    args = (1.0, 0.25, 0.20, {"c1": 0.6, "c2": 0.4}, {"c1": 0.1, "c2": 0.15}, 2)
+    first = json.dumps(parity._profile_report(*args), indent=2, sort_keys=True)
+    second = json.dumps(parity._profile_report(*args), indent=2, sort_keys=True)
+    assert first == second

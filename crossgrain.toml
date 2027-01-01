@@ -61,6 +61,7 @@ depends = [
   "rust-features",
   "rust-test",
   "parity-check",
+  "parity-profile",
   "invoices-parity",
 ]
 cache = false
@@ -205,6 +206,22 @@ cache = false
 tags = ["check", "conformance", "rust"]
 
 [tasks.parity-check.pixi]
+environment = "py"
+locked = true
+
+# The fast-path performance measurement (task-40 AC#4): the same suite run
+# through the pure-Python oracle, the native engine in-process, and the Rust
+# binary, with the wall-clock per engine and the native-vs-python speedup
+# recorded to a reproducible report. A measurement, not a gate on timing --
+# the leg passes when both engines ran and the report is written, so a
+# machine's speed never decides the answer. Runs after parity-check: same
+# environment, warm build, native extension already built by the gate.
+[tasks.parity-profile]
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.parity import main; raise SystemExit(main(['--profile', 'target/parity/profile.json']))\""
+cache = false
+tags = ["check", "conformance", "rust", "profile"]
+
+[tasks.parity-profile.pixi]
 environment = "py"
 locked = true
 
