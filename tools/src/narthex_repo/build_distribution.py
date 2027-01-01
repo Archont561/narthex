@@ -4,11 +4,20 @@ Setuptools' default sdist file list adds ``tests/test*.py`` when those files are
 present. Stage the package into a temporary, source-only project before invoking
 ``build`` so release sdists contain ``src/`` and the metadata needed to build/install
 it, but no repository tests, docs, scenarios, or backlog.
+
+The build is **not isolated**: ``maturin`` is named in ``pixi.toml``'s ``py``
+feature, so it arrives through ``pixi.lock`` and Isolock verifies it like every
+other artifact of the closure. Build isolation would ignore both and fetch
+whatever the backend requires from PyPI at build time -- an input no lock in this
+repository names, which is exactly what TASK-41 asked to close. A missing backend
+is a missing profile, and :func:`_require_backend` says so instead of reaching
+out.
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import shutil
 import subprocess
 import sys
@@ -66,8 +75,26 @@ def stage_package(source: Path, destination: Path) -> None:
         _stage_native(destination)
 
 
+def _require_backend() -> None:
+    """Refuse to build when the backend is not in this environment.
+
+    ``--no-isolation`` makes the backend an input of the environment rather than
+    a download, so its absence is a statement about the profile, not an
+    unexplained ``ModuleNotFoundError`` from ``pyproject_hooks``.
+    """
+    if importlib.util.find_spec("maturin") is not None:
+        return
+    raise SystemExit(
+        "maturin is not in this environment. Restore the profile that carries it:\n"
+        "  isolock fetch --profile dev && isolock sync --profile dev --locked --offline\n"
+        "  . .isolock/activate/dev-linux-64\n"
+        "or run the build through Pixi: pixi run --locked -e py ...",
+    )
+
+
 def build_distribution(distribution: str, output_dir: Path, *, sdist_only: bool = False) -> None:
     """Build a wheel and sdist (or just the sdist) from a source-only staging tree."""
+    _require_backend()
     try:
         source = PACKAGES[distribution]
     except KeyError as exc:
@@ -78,7 +105,7 @@ def build_distribution(distribution: str, output_dir: Path, *, sdist_only: bool 
     with tempfile.TemporaryDirectory(prefix=f"{distribution}-source-") as temporary:
         staged = Path(temporary) / distribution
         stage_package(source, staged)
-        command = [sys.executable, "-m", "build"]
+        command = [sys.executable, "-m", "build", "--no-isolation"]
         if sdist_only:
             command.append("--sdist")
         command.extend(("--outdir", str(output_dir), str(staged)))

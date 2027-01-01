@@ -1,7 +1,7 @@
 ---
 id: TASK-71
 title: Delete the superseded Python engine after parity
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-20T00:00:00Z'
 updated_date: '2026-12-31T00:00:00Z'
@@ -114,6 +114,12 @@ two sides instead of three. `tools/tests/test_parity.py` asserts the selector's
 absence rather than its behaviour: there is no module left to select, and
 `importlib.util.find_spec` in `tests/test_native_entries.py` proves the three
 deleted modules cannot be imported.
+
+## Merged
+
+Rebase-merged as `6095f86` (pull request #123) after a green gate on every commit
+in the stack -- `validate / gate`, `goldens`, `docs` and all five
+`python-compatibility` jobs.
 
 ## Where the seam stayed (AC#3)
 
