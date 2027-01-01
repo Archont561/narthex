@@ -1,7 +1,7 @@
 ---
 id: TASK-41
 title: abi3 wheel, console script, CI matrix
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-03T22:58:51Z'
 updated_date: '2026-12-31T00:00:00Z'
@@ -68,7 +68,10 @@ What that changes, and what it does not:
   environment installs the two wheels with their extras, asserts that `narthex` and
   `narthex_native` import from `sys.prefix` and not from the checkout, overrides the
   pytest configuration's `pythonpath` so the source tree cannot shadow the wheel, and
-  runs the package suite there.
+  runs the package suite there. Proven by the release rehearsal
+  <https://github.com/Archont561/narthex/actions/runs/53194450002> on `main`: the
+  `build` job ran it as its own step, green, after staging and smoke-testing all four
+  distributions.
 - **AC#1** and **AC#3** are unaffected.
 
 # Implementation notes
