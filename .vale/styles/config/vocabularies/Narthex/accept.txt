@@ -1,11 +1,14 @@
 Narthex
 Crossgrain
 Pixi
+PyO3
 Lefthook
 Convco
 alint
 actionlint
+abi3
 lychee
+M6
 rumdl
 Rude
 Ruff
