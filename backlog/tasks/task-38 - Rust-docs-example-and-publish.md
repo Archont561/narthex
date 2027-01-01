@@ -4,7 +4,7 @@ title: Rust docs, example and publish
 status: To Do
 assignee: []
 created_date: '2026-12-03T22:58:51Z'
-updated_date: '2026-12-28T00:00:00Z'
+updated_date: '2027-01-01T00:00:00Z'
 labels:
   - rust
   - docs
@@ -48,6 +48,43 @@ The tools crate follows the facade because it consumes its public API. No
 registry publication is claimed here; #1 stays open until a matching `v*` tag
 actually publishes all four. The crates carry `description` and `README.md`
 metadata for their registry pages. #2 and #4 remain untouched.
+
+## What the archives had never been asked
+
+A rehearsal does not publish, and `crates` is tag-only, so until now nothing had
+built the archives the first tag would send: a README left outside a crate, a
+requirement that kept its `path`, or a manifest without the licence crates.io
+insists on would have been discovered at the release, not before it. The gate
+now answers that. `rust-package` (`narthex_repo.crates_package`) packages each
+of the four with `cargo package --no-verify` and reads every archive back:
+README inside, manifest naming the workspace version, `description` and
+`license` present, no dependency still carrying a `path`, and `narthex-py`
+still refusing the registry. Two facts shaped how it runs, both found by
+running it: `cargo package` resolves the packaged manifest against the
+registry before it writes an archive, so between releases every dependent crate
+stopped at "failed to prepare local package for uploading" until `crates-io`
+was patched at this tree -- the same sources, at the versions the tag would
+send, and `--offline` is no substitute because it drops the index the archive's
+requirements are read against. And `--no-verify` leaves the archive's own build
+to `cargo publish`, the step the registry asks for, in dependency order, where
+the index-lag retry waits for it (doc-30 section 2.1).
+
+## What #1 still needs, and from whom
+
+Two things, neither of them code:
+
+1. **crates.io trusted publishing**, configured for this repository: the
+   publisher names the repository `Archont561/narthex`, the workflow file
+   `.github/workflows/release.yml`, and the environment `crates`. The job's
+   `environment: crates` is the name that configuration has to carry, and it is
+   written down beside the exchange it has to match (doc-30 section 2.1).
+2. **The tag.** `git tag v0.2.0 && git push origin v0.2.0` runs `release.yml`,
+   which publishes both wheels (PyPI, `environment: pypi`) and the four crates,
+   then creates the GitHub Release. The workspace version is already `0.2.0`,
+   so the tag and the crates agree.
+
+Until those two happen, #1 stays open by design: this task does not claim a
+publication it did not observe.
 
 Criterion #2 has since grown its own answer, and it is a qualified one.
 `examples/invoice-py`

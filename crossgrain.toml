@@ -60,6 +60,7 @@ depends = [
   "rust-lint",
   "rust-features",
   "rust-test",
+  "rust-package",
   "parity-check",
   "parity-profile",
   "invoices-parity",
@@ -186,6 +187,22 @@ cache = false
 tags = ["check", "test", "rust"]
 
 [tasks.rust-features.pixi]
+environment = "py"
+locked = true
+
+# The registry's half of the gate (task-38): the four publishable crates are
+# packaged here, with `--no-verify`, and each archive is read back -- README,
+# manifest, description, licence, and no dependency still carrying its `path`.
+# Publishing needs a tag, and a rehearsal never publishes, so without this leg
+# the archives a `v*` tag sends would be built for the first time at the release.
+# Verification (the build of the packaged crate) stays where it can succeed:
+# `cargo publish` in dependency order, after the registry has the dependencies.
+[tasks.rust-package]
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.crates_package import main; raise SystemExit(main())\""
+cache = false
+tags = ["check", "release", "rust"]
+
+[tasks.rust-package.pixi]
 environment = "py"
 locked = true
 

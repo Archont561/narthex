@@ -51,6 +51,11 @@ open — so the entries below describe the development line, not a released
 - A [Rust authoring reference](docs/src/content/docs/reference/rust-api.mdx),
   a [Rust CLI how-to](docs/src/content/docs/how-to/rust-cli.mdx), and this
   changelog and migration guide on the docs site.
+- A `rust-package` gate leg that packages the four publishable crates — with
+  `crates-io` patched at the tree, since the registry holds no 0.2.0 of them
+  between releases — and reads every archive back, so a release cannot discover
+  a missing README, a kept `path` dependency or a manifest crates.io would
+  refuse only at the tag.
 
 ### Fixed
 
