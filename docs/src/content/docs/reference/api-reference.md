@@ -147,7 +147,7 @@ Field(   default=UNSET, *,           prompt=None, help=None, secret=False,
 | `path: Path = Option(...)` | any annotated type the converter knows: `int`, `float`, `bool`, `Decimal`, `Path`, `date`, `datetime`, `time`, enums, `Literal`; your own type gets a conversion with `@converter(...)` |
 | `token: str = Option(..., env="MYAPP_TOKEN")` | argv, else the variable, else the default |
 | `name: str = Option(..., prompt="Name?")` | asked on a terminal when missing |
-| `password: Secret[str] = Option(..., env="...")` | masked, never in a record or an error |
+| `password: Secret[str] = Option(..., env="...")` | masked; it never appears in a record or an error |
 | `n: int = Option(..., validate=positive)` | checked after conversion; the function raises `ValueError` to refuse |
 | `n: int = Option(..., convert=int)` | a one-off conversion, instead of the annotation |
 | `name: str = Option(..., complete=names)` | completion candidates for `shell` |
@@ -158,7 +158,7 @@ added  buy milk
 ```
 
 A `bool` option is a switch and is *negatable*: `--force/--no-force`. Every option has
-a `--no-` spelling whether or not you ask for it, so `--no-quiet` works for a
+a `--no-` spelling even if you do not ask for it, so `--no-quiet` works for a
 `quiet: bool = Option(False)`.
 
 ## Depends
@@ -238,7 +238,7 @@ what `examples/wrapper/` does.
 | `ctx.render_template(name, value=, **context)` | a Jinja2 template rendered for a renderer function, with `value`, `ctx`, `out` and extra context |
 | `ctx.table(cols, rows, title=, caption=)` | a table as text, laid out for this terminal |
 | `ctx.tree(value)` | a nested mapping as a tree |
-| `ctx.style(text, bold=, color=, dim=, italic=, underline=)` | styled text, plain when colour is off |
+| `ctx.style(text, bold=, color=, dim=, italic=, underline=)` | styled text, plain when color is off |
 | `ctx.console.print(...)` | a line for a human — **on stderr**, so a pipe does not see it |
 | `ctx.progress(label, total=)` | a progress line on stderr; a context manager |
 | `ctx.ask(msg, default=, secret=)` / `ctx.pick(...)` / `ctx.confirm(msg)` | ask, choose, confirm |

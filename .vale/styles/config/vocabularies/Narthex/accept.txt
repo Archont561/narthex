@@ -21,6 +21,8 @@ pytest
 Hypothesis
 jinja2
 Jinja2
+readline
+rustyline
 tomli
 tomllib
 sdist
