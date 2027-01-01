@@ -2,8 +2,9 @@
 
 ``Invocation`` is everything one run is — where it runs, what it was asked, what it
 has written — and nothing that drives it: the pipeline that creates one and runs it is
-``narthex.runtime.engine``. ``Result`` is what the pipeline hands back: an exit
-code, the records, and the error or the help text when there is one.
+``narthex-core``, reached through ``narthex.runtime.native``. ``Result`` is what the
+pipeline hands back: an exit code, the records, and the error or the help text when
+there is one.
 
 Nothing here prints a failure. A ``Result`` carries the error, and the caller decides
 how to report it: the CLI writes it to the host's stderr, an MCP server turns it into a

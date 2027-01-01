@@ -14,10 +14,12 @@
 //!   it is an option word, its `--name`/value split, and whether it is the
 //!   `--` that ends the option region.
 //!
-//! The expectations are the Python reference's answers (see
-//! `tests/fixtures/argv_fixtures.py`), so this runner judges Rust against
-//! Python, not against a re-reading of the spec. The freshness test is
-//! `tools/tests/test_argv_fixtures.py`.
+//! The expectations were the Python reference's answers, recorded by the
+//! `tests/fixtures/argv_fixtures.py` generator, so this runner judges Rust
+//! against a reading of the spec the Python engine had already been held to --
+//! not against a re-reading of it. Task-71 deleted that generator with the
+//! engine it exercised; the bytes under `fixtures/argv/` are the frozen record
+//! now, and this runner is what keeps the Rust side of them honest.
 
 use std::collections::HashMap;
 use std::fs;

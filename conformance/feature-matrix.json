@@ -22,7 +22,7 @@
       "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
       "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
       "evidence": [
-        "packages/narthex/tests/test_native.py::test_hooks_and_outcome",
+        "packages/narthex/tests/runtime/test_engine.py",
         "crates/narthex-core/tests/pipeline.rs",
         "target/parity/report.json"
       ]
@@ -38,7 +38,7 @@
       "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
       "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
       "evidence": [
-        "packages/narthex/tests/test_native.py::test_positional_and_typed_inputs",
+        "packages/narthex/tests/runtime/test_grammar.py",
         "crates/narthex-core/tests/argv.rs",
         "target/parity/report.json"
       ]
@@ -54,7 +54,7 @@
       "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
       "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
       "evidence": [
-        "packages/narthex/tests/test_native.py::test_environment_input",
+        "packages/narthex/tests/runtime/test_grammar.py",
         "crates/narthex-core/tests/argv.rs",
         "target/parity/report.json"
       ]
@@ -70,7 +70,7 @@
       "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
       "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
       "evidence": [
-        "packages/narthex/tests/test_native.py::test_dependency_graph_cache_and_unwind",
+        "packages/narthex/tests/runtime/test_depends.py",
         "crates/narthex-core/tests/pipeline.rs",
         "target/parity/report.json"
       ]
@@ -86,7 +86,7 @@
       "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
       "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
       "evidence": [
-        "packages/narthex/tests/test_native.py::test_hooks_and_outcome",
+        "packages/narthex/tests/runtime/test_engine.py",
         "crates/narthex-core/tests/pipeline.rs",
         "target/parity/report.json"
       ]
@@ -118,7 +118,7 @@
       "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
       "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
       "evidence": [
-        "packages/narthex/tests/test_native.py::test_help_version_and_json_help",
+        "packages/narthex/features/app/invoke.feature",
         "crates/narthex-core/tests/help.rs",
         "target/parity/report.json"
       ]
@@ -134,7 +134,7 @@
       "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
       "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
       "evidence": [
-        "packages/narthex/tests/test_native.py::test_failures_match",
+        "packages/narthex/features/core/errors.feature",
         "crates/narthex-core/tests/pipeline.rs",
         "target/parity/report.json"
       ]
@@ -150,7 +150,7 @@
       "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
       "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
       "evidence": [
-        "packages/narthex/tests/test_native.py::test_records_and_tables",
+        "packages/narthex/tests/test_testing.py",
         "crates/narthex-core/tests/render.rs",
         "target/parity/report.json",
         "target/invoices/report.json"
@@ -167,8 +167,8 @@
       "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
       "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
       "evidence": [
-        "packages/narthex/tests/test_native.py::test_public_entry_points_execute_the_native_binding",
-        "packages/narthex/tests/test_native.py::test_public_ainvoke_uses_the_callers_loop_and_drains_its_tasks",
+        "packages/narthex/tests/test_native_entries.py::test_public_entry_points_execute_the_native_binding",
+        "packages/narthex/tests/test_native_entries.py::test_public_ainvoke_uses_the_callers_loop_and_drains_its_tasks",
         "target/parity/report.json"
       ]
     },
@@ -183,7 +183,7 @@
       "suite": "crates/narthex-core/tests/fixtures/pipeline/cases.json",
       "channels": ["exit_code", "records", "stdout", "stderr", "trace", "document"],
       "evidence": [
-        "packages/narthex/tests/test_native.py::test_dry_run_plan",
+        "packages/narthex/tests/runtime/test_plan.py",
         "crates/narthex-core/tests/pipeline.rs",
         "target/parity/report.json",
         "target/invoices/report.json"
@@ -197,7 +197,7 @@
       "rust_owner": "IR declarations only; non-Python hosts are refused rather than silently running without a model",
       "host_spi": "provide(get_settings), Cx options and origins",
       "evidence": [
-        "packages/narthex/tests/test_native.py::test_settings_and_overrides",
+        "packages/narthex/features/core/config.feature",
         "packages/narthex/features/core/config.feature",
         "crates/narthex-core/src/pipeline/mod.rs"
       ]

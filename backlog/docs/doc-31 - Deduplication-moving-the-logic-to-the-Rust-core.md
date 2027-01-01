@@ -28,12 +28,12 @@ anything that drifted while both engines briefly coexisted.
 
 Paths are the current tree under `packages/narthex/src/narthex/`.
 
-| Logic today | Owner after the move | Why |
+| Logic today | Owner after the move | Status after TASK-71 |
 | --- | --- | --- |
-| `runtime/argv/` — parsing, selection, vocabulary (~747 lines) | **Rust** — tokenizer and binder (TASK-31) | Pure grammar; decision-27 measured it as portable, and doc-18 is its specification |
-| `runtime/engine.py` — the invocation pipeline | **Rust** — core-owned with a pluggable executor (TASK-34) | Lifecycle, lazy-by-contract, dry-run and cancellation guarantees must be enforced once (doc-13 §2.3) |
-| `runtime/depends.py` — the DI graph | **Rust** graph (structure, caching, cleanup order); **bodies** cross `provide` | One graph implementation; Python only constructs values |
-| `output/help.py`, `output/tsv.py`, `output/plain.py` | **Rust** (TASK-32, TASK-33) | Derived from the same IR the parser uses; cannot drift from it |
+| `runtime/argv/` — parsing, selection, vocabulary (~827 lines) | **Rust** — tokenizer and binder (TASK-31) | **Deleted.** Pure grammar; decision-27 measured it as portable, and doc-18 is its specification |
+| `runtime/engine.py` — the invocation pipeline (~325 lines) | **Rust** — core-owned with a pluggable executor (TASK-34) | **Deleted.** Lifecycle, lazy-by-contract, dry-run and cancellation guarantees must be enforced once (doc-13 §2.3) |
+| `runtime/depends.py` — the DI graph (~109 lines) | **Rust** graph (structure, caching, cleanup order); **bodies** cross `provide` | **Deleted.** One graph implementation; Python only constructs values |
+| `output/help.py`, `output/tsv.py`, `output/plain.py` | **Rust** (TASK-32, TASK-33) — *as originally written* | **Kept, and now the output-port seam** (see 2.1). The staging of help and the simple renderers lives in Rust; these three modules are what the Rust stage calls to draw and to serialize, and what an app subclasses to override |
 | `output/rich.py`, `output/blocks.py` — Rich layouts | **Rust** for the built-in table and tree (`render/rich.rs`, TASK-74); **Python renderer** crossing `call` for the rest, until a port proves byte parity | Python tables are Rich; a Rust table crate would produce *different bytes*, so the layout is drawn from Rich's own rules. The goldens decide, not the crate |
 | `core/rules.py`, validation, error taxonomy and exit codes (decision-7) | **Rust** | Validation lives where the grammar lives; `Failure` kinds carry the codes |
 | Built-in type conversion (token → `int`, `bool`, …) | **Rust** | One implementation for the types every language shares |
@@ -41,6 +41,38 @@ Paths are the current tree under `packages/narthex/src/narthex/`.
 | Custom-type codecs (`schema`, `decode`, `encode`) | Registered on the host, called through the SPI | The IR references types by name plus codec, never by host type system |
 | `runtime/host.py`, `runtime/interaction.py` | Becomes the **Python Host** — `call`, `provide`, `ask` | Bodies, prompts and terminal drawing are Python's |
 | `settings/`, `shell/`, `templating/`, `agents/`, importlib/subprocess/ast | **Stay Python**, split per section 4 | I/O and Python-shaped work |
+
+### 2.1 What TASK-71 deleted, and what it deliberately did not
+
+TASK-71's first acceptance criterion lists "help and TSV/plain renderers" among the
+deletions. The tree disagrees, and the tree is right: those three modules are not a
+second renderer. They are the **output port** — the Python half of the seam — and the
+Rust stage calls them:
+
+| Module | Who calls it on the native path | Why it cannot be deleted |
+| --- | --- | --- |
+| `output/help.py` | `native.HostAdapter._help` | Help is a Jinja template an app may override (`help_template=`); the layout decisions are Rust's, the drawing is Python's |
+| `output/tsv.py` | `runtime/invocation.py` — `records` | A record's TSV serialization is how a value the host produced is written out; it crosses back through `call` |
+| `output/plain.py` | `app.py` — `PlainOutput` | It is the default output *policy* an app selects (`App(output=...)`), not a renderer that competes with Rust's |
+
+Deleting them would not remove an engine; it would remove the extension point the
+native engine itself calls through, and would make the byte-parity they were proven
+to have unmeasurable. The deduplication rule (§1) is not "delete every Python file
+the port touched" — it is "delete the second implementation of a behavior". These
+have one implementation, and it is the one the Rust stage invokes.
+
+What was deleted, in the order the criterion names them, each with the suite green
+before the next step:
+
+| Deleted | Lines | Proven by |
+| --- | --- | --- |
+| `runtime/argv/` (`parser`, `parsing`, `selection`, `tokens`, `vocabulary`) | 827 | `crates/narthex-core/tests/argv.rs` + the frozen `tests/fixtures/argv/` bytes |
+| `runtime/engine.py` | 325 | `crates/narthex-core/tests/pipeline.rs` + the differential report |
+| `runtime/depends.py` | 109 | `crates/narthex-core/tests/pipeline.rs` (graph, cache, unwind) |
+
+The tests that exercised those modules directly are gone with them; what they were
+really pinning — that a command line behaves a certain way — is pinned by the public
+suite, which now runs one engine instead of two.
 
 ## 3. What `narthex-py` does (TASK-39)
 
@@ -106,24 +138,31 @@ that is decided once per service by the typing-semantics rule.
    `run(ir, argv, host)` (TASK-39) — end-to-end for the reference suite.
 4. Builder and macros for Rust authors (TASK-35, TASK-36).
 5. Flip the entries behind `NARTHEX_ENGINE=rust|python` — the flag is
-   temporary (TASK-40).
+   temporary (TASK-40). **Done.**
 6. Differential runs: every scenario executes **both** engines and byte-compares
-   (TASK-37).
+   (TASK-37). **Done** — the last dual-engine run is the evidence in TASK-71 AC#4.
 7. **Delete** the Python counterpart of each proven stage (TASK-71) — argv
-   parsing, the engine loop, the DI graph, help and the simple renderers.
+   parsing, the engine loop, the DI graph; the output port stays (§2.1). **Done.**
 8. Parity window green → remove the flag and the fallback. Two engines never
-   become "the way it is".
+   become "the way it is". **Done** — the flag, its two values and the Python
+   fallback are gone; nothing in the package can select an engine any more.
 
 ### 5.1 The detector (TASK-37)
 
 Step 6 is a tool, not a habit: `narthex_repo.parity` runs every case of the
-reference suite through Python's `engine.drive` *now* — not through the copy
-the fixtures recorded — and through the Rust facade's `run_with`, then diffs
-the exit code, the records, both streams, the trace of what crossed and the
-document the declarations assemble. The Rust side is
-`examples/conformance/src/bin/parity.rs`, built from the same app declarations the
-task-35 suite replays, so the comparison is between two implementations and
-never between two transcriptions of one.
+reference suite through the binding *now* — not through the copy the fixtures
+recorded — and through the Rust facade's `run_with`, then diffs the exit code, the
+records, both streams, the trace of what crossed and the document the declarations
+assemble. The Rust side is `examples/conformance/src/bin/parity.rs`, built from the
+same app declarations the task-35 suite replays, so the comparison is between two
+independent executions and never between two transcriptions of one.
+
+While the two engines coexisted, the in-process side could be either of them
+(`NARTHEX_ENGINE=python|rust`), and the run that mattered was `python` against the
+binary: that is what proved a port before its counterpart was deleted. With the
+Python engine gone (TASK-71), the harness compares the binding against the binary —
+one core, two hosts — and a channel that differs still fails the run with both
+values printed.
 
 Two properties make it evidence rather than a smoke test:
 
@@ -136,11 +175,10 @@ Two properties make it evidence rather than a smoke test:
   needed fails the leg. A difference that stopped existing is recorded as
   gone, not kept as folklore.
 
-The suite it runs today is the pipeline suite — the scenarios both
-implementations implement. Everything the Python engine still owns alone (the
-Rich layouts, prompt drawing, the services) is out of scope until its port
-lands, which is why the deletions of step 7 wait on this leg staying green
-rather than on this note.
+The suite it runs today is the pipeline suite. Everything Python still owns alone
+(the Rich layouts, prompt drawing, the services) is out of scope until its port
+lands, which is why the deletions of step 7 waited on this leg staying green rather
+than on this note.
 
 ## 6. What the move buys Python
 
@@ -160,9 +198,11 @@ rather than on this note.
 Every new feature asks one question: **does it need Python's typing
 semantics?** Yes → Python-side, or it crosses the Host SPI. No → Rust, with no
 shadow copy left behind. That rule, plus TASK-71's deletion criterion, is what
-keeps the split from re-growing two engines. Line counts make it visible:
-`runtime/argv/`, `engine.py` and `depends.py` trend toward adapters, and
-`core/` shrinks toward the reflector and codecs.
+keeps the split from re-growing two engines. Line counts make it visible, in both
+directions: `runtime/argv/`, `engine.py` and `depends.py` are gone (1261 lines,
+none of them replaced), and what remains under `runtime/` is the seam itself —
+`native.py`'s host adapter, the invocation a body sees, the context, the interaction
+layer. `core/` shrinks toward the reflector and codecs.
 
 ## 8. Sources
 

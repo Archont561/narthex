@@ -7,9 +7,9 @@ typed, which may be empty. The scripts in ``templates/`` beside this module
 call it on TAB; ``ShellKind.script`` renders one of them, and
 ``readme`` the ``readme.md.j2`` that is written beside them.
 
-The candidates come from the parser: ``narthex.runtime.argv.cursor`` says
-what the last word is, and this module turns that into candidates. A command or
-sub-app name, a flag, and the values of an input: its ``Enum`` or ``Literal``
+The cursor comes from the core: ``narthex_native.cursor`` walks the words and
+says what the last one is, and this module turns that into candidates. A command
+or sub-app name, a flag, and the values of an input: its ``Enum`` or ``Literal``
 choices, what ``Option(complete=...)`` offers, or file names when the input is a
 path.
 """

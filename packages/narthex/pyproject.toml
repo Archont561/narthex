@@ -67,7 +67,6 @@ packages = [
   "narthex.output",
   "narthex.output.templates",
   "narthex.runtime",
-  "narthex.runtime.argv",
   "narthex.settings",
   "narthex.shell",
   "narthex.shell.templates",
@@ -168,23 +167,7 @@ exhaustive = true
 name = "runtime layers detailed"
 type = "layers"
 containers = ["narthex.runtime"]
-layers = [
-  "engine | native",
-  "invocation",
-  "argv",
-  "host",
-  "context",
-  "interaction",
-  "depends",
-  "models | ports",
-]
-exhaustive = true
-
-[[tool.importlinter.contracts]]
-name = "argv layers detailed"
-type = "layers"
-containers = ["narthex.runtime.argv"]
-layers = ["parsing:selection", "(parser)", "(tokens) | vocabulary"]
+layers = ["native", "invocation", "host", "context", "interaction", "models | ports"]
 exhaustive = true
 
 [[tool.importlinter.contracts]]

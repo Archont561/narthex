@@ -72,7 +72,8 @@ impl PyHost {
 
 /// The invocation's plan, shared with Python. The core owns the steps and
 /// writes the dry-run record; a Python `plan:` parameter records into this
-/// object, so both engines see the same steps (doc-31 §3, `host::Plan`).
+/// object, so the body and the pipeline see the same steps (doc-31 §3,
+/// `host::Plan`).
 #[pyclass]
 pub struct PyPlan {
     plan: narthex_core::host::Plan,
@@ -1445,7 +1446,7 @@ mod narthex_native {
             .map_err(|error| pyo3::exceptions::PyRuntimeError::new_err(error.to_string()))
     }
 
-    /// The extension's own version, read through the engine crate.
+    /// The extension's own version, read through the core crate.
     #[pyfunction]
     fn version() -> String {
         narthex_core::core_version().to_string()

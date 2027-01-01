@@ -22,12 +22,10 @@ import json
 from typing import Any
 
 import hypothesis
-import pytest
 from hypothesis import strategies as st
 
 from narthex import App, Argument, CommandGroup, Option, Secret, UsageError
 from narthex.core.reflect import near
-from narthex.runtime.argv.parsing import parse
 from narthex.testing import Result, run
 
 #: ``Secret[str]`` under a name a function body can reach: an annotation is resolved at module level.
@@ -187,11 +185,11 @@ class TestNegativeNumbersAreValues:
         refused = run(app_with_rest(), "rest", "-x")
         assert refused.code == 2
 
-    def test_argparse_value_sinks_keep_their_strict_rule(self) -> None:
-        """The argparse value sink keeps its strict negative-number rule."""
-        command = app_with_calc().tree().commands["calc"].command
-        with pytest.raises(UsageError, match="option --times needs a value"):
-            parse(command, ["2", "--times", "-3.0e9"])
+    def test_a_value_sink_keeps_its_strict_negative_number_rule(self) -> None:
+        """``--times -3.0e9`` is a missing value, not a negative number: the sink is typed."""
+        result = run(app_with_calc(), "calc", "2", "--times", "-3.0e9")
+        assert result.code == 2
+        assert "option --times needs a value" in result.err
 
 
 class TestEmptyEnvironmentIsUnset:

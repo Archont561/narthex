@@ -6,10 +6,10 @@ An ``App`` declares commands (``@app.cmd``), renderer functions for the text
 view of a data shape (``@app.renderer``; call ``ctx.render_template(...)`` to
 use a Jinja2 template), sub-apps (``app.include``), hooks that run around every command
 (``@app.before``, ``@app.after``), settings (``Settings``) and the agent
-surface (``Agent``). The engine parses with argparse, prompts for what is
-missing on a terminal, resolves ``Depends``, runs the handler and writes the
-records: text for a human, NDJSON under ``--json``, an MCP tool result under
-``<app> agents mcp``. ``<app> shell`` starts an interactive session, and
+surface (``Agent``). The engine -- ``narthex-core`` behind the PyO3 binding --
+binds the command line, prompts for what is missing on a terminal, resolves
+``Depends``, runs the handler and writes the records: text for a human, NDJSON
+under ``--json``, an MCP tool result under ``<app> agents mcp``. ``<app> shell`` starts an interactive session, and
 ``<app> shell install`` sets up completion for bash, zsh, fish and PowerShell.
 Rich lays out everything a human reads; ``App(..., output=...)`` takes another
 implementation of the ``Output`` port for an app that lays its text out itself.
@@ -22,7 +22,7 @@ The packages behind it are the implementation:
                 config-file form of a value (``core.codecs``)
 * ``settings``  the settings service: one model layered from defaults, files, the
                 environment and ``--set``, and the built-in ``config`` commands
-* ``runtime``   one invocation: the engine, argparse, ``Depends``, the context, the host
+* ``runtime``   one invocation: the binding, its host, the context, the plan
 * ``output``    what the reader gets: text laid out by Rich, JSON, help
 * ``agents``    what an agent sees: the agent service, the skill document, the MCP server
 * ``shell``     the terminal: the shell service, completion, the session
