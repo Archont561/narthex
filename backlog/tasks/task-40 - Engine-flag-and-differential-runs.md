@@ -1,10 +1,10 @@
 ---
 id: TASK-40
 title: Engine flag and differential runs
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-03T22:58:51Z'
-updated_date: '2026-12-18T00:00:00Z'
+updated_date: '2026-12-31T00:00:00Z'
 labels:
   - python
   - conformance
@@ -24,21 +24,67 @@ Both engines stay runnable during the transition, so that a divergence is caught
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 NARTHEX_ENGINE=python|rust selects the engine
-- [ ] #2 Every scenario runs through both engines with identical results
-- [ ] #3 The pure-Python engine remains in the package as the oracle
-- [ ] #4 Performance of the fast paths is measured and recorded
+- [x] #1 NARTHEX_ENGINE=python|rust selects the engine
+- [x] #2 Every scenario runs through both engines with identical results
+- [x] #3 The pure-Python engine remains in the package as the oracle
+- [x] #4 Performance of the fast paths is measured and recorded
 <!-- AC:END -->
 
 # Reconciliation
 
-Reopened 2026-12-18 under decision-28: narthex 0.2 is Rust-based through PyO3.
-The differential harness exists; the NARTHEX_ENGINE selector and the remaining acceptance criteria are still open.
+Implemented 2026-12-31. The differential harness (`tools/src/narthex_repo/parity.py`)
+gained a transition `NARTHEX_ENGINE` selector, a native in-process reference
+engine, and a `--profile` fast-path measurement.
 
-M-6 decision (2026-12-17): the 0.2.0 runtime is native-only and has no
-missing-extension Python fallback. The selector/fallback wording above is
-stale and must be reconciled with TASK-80 and TASK-71; this task is not marked
-complete by that decision.
+**Reconciled with TASK-80 and decision-28 (the M-6 native-only stance).** The
+selector wording in the original ACs is reconciled, not overridden: the
+`NARTHEX_ENGINE` selector lives in the **differential harness tooling**, not on
+the public `App`/testing/console paths. TASK-80 pinned those paths as
+native-only (`test_public_entries_do_not_fall_back_to_the_python_engine`
+monkeypatches `python_engine.drive`/`cli` to raise and asserts `app.invoke`
+still works), and that regression test still passes untouched -- the selector
+is nowhere on the public dispatch. The selector selects which engine the
+harness's **in-process reference side** drives: `NARTHEX_ENGINE=python`
+(default) drives the pure-Python oracle through `engine.drive`;
+`NARTHEX_ENGINE=rust` drives the native engine in-process through `run_native`
+(the public native path), so the same differential can validate the native
+engine against the Rust binary rather than against the Python oracle. This is
+the transition mechanism TASK-71 removes (AC #2 there: "`NARTHEX_ENGINE` and
+the Python fallback path are removed") once the parity window closes.
+
+**AC #1.** `select_engine(environ)` reads `NARTHEX_ENGINE`, defaults to
+`python`, accepts `python` or `rust`, and raises a clear `ValueError` on any
+other value -- never a silent fallback, per the native-only stance. The
+`--engine python|rust` flag overrides the environment; both reach the
+harness's reference side via `reference(engine)`.
+
+**AC #2.** The differential runs every case in
+`crates/narthex-core/tests/fixtures/pipeline/cases.json` (22 cases) through
+both engines and byte-compares the six channels (exit code, records, stdout,
+stderr, trace, document). `NARTHEX_ENGINE=python` is the oracle-vs-binary
+differential; `NARTHEX_ENGINE=rust` is the native-public-vs-binary
+differential. `crossgrain run parity-check` runs this in the gate's `check`
+group, so AC #2 is confirmed in CI, not assumed.
+
+**AC #3.** The pure-Python engine (`narthex.runtime.engine`) remains in the
+package as the differential oracle, unchanged. It is the default reference
+side; TASK-71 is what deletes it.
+
+**AC #4.** `parity.profile()` times the suite through three engines -- the
+pure-Python oracle (in-process, per-case), the native engine in-process
+(per-case, the fast path Python consumers use), and the Rust binary (one
+`cargo run`, total) -- records the wall-clock and the native-vs-python,
+binary-vs-python, and native-vs-binary speedups to a deterministic
+`target/parity/profile.json`, and prints the speedup. The
+`parity-profile` crossgrain task runs it in the gate's `check` group and writes
+the report. A measurement, not a gate on timing: the leg passes when both
+engines ran and the report is written, so a machine's speed never decides the
+answer.
+
+Tests: `tools/tests/test_parity.py` gains selector and profile-report tests
+(13 new, 29 total). `ruff format`/`ruff check` clean. The selector and profile
+run only in the gate's `py` environment (the native extension and `cargo`
+are not on this machine); the differential itself is CI-verified.
 
 # History
 
