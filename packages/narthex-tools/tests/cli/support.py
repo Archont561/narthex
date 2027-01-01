@@ -213,8 +213,20 @@ def run(*argv: str, cwd: Path = ROOT, env: Mapping[str, str] | None = None) -> t
 
 
 def python(*argv: str, cwd: Path, path: str) -> subprocess.CompletedProcess[str]:
-    """Run ``python -m ...`` with ``path`` importable."""
-    env = {**os.environ, "PYTHONPATH": path}
+    """Run ``python -m ...`` with ``path`` importable.
+
+    The child dumps every thread's stack if it dies of a fatal error, so a
+    failure that happened after the command answered still says which thread it
+    happened on (task-93: the abort at interpreter shutdown).
+    """
+    env = {**os.environ, "PYTHONPATH": path, "PYTHONFAULTHANDLER": "1"}
     command = [sys.executable, "-m", *argv]
     options = {"cwd": cwd, "env": env, "capture_output": True, "text": True, "check": False, "timeout": 120, "shell": False}
     return subprocess.run(command, **options)  # noqa: S603
+
+
+def script(source: str, *, cwd: Path, path: str) -> subprocess.CompletedProcess[str]:
+    """Run ``source`` as a fresh interpreter's program with ``path`` importable."""
+    env = {**os.environ, "PYTHONPATH": path, "PYTHONFAULTHANDLER": "1"}
+    options = {"cwd": cwd, "env": env, "capture_output": True, "text": True, "check": False, "timeout": 120, "shell": False}
+    return subprocess.run([sys.executable, "-c", source], **options)  # noqa: S603

@@ -26,10 +26,15 @@
 // same allow there).
 #![allow(clippy::result_large_err)]
 
+use std::cell::OnceCell;
 use std::collections::HashMap;
+use std::future::Future;
+use std::pin::Pin;
 use std::sync::Arc;
 use std::sync::Mutex;
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 
 use narthex_core::failures::Failure;
 use narthex_core::host::{
@@ -42,6 +47,158 @@ use narthex_core::serde_json::{self, Value, json};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyModule};
 use pyo3_async_runtimes::TaskLocals;
+use pyo3_async_runtimes::generic;
+
+// --------------------------------------------------------------- the runtime
+
+/// The runtime this binding drives its futures on (task-93).
+///
+/// `pyo3-async-runtimes` builds a process-global multithreaded Tokio runtime on
+/// first use and never shuts it down, so its workers outlive the last run. That
+/// is what makes the interpreter's own shutdown racy: the worker that hands one
+/// run's last result to asyncio is still inside a `PyGILState_Ensure`/`Release`
+/// pair when the main thread -- woken by that same hand-over -- runs to the end
+/// of the program. Python answers an attach that arrives during finalization by
+/// ending the thread, and on Linux that unwind runs through the Rust frames
+/// still on the worker's stack, where releasing a thread state the finalizing
+/// interpreter no longer considers current is fatal:
+///
+/// ```text
+/// Fatal Python error: PyGILState_Release: thread state 0x... must be current when releasing
+/// ```
+///
+/// So the binding owns its runtime instead. [`handle`] builds it and keeps it,
+/// every future the crossings spawn runs there, and [`shutdown_runtime`] -- the
+/// `atexit` hook the first invocation registers -- takes it back and joins the
+/// workers while Python is still usable, before there is anything to race.
+struct BindingRuntime;
+
+/// The runtime the binding owns, kept so the exit hook can take it back.
+static RUNTIME: OnceLock<Mutex<Option<tokio::runtime::Runtime>>> = OnceLock::new();
+
+/// The handle futures are spawned through; setting it builds the runtime.
+static HANDLE: OnceLock<tokio::runtime::Handle> = OnceLock::new();
+
+/// How long the exit hook waits for the workers to leave Python. Nothing here
+/// blocks inside a worker, so the wait is normally over at once; the bound is
+/// what keeps a misbehaving host from hanging the process at exit.
+const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(5);
+
+tokio::task_local! {
+    /// One invocation's loop, for the futures spawned on [`BindingRuntime`].
+    static TASK_LOCALS: OnceCell<TaskLocals>;
+}
+
+impl generic::Runtime for BindingRuntime {
+    type JoinError = tokio::task::JoinError;
+    type JoinHandle = tokio::task::JoinHandle<()>;
+
+    fn spawn<F>(future: F) -> Self::JoinHandle
+    where
+        F: Future<Output = ()> + Send + 'static,
+    {
+        handle().spawn(future)
+    }
+
+    fn spawn_blocking<F>(work: F) -> Self::JoinHandle
+    where
+        F: FnOnce() + Send + 'static,
+    {
+        handle().spawn_blocking(work)
+    }
+}
+
+impl generic::ContextExt for BindingRuntime {
+    fn scope<F, R>(locals: TaskLocals, future: F) -> Pin<Box<dyn Future<Output = R> + Send>>
+    where
+        F: Future<Output = R> + Send + 'static,
+    {
+        let cell = OnceCell::new();
+        cell.set(locals).expect("the task locals are set once");
+        Box::pin(TASK_LOCALS.scope(cell, future))
+    }
+
+    fn get_task_locals() -> Option<TaskLocals> {
+        TASK_LOCALS
+            .try_with(|cell| cell.get().cloned())
+            .unwrap_or_default()
+    }
+}
+
+/// The handle futures are spawned through, building the runtime on first use.
+fn handle() -> &'static tokio::runtime::Handle {
+    HANDLE.get_or_init(|| {
+        let mut builder = tokio::runtime::Builder::new_multi_thread();
+        builder.enable_all().thread_name("narthex-native");
+        let runtime = builder.build().expect("the binding's runtime builds");
+        let handle = runtime.handle().clone();
+        let slot = RUNTIME.get_or_init(|| Mutex::new(None));
+        let mut slot = slot.lock().expect("the runtime slot is not poisoned");
+        *slot = Some(runtime);
+        handle
+    })
+}
+
+/// Run `future` to completion on the binding's runtime while the caller's loop
+/// runs, then answer with what it produced.
+fn run_until_complete<T>(
+    event_loop: Bound<'_, PyAny>,
+    future: impl Future<Output = PyResult<T>> + Send + 'static,
+) -> PyResult<T>
+where
+    T: Send + Sync + 'static,
+{
+    generic::run_until_complete::<BindingRuntime, _, T>(&event_loop, future)
+}
+
+/// The same for one awaitable handed back to a caller whose loop is already
+/// running.
+fn future_into_py_with_locals(
+    py: Python<'_>,
+    locals: TaskLocals,
+    future: impl Future<Output = PyResult<Py<PyAny>>> + Send + 'static,
+) -> PyResult<Py<PyAny>> {
+    let awaitable =
+        generic::future_into_py_with_locals::<BindingRuntime, _, _>(py, locals, future)?;
+    Ok(awaitable.unbind())
+}
+
+/// Register the exit hook and build the runtime the invocation will use.
+fn prepare_runtime(py: Python<'_>) -> PyResult<()> {
+    static REGISTERED: AtomicBool = AtomicBool::new(false);
+    handle();
+    if REGISTERED.swap(true, Ordering::SeqCst) {
+        return Ok(());
+    }
+    // The hook is the module's own function, so exit runs the same code a test
+    // can call directly.
+    let module = PyModule::import(py, "narthex_native")?;
+    let hook = module.getattr("shutdown")?;
+    PyModule::import(py, "atexit")?.call_method1("register", (hook,))?;
+    Ok(())
+}
+
+/// Take the runtime out of its slot, if an invocation ever built one.
+fn take_runtime() -> Option<tokio::runtime::Runtime> {
+    let slot = RUNTIME.get()?;
+    let mut guard = slot.lock().expect("the runtime slot is not poisoned");
+    guard.take()
+}
+
+/// End the binding's runtime before the interpreter does: wait for the workers
+/// to leave Python, then join them (task-93).
+fn shutdown_runtime(py: Python<'_>) {
+    static SHUT_DOWN: AtomicBool = AtomicBool::new(false);
+    if SHUT_DOWN.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let Some(runtime) = take_runtime() else {
+        return;
+    };
+    // Without the GIL: a worker still finishing a crossing has to be able to
+    // take it one last time, so the wait must not hold what that worker needs.
+    py.detach(move || runtime.shutdown_timeout(SHUTDOWN_TIMEOUT));
+}
 
 /// The Python host object: a Python value with `call`, `provide` and
 /// `ask` on it. The core never reaches inside it -- only across.
@@ -1109,7 +1266,10 @@ mod narthex_native {
     use pyo3::prelude::*;
     use pyo3_async_runtimes::TaskLocals;
 
-    use super::{PyHandle, bound_py_future, document_py_future, inspect_document};
+    use super::{
+        PyHandle, bound_py_future, document_py_future, future_into_py_with_locals,
+        inspect_document, prepare_runtime, run_until_complete,
+    };
     use narthex_core::argv::cursor as native_cursor;
 
     enum LoopMode {
@@ -1128,6 +1288,9 @@ mod narthex_native {
     /// the entry return an awaitable; otherwise the entry drives a loop to
     /// completion and answers with the outcome dictionary.
     fn native_loop(py: Python<'_>, event_loop: Option<Py<PyAny>>) -> PyResult<NativeLoop> {
+        // Every invocation goes through here, so this is where the binding's
+        // own runtime is built and its exit hook registered (task-93).
+        prepare_runtime(py)?;
         let asyncio = PyModule::import(py, "asyncio")?;
         let running = match asyncio.getattr("get_running_loop")?.call0() {
             Ok(loop_) => Some(loop_.unbind()),
@@ -1224,6 +1387,16 @@ mod narthex_native {
     #[pymodule_export]
     use super::PyPlan;
 
+    /// Shut the binding's runtime down before the interpreter finalizes.
+    ///
+    /// The first invocation registers this with `atexit`; calling it again is a
+    /// no-op, and it is the same function that runs at exit, so a test can hold
+    /// what exit does (task-93).
+    #[pyfunction]
+    fn shutdown(py: Python<'_>) {
+        super::shutdown_runtime(py);
+    }
+
     /// Run one document against a Python host, detached from the GIL so
     /// the crossings take it back for each Python call.
     #[pyfunction]
@@ -1283,15 +1456,9 @@ mod narthex_native {
             handle,
         );
         match mode {
-            LoopMode::Async => Ok(pyo3_async_runtimes::tokio::future_into_py_with_locals(
-                py, locals, future,
-            )?
-            .unbind()),
+            LoopMode::Async => future_into_py_with_locals(py, locals, future),
             LoopMode::Sync => {
-                let outcome = pyo3_async_runtimes::tokio::run_until_complete(
-                    event_loop.bind(py).clone(),
-                    future,
-                );
+                let outcome = run_until_complete(event_loop.bind(py).clone(), future);
                 let cleanup = if owned {
                     close_owned_loop(event_loop.bind(py))
                 } else {
@@ -1369,15 +1536,9 @@ mod narthex_native {
             handle,
         );
         match mode {
-            LoopMode::Async => Ok(pyo3_async_runtimes::tokio::future_into_py_with_locals(
-                py, locals, future,
-            )?
-            .unbind()),
+            LoopMode::Async => future_into_py_with_locals(py, locals, future),
             LoopMode::Sync => {
-                let outcome = pyo3_async_runtimes::tokio::run_until_complete(
-                    event_loop.bind(py).clone(),
-                    future,
-                );
+                let outcome = run_until_complete(event_loop.bind(py).clone(), future);
                 let cleanup = if owned {
                     close_owned_loop(event_loop.bind(py))
                 } else {
