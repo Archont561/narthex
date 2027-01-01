@@ -112,3 +112,11 @@ TASK-98's matrix guard, which now fails on the rows this milestone exists to
 move, and TASK-99's docs.rs metadata, which needs no compiler and no publish to
 be right. Both are the parts a session without a Rust toolchain can still land
 and verify; the rest of the milestone needs one, and says so in its tasks.
+
+The second increment closed the fourth exit criterion's other half (TASK-97): the
+Rust macros now record the file and line a command is written on, through
+`Command::declared_at`, so `source-locations` stopped being a difference in
+capability and became one of value -- two programs, two paths, one meaning. The
+entry stays in the ledger with that reason and with a test behind it. What is left
+in the milestone is what needs a Rust toolchain to build and what needs TASK-38's
+publication: TASK-94 to TASK-96, TASK-100, and the second half of TASK-98.

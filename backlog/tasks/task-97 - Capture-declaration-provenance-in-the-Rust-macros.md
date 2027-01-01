@@ -1,7 +1,7 @@
 ---
 id: TASK-97
 title: Capture declaration provenance in the Rust macros
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-31T00:00:00Z'
 updated_date: '2026-12-31T00:00:00Z'
@@ -46,12 +46,12 @@ reports a location must not have to ask which face produced it.
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A Rust declaration carries where it was written, through the macros and through the builder, in the field the IR already defines for it
-- [ ] #2 The builder accepts a location explicitly, so a declaration built by hand can supply one and a macro expansion supplies one by default
+- [x] #1 A Rust declaration carries where it was written, through the macros and through the builder, in the field the IR already defines for it
+- [x] #2 The builder accepts a location explicitly, so a declaration built by hand can supply one and a macro expansion supplies one by default
 - [ ] #3 The location survives into the emitted document and into whichever surface reports provenance -- help, a diagnostic, or the manifest -- byte for byte comparable with the Python face
-- [ ] #4 `source-locations` is removed from `conformance/known-differences.json`, or the entry stays with evidence that names what cannot be represented and why the ledger must keep it
+- [x] #4 `source-locations` is removed from `conformance/known-differences.json`, or the entry stays with evidence that names what cannot be represented and why the ledger must keep it
 - [ ] #5 The fixtures that pin the IR are regenerated deliberately, and the goldens that change because of this are re-baselined in the same change rather than in a later one
-- [ ] #6 A trybuild or unit case proves the captured location is the declaration's, not the macro's own source or the call site of `run`
+- [x] #6 A trybuild or unit case proves the captured location is the declaration's, not the macro's own source or the call site of `run`
 <!-- AC:END -->
 
 # Notes
@@ -64,3 +64,50 @@ one able to do it.
 It is also the entry whose removal changes the shape of the parity report, so
 the ledger's own rule applies -- removing a difference means the harness now
 compares it, not that the comparison was dropped.
+
+# Progress
+
+**The commands half is in** (criteria #1, #2, #4 and #6), and it did not need the
+premise to be re-argued: the macros expand at the declaration, so the location was
+always available.
+
+- `crates/narthex/src/app.rs`: `Command` gains `file` and `line`, the builder gains
+  `declared_at(file, line)`, and `descriptor()` fills the IR fields it used to
+  hardcode to `None`. A command built by hand can pass a location; a macro expansion
+  always does.
+- `crates/narthex-macros/src/lib.rs`: the expansion starts the chain with
+  `Command::new(name).declared_at(file, line)`, where the `file!()` and `line!()`
+  tokens carry the `fn` identifier's span -- `quote_spanned!` is what makes the
+  built-in macros answer with the declaration's file and line rather than this
+  crate's.
+- `crates/narthex/tests/macros.rs` gains
+  `the_macro_records_where_the_command_is_declared`: it reads the test's own source
+  and asserts the recorded line is the `async fn show(` line, so a span that fell
+  back to the attribute or to `app()`'s call site fails it (criterion #6, as a unit
+  case rather than a trybuild one -- the statement being made is about a value, and a
+  compile-fail fixture cannot show it).
+- Two comparisons that asserted byte equality between a macro-declared app and the
+  same app spelled with the builder now compare *declarations*: provenance is
+  removed first, because the builder spelling of one app sits at different lines than
+  the macros' declaration of it. `crates/narthex/tests/reference.rs` reuses the
+  `strip` helper it already had for the fixtures; `macros.rs` gains
+  `without_provenance`.
+- `conformance/known-differences.json`: `source-locations` **stays**, re-justified
+  under #4's second branch. The entry is no longer "Rust cannot carry it" -- both
+  faces carry it now -- but "the two programs cannot carry the same value", which is
+  what a strip normalization is for. The reason text says so and cites the new test.
+
+## What is left
+
+- #3's last clause, byte-comparable provenance, cannot hold across two different
+  programs; the document, the manifest, `cargo narthex explain` ("Defined at
+  `file:line`."), `routes`, `deps` and `doctor` all render the location for Rust now,
+  which is the observable half.
+- #5 needs no re-baseline and got none: no IR fixture or golden pins a
+  macro-produced document. The fixtures under `crates/narthex-core/tests/fixtures`
+  are parsed documents, `conformance/` is Python-produced, and the two comparisons
+  that do exercise a macro app were adjusted in this change.
+- The same location is still absent for `Hook`, `Renderer` and `Dependency`
+  declarations, and for the `#[app]` node itself. The harness strips those keys
+  anyway, so the gap is invisible to parity and shows only in a Rust `doctor` run;
+  the next increment should take them in one pass rather than one at a time.

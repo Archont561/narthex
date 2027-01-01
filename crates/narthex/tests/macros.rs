@@ -13,6 +13,8 @@
 #[cfg(feature = "cli")]
 use std::collections::HashMap;
 
+use std::path::Path;
+
 use narthex::Application;
 use narthex::failures::Failure;
 #[cfg(feature = "cli")]
@@ -56,8 +58,27 @@ fn guarded(context: &str, body: impl FnOnce()) {
 
 /// The document as the comparison spells it: compact JSON, byte for
 /// byte, the way `ir!`'s goldens compare (doc-30 §6).
+///
+/// Provenance is removed first. The macros record the file and the line each
+/// command is written on (task-97), and the builder's own spelling of the same
+/// app lives at different lines, so the two are compared as declarations --
+/// what they say a command is, not where each one sits.
 fn document_json(app: &App) -> String {
-    to_string(&app.document().to_value()).expect("the document serialises")
+    to_string(&without_provenance(&app.document().to_value())).expect("the document serialises")
+}
+
+/// The document with the location keys removed at every depth.
+fn without_provenance(value: &Value) -> Value {
+    match value {
+        Value::Object(map) => Value::Object(
+            map.iter()
+                .filter(|(key, _)| !matches!(key.as_str(), "file" | "line" | "source"))
+                .map(|(key, value)| (key.clone(), without_provenance(value)))
+                .collect(),
+        ),
+        Value::Array(items) => Value::Array(items.iter().map(without_provenance).collect()),
+        other => other.clone(),
+    }
 }
 
 /// A custom type in a signature: its IR name comes from the derive
@@ -121,6 +142,48 @@ fn builder_demo() -> App {
                 .handler(module_path!(), "search", |_| async { Ok(Value::Null) }),
         )
         .build()
+}
+
+/// AC#1, AC#2 and AC#6: the macro records where the command is written --
+/// the file this test is in, and the line `async fn show(` starts on: not the
+/// line of the `#[command]` attribute above it, and not the call site of
+/// `app()`.
+#[test]
+fn the_macro_records_where_the_command_is_declared() {
+    guarded("provenance", || {
+        let document = <MacroDemo as Application>::app().document().to_value();
+        let commands = document["commands"]
+            .as_array()
+            .expect("the document lists its commands");
+        let show = commands
+            .iter()
+            .find(|entry| entry["command"]["name"] == json!("show"))
+            .expect("the show command");
+        let command = &show["command"];
+        assert_eq!(
+            command["file"].as_str(),
+            Some(file!()),
+            "the declaration's own file, not the macro's"
+        );
+        let line = command["line"].as_i64().expect("the declaration's line");
+        let source = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .and_then(Path::parent)
+            .expect("the workspace root")
+            .join(file!());
+        let text = std::fs::read_to_string(&source).expect("the test's own source");
+        let declared = text
+            .lines()
+            .position(|text| text.trim_start().starts_with("async fn show("))
+            .map(|index| index as i64 + 1)
+            .expect("the declaration in the source");
+        if line != declared {
+            announce(&format!(
+                "task-97 provenance: line {line}, the declaration is on {declared}"
+            ));
+        }
+        assert_eq!(line, declared, "the line the fn is written on");
+    });
 }
 
 /// AC#1 and AC#2: the macro-declared app and the builder's own spell
