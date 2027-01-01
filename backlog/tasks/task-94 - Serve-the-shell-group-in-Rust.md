@@ -71,3 +71,24 @@ rather than teaching the session to reach for `std::io::stdin` directly.
 parsed argv, and `crates/narthex-core/src/argv/cursor.rs` names the native half
 of that contract. The scripts themselves, and the shell-specific quoting around
 them, are what the Python templates own today.
+
+# Dependencies
+
+One crate, and it is the only one milestone m-8 adds: `rustyline` with default
+features off, behind a `session` feature on the `narthex` facade. The
+completion scripts need no crate at all -- doc-32 section 3 rules out
+`clap_complete` because it requires clap and the IR already is the command
+tree -- but the session's in-session history, arrow keys and TAB completion
+have no std equivalent, and hand-rolling `termios` is the ioctl zone doc-32
+forbids.
+
+The entry arrives with the code, not before it: the workspace counts a
+dependency nothing reads as a warning, which is why `terminal_size` sits in
+`[workspace.dependencies]` unresolved while this task's crate cannot. The
+moment it does land, the airlock follows in the order doc-32 section 6 records:
+`cargo-lock` writes `Cargo.lock` back to the branch, `isolock-plan` re-derives
+the plan and the ingest pins, and `isolock.yml` publishes the payloads for the
+`cargo` registry and then the profile.
+
+Templates stay `format!`-built until they outgrow it; `minijinja` is doc-32's
+fallback for that day, not a starting point.

@@ -67,3 +67,19 @@ second decoder per format.
 
 The refusal messages matter more than they look: a shared merge order that
 fails to explain itself teaches two different lessons to two audiences.
+
+# Dependencies
+
+`toml_edit` (`default-features = false`, `parse`) is already the workspace's
+choice for a TOML read that names the line a value failed on, and `serde_json`
+already carries the IR, so JSON settings need nothing new. YAML is a decision
+this task records rather than a crate it assumes: Python has YAML only where
+its optional extra is installed, so the Rust face can feature-gate a YAML
+crate, declare the format unsupported with a reason in the matrix row, or wait
+for a user who needs it -- but it must not add the crate and call the question
+answered.
+
+Config path discovery is deliberately not a crate. The global and local paths
+must match Python's, so they follow its logic rather than a platform helper's
+conventions; a crate that resolves a config directory differently on one
+platform would be a parity defect that only shows up on that platform.

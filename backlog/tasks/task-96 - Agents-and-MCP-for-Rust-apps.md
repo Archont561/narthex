@@ -71,3 +71,15 @@ The `mcp` feature belongs to `narthex-core`, which decision-28 keeps free of
 Python and of the metacrate. Whether the facade gains an `agents` feature to
 match is part of this task's design, and follows the rule in doc-30: `cli` may
 use the core's parser, the core never depends on the facade.
+
+# Dependencies
+
+`rmcp` is already declared in the workspace with `server` and `transport-io`,
+and in `narthex-core` behind the `mcp` feature, so this task wires code to a
+staged dependency instead of adding one. No schema crate: tool input schemas
+are projected from the IR, and doc-32 section 3 keeps `schemars` out until
+there is a meta-schema to validate against.
+
+The async runtime is the workspace's `tokio` with defaults off and `rt` only;
+`rmcp`'s transport brings the I/O features it needs through feature
+unification, so the pin stays narrow.
