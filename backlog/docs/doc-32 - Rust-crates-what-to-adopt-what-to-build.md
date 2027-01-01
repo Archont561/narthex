@@ -3,7 +3,7 @@ id: doc-32
 title: 'Rust crates: what to adopt, what to build'
 type: guide
 created_date: '2026-12-20T00:00:00Z'
-updated_date: '2026-12-20T00:00:00Z'
+updated_date: '2026-12-31T00:00:00Z'
 ---
 
 # Rust crates: what to adopt, what to build
@@ -37,6 +37,7 @@ per area of `narthex-core` and its satellites.
 | Compile-fail macro fixtures | `trybuild` | Already committed as TASK-36 AC#3 |
 | Binary-level tests | `assert_cmd` | For the `narthex-tools` `[[bin]]`; clifacet-proven |
 | Grammar property tests | `proptest` | Pairs with doc-18: round-trip, `--` isolation and provenance preservation are properties, not example lists |
+| Shell session line editing | `rustyline` (`default-features = false`) | The session reproduces what Python gets from GNU readline under `input()`: in-session history, arrow keys and TAB completion from the command tree. No std equivalent exists, and hand-rolling `termios` is the ioctl zone this doc forbids. Default features stay off, because the file-backed history would pull `home` and `fd-lock` for a history that lasts one session. Gate: a `session` feature on `narthex`, with completion bound to `narthex-core`'s cursor API |
 
 Already in the workspace, no action: `serde`, `serde_json` (+`preserve_order`),
 `indexmap`, `thiserror`.
@@ -81,6 +82,32 @@ The shortlist for the first implementation PRs: `toml_edit`, `terminal_size`,
 `assert_cmd`, `proptest`, `syn` + `quote` + `proc-macro2` for task-36's
 macros (already in the lock through `serde_derive`) — plus `lexopt` read while
 porting `runtime/argv/`, not depended on.
+
+A crate that enters is not only a `Cargo.toml` line. `cargo-lock.yml` resolves
+`Cargo.lock` and writes it back to the branch under review, `isolock-plan.yml`
+then re-derives `.isolock/plans/` and `isolock.ingest.json` from the locks it
+finds, and the payloads and the locked profile are published by dispatching
+`isolock.yml`, one registry at a time — the `cargo` registry for a crate. A
+manifest change that never reaches the plan leaves the airlock describing a
+closure the tree no longer has.
+
+### 6.1 What the m-8 work needs (2026-12-31)
+
+| Task | Dependency |
+| --- | --- |
+| TASK-94 shell group | `rustyline` — the only crate milestone m-8 adds. The completion scripts need none, for the reason in section 3 |
+| TASK-95 settings | `toml_edit`, already staged in `[workspace.dependencies]`; a YAML format stays a decision rather than an assumption, because Python only has one where its extra is installed |
+| TASK-96 agents and MCP | `rmcp`, already staged with `server` and `transport-io`; the core's `mcp` feature is the gate |
+| TASK-97 provenance | none: `file!`, `line!` and `column!` are std, and `core::panic::Location` needs no crate |
+| TASK-98 harness | none new: `assert_cmd`, `proptest` and `trybuild` are already in the lock |
+| TASK-99 docs.rs | none: package metadata and doc tests |
+| TASK-100 tutorial | none |
+
+None of these may land ahead of the code that reads it. The rule is written in
+`crates/narthex-core/Cargo.toml` beside the two crates this doc shortlisted and
+the tree has not wired yet: "a dependency nothing reads is a warning the gate
+counts". A workspace entry is not a dependency and resolves to nothing, which
+is why `terminal_size` can wait there — a crate-level entry cannot.
 
 ## 7. Sources
 

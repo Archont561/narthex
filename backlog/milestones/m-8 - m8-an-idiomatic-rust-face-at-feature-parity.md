@@ -81,6 +81,25 @@ and the delivery model is
 premise is
 `backlog/decisions/decision-29 - Two-first-class-authoring-faces-at-parity.md`.
 
+## Dependencies
+
+Milestone m-8 adds one crate: `rustyline`, with default features off, behind a
+`session` feature on the `narthex` facade, for the interactive session in
+TASK-94. Everything else it needs is already in the tree -- `toml_edit`,
+`terminal_size` and `rmcp` are staged in `[workspace.dependencies]` (the last
+also behind the core's `mcp` feature), `assert_cmd`, `proptest` and `trybuild`
+are in the lock, and TASK-97, TASK-99 and TASK-100 need no crate at all
+because provenance is a macro's own `file!` and `line!`, docs.rs is metadata,
+and a tutorial is prose that CI executes.
+
+No crate lands ahead of the code that reads it: the rule in
+`crates/narthex-core/Cargo.toml` counts a dependency nothing reads as a warning
+the gate fails on. A manifest change is therefore the second half of a task,
+not its first, and it drags the airlock behind it -- `cargo-lock` writes the
+lock back to the branch, `isolock-plan` re-derives the plan and the ingest
+pins, and `isolock.yml` publishes the payloads for the `cargo` registry and
+then the profile, one dispatch at a time.
+
 # Status
 
 To Do. Filed 2026-12-31 under decision-29, from an audit of the 0.2 tree. The
