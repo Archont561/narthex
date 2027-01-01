@@ -1,25 +1,25 @@
-"""The pipeline fixtures (task-34), written by the Python reference.
+"""The pipeline fixtures (task-34), replayed through the native pipeline.
 
-One file under ``pipeline/``, produced by narthex's own engine:
+One file under ``pipeline/``, produced by narthex itself:
 
 * ``cases.json`` -- a document, a command line, a scripted host, the
   scripts of every function that crosses, and the answer the Rust
   pipeline must produce: the exit code, the records, the bytes on stdout
   and stderr, and the trace of what crossed -- hooks, handlers, providers
   and prompts, in the order they ran. The expectations come from the
-  reference implementation itself, driven through ``engine.drive`` with a
-  host whose answers are scripted, so the Rust side is judged against
-  Python's behavior, not against a re-reading of the engine.
+  implementation itself, driven through ``native.drive`` with a scripted
+  host: the Python half of the PyO3 seam runs here for real, and the
+  committed answers -- the pure-Python oracle's until task-71 -- are the
+  contract. Editing the docstring moves each function's ``line``; regenerate.
 
-Every crossing is a module-level function: the Python app runs it for
-real, and the Rust mock runs the script beside it in ``cases.json`` under
-the same ``module:qualname`` key. The trace is what those functions log,
-which is what makes the order -- before hooks root inwards, providers
-depth-first through the graph, generators unwound last in first out,
-prompts between them -- visible as bytes.
+Every crossing is a module-level function: the Python app runs it for real,
+and the Rust mock runs the script beside it in ``cases.json`` under the same
+``module:qualname`` key. The trace is what those functions log, which is what
+makes the order -- before hooks root inwards, providers depth-first through
+the graph, generators unwound last in first out, prompts between them --
+visible as bytes.
 
-The stage runner is ``crates/narthex-core/tests/pipeline.rs``; the
-freshness test is ``tools/tests/test_pipeline_fixtures.py``.
+The stage runner is ``crates/narthex-core/tests/pipeline.rs``; the freshness test is ``tools/tests/test_pipeline_fixtures.py``.
 
 Regenerate from the repository root with::
 
@@ -48,8 +48,8 @@ from narthex.core.declarations.field import UNSET  # noqa: E402
 from narthex.core.errors import UsageError  # noqa: E402
 from narthex.output.plain import PlainOutput  # noqa: E402
 from narthex.runtime.context import Plan  # noqa: E402, TC001  # runtime reflection
-from narthex.runtime.engine import drive  # noqa: E402
 from narthex.runtime.models import PromptSpec  # noqa: E402, TC001
+from narthex.runtime.native import drive  # noqa: E402
 
 #: The repository root: ``file`` in a document is relative to it.
 ROOT = Path(__file__).resolve().parents[4]
@@ -165,7 +165,7 @@ class Case:
     version: str | None = None
 
     def run(self) -> dict[str, Any]:
-        """Run the reference engine over this case and answer with the fixture."""
+        """Run this case through the native pipeline and answer with the fixture."""
         trace.clear()
         host = ScriptedHost(self.host)
         code, records = asyncio.run(
