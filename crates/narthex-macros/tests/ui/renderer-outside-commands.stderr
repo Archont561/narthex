@@ -1,5 +1,7 @@
 error: `#[renderer]` belongs inside a `#[commands] impl` block
- --> tests/ui/renderer-outside-commands.rs:4:1
+ --> tests/ui/renderer-outside-commands.rs:5:1
   |
-4 | fn draw() {}
-  | ^^
+5 | #[renderer]
+  | ^^^^^^^^^^^
+  |
+  = note: this error originates in the attribute macro `renderer` (in Nightly builds, run with -Z macro-backtrace for more info)

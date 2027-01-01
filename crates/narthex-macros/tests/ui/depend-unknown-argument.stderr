@@ -1,5 +1,5 @@
 error: unknown argument `effects`
- --> tests/ui/depend-unknown-argument.rs:10:30
-  |
-10 |         #[depend(get_store, effects = "read")] store: String,
-  |                              ^^^^^^^
+  --> tests/ui/depend-unknown-argument.rs:11:29
+   |
+11 |         #[depend(get_store, effects = "read")] store: String,
+   |                             ^^^^^^^

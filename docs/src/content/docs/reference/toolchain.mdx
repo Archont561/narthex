@@ -17,9 +17,9 @@ The runtime framework and developer CLI are separate distributions. `narthex` pr
 ## The Rust command (`cargo narthex`)
 
 The Rust developer-tools crate provides the `cargo-narthex` binary. The binary
-installs as a Cargo subcommand, so Cargo invokes it as `cargo narthex`. There
-is deliberately no direct Rust `narthex` executable; the Python
-developer-tools distribution owns that command name.
+installs as a Cargo subcommand, so Cargo invokes it as `cargo narthex`. The
+Python developer-tools distribution owns that command name, so no direct Rust
+`narthex` executable is provided.
 
 The release workflow publishes the `narthex-tools` crate with the workspace
 version. Once that release is available, install it with:

@@ -53,7 +53,7 @@ depends_on = ["argv", "ir"]
 
 [[crate.module]]
 path = "render"
-depends_on = ["help"]
+depends_on = ["help", "ir"]
 
 [[crate.module]]
 path = "pipeline"

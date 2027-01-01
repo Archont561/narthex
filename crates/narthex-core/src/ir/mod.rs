@@ -8,6 +8,7 @@
 //! the same bytes back: a document that reads must write itself.
 
 pub mod error;
+pub mod format;
 pub mod model;
 pub mod read;
 pub mod types;

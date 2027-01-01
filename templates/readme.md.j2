@@ -34,6 +34,11 @@ reached through PyO3. Rust authors can use the `narthex` crate and the
 `cargo-narthex` developer command. Released distributions may be earlier, so
 check the registry for the version you install.
 
+0.2 moves the core from Python into a Rust workspace behind PyO3, superseding
+the Python-only 0.1 line. See the [CHANGELOG](CHANGELOG.md) for the 0.2 change
+set and the [0.1 to 0.2 migration guide](docs/src/content/docs/how-to/migrate-0.1-to-0.2.mdx)
+for what a 0.1 install must do to upgrade.
+
 What exists has tests. What does not exist is listed as missing rather than
 described as planned.
 
