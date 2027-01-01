@@ -1,4 +1,19 @@
-"""Validate, install, and smoke-test the four distributions built for a release."""
+"""Validate, install, and smoke-test the four distributions built for a release.
+
+The release scope is explicitly **Linux-only**: the publish workflow builds and
+smoke-tests on a single ``ubuntu-26.04`` runner, producing one wheel and one
+sdist per distribution (four artifacts total). This module enforces that scope
+and does not attempt to validate a multi-platform matrix.
+
+The smoke test is **hermetic**: each wheel and sdist pair is installed into a
+clean virtual environment created without ``--system-site-packages``, so no
+package is inherited from the outer Pixi environment. Dependencies are
+resolved normally (``--no-deps`` is not used), and the sdist rebuild relies on
+PEP 517 build isolation to provision its build backend -- Maturin for the
+runtime, setuptools for the tools -- from the declared ``[build-system]
+requires`` rather than from an ambient backend the locked Pixi environment does
+not declare.
+"""
 
 from __future__ import annotations
 
@@ -25,6 +40,26 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
 ROOT = Path(__file__).resolve().parents[3]
+
+#: The release is built and smoke-tested on a single Linux runner; this is the
+#: one platform the publish workflow produces artifacts for.
+_RELEASE_PLATFORM = "linux"
+
+
+def _check_release_platform(root: Path = ROOT) -> None:
+    """Require the release artifacts to be built for the Linux-only scope.
+
+    The publish workflow builds and smoke-tests on ``ubuntu-26.04`` only, so
+    the artifact set is one wheel and one sdist per distribution. This guard
+    turns an accidental multi-platform build into a clear failure instead of a
+    silently wrong four-file inspection.
+    """
+    platform_text = (root / "pixi.toml").read_text(encoding="utf-8")
+    if "linux-64" not in platform_text:
+        raise DistributionArtifactError(
+            f"the release scope is Linux-only ({_RELEASE_PLATFORM}); "
+            "pixi.toml must list linux-64 in its platforms"
+        )
 
 
 class DistributionArtifactError(ValueError):
@@ -101,7 +136,12 @@ def _sdist_metadata(path: Path) -> tuple[str, Version]:
 
 
 def inspect_artifacts(dist_dir: Path, root: Path = ROOT) -> dict[str, dict[str, Path]]:
-    """Require one correctly-versioned wheel and sdist for each release unit."""
+    """Require one correctly-versioned wheel and sdist for each release unit.
+
+    The release scope is Linux-only (see ``_check_release_platform``), so the
+    artifact set is exactly four files: one wheel and one sdist for each of the
+    two distributions. A multi-platform matrix would produce more.
+    """
     versions = release_metadata.read_release_versions(root)
     if not dist_dir.is_dir():
         raise DistributionArtifactError(f"distribution directory does not exist: {dist_dir}")
@@ -181,12 +221,21 @@ def _smoke_test_pair(
     tools_version: str,
     kind: str,
 ) -> None:
-    """Install a wheel pair or sdist pair into a fresh venv and exercise the CLI."""
+    """Install a wheel pair or sdist pair into a clean venv and exercise the CLI.
+
+    The environment is created without ``--system-site-packages`` so no package
+    is inherited from the outer Pixi environment. Dependencies are resolved
+    normally (``--no-deps`` is not passed), so the installed distributions pull
+    their declared requirements. For sdists, PEP 517 build isolation is left
+    enabled so the build backend -- Maturin for the runtime, setuptools for the
+    tools -- is provisioned from the declared ``[build-system] requires`` rather
+    than from an ambient backend.
+    """
     with tempfile.TemporaryDirectory(prefix=f"narthex-{kind}-smoke-") as temporary:
         venv_path = Path(temporary) / "venv"
         environment = _clean_environment()
         _run(
-            [sys.executable, "-m", "venv", "--system-site-packages", str(venv_path)],
+            [sys.executable, "-m", "venv", str(venv_path)],
             environment,
             f"creating the {kind} smoke-test environment",
         )
@@ -205,8 +254,6 @@ def _smoke_test_pair(
                 "install",
                 "--quiet",
                 "--disable-pip-version-check",
-                "--no-deps",
-                "--no-build-isolation",
                 str(runtime),
                 str(tools),
             ],
@@ -298,6 +345,7 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
+        _check_release_platform(ROOT)
         versions = release_metadata.read_release_versions(ROOT)
         artifacts = inspect_artifacts(args.dist_dir, ROOT)
         smoke_test_artifacts(artifacts, versions)

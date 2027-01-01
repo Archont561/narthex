@@ -9,7 +9,11 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from narthex_repo.check_distributions import DistributionArtifactError, inspect_artifacts
+from narthex_repo.check_distributions import (
+    DistributionArtifactError,
+    _check_release_platform,
+    inspect_artifacts,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -98,3 +102,26 @@ def test_inspector_rejects_embedded_metadata_that_disagrees_with_filename(tmp_pa
 
     with pytest.raises(DistributionArtifactError, match="disagrees with embedded metadata"):
         inspect_artifacts(dist_dir, tmp_path)
+
+
+def test_platform_scope_accepts_linux(tmp_path: Path) -> None:
+    """The Linux-only release scope is accepted when linux-64 is listed."""
+    write_release_root(tmp_path)
+    (tmp_path / "pixi.toml").write_text(
+        '[workspace]\nversion = "0.1.0"\nplatforms = ["linux-64"]\n',
+        encoding="utf-8",
+    )
+
+    _check_release_platform(tmp_path)
+
+
+def test_platform_scope_rejects_a_non_linux_platform_set(tmp_path: Path) -> None:
+    """A platform set without linux-64 fails the Linux-only release scope."""
+    write_release_root(tmp_path)
+    (tmp_path / "pixi.toml").write_text(
+        '[workspace]\nversion = "0.1.0"\nplatforms = ["osx-64", "win-64"]\n',
+        encoding="utf-8",
+    )
+
+    with pytest.raises(DistributionArtifactError, match="Linux-only"):
+        _check_release_platform(tmp_path)
