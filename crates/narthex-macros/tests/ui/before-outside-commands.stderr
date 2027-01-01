@@ -1,0 +1,5 @@
+error: `#[before]` belongs inside a `#[commands] impl` block
+ --> tests/ui/before-outside-commands.rs:4:1
+  |
+4 | fn hook() {}
+  | ^^

@@ -1,0 +1,5 @@
+error: `#[provider]` belongs inside a `#[commands] impl` block
+ --> tests/ui/provider-outside-commands.rs:4:1
+  |
+4 | fn provide() {}
+  | ^^
