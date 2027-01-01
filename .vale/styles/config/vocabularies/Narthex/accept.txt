@@ -171,6 +171,8 @@ Rolldown
 sanitisation
 semconv
 serde
+serde_norway
+saphyr
 serialisable
 shasum
 Sigstore

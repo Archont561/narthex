@@ -11,6 +11,11 @@ license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
 
+# docs.rs builds with every feature so a feature-gated item is documented where
+# a reader lands, not reported as absent; TASK-99, milestone m-8.
+[package.metadata.docs.rs]
+all-features = true
+
 [lib]
 proc-macro = true
 

@@ -102,7 +102,13 @@ then the profile, one dispatch at a time.
 
 # Status
 
-To Do. Filed 2026-12-31 under decision-29, from an audit of the 0.2 tree. The
-tasks are independent except where they are noted; TASK-94 to TASK-98 are the
-parity core, and TASK-99 and TASK-100 depend on TASK-38's publication
+In Progress. Filed 2026-12-31 under decision-29, from an audit of the 0.2
+tree. The tasks are independent except where they are noted; TASK-94 to TASK-98
+are the parity core, and TASK-99 and TASK-100 depend on TASK-38's publication
 criterion, because a tutorial and a docs build need crates that resolve.
+
+The first increment landed the same day at the two ends of the milestone:
+TASK-98's matrix guard, which now fails on the rows this milestone exists to
+move, and TASK-99's docs.rs metadata, which needs no compiler and no publish to
+be right. Both are the parts a session without a Rust toolchain can still land
+and verify; the rest of the milestone needs one, and says so in its tasks.

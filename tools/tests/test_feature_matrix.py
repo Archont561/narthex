@@ -1,10 +1,13 @@
-"""The TASK-78 feature matrix remains an explicit, checkable contract."""
+"""The TASK-78 feature matrix remains an explicit, checkable contract (TASK-98)."""
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from pathlib import Path
 from typing import Any, cast
+
+from narthex_repo import feature_matrix
 
 ROOT = Path(__file__).resolve().parents[2]
 MATRIX = ROOT / "conformance" / "feature-matrix.json"
@@ -19,8 +22,9 @@ def rows() -> list[dict[str, Any]]:
 
 def test_matrix_is_versioned_and_has_unique_complete_rows() -> None:
     document = json.loads(MATRIX.read_text(encoding="utf-8"))
-    assert document["schema_version"] == 1
+    assert document["schema_version"] == feature_matrix.SCHEMA_VERSION
     assert document["decision"] == "decision-28"
+    assert document["closure_decision"] == "decision-29"
     identifiers = [row["id"] for row in document["rows"]]
     assert len(identifiers) == len(set(identifiers))
     for row in document["rows"]:
@@ -76,3 +80,81 @@ def test_tool_rows_distinguish_entry_points_without_claiming_parity() -> None:
         }
         assert "parity is not established" in row["coverage"]
         assert any(path.startswith("crates/narthex-tools/") for path in row["evidence"])
+
+
+def where() -> feature_matrix.Context:
+    """The real tree, as the rules see it."""
+    return feature_matrix.context(ROOT)
+
+
+def mutated(**changes: Any) -> feature_matrix.Context:
+    """A copy of the real tree with one field replaced by a test."""
+    return dataclasses.replace(where(), **changes)
+
+
+def test_the_matrix_still_describes_the_tree() -> None:
+    assert feature_matrix.problems(where()) == []
+
+
+def test_a_row_that_is_not_shared_must_say_who_closes_it() -> None:
+    document = json.loads(json.dumps(where().document))
+    for row in document["rows"]:
+        row.pop("closure", None)
+    found = feature_matrix.problems(mutated(document=document))
+    assert any("service.settings: a row that is not shared must carry a closure" in problem for problem in found)
+
+
+def test_a_task_that_is_done_with_its_row_unmoved_fails() -> None:
+    statuses = dict(where().task_statuses)
+    statuses["TASK-94"] = "Done"
+    found = feature_matrix.problems(mutated(task_statuses=statuses))
+    assert any("TASK-94 is Done" in problem for problem in found), found
+
+
+def test_a_closure_naming_a_task_that_does_not_exist_fails() -> None:
+    statuses = dict(where().task_statuses)
+    statuses.pop("TASK-95")
+    found = feature_matrix.problems(mutated(task_statuses=statuses))
+    assert any("TASK-95 is not a task" in problem for problem in found), found
+
+
+def test_a_permanent_closure_needs_a_reason_and_a_reference() -> None:
+    document = json.loads(json.dumps(where().document))
+    for row in document["rows"]:
+        if row["id"] == "tools.project-scaffolding":
+            row["closure"] = {"kind": "permanent", "reason": " ", "reference": "backlog/nope.md"}
+    found = feature_matrix.problems(mutated(document=document))
+    assert any("needs a reason" in problem for problem in found), found
+    assert any("needs a reference" in problem for problem in found), found
+
+
+def test_a_scenario_the_suite_does_not_run_fails() -> None:
+    document = json.loads(json.dumps(where().document))
+    document["rows"][0]["scenario"] = "a-scenario-nobody-runs"
+    found = feature_matrix.problems(mutated(document=document))
+    assert any("a-scenario-nobody-runs" in problem for problem in found), found
+
+
+def test_a_suite_that_does_not_exist_fails() -> None:
+    document = json.loads(json.dumps(where().document))
+    document["rows"][0]["suite"] = "crates/narthex-core/tests/fixtures/nope.json"
+    found = feature_matrix.problems(mutated(document=document))
+    assert any("does not exist" in problem for problem in found), found
+
+
+def test_a_service_group_without_a_row_fails() -> None:
+    groups = dict(where().groups)
+    groups["billing"] = "billing"
+    found = feature_matrix.problems(mutated(groups=groups))
+    assert any("billing" in problem for problem in found), found
+
+
+def test_a_service_row_without_a_group_fails() -> None:
+    groups = dict(where().groups)
+    groups.pop("agents")
+    found = feature_matrix.problems(mutated(groups=groups))
+    assert any("service.agents-mcp is a service row" in problem for problem in found), found
+
+
+def test_the_rules_read_the_groups_the_packages_declare() -> None:
+    assert set(where().groups.values()) == set(feature_matrix.SERVICE_ROWS)

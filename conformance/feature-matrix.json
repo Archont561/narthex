@@ -1,7 +1,8 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "decision": "decision-28",
-  "scope": "Shared rows require executable Python and Rust coverage of exit codes, records, stdout, stderr, and IR/manifest output. Python-host rows name the Python owner and the Host SPI crossing; they are not silently counted as Rust implementations. Tool rows separately name the Python narthex console and Rust cargo-narthex entry points. The python_host classification means not a shared runtime Host row, not that no native toolkit implementation exists. Native toolkit coverage does not establish cross-entry-point parity.",
+  "closure_decision": "decision-29",
+  "scope": "Shared rows require executable Python and Rust coverage of exit codes, records, stdout, stderr, and IR/manifest output. Python-host rows name the Python owner and the Host SPI crossing; they are not silently counted as Rust implementations. Tool rows separately name the Python narthex console and Rust cargo-narthex entry points. The python_host classification means not a shared runtime Host row, not that no native toolkit implementation exists. Native toolkit coverage does not establish cross-entry-point parity. A row that is not shared carries a closure: the backlog task that will move it, or a reason the classification is permanent. tools/tests/test_feature_matrix.py fails when the named task is Done and the row has not moved, and when a service group the app mounts has no row at all.",
   "channels": [
     "exit_code",
     "records",
@@ -193,6 +194,10 @@
       "id": "service.settings",
       "surface": "settings model, precedence, secrets, and overrides",
       "classification": "python_host",
+      "closure": {
+        "kind": "task",
+        "task": "TASK-95"
+      },
       "python_owner": "narthex.settings and HostAdapter model loading",
       "rust_owner": "IR declarations only; non-Python hosts are refused rather than silently running without a model",
       "host_spi": "provide(get_settings), Cx options and origins",
@@ -206,6 +211,10 @@
       "id": "service.shell-completion",
       "surface": "shell service and completion",
       "classification": "python_host",
+      "closure": {
+        "kind": "task",
+        "task": "TASK-94"
+      },
       "python_owner": "narthex.shell and the Python __complete entry",
       "rust_owner": "IR declarations; no second Python completion implementation is claimed",
       "host_spi": "ask for interactive questions; completion remains Python-owned",
@@ -219,6 +228,10 @@
       "id": "service.agents-mcp",
       "surface": "agents and MCP exposure",
       "classification": "python_host",
+      "closure": {
+        "kind": "task",
+        "task": "TASK-96"
+      },
       "python_owner": "narthex.agents and the Python MCP transport",
       "rust_owner": "IR/MCP declarations only",
       "host_spi": "provide(get_agent) for agent dependencies; stdio remains Python-owned",
@@ -232,6 +245,11 @@
       "id": "tools.project-scaffolding",
       "surface": "project loading, checking, and scaffolding",
       "classification": "python_host",
+      "closure": {
+        "kind": "permanent",
+        "reason": "no direct Rust `narthex` command exists by design: the Rust entry point is `cargo narthex`, so entry-point parity is not a row that closes",
+        "reference": "backlog/docs/doc-30 - Rust-authoring-parity-crates-features-and-macros.md"
+      },
       "python_owner": "Python narthex console and narthex-tools CLI services/domain model",
       "rust_owner": "Rust cargo-narthex and native scaffolding in crates/narthex-tools",
       "host_spi": "not a runtime Host crossing; entry-point parity is a separate question",
@@ -252,6 +270,11 @@
       "id": "tools.client-generation",
       "surface": "Python, Rust, and TypeScript client generation",
       "classification": "python_host",
+      "closure": {
+        "kind": "permanent",
+        "reason": "no direct Rust `narthex` command exists by design: the Rust entry point is `cargo narthex`, so entry-point parity is not a row that closes",
+        "reference": "backlog/docs/doc-30 - Rust-authoring-parity-crates-features-and-macros.md"
+      },
       "python_owner": "Python narthex console and narthex_tools.adapters.clientgen",
       "rust_owner": "Rust cargo-narthex and native client generation in crates/narthex-tools",
       "host_spi": "not a runtime Host crossing; entry-point parity is a separate question",

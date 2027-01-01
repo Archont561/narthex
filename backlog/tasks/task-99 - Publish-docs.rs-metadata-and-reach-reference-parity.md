@@ -1,7 +1,7 @@
 ---
 id: TASK-99
 title: Publish docs.rs metadata and reach reference parity
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-31T00:00:00Z'
 updated_date: '2026-12-31T00:00:00Z'
@@ -39,7 +39,7 @@ should not have to change manuals.
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each published crate carries `[package.metadata.docs.rs]` with the features its documentation needs, so a docs.rs build covers the surface rather than the default guess, and `all-features` or an explicit list is a recorded choice
+- [x] #1 Each published crate carries `[package.metadata.docs.rs]` with the features its documentation needs, so a docs.rs build covers the surface rather than the default guess, and `all-features` or an explicit list is a recorded choice
 - [ ] #2 A docs.rs build of the published versions succeeds, and the build is verified rather than assumed -- a link to the built page for the release the milestone targets
 - [ ] #3 `rust-api.mdx` covers the builder, the macros, the `Host` trait and the service groups to the depth of the Python reference: every public item a Rust author can reach from `narthex`, `narthex-core` and `narthex-tools` has an entry with a signature and a runnable example
 - [ ] #4 Doc examples are compiled by the workspace's own tests -- `cargo test --doc` or an equivalent leg -- so an example cannot rot into a snippet that does not build
@@ -56,3 +56,16 @@ that has never been packaged can pass while the packaged crate fails.
 The two faces share a manual in the sense that matters: a reader should be able
 to look up `Option`, `Depends` or `App` in whichever reference they opened and
 find the same answer.
+
+# Progress
+
+**Criterion #1 is done.** All four published crates carry
+`[package.metadata.docs.rs] all-features = true`, with the reason beside it:
+TASK-38's crate docs are already written, but a feature-gated item on a docs.rs
+page built from the default features reads as absent, and a reader cannot tell
+that from "does not exist". `narthex-py` stays out: it is `publish = false` and
+ships as a wheel, so docs.rs never builds it.
+
+Criterion #2 waits for the publication this milestone's entry ticket names.
+Criteria #3 to #6 are the writing: the reference depth, compiled doc examples,
+the `cargo narthex` page and the navigation.
