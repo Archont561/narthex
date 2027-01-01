@@ -1,0 +1,75 @@
+{
+  "schema-version": 1,
+  "artifacts": [
+    {
+      "registry": "cargo",
+      "name": "jiff",
+      "version": "1.2.0",
+      "sha256": "a0555a5f2ac759c253a55f129e234c771e6fc23d9c904f4ac86b58a6628f1318",
+      "filename": "jiff-1.2.0.crate",
+      "source": "https://static.crates.io/crates/jiff/jiff-1.2.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "jiff-core",
+      "version": "1.1.2",
+      "sha256": "5696afae4d60b0c721d361e00360451209d2319fcf23867ad0563e6931f04726",
+      "filename": "jiff-core-1.1.2.crate",
+      "source": "https://static.crates.io/crates/jiff-core/jiff-core-1.1.2.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "jiff-static",
+      "version": "1.2.0",
+      "sha256": "d9a9558b2642928ea592329a003faa905f360fd458e4abf7d5e9b801c67d300b",
+      "filename": "jiff-static-1.2.0.crate",
+      "source": "https://static.crates.io/crates/jiff-static/jiff-static-1.2.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "thiserror",
+      "version": "2.0.31",
+      "sha256": "57fbff919f794f6ba95147b59dae8081ef492bc1074df2c8b37ce353e448a76c",
+      "filename": "thiserror-2.0.31.crate",
+      "source": "https://static.crates.io/crates/thiserror/thiserror-2.0.31.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "thiserror-impl",
+      "version": "2.0.31",
+      "sha256": "297f3dfdf5dc109245ee931890ac18b1c6f7402c64f9d30f011c9130f85afe1e",
+      "filename": "thiserror-impl-2.0.31.crate",
+      "source": "https://static.crates.io/crates/thiserror-impl/thiserror-impl-2.0.31.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    }
+  ]
+}

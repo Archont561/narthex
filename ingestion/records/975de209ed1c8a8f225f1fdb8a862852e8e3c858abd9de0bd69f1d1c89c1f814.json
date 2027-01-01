@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "thiserror",
+  "version": "2.0.31",
+  "sha256": "57fbff919f794f6ba95147b59dae8081ef492bc1074df2c8b37ce353e448a76c",
+  "filename": "thiserror-2.0.31.crate",
+  "source": "https://static.crates.io/crates/thiserror/thiserror-2.0.31.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

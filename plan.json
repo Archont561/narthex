@@ -2525,6 +2525,36 @@
       "version": "1.17.3",
       "registry": "Conda",
       "digest": "9acc6c387e635a0737b52f91557243761b38d2c6f3e31b743fc3184f345b27ca"
+    },
+    {
+      "name": "jiff",
+      "version": "1.2.0",
+      "registry": "Cargo",
+      "digest": "a0555a5f2ac759c253a55f129e234c771e6fc23d9c904f4ac86b58a6628f1318"
+    },
+    {
+      "name": "jiff-core",
+      "version": "1.1.2",
+      "registry": "Cargo",
+      "digest": "5696afae4d60b0c721d361e00360451209d2319fcf23867ad0563e6931f04726"
+    },
+    {
+      "name": "jiff-static",
+      "version": "1.2.0",
+      "registry": "Cargo",
+      "digest": "d9a9558b2642928ea592329a003faa905f360fd458e4abf7d5e9b801c67d300b"
+    },
+    {
+      "name": "thiserror",
+      "version": "2.0.31",
+      "registry": "Cargo",
+      "digest": "57fbff919f794f6ba95147b59dae8081ef492bc1074df2c8b37ce353e448a76c"
+    },
+    {
+      "name": "thiserror-impl",
+      "version": "2.0.31",
+      "registry": "Cargo",
+      "digest": "297f3dfdf5dc109245ee931890ac18b1c6f7402c64f9d30f011c9130f85afe1e"
     }
   ],
   "artifact_metadata": [
@@ -5050,6 +5080,36 @@
     },
     {
       "filename": "maturin-1.17.3-py311h9fc2d8e_0.conda",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "jiff-1.2.0.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "jiff-core-1.1.2.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "jiff-static-1.2.0.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "thiserror-2.0.31.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "thiserror-impl-2.0.31.crate",
       "subdir": null,
       "registry_metadata": null,
       "requires_python": null
