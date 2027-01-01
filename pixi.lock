@@ -78,6 +78,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda
       - conda: https://prefix.dev/conda-forge/linux-64/lychee-0.24.2-h39d0f39_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/markupsafe-3.0.4-py312h8b7ec3f_5.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/maturin-1.17.3-py311h9fc2d8e_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/msgpack-python-1.2.4-py312h9be0db6_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/mypy-2.5.0-py312h1b36aeb_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda
@@ -282,6 +283,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libzlib-1.3.2-hef77f89_4.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/lychee-0.24.2-h4cb7313_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/markupsafe-3.0.4-py312he7c6268_5.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/maturin-1.17.3-py311h4b28096_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/msgpack-python-1.2.4-py312he33898b_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/mypy-2.5.0-py312h898233f_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/ncurses-6.6-h2b6f883_1.conda
@@ -595,6 +597,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/libzlib-1.3.2-ha1762fc_4.conda
       - conda: https://prefix.dev/conda-forge/osx-64/lychee-0.24.2-hee1dffb_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/markupsafe-3.0.4-py312h9d40a6d_5.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/maturin-1.17.3-py311h34ed7b6_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/msgpack-python-1.2.4-py312ha5a0930_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/mypy-2.5.0-py312ha4286a6_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/ncurses-6.6-hcc0dc9a_1.conda
@@ -788,6 +791,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/libzlib-1.3.2-hd9a3630_4.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/lychee-0.24.2-h9d00c72_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/markupsafe-3.0.4-py312h05c94ff_5.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/maturin-1.17.3-py311h22dcb6e_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/msgpack-python-1.2.4-py312hbf67821_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/mypy-2.5.0-py312hf01354f_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/ncurses-6.6-he64c551_1.conda
@@ -969,6 +973,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/libzlib-1.3.2-h6590445_4.conda
       - conda: https://prefix.dev/conda-forge/win-64/lychee-0.24.2-h2852063_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/markupsafe-3.0.4-py312h6fa65f5_5.conda
+      - conda: https://prefix.dev/conda-forge/win-64/maturin-1.17.3-py311h97f0135_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/msgpack-python-1.2.4-py312h78d62e6_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/mypy-2.5.0-py312hf7cb1f0_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/nodejs-26.15.1-h80d1838_0.conda
@@ -1595,6 +1600,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda
       - conda: https://prefix.dev/conda-forge/linux-64/lychee-0.24.2-h39d0f39_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/markupsafe-3.0.4-py312h8b7ec3f_5.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/maturin-1.17.3-py311h9fc2d8e_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/msgpack-python-1.2.4-py312h9be0db6_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/mypy-2.5.0-py312h1b36aeb_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda
@@ -1799,6 +1805,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libzlib-1.3.2-hef77f89_4.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/lychee-0.24.2-h4cb7313_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/markupsafe-3.0.4-py312he7c6268_5.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/maturin-1.17.3-py311h4b28096_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/msgpack-python-1.2.4-py312he33898b_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/mypy-2.5.0-py312h898233f_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/ncurses-6.6-h2b6f883_1.conda
@@ -2112,6 +2119,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/libzlib-1.3.2-ha1762fc_4.conda
       - conda: https://prefix.dev/conda-forge/osx-64/lychee-0.24.2-hee1dffb_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/markupsafe-3.0.4-py312h9d40a6d_5.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/maturin-1.17.3-py311h34ed7b6_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/msgpack-python-1.2.4-py312ha5a0930_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/mypy-2.5.0-py312ha4286a6_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/ncurses-6.6-hcc0dc9a_1.conda
@@ -2305,6 +2313,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/libzlib-1.3.2-hd9a3630_4.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/lychee-0.24.2-h9d00c72_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/markupsafe-3.0.4-py312h05c94ff_5.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/maturin-1.17.3-py311h22dcb6e_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/msgpack-python-1.2.4-py312hbf67821_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/mypy-2.5.0-py312hf01354f_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/ncurses-6.6-he64c551_1.conda
@@ -2486,6 +2495,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/libzlib-1.3.2-h6590445_4.conda
       - conda: https://prefix.dev/conda-forge/win-64/lychee-0.24.2-h2852063_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/markupsafe-3.0.4-py312h6fa65f5_5.conda
+      - conda: https://prefix.dev/conda-forge/win-64/maturin-1.17.3-py311h97f0135_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/msgpack-python-1.2.4-py312h78d62e6_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/mypy-2.5.0-py312hf7cb1f0_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/nodejs-26.15.1-h80d1838_0.conda
@@ -2576,6 +2586,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/libxcrypt-4.5.2-hebe6cf0_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda
       - conda: https://prefix.dev/conda-forge/linux-64/markupsafe-3.0.4-py312h8b7ec3f_5.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/maturin-1.17.3-py311h9fc2d8e_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/msgpack-python-1.2.4-py312h9be0db6_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/mypy-2.5.0-py312h1b36aeb_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda
@@ -2770,6 +2781,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libxcrypt-4.5.2-h29ee22c_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libzlib-1.3.2-hef77f89_4.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/markupsafe-3.0.4-py312he7c6268_5.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/maturin-1.17.3-py311h4b28096_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/msgpack-python-1.2.4-py312he33898b_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/mypy-2.5.0-py312h898233f_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/ncurses-6.6-h2b6f883_1.conda
@@ -3072,6 +3084,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/libuv-1.52.1-ha3d0635_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/libzlib-1.3.2-ha1762fc_4.conda
       - conda: https://prefix.dev/conda-forge/osx-64/markupsafe-3.0.4-py312h9d40a6d_5.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/maturin-1.17.3-py311h34ed7b6_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/msgpack-python-1.2.4-py312ha5a0930_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/mypy-2.5.0-py312ha4286a6_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/ncurses-6.6-hcc0dc9a_1.conda
@@ -3254,6 +3267,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/libuv-1.52.1-h1a92334_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/libzlib-1.3.2-hd9a3630_4.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/markupsafe-3.0.4-py312h05c94ff_5.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/maturin-1.17.3-py311h22dcb6e_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/msgpack-python-1.2.4-py312hbf67821_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/mypy-2.5.0-py312hf01354f_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/ncurses-6.6-he64c551_1.conda
@@ -3426,6 +3440,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/libsqlite-3.55.0-h6990d8e_100.conda
       - conda: https://prefix.dev/conda-forge/win-64/libzlib-1.3.2-h6590445_4.conda
       - conda: https://prefix.dev/conda-forge/win-64/markupsafe-3.0.4-py312h6fa65f5_5.conda
+      - conda: https://prefix.dev/conda-forge/win-64/maturin-1.17.3-py311h97f0135_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/msgpack-python-1.2.4-py312h78d62e6_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/mypy-2.5.0-py312hf7cb1f0_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/nodejs-26.15.1-h80d1838_0.conda
@@ -3511,6 +3526,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/libxcrypt-4.5.2-hebe6cf0_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda
       - conda: https://prefix.dev/conda-forge/linux-64/markupsafe-3.0.4-py311h364832d_5.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/maturin-1.17.3-py311h9fc2d8e_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/msgpack-python-1.2.4-py311h4c6fd42_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/mypy-2.5.0-py311h194be0f_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda
@@ -3705,6 +3721,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libxcrypt-4.5.2-h29ee22c_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libzlib-1.3.2-hef77f89_4.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/markupsafe-3.0.4-py311h42929ff_5.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/maturin-1.17.3-py311h4b28096_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/msgpack-python-1.2.4-py311h8802582_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/mypy-2.5.0-py311h0de9f98_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/ncurses-6.6-h2b6f883_1.conda
@@ -4007,6 +4024,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/libuv-1.52.1-ha3d0635_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/libzlib-1.3.2-ha1762fc_4.conda
       - conda: https://prefix.dev/conda-forge/osx-64/markupsafe-3.0.4-py311hf44b27f_5.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/maturin-1.17.3-py311h34ed7b6_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/msgpack-python-1.2.4-py311h37d6307_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/mypy-2.5.0-py311hb59c024_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/ncurses-6.6-hcc0dc9a_1.conda
@@ -4189,6 +4207,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/libuv-1.52.1-h1a92334_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/libzlib-1.3.2-hd9a3630_4.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/markupsafe-3.0.4-py311h6b5b731_5.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/maturin-1.17.3-py311h22dcb6e_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/msgpack-python-1.2.4-py311h0053de4_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/mypy-2.5.0-py311h2349eac_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/ncurses-6.6-he64c551_1.conda
@@ -4361,6 +4380,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/libsqlite-3.55.0-h6990d8e_100.conda
       - conda: https://prefix.dev/conda-forge/win-64/libzlib-1.3.2-h6590445_4.conda
       - conda: https://prefix.dev/conda-forge/win-64/markupsafe-3.0.4-py311h5b24874_5.conda
+      - conda: https://prefix.dev/conda-forge/win-64/maturin-1.17.3-py311h97f0135_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/msgpack-python-1.2.4-py311h275cad7_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/mypy-2.5.0-py311hc3834d2_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/nodejs-26.15.1-h80d1838_0.conda
@@ -4446,6 +4466,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/libxcrypt-4.5.2-hebe6cf0_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda
       - conda: https://prefix.dev/conda-forge/linux-64/markupsafe-3.0.4-py312h8b7ec3f_5.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/maturin-1.17.3-py311h9fc2d8e_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/msgpack-python-1.2.4-py312h9be0db6_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/mypy-2.5.0-py312h1b36aeb_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda
@@ -4640,6 +4661,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libxcrypt-4.5.2-h29ee22c_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libzlib-1.3.2-hef77f89_4.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/markupsafe-3.0.4-py312he7c6268_5.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/maturin-1.17.3-py311h4b28096_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/msgpack-python-1.2.4-py312he33898b_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/mypy-2.5.0-py312h898233f_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/ncurses-6.6-h2b6f883_1.conda
@@ -4942,6 +4964,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/libuv-1.52.1-ha3d0635_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/libzlib-1.3.2-ha1762fc_4.conda
       - conda: https://prefix.dev/conda-forge/osx-64/markupsafe-3.0.4-py312h9d40a6d_5.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/maturin-1.17.3-py311h34ed7b6_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/msgpack-python-1.2.4-py312ha5a0930_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/mypy-2.5.0-py312ha4286a6_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/ncurses-6.6-hcc0dc9a_1.conda
@@ -5124,6 +5147,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/libuv-1.52.1-h1a92334_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/libzlib-1.3.2-hd9a3630_4.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/markupsafe-3.0.4-py312h05c94ff_5.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/maturin-1.17.3-py311h22dcb6e_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/msgpack-python-1.2.4-py312hbf67821_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/mypy-2.5.0-py312hf01354f_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/ncurses-6.6-he64c551_1.conda
@@ -5296,6 +5320,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/libsqlite-3.55.0-h6990d8e_100.conda
       - conda: https://prefix.dev/conda-forge/win-64/libzlib-1.3.2-h6590445_4.conda
       - conda: https://prefix.dev/conda-forge/win-64/markupsafe-3.0.4-py312h6fa65f5_5.conda
+      - conda: https://prefix.dev/conda-forge/win-64/maturin-1.17.3-py311h97f0135_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/msgpack-python-1.2.4-py312h78d62e6_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/mypy-2.5.0-py312hf7cb1f0_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/nodejs-26.15.1-h80d1838_0.conda
@@ -5380,6 +5405,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/libuv-1.52.1-h280c20c_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda
       - conda: https://prefix.dev/conda-forge/linux-64/markupsafe-3.0.4-py313h2af15c8_5.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/maturin-1.17.3-py311h9fc2d8e_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/msgpack-python-1.2.4-py313h2551ef2_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/mypy-2.5.0-py313hd42f317_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda
@@ -5571,6 +5597,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libuv-1.52.1-h80f16a2_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libzlib-1.3.2-hef77f89_4.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/markupsafe-3.0.4-py313hd50f550_5.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/maturin-1.17.3-py311h4b28096_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/msgpack-python-1.2.4-py313hd336b04_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/mypy-2.5.0-py313he745173_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/ncurses-6.6-h2b6f883_1.conda
@@ -5870,6 +5897,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/libuv-1.52.1-ha3d0635_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/libzlib-1.3.2-ha1762fc_4.conda
       - conda: https://prefix.dev/conda-forge/osx-64/markupsafe-3.0.4-py313h4555ddc_5.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/maturin-1.17.3-py311h34ed7b6_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/msgpack-python-1.2.4-py313h4a57089_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/mypy-2.5.0-py313hc1f6cc7_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/ncurses-6.6-hcc0dc9a_1.conda
@@ -6051,6 +6079,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/libuv-1.52.1-h1a92334_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/libzlib-1.3.2-hd9a3630_4.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/markupsafe-3.0.4-py313h0984dbd_5.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/maturin-1.17.3-py311h22dcb6e_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/msgpack-python-1.2.4-py313hce73dc9_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/mypy-2.5.0-py313h3bd7d85_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/ncurses-6.6-he64c551_1.conda
@@ -6222,6 +6251,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/libsqlite-3.55.0-h6990d8e_100.conda
       - conda: https://prefix.dev/conda-forge/win-64/libzlib-1.3.2-h6590445_4.conda
       - conda: https://prefix.dev/conda-forge/win-64/markupsafe-3.0.4-py313h868807b_5.conda
+      - conda: https://prefix.dev/conda-forge/win-64/maturin-1.17.3-py311h97f0135_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/msgpack-python-1.2.4-py313h1a38498_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/mypy-2.5.0-py313hf303900_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/nodejs-26.15.1-h80d1838_0.conda
@@ -6306,6 +6336,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/libuv-1.52.1-h280c20c_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda
       - conda: https://prefix.dev/conda-forge/linux-64/markupsafe-3.0.4-py314h93e9acf_5.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/maturin-1.17.3-py311h9fc2d8e_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/msgpack-python-1.2.4-py314h5383ef5_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/mypy-2.5.0-py314hfe1a184_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda
@@ -6497,6 +6528,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libuv-1.52.1-h80f16a2_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libzlib-1.3.2-hef77f89_4.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/markupsafe-3.0.4-py314ha6eade7_5.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/maturin-1.17.3-py311h4b28096_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/msgpack-python-1.2.4-py314ha00f88c_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/mypy-2.5.0-py314ha22a00f_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/ncurses-6.6-h2b6f883_1.conda
@@ -6796,6 +6828,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/libuv-1.52.1-ha3d0635_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/libzlib-1.3.2-ha1762fc_4.conda
       - conda: https://prefix.dev/conda-forge/osx-64/markupsafe-3.0.4-py314h5a040e6_5.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/maturin-1.17.3-py311h34ed7b6_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/msgpack-python-1.2.4-py314h83cadc3_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/mypy-2.5.0-py314hb344954_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/ncurses-6.6-hcc0dc9a_1.conda
@@ -6977,6 +7010,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/libuv-1.52.1-h1a92334_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/libzlib-1.3.2-hd9a3630_4.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/markupsafe-3.0.4-py314he08ecf6_5.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/maturin-1.17.3-py311h22dcb6e_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/msgpack-python-1.2.4-py314h1433326_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/mypy-2.5.0-py314hb910c9e_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/ncurses-6.6-he64c551_1.conda
@@ -7148,6 +7182,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/libsqlite-3.55.0-h6990d8e_100.conda
       - conda: https://prefix.dev/conda-forge/win-64/libzlib-1.3.2-h6590445_4.conda
       - conda: https://prefix.dev/conda-forge/win-64/markupsafe-3.0.4-py314h9aa99d3_5.conda
+      - conda: https://prefix.dev/conda-forge/win-64/maturin-1.17.3-py311h97f0135_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/msgpack-python-1.2.4-py314hf309875_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/mypy-2.5.0-py314hccb96ef_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/nodejs-26.15.1-h80d1838_0.conda
@@ -7232,6 +7267,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/libuv-1.52.1-h280c20c_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda
       - conda: https://prefix.dev/conda-forge/linux-64/markupsafe-3.0.4-py315h4aa9e2b_5.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/maturin-1.17.3-py311h9fc2d8e_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/msgpack-python-1.2.4-py315h53fa5c0_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/mypy-2.5.0-py315h55299fc_1.conda
       - conda: https://prefix.dev/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda
@@ -7422,6 +7458,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libuv-1.52.1-h80f16a2_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libzlib-1.3.2-hef77f89_4.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/markupsafe-3.0.4-py315h52ab114_5.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/maturin-1.17.3-py311h4b28096_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/msgpack-python-1.2.4-py315ha8677f1_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/mypy-2.5.0-py315hcdd76dc_1.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/ncurses-6.6-h2b6f883_1.conda
@@ -7720,6 +7757,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/libuv-1.52.1-ha3d0635_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/libzlib-1.3.2-ha1762fc_4.conda
       - conda: https://prefix.dev/conda-forge/osx-64/markupsafe-3.0.4-py315h0c08d44_5.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/maturin-1.17.3-py311h34ed7b6_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/msgpack-python-1.2.4-py315h995ff90_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/mypy-2.5.0-py315h325e5dc_1.conda
       - conda: https://prefix.dev/conda-forge/osx-64/ncurses-6.6-hcc0dc9a_1.conda
@@ -7900,6 +7938,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/libuv-1.52.1-h1a92334_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/libzlib-1.3.2-hd9a3630_4.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/markupsafe-3.0.4-py315h0c34f12_5.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/maturin-1.17.3-py311h22dcb6e_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/msgpack-python-1.2.4-py315hf544eb1_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/mypy-2.5.0-py315h4a77b07_1.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/ncurses-6.6-he64c551_1.conda
@@ -8069,6 +8108,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/libsqlite-3.55.0-h6990d8e_100.conda
       - conda: https://prefix.dev/conda-forge/win-64/libzlib-1.3.2-h6590445_4.conda
       - conda: https://prefix.dev/conda-forge/win-64/markupsafe-3.0.4-py315h4c1998f_5.conda
+      - conda: https://prefix.dev/conda-forge/win-64/maturin-1.17.3-py311h97f0135_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/msgpack-python-1.2.4-py315h1ba04e5_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/mypy-2.5.0-py315h4f4d182_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/nodejs-26.15.1-h80d1838_0.conda
@@ -8185,7 +8225,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/ast-serialize?source=compressed-mapping
+  - pkg:pypi/ast-serialize?source=hash-mapping
   run_exports: {}
   size: 1154166
   timestamp: 1792226506979
@@ -9318,6 +9358,25 @@ packages:
   run_exports: {}
   size: 29173
   timestamp: 1794823807688
+- conda: https://prefix.dev/conda-forge/linux-64/maturin-1.17.3-py311h9fc2d8e_0.conda
+  noarch: python
+  sha256: 9acc6c387e635a0737b52f91557243761b38d2c6f3e31b743fc3184f345b27ca
+  md5: 9a468abcc2f4314c6ebc6c70703d89ec
+  depends:
+  - python
+  - tomli >=1.1.0
+  - __glibc >=2.17,<3.0.a0
+  - libgcc >=15
+  - openssl >=3.5.10,<4.0a0
+  constrains:
+  - __glibc >=2.17
+  license: MIT
+  license_family: MIT
+  purls:
+  - pkg:pypi/maturin?source=hash-mapping
+  run_exports: {}
+  size: 8750640
+  timestamp: 1798513839855
 - conda: https://prefix.dev/conda-forge/linux-64/msgpack-python-1.2.4-py311h4c6fd42_1.conda
   sha256: 1294503741be62202cf2e534c330f0c07e3b3c4510102187942d38769f001742
   md5: 225cdd49543bd95c6d9eaa961fc62f24
@@ -10584,7 +10643,7 @@ packages:
   license: BSD-2-Clause
   license_family: BSD
   purls:
-  - pkg:pypi/wrapt?source=compressed-mapping
+  - pkg:pypi/wrapt?source=hash-mapping
   run_exports: {}
   size: 156433
   timestamp: 1793358801185
@@ -10818,7 +10877,7 @@ packages:
   license: Apache-2.0
   license_family: APACHE
   purls:
-  - pkg:pypi/coverage?source=compressed-mapping
+  - pkg:pypi/coverage?source=hash-mapping
   run_exports: {}
   size: 427184
   timestamp: 1797267123337
@@ -11745,6 +11804,24 @@ packages:
   run_exports: {}
   size: 29264
   timestamp: 1794823814345
+- conda: https://prefix.dev/conda-forge/linux-aarch64/maturin-1.17.3-py311h4b28096_0.conda
+  noarch: python
+  sha256: 4e1c88473c549390e7df4d987cbd7063a0f6e457482c0db61e27228af243ac51
+  md5: bb67b9f350b3d0a6b1984c2ec0fc8bbe
+  depends:
+  - python
+  - tomli >=1.1.0
+  - libgcc >=15
+  - openssl >=3.5.10,<4.0a0
+  constrains:
+  - __glibc >=2.17
+  license: MIT
+  license_family: MIT
+  purls:
+  - pkg:pypi/maturin?source=hash-mapping
+  run_exports: {}
+  size: 8653121
+  timestamp: 1798513872805
 - conda: https://prefix.dev/conda-forge/linux-aarch64/msgpack-python-1.2.4-py311h8802582_1.conda
   sha256: 1a2432b42656a6e9bf9f9a409ab17171c81fa8546d74c76552cb51ee86268d76
   md5: c207590e12715ea401c7a5566392e90d
@@ -13323,7 +13400,7 @@ packages:
   license: Apache-2.0
   license_family: APACHE
   purls:
-  - pkg:pypi/cyclonedx-python-lib?source=compressed-mapping
+  - pkg:pypi/cyclonedx-python-lib?source=hash-mapping
   run_exports: {}
   size: 202197
   timestamp: 1796078427598
@@ -13610,7 +13687,7 @@ packages:
   license: Apache-2.0
   license_family: APACHE
   purls:
-  - pkg:pypi/googleapis-common-protos?source=compressed-mapping
+  - pkg:pypi/googleapis-common-protos?source=hash-mapping
   run_exports: {}
   size: 149823
   timestamp: 1792736802671
@@ -15032,7 +15109,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/rich-toolkit?source=hash-mapping
+  - pkg:pypi/rich-toolkit?source=compressed-mapping
   run_exports: {}
   size: 37377
   timestamp: 1791458547400
@@ -16480,6 +16557,24 @@ packages:
   run_exports: {}
   size: 29410
   timestamp: 1794823883281
+- conda: https://prefix.dev/conda-forge/osx-64/maturin-1.17.3-py311h34ed7b6_0.conda
+  noarch: python
+  sha256: 63acf5cbd0712abed8914190d2fb39f819fc617eb5b832a6b6896d1638e49cc1
+  md5: fbc3cd60286d32c7b82dea7975ecb2a8
+  depends:
+  - python
+  - tomli >=1.1.0
+  - __osx >=11.0
+  - openssl >=3.5.10,<4.0a0
+  constrains:
+  - __osx >=11.0
+  license: MIT
+  license_family: MIT
+  purls:
+  - pkg:pypi/maturin?source=hash-mapping
+  run_exports: {}
+  size: 8368477
+  timestamp: 1798513920175
 - conda: https://prefix.dev/conda-forge/osx-64/msgpack-python-1.2.4-py311h37d6307_1.conda
   sha256: 059bacdeb527763c15b89220962220033c41d02486783f7d1e5769579c8cb7ad
   md5: 8d3fb2e069e5272b65a7a600f5863f4f
@@ -17340,7 +17435,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/rpds-py?source=compressed-mapping
+  - pkg:pypi/rpds-py?source=hash-mapping
   run_exports: {}
   size: 299626
   timestamp: 1795793965805
@@ -18204,7 +18299,7 @@ packages:
   license: MPL-2.0
   license_family: MOZILLA
   purls:
-  - pkg:pypi/hypothesis?source=compressed-mapping
+  - pkg:pypi/hypothesis?source=hash-mapping
   run_exports: {}
   size: 928806
   timestamp: 1798475034487
@@ -18618,6 +18713,24 @@ packages:
   run_exports: {}
   size: 29486
   timestamp: 1794823855475
+- conda: https://prefix.dev/conda-forge/osx-arm64/maturin-1.17.3-py311h22dcb6e_0.conda
+  noarch: python
+  sha256: 76347cfb89a5f07d9e92f7e1a0040497fb382bb40019745cebd81ad8dd822f32
+  md5: aa1881e2a9f14f6be7f15e0151083fe0
+  depends:
+  - python
+  - tomli >=1.1.0
+  - __osx >=11.0
+  - openssl >=3.5.10,<4.0a0
+  constrains:
+  - __osx >=11.0
+  license: MIT
+  license_family: MIT
+  purls:
+  - pkg:pypi/maturin?source=hash-mapping
+  run_exports: {}
+  size: 7897032
+  timestamp: 1798513846595
 - conda: https://prefix.dev/conda-forge/osx-arm64/msgpack-python-1.2.4-py311h0053de4_1.conda
   sha256: 978e1920bd8850c227b82701c6bf1e44f25c3282db3332d174f9af99b24734db
   md5: 4f637e2d7ff0d210ff9ecb2455b7308e
@@ -19895,7 +20008,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/ast-serialize?source=compressed-mapping
+  - pkg:pypi/ast-serialize?source=hash-mapping
   run_exports: {}
   size: 1108635
   timestamp: 1792226491254
@@ -20591,6 +20704,23 @@ packages:
   run_exports: {}
   size: 30453
   timestamp: 1794823805524
+- conda: https://prefix.dev/conda-forge/win-64/maturin-1.17.3-py311h97f0135_0.conda
+  noarch: python
+  sha256: 884af1f0bd5f88df7b2f6d1cbc154acb73f792e67459add968bc8bf7fb2e7a82
+  md5: 49d7883fd0fb9aa9a8db9264bbcc5df8
+  depends:
+  - python
+  - tomli >=1.1.0
+  - vc >=14.3,<15
+  - vc14_runtime >=14.44.35211
+  - ucrt >=10.0.20348.0
+  license: MIT
+  license_family: MIT
+  purls:
+  - pkg:pypi/maturin?source=hash-mapping
+  run_exports: {}
+  size: 8110388
+  timestamp: 1798513839618
 - conda: https://prefix.dev/conda-forge/win-64/msgpack-python-1.2.4-py311h275cad7_1.conda
   sha256: d644688a38edaa6d75ae7b2698f47ff4ca97ffbfaf05aa8a6077e8b8789c19a2
   md5: 02d4f2bb7f3f8009082a91b4f17a3e4d
