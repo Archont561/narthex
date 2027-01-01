@@ -23,25 +23,25 @@ compatibility matrix, and a thin macro error-test surface.
 
 # Proposed functionality
 
-- [ ] TASK-86: make the value decoder refuse malformed `$`-tagged input
+- [x] TASK-86: make the value decoder refuse malformed `$`-tagged input
   instead of panicking or silently truncating it, so a command that returns a
   single-key object named like a framework tag cannot crash the renderer or
   corrupt data.
-- [ ] TASK-87: cover the decoder's malformed-tag edge cases with tests, so the
+- [x] TASK-87: cover the decoder's malformed-tag edge cases with tests, so the
   graceful-handling behavior added by TASK-86 is pinned and a regression cannot
   reintroduce the panic or the truncation.
-- [ ] TASK-88: collapse the two duplicated float-formatting implementations
+- [x] TASK-88: collapse the two duplicated float-formatting implementations
   into one shared formatter, removing a latent parity-drift path between record
   rendering and error messages.
-- [ ] TASK-89: document the Rust authoring API and the `cargo narthex`
+- [x] TASK-89: document the Rust authoring API and the `cargo narthex`
   developer command on the reader-facing docs site, which today is Python-only
   despite Rust authoring being a stated audience.
-- [ ] TASK-90: add a CHANGELOG and a 0.1 to 0.2 migration guide, so users
+- [x] TASK-90: add a CHANGELOG and a 0.1 to 0.2 migration guide, so users
   moving from the Python-only 0.1 line to the Rust-backed 0.2 line have an
   explicit record of the architectural change.
-- [ ] TASK-91: add Python 3.12 to the CI compatibility matrix, closing a
+- [x] TASK-91: add Python 3.12 to the CI compatibility matrix, closing a
   coverage hole for a declared-supported interpreter.
-- [ ] TASK-92: expand the macro `trybuild` UI tests to the attributes that
+- [x] TASK-92: expand the macro `trybuild` UI tests to the attributes that
   currently have no error case, so mis-spelled authoring surface fails with a
   clear, tested compiler message rather than an untested one.
 
@@ -75,6 +75,13 @@ release/migration context is in
 
 # Status
 
-To Do. TASK-86 through TASK-92 are newly recorded and unstarted. Adding this
-milestone does not close an acceptance criterion or make a release claim; it
-records the work that closes the review's concrete findings.
+Implemented. TASK-86 through TASK-92 are complete: the decoder fix and its
+edge-case tests, the shared float formatter, the Rust authoring reference and
+`cargo narthex` documentation, the CHANGELOG and 0.1-to-0.2 migration guide,
+the Python 3.12 matrix entry, and the expanded macro `trybuild` UI suite. The
+Rust-side changes (TASK-86, 87, 88, 92) are source-complete and exercised by
+the CI `validate / gate` (this environment has no Rust toolchain, so they are
+verified there rather than locally); the docs and matrix changes pass their
+local markdown/format checks and are confirmed by the CI docs and workflow
+gates. This milestone does not make a release claim: the 0.2.0 release-
+readiness work in M6 remains open.

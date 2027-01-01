@@ -1,0 +1,5 @@
+error: a dependency needs a provider name, for example #[depend(get_store)]
+ --> tests/ui/depend-needs-name.rs:9:7
+  |
+9 |     #[depend] store: String
+  |       ^^^^^^

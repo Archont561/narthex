@@ -1,0 +1,5 @@
+error: `#[after]` belongs inside a `#[commands] impl` block
+ --> tests/ui/after-outside-commands.rs:4:1
+  |
+4 | fn hook() {}
+  | ^^
