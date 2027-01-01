@@ -19,7 +19,7 @@
 
 use proc_macro::TokenStream;
 use proc_macro2::Span;
-use quote::quote;
+use quote::{quote, quote_spanned};
 use syn::punctuated::Punctuated;
 use syn::spanned::Spanned;
 use syn::{
@@ -397,7 +397,13 @@ fn declare_command(
     let qualname = LitStr::new(&signature.ident.to_string(), signature.ident.span());
     let name = command_name.unwrap_or_else(|| qualname.clone());
 
-    let mut command = quote!(::narthex::Command::new(#name));
+    // The declaration's own location, carried by the `file!()` and `line!()`
+    // tokens at the fn's span -- not the macro's span, which would name this
+    // crate, and not the attribute's line (task-97, doc-19).
+    let span = signature.ident.span();
+    let file = quote_spanned!(span=> file!());
+    let line = quote_spanned!(span=> line!());
+    let mut command = quote!(::narthex::Command::new(#name).declared_at(#file, #line));
     if let Some(summary) = &summary {
         command = quote!(#command.summary(#summary));
     }

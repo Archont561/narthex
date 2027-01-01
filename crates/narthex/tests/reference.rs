@@ -394,11 +394,14 @@ fn the_builder_is_what_the_macros_expand_to() {
     guarded("help", || {
         let direct = app_for("help-asked", &trace());
         let expanded_app = <expanded::HelpApp as Application>::app();
-        if direct.document().to_value() != expanded_app.document().to_value() {
-            let got =
-                to_string_pretty(&direct.document().to_value()).expect("the document serialises");
-            let want = to_string_pretty(&expanded_app.document().to_value())
-                .expect("the document serialises");
+        // The expansion records where each command is written (task-97) and the
+        // hand-built app sits somewhere else in this file, so the two documents
+        // are compared as declarations: without the provenance keys.
+        let got_document = strip(&direct.document().to_value());
+        let want_document = strip(&expanded_app.document().to_value());
+        if got_document != want_document {
+            let got = to_string_pretty(&got_document).expect("the document serialises");
+            let want = to_string_pretty(&want_document).expect("the document serialises");
             let clip = |text: &str| text.lines().take(40).collect::<Vec<_>>().join("\n");
             announce(&format!(
                 "expansion differs: got {} want {}",
@@ -407,8 +410,8 @@ fn the_builder_is_what_the_macros_expand_to() {
             ));
         }
         assert_eq!(
-            direct.document().to_value(),
-            expanded_app.document().to_value(),
+            strip(&direct.document().to_value()),
+            strip(&expanded_app.document().to_value()),
             "the expansion and the chain declare one document"
         );
 

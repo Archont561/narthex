@@ -674,8 +674,8 @@ fn descriptor(command: Command, bodies: &mut HashMap<String, Entry>) -> Descript
         depends: command.depends.into_iter().map(dependency).collect(),
         module,
         qualname,
-        file: None,
-        line: None,
+        file: command.file,
+        line: command.line,
         source: None,
         problems: Vec::new(),
     }
@@ -694,6 +694,8 @@ pub(crate) fn command_ir_ref(command: &Command) -> Value {
         depends: command.depends.clone(),
         module: command.module.clone(),
         qualname: command.qualname.clone(),
+        file: command.file.clone(),
+        line: command.line,
         body: None,
     };
     let mut bodies = HashMap::new();
@@ -779,6 +781,8 @@ pub struct Command {
     depends: Vec<Depend>,
     module: Option<String>,
     qualname: Option<String>,
+    file: Option<String>,
+    line: Option<i64>,
     body: Option<Body>,
 }
 
@@ -875,6 +879,19 @@ impl Command {
     pub fn located(mut self, module: &str, qualname: &str) -> Self {
         self.module = Some(module.to_string());
         self.qualname = Some(qualname.to_string());
+        self
+    }
+
+    /// Where the declaration is written: the document's `file` and `line`.
+    ///
+    /// The attribute macros supply `file!()` and `line!()` at the declaration's
+    /// own span, so a Rust document names its source the way the Python
+    /// reflector does (doc-19, task-97); a command spelled by hand passes them
+    /// itself. Provenance locates a declaration for help and diagnostics, it
+    /// does not change what the command does.
+    pub fn declared_at(mut self, file: impl Into<String>, line: u32) -> Self {
+        self.file = Some(file.into());
+        self.line = Some(i64::from(line));
         self
     }
 }
