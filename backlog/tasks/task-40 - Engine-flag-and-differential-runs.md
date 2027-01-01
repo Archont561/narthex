@@ -52,16 +52,17 @@ selector wording in the original ACs is reconciled, not overridden: the
 `NARTHEX_ENGINE` selector lives in the **differential harness tooling**, not on
 the public `App`/testing/console paths. TASK-80 pinned those paths as
 native-only (`test_public_entries_do_not_fall_back_to_the_python_engine`
-monkeypatches `python_engine.drive`/`cli` to raise and asserts `app.invoke`
-still works), and that regression test still passes untouched -- the selector
-is nowhere on the public dispatch. The selector selects which engine the
-harness's **in-process reference side** drives: `NARTHEX_ENGINE=python`
-(default) drives the pure-Python oracle through `engine.drive`;
-`NARTHEX_ENGINE=rust` drives the native engine in-process through `run_native`
-(the public native path), so the same differential can validate the native
-engine against the Rust binary rather than against the Python oracle. This is
-the transition mechanism TASK-71 removes (AC #2 there: "`NARTHEX_ENGINE` and
-the Python fallback path are removed") once the parity window closes.
+replaces `python_engine.drive`/`cli` with stubs that raise and asserts that
+`app.invoke` still works), and that regression test still passes untouched --
+the selector is nowhere on the public dispatch. The selector selects which
+engine the harness's **in-process reference side** drives:
+`NARTHEX_ENGINE=python` (default) drives the pure-Python oracle through
+`engine.drive`; `NARTHEX_ENGINE=rust` drives the native engine in-process
+through `run_native` (the public native path), so the same differential can
+validate the native engine against the Rust binary rather than against the
+Python oracle. This is the transition mechanism TASK-71 removes (AC #2 there:
+"`NARTHEX_ENGINE` and the Python fallback path are removed") once the parity
+window closes.
 
 **AC #1.** `select_engine(environ)` reads `NARTHEX_ENGINE`, defaults to
 `python`, accepts `python` or `rust`, and raises a clear `ValueError` on any
