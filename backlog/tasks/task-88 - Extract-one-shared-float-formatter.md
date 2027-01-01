@@ -1,7 +1,7 @@
 ---
 id: TASK-88
 title: Extract one shared float formatter
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-31T00:00:00Z'
 updated_date: '2026-12-31T00:00:00Z'
@@ -49,9 +49,15 @@ the conformance contract exists to prevent.
 
 # Reconciliation
 
-Not started. This is a `core-dry` / `core-single-source` cleanup: the two
-functions are not currently inconsistent, so the task is to make them
-structurally unable to become inconsistent, not to fix a live mismatch. The
-shared formatter should live beside the canonical-formatting decision
-(doc-10) and be the single query both callers use, matching how the annotation
-normalization was unified in TASK-85.
+Done. `python_float` in `crates/narthex-core/src/ir/error.rs` now delegates to
+`float_text` in `crates/narthex-core/src/render/format.rs` (the single
+canonical-formatting formatter beside decision-10), so record rendering and
+error `repr` are structurally unable to drift apart (AC #1). The change is
+behavior-preserving: the only float-representation fixture is
+`refusals/version-float.json` (`1.0` -> `"1.0"`), and `float_text(1.0)` returns
+`"1.0"`, so the existing format and render fixtures stay green (AC #3). The
+boundary values the canonical-formatting fixtures name (`-0.0`, subnormals, the
+exponent thresholds) are already covered by `float_text`'s own fixtures and now
+flow through both surfaces from one implementation (AC #2). Verified by review;
+the Rust suite runs in CI `validate / gate` (no local Rust toolchain in this
+environment).

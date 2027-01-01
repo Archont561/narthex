@@ -9,6 +9,8 @@ use std::fmt;
 
 use serde_json::Value;
 
+use crate::render::format::float_text;
+
 /// Where in the document an error was found, spelled the way the IR document spells it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct JsonPath(Vec<Seg>);
@@ -160,45 +162,12 @@ pub(crate) fn python_repr(value: &Value) -> String {
 
 /// Python's `repr()` of a float: always a decimal point, exponent notation from
 /// a decimal exponent below -4 or from 16 up, `+` and two digits in the exponent.
+///
+/// The spelling is the canonical float formatter of decision-10 (task-88), so
+/// an error `repr` and a record's float text draw on one implementation and
+/// cannot drift apart.
 fn python_float(value: f64) -> String {
-    if value.is_nan() {
-        return "nan".to_string();
-    }
-    if value.is_infinite() {
-        return if value > 0.0 {
-            "inf".to_string()
-        } else {
-            "-inf".to_string()
-        };
-    }
-    if value == 0.0 {
-        return if value.is_sign_negative() {
-            "-0.0".to_string()
-        } else {
-            "0.0".to_string()
-        };
-    }
-    let scientific = format!("{value:e}");
-    let exponent: i64 = scientific
-        .split_once('e')
-        .and_then(|(_, tail)| tail.parse().ok())
-        .unwrap_or(0);
-    if value.fract() == 0.0 && value.abs() < 1e16 {
-        return format!("{value:.1}");
-    }
-    if !(-4..16).contains(&exponent) {
-        let (mantissa, tail) = scientific
-            .split_once('e')
-            .expect("format always has an exponent");
-        let exponent: i64 = tail.parse().expect("format always has a number");
-        let sign = if exponent < 0 { "-" } else { "+" };
-        return format!("{mantissa}e{sign}{:02}", exponent.unsigned_abs());
-    }
-    let mut text = format!("{value}");
-    if !text.contains('.') && !text.contains('e') {
-        text.push_str(".0");
-    }
-    text
+    float_text(value)
 }
 
 /// Python's `repr()` of a string, including its quote choice and escapes.
