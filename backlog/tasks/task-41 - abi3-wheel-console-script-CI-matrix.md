@@ -96,13 +96,16 @@ five cargo crates and the three lockfile inputs were found.
   plus a `.platform-tools.linux-aarch64.seeds` entry, and run on
   `ubuntu-24.04-arm`; no cross-compiler is planned (`cross`/`zig` are not in the
   closure, and a native arm runner makes them unnecessary).
-- **AC#2 (macOS/Windows)** is a decision before it is a configuration: decision-25
-  says "nothing restores a toolchain on macOS or Windows; developers there run
-  `pixi install --locked`, and hermetic CI stays on linux-64". Either that
-  decision gains a per-platform profile (seeds for the macOS/Windows `isolock` and
-  `pixi` binaries, wheel-repair tools such as `delocate`/`delvewheel`, and the
-  `platform` choices in `isolock.yml` and `isolock-plan.yml`), or those legs stay
-  `pixi install --locked` -- locked, but outside the airlock.
+- **AC#2 (macOS/Windows)** is no longer a decision question: **decision-25 was
+  amended on 2026-12-31** and settles it. A profile may declare more platforms;
+  each must carry its own digest-pinned seeds (the `isolock` and `pixi` binaries
+  for that platform); publication stays the one path, per `(profile, platform)`;
+  and a platform whose profile is not published yet restores with
+  `pixi install --locked` and is *not* described as covered by the airlock. The
+  configuration this needs is: `platforms` in the profile, per-platform seed
+  entries, wheel-repair tools in the closure (`auditwheel`/`patchelf` on Linux,
+  `delocate` on macOS, `delvewheel` on Windows), and the `platform` choices in
+  `isolock.yml` and `ISOLOCK_PLATFORM` in `isolock-plan.yml`.
 - **AC#4** -- the interpreters already exist as Pixi environments (`py311` ..
   `py315`), and a profile names exactly one (`environment = "py"`). Because the
   wheel is abi3 (`pyo3` feature `abi3-py311`), one wheel per platform/arch covers
