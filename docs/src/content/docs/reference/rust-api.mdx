@@ -19,9 +19,9 @@ program that ran, and the outputs are the real ones.
 - [Declarative macros](#declarative-macros) · [The Host and the runner](#the-host-and-the-runner) · [Errors](#errors)
 
 Import from `narthex`. With `default-features = false` the library surface (IR,
-builder, and `Host`) stays available while the runner and attribute macros are
-omitted; enable only `cli` or only `macros` by name when a consumer needs one
-mode without the defaults.
+builder, and `Host`) stays available without the runner and attribute macros;
+enable only `cli` or only `macros` by name when a consumer needs one mode
+without the defaults.
 
 ---
 
@@ -102,7 +102,7 @@ let add = Command::new("add")
 | `Command::new(name)` | start a command declaration |
 | `.summary(s)` / `.description(d)` | set the help line and the long description |
 | `.param(param)` | add one input (`Param::argument` or `Param::option`) |
-| `.depend(depend)` | declare a dependency a provider must satisfy |
+| `.depend(depend)` | declare a dependency a provider must provide |
 | `.handler(module, qualname, body)` | the body, or `.handler_plan(...)` for a plan-backed write |
 | `.returns(type, qualnames)` / `.located(module, qualname)` | type the return, or fix its source location |
 | `.builtin()` / `.context()` | mark a builtin command, or one that takes the app context |
