@@ -154,6 +154,7 @@ default = { features = [
 py = { features = ["base", "py", "py312", "extras", "airlock"], solve-group = "default" }
 lint = { features = ["base", "py", "py312", "lint", "extras", "airlock"], solve-group = "default" }
 py311 = { features = ["base", "py", "py311", "extras", "airlock"] }
+py312 = { features = ["base", "py", "py312", "extras", "airlock"] }
 py313 = { features = ["base", "py", "py313", "extras", "airlock"] }
 py314 = { features = ["base", "py", "py314", "extras", "airlock"] }
 py315 = { features = ["base", "py", "py315", "extras", "airlock"] }
