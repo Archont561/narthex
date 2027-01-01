@@ -56,6 +56,22 @@ jobs:
         run: pixi run --locked -e lint crossgrain run check
       - name: validate the Isolock configuration
         run: pixi run --locked -e lint crossgrain run isolock-config-check
+
+      # The differential's own answers, kept out of git by design (a report is an
+      # answer about a tree, not a source file) but published so a reviewer can
+      # read them: the per-case digests both engines agreed on, and the fast-path
+      # measurement beside them. `always()` is the point -- a report is wanted
+      # most when the gate failed, and it is the evidence for a deletion once
+      # both engines stop existing (task-71).
+      - name: upload the differential report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: parity-report
+          path: target/parity/
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: tests, with coverage
         run: pixi run --locked -e py crossgrain run python-coverage
 
