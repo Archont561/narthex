@@ -28,7 +28,7 @@ but its `trybuild` UI suite in `crates/narthex-macros/tests/ui/` has only five
 error cases: `app-needs-name`, `wrong-return-type`, `command-outside-impl`,
 `unknown-command-argument`, and `unmarked-parameter`. The attributes that
 carry arguments or declare app-level bodies have no error case, so a
-mis-spelled argument or a misplaced marker surfaces as a raw compiler error the
+misspelled argument or a misplaced marker surfaces as a raw compiler error the
 suite never pins. The macro surface is the Rust author's first contact with the
 framework, and untested error paths there are the most likely place for a
 confusing message to slip through.
@@ -39,7 +39,7 @@ confusing message to slip through.
 <!-- AC:BEGIN -->
 - [ ] #1 Add `trybuild` UI cases for the attribute arguments that currently have
   no error case, including at least `#[depend]` name/qualname mistakes and a
-  mis-spelled `#[command]` argument.
+  misspelled `#[command]` argument.
 - [ ] #2 Add cases for misplaced app-level markers (`#[before]`, `#[after]`,
   `#[provider]`, `#[renderer]`) used outside the expected position, pinning the
   compiler message the author sees.
@@ -61,7 +61,7 @@ contract.
   "a dependency needs a provider name, for example #[depend(get_store)]"),
   `depend-unknown-argument` (`#[depend(get_store, effects = ...)]` ->
   "unknown argument `effects`"), and `command-unknown-argument`
-  (`#[command(effets = ...)]`, a mis-spelled `#[command]` argument ->
+  (`#[command(effets = ...)]`, a misspelled `#[command]` argument ->
   "unknown argument `effets`").
 - **AC #2** -- `before-outside-commands`, `after-outside-commands`,
   `provider-outside-commands`, and `renderer-outside-commands`, each applying
