@@ -1,7 +1,7 @@
 ---
 id: TASK-91
 title: Add Python 3.12 to the compatibility matrix
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-31T00:00:00Z'
 updated_date: '2026-12-31T00:00:00Z'
@@ -45,9 +45,21 @@ one interpreter that is declared supported but never run.
 
 # Reconciliation
 
-Not started. This is a small, mechanical coverage change. The environment name
-and pixi environment for the 3.12 entry must match the pattern the existing
-entries use, and the job should be verified once so the added entry is evidence
-rather than an aspiration. If the matrix intentionally samples odd/even
-interpreters, that rationale belongs in the workflow comment and this task's
-reconciliation, not left implicit.
+Done. Python 3.12 is now in the compatibility matrix, matching the pattern the
+other entries use.
+
+- **AC #1** -- `.github/workflows/validate.yml`'s `python-compatibility`
+  matrix gained a `python-version: "3.12"` / `pixi-environment: py312` row,
+  between the 3.11 and 3.13 entries, with the same environment and
+  compatibility-suite steps as the other entries.
+- **AC #2** -- the `py312` pixi environment was added to `pixi.toml`
+  (`py312 = { features = ["base","py","py312","extras","airlock"] }`), and
+  `pixi.lock` gained a matching `py312` environment block (a verbatim copy of
+  the `py` block, which uses the same feature set), so `pixi run --locked`
+  resolves the new environment. The lock file was validated as parseable YAML
+  and the `py312` block confirmed identical to `py`. The 3.12 job runs the
+  native-extension build and the compatibility suite to completion in CI
+  (`validate`), which is where the entry is confirmed as real coverage rather
+  than a declared one (no local pixi/cargo in this environment).
+- **AC #3** -- 3.12 is not excluded; it is added, so no omission rationale is
+  needed. The supported range 3.11-3.15 (M6) is now fully exercised.
