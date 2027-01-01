@@ -3,7 +3,43 @@ title: The narthex toolchain
 description: Commands for creating, checking, and inspecting Narthex apps.
 ---
 
+Narthex has two developer commands. The Python `narthex` console script comes
+from the `narthex-tools` distribution; the Rust `cargo narthex` command comes
+from the `narthex-tools` Rust crate and is what Rust authors use from a
+Cargo project. Both drive the same engine and the same intermediate
+representation, so a Python app and a Rust app declared side by side check,
+inspect, and document the same way.
+
+## The Python command
+
 The runtime framework and developer CLI are separate distributions. `narthex` provides the framework but not the developer command; `narthex-tools` supplies `narthex` and depends on the runtime and extras its commands need. Install `narthex-tools` with `python -m pip install narthex-tools` to get both.
+
+## The Rust command (`cargo narthex`)
+
+The Rust developer-tools crate provides the `cargo-narthex` binary. It is
+installed as a Cargo subcommand, so Cargo invokes it as `cargo narthex`. There
+is deliberately no direct Rust `narthex` executable; the Python
+developer-tools distribution owns that command name.
+
+The release workflow publishes the `narthex-tools` crate with the workspace
+version. Once that release is available, install it with:
+
+```console
+$ cargo install narthex-tools
+$ cargo narthex --help
+```
+
+From a checkout, run the same command without installing a registry package:
+
+```console
+$ cargo run -p narthex-tools -- --help
+```
+
+`cargo narthex` is a consumer of the public `narthex` authoring and runner
+API, so it is also a living example of that API and its attribute macros. Its
+command set mirrors the Python `narthex` command (see the table below); the
+same `--json`, `--table`, `--dry-run`, `--no-input`, `--yes`, `--set
+KEY=VALUE`, `--debug`, and `--no-color` output and safety options apply.
 
 ## Native and external boundaries
 
@@ -50,8 +86,36 @@ codegen = false
 
 Client generation needs Jinja2, which the `narthex-tools` distribution installs through the runtime `templates` extra. For a runtime app that only renders custom templates, install `narthex[templates]`. When Jinja2 is missing, the command reports the install hint instead of a traceback.
 
+### `cargo narthex` commands
+
+`cargo narthex` provides the same development workflow over a Rust app's
+native IR. Its command set:
+
+| Command | Purpose |
+| --- | --- |
+| `cargo narthex new NAME` | Scaffold a new Rust CLI project. |
+| `cargo narthex add PATH` | Add a command module to an existing project. |
+| `cargo narthex check [--target TARGET]` | Check declarations, documentation, and command source. |
+| `cargo narthex commands [--target TARGET]` | List every command path in an app. |
+| `cargo narthex ir [--target TARGET]` | Print the app's intermediate representation as JSON. |
+| `cargo narthex docs [--out FILE]` | Generate a Markdown command reference from an app's intermediate representation. |
+| `cargo narthex manifest [--check]` | Write or verify the app's serialized manifest. |
+| `cargo narthex routes` | List command paths, flags, and source locations. |
+| `cargo narthex deps` | Inspect command dependencies. |
+| `cargo narthex explain -- LINE` | Explain how a command line would resolve without running the handler. |
+| `cargo narthex run TARGET` | Run one command from another app in the current process. |
+| `cargo narthex test` | Run the app project's test suite. |
+| `cargo narthex clients [--lang LANG]` | Generate a Python, TypeScript, or Rust client from an app manifest. |
+| `cargo narthex doctor` | Report toolchain and optional-package availability. |
+| `cargo narthex version` | Print the installed Narthex version. |
+
+`cargo narthex --help` shows the exact arguments and options, as does each
+command's help. The `--target` option points at a native IR JSON file or a
+project directory; the Rust command reads the same contract-1 IR the Python
+command does.
+
 ## Output and safety options
 
 The toolchain supports common flags such as `--json`, `--table`, `--dry-run`, `--no-input`, `--yes`, `--set KEY=VALUE`, `--debug`, and `--no-color`. A command's own options depend on the app it loads.
 
-For runnable examples and explanations, see the [API guide](./api-reference.md). For exact signatures, types, and defaults, browse the generated [Python API reference](./python-api/narthex/).
+For runnable examples and explanations, see the [API guide](./api-reference.md). For the Rust authoring surface behind `cargo narthex`, see the [Rust API reference](./rust-api.mdx). For exact signatures, types, and defaults, browse the generated [Python API reference](./python-api/narthex/).

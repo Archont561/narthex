@@ -1,0 +1,158 @@
+---
+title: Build a Rust CLI with Narthex
+description: Build a small command-line app from an empty Cargo project with the narthex crate.
+---
+
+`todobox` is a to-do list that lives in one JSON file, built from an empty
+Cargo project. This document shows the same end-to-end path the
+[Python tutorial](../tutorials/ten-minute-cli.md) takes, with the `narthex`
+crate and its attribute macros. Every snippet is a real program that ran.
+
+You need a Rust toolchain at the version pinned by the repository's
+`rust-toolchain.toml` (1.100.1). From a Narthex checkout the workspace already
+pins it; outside the checkout, install it with `rustup`.
+
+## 1. Start from an empty Cargo project (1 minute)
+
+```console
+$ cargo new todobox
+$ cd todobox
+```
+
+Edit `Cargo.toml` to depend on the `narthex` crate with the default features
+(`cli` and `macros`):
+
+```toml
+[dependencies]
+narthex = { path = "../crates/narthex" }
+serde_json = "1"
+```
+
+Outside a Narthex checkout, use the published crate instead:
+
+```toml
+[dependencies]
+narthex = "0.2"
+serde_json = "1"
+```
+
+## 2. Declare the app
+
+Replace `src/main.rs` with an `App` built through the attribute macros. The
+`#[app]` mark declares the app's name and help; `#[commands]` collects the
+commands into the macro-generated `Application` implementation that `run`
+invokes.
+
+```rust
+use narthex::failures::Failure;
+use narthex::serde_json::{json, Value};
+use narthex::{app, commands};
+
+#[app(name = "todobox", help = "Say what this tool does in one line.", commands)]
+struct Todobox;
+
+#[commands]
+impl Todobox {
+    /// Say hello.
+    #[command]
+    async fn hello(
+        &self,
+        #[argument(help = "Who to greet")] name: String,
+    ) -> Result<Value, Failure> {
+        Ok(json!({ "greeting": format!("Hello, {name}!") }))
+    }
+}
+
+fn main() -> std::process::ExitCode {
+    narthex::run::<Todobox>()
+}
+```
+
+`#[argument]` marks a positional input and its doc comment becomes the help
+line; the first line of the command's doc comment is its summary. `run` puts
+the app on this process's command line and answers with its exit code, the Rust
+mirror of Python's `app.run()`.
+
+## 3. Run it
+
+```console
+$ cargo run --quiet -- hello --name Ada
+{"greeting":"Hello, Ada!"}
+```
+
+`--json` is how a program reads a record. On a pipe the framework writes
+tab-separated rows; without `--json` it writes the table a terminal would get.
+For the exact signatures, types, and the full builder and macro surface behind
+this example, see the [Rust API reference](../reference/rust-api.mdx).
+
+## 4. Add a file-backed command
+
+A real command reads and writes a file. Mark the parameter it needs with
+`#[depend]`, naming the provider that supplies it, and declare that provider
+with `#[provider]` in the same `#[commands]` block.
+
+```rust
+use std::path::PathBuf;
+
+use narthex::failures::Failure;
+use narthex::host::Plan;
+use narthex::serde_json::{json, Value};
+use narthex::{app, commands};
+
+#[app(name = "todobox", help = "Say what this tool does in one line.", commands)]
+struct Todobox;
+
+#[commands]
+impl Todobox {
+    /// Add one thing.
+    #[command(plan)]
+    async fn add(
+        &self,
+        plan: Plan,
+        #[argument(help = "What there is to do.")] title: String,
+        #[depend(get_store, returns = "PathBuf", fallback = PathBuf::from("todos.json"))]
+        store: PathBuf,
+    ) -> Result<Value, Failure> {
+        // A plan-backed write records the step; --dry-run writes nothing,
+        // so the body only runs for a real call.
+        let step = format!("add a task: {title}");
+        plan.step(step, || Ok::<Value, Failure>(json!({ "added": title }))).transpose()?
+    }
+
+    /// The store the commands read and write.
+    #[provider]
+    async fn get_store(&self) -> Result<PathBuf, Failure> {
+        Ok(PathBuf::from("todos.json"))
+    }
+}
+
+fn main() -> std::process::ExitCode {
+    narthex::run::<Todobox>()
+}
+```
+
+`#[depend(get_store, returns = "...", fallback = ...)]` on a parameter declares
+that the named provider supplies it; `#[provider]` on a method in the same
+`#[commands]` block declares the provider itself. The `#[command(plan)]` form
+injects a leading `Plan` parameter for commands that declare writes, so
+`--dry-run` records the step and writes nothing — the same rule the
+[invoice example](https://github.com/Archont561/narthex/tree/main/examples/invoice-rs)
+follows. Every mark's expansion is builder calls, so a Rust app and its Python
+twin serialise to the same intermediate representation and check the same way.
+
+## 5. Check and document it
+
+Install the Rust developer command once, then point it at your project to
+check declarations, list commands, and generate a Markdown reference:
+
+```console
+$ cargo install narthex-tools
+$ cargo narthex check --target .
+$ cargo narthex commands --target .
+$ cargo narthex docs --out README.md --target .
+```
+
+`cargo narthex` drives the same engine and the same IR as the Python
+`narthex` command; see [the toolchain reference](../reference/toolchain.mdx)
+for its full command set and the [Rust API reference](../reference/rust-api.mdx)
+for the authoring surface behind it.

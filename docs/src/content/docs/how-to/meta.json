@@ -1,4 +1,4 @@
 {
   "title": "How-to guides",
-  "pages": ["install", "expose-mcp"]
+  "pages": ["install", "expose-mcp", "rust-cli", "migrate-0.1-to-0.2"]
 }
