@@ -38,14 +38,14 @@ def write_release_root(root: Path) -> None:
         manifest.write_text(project, encoding="utf-8")
 
 
-def write_wheel(path: Path, distribution: str, version: str) -> None:
+def write_wheel(path: Path, distribution: str, version: str, tag: str = "py3-none-any") -> None:
     """Create a minimal wheel carrying a matching Core Metadata identity."""
     normalized = distribution.replace("-", "_")
     dist_info = f"{normalized}-{version}.dist-info"
     metadata = f"Metadata-Version: 2.1\nName: {distribution}\nVersion: {version}\n\n"
     with zipfile.ZipFile(path, "w") as wheel:
         wheel.writestr(f"{dist_info}/METADATA", metadata)
-        wheel.writestr(f"{dist_info}/WHEEL", "Wheel-Version: 1.0\nGenerator: test\nRoot-Is-Purelib: true\nTag: py3-none-any\n")
+        wheel.writestr(f"{dist_info}/WHEEL", f"Wheel-Version: 1.0\nGenerator: test\nRoot-Is-Purelib: true\nTag: {tag}\n")
 
 
 def write_sdist(path: Path, distribution: str, version: str) -> None:
@@ -61,12 +61,19 @@ def write_sdist(path: Path, distribution: str, version: str) -> None:
             source.addfile(info, BytesIO(content))
 
 
+#: The runtime wheel is abi3 because `narthex-py` pins pyo3's `abi3-py311`; the
+#: tools wheel is pure Python. The gate holds the artifacts to both.
+RUNTIME_TAG = "cp311-abi3-manylinux_2_28_x86_64"
+TOOLS_TAG = "py3-none-any"
+
+
 def write_artifacts(dist_dir: Path, versions: dict[str, str] = VERSIONS) -> None:
     """Create both artifact formats for each release unit."""
     dist_dir.mkdir(parents=True, exist_ok=True)
     for distribution, version in versions.items():
         normalized = distribution.replace("-", "_")
-        write_wheel(dist_dir / f"{normalized}-{version}-py3-none-any.whl", distribution, version)
+        tag = RUNTIME_TAG if distribution == "narthex" else TOOLS_TAG
+        write_wheel(dist_dir / f"{normalized}-{version}-{tag}.whl", distribution, version, tag)
         write_sdist(dist_dir / f"{normalized}-{version}.tar.gz", distribution, version)
 
 
@@ -98,9 +105,21 @@ def test_inspector_rejects_embedded_metadata_that_disagrees_with_filename(tmp_pa
     write_release_root(tmp_path)
     dist_dir = tmp_path / "dist"
     write_artifacts(dist_dir)
-    write_wheel(dist_dir / "narthex-0.1.0-py3-none-any.whl", "narthex", "0.2.0")
+    write_wheel(dist_dir / f"narthex-0.1.0-{RUNTIME_TAG}.whl", "narthex", "0.2.0", RUNTIME_TAG)
 
     with pytest.raises(DistributionArtifactError, match="disagrees with embedded metadata"):
+        inspect_artifacts(dist_dir, tmp_path)
+
+
+def test_inspector_rejects_a_runtime_wheel_that_is_not_abi3(tmp_path: Path) -> None:
+    """Task-41 AC#1: a per-interpreter runtime wheel would need one build per version."""
+    write_release_root(tmp_path)
+    dist_dir = tmp_path / "dist"
+    write_artifacts(dist_dir)
+    (dist_dir / f"narthex-0.1.0-{RUNTIME_TAG}.whl").unlink()
+    write_wheel(dist_dir / "narthex-0.1.0-cp312-cp312-manylinux_2_28_x86_64.whl", "narthex", "0.1.0", "cp312-cp312-manylinux_2_28_x86_64")
+
+    with pytest.raises(DistributionArtifactError, match="is not an abi3 wheel"):
         inspect_artifacts(dist_dir, tmp_path)
 
 

@@ -63,6 +63,27 @@ class DistributionArtifactError(ValueError):
     """A release artifact is missing, malformed, or cannot be installed safely."""
 
 
+#: The distribution whose wheel carries the native extension.
+NATIVE_DISTRIBUTION = "narthex"
+
+
+def _require_abi3_runtime_wheel(artifacts: Mapping[str, Mapping[str, Path]]) -> None:
+    """Require the runtime wheel to be abi3 (task-41 AC#1).
+
+    ``crates/narthex-py`` pins ``pyo3``'s ``abi3-py311`` feature, so maturin
+    emits one wheel that installs on 3.11 and every later interpreter. The
+    feature is a Cargo declaration; this is the assertion that the artifact
+    built from it carries the tag the matrix depends on -- one wheel per
+    platform and architecture instead of one per interpreter.
+    """
+    wheel = artifacts[NATIVE_DISTRIBUTION]["wheel"]
+    _, _, _, tags = parse_wheel_filename(wheel.name)
+    if not any(tag.abi == "abi3" for tag in tags):
+        raise DistributionArtifactError(
+            f"{wheel.name} is not an abi3 wheel; keep pyo3's abi3-py311 feature in crates/narthex-py/Cargo.toml",
+        )
+
+
 def _read_metadata(raw: bytes, artifact: Path) -> tuple[str, Version]:
     """Parse a Core Metadata document and return its normalized identity."""
     try:
@@ -187,6 +208,8 @@ def inspect_artifacts(dist_dir: Path, root: Path = ROOT) -> dict[str, dict[str, 
         if set(formats) != {"wheel", "sdist"}:
             missing = ", ".join(sorted({"wheel", "sdist"} - set(formats))) or "none"
             raise DistributionArtifactError(f"{distribution} is missing required artifact format(s): {missing}")
+
+    _require_abi3_runtime_wheel(artifacts)
 
     return artifacts
 
