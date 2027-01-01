@@ -8,17 +8,25 @@ Run from the project root::
 from __future__ import annotations
 
 import io
+import json
 import os
+import textwrap
 import tomllib
+from pathlib import Path
 
 import pytest
-from tests.cli.support import python
+from tests.cli.support import python, script
 from tests.support import ROOT, SRC
 
 from narthex import App
 from narthex_tools import __version__
 from narthex_tools.app import app, main
 from narthex_tools.providers import get_toolchain_service
+
+#: How many times the entry point is started in a row (task-93). The abort this
+#: guards against was one interpreter in hundreds, so ten is the smallest loop
+#: the 3.11 job can hold cheaply -- not a stress test.
+ENTRY_INVOCATIONS = 10
 
 
 class TestEntryPoint:
@@ -31,6 +39,80 @@ class TestEntryPoint:
         assert "usage: narthex" in done.stdout
         assert "check" in done.stdout
         assert "new" in done.stdout
+
+    def test_every_interpreter_that_starts_the_cli_leaves_it_cleanly(self) -> None:
+        """Ten runs in a row, each a fresh interpreter (task-93).
+
+        The command answered and the interpreter then aborted while finalizing,
+        with ``PyGILState_Release: thread state ... must be current when
+        releasing`` on stderr -- so what is asserted here is the exit status of
+        every run, and the stderr of the one that was not clean.
+        """
+        for attempt in range(1, ENTRY_INVOCATIONS + 1):
+            done = python("narthex_tools", "version", cwd=ROOT, path=str(SRC))
+            assert done.returncode == 0, f"invocation {attempt} of {ENTRY_INVOCATIONS} exited {done.returncode}:\n{done.stderr}"
+            assert done.stdout.strip(), f"invocation {attempt} of {ENTRY_INVOCATIONS} printed nothing"
+
+    @pytest.mark.skipif(not Path("/proc/self/task").is_dir(), reason="the thread list is Linux's own")
+    def test_the_native_runtime_is_joined_before_the_interpreter_ends(self) -> None:
+        """The binding's workers are gone once its exit hook has run (task-93).
+
+        The abort was a runtime worker still inside Python while the interpreter
+        finalized, so what matters is that the runtime that ran an invocation is
+        the binding's own and that its threads are joined before finalization.
+        ``narthex_native.shutdown`` *is* the hook that exit runs, so the test runs
+        what exit runs -- in a child process of its own, because a shut-down
+        runtime cannot serve another invocation.
+
+        The child samples the task table for a bounded moment instead of reading
+        it once: the hook joins every worker, and Linux drops a joined thread's
+        ``/proc`` entry a moment after the join returns (two of twenty-five runs
+        on 3.11 still listed one worker for under twenty milliseconds). A hook
+        that left workers running shows up as a table that never clears.
+        """
+        source = textwrap.dedent(
+            """
+            import contextlib, io, json, os, time
+
+            import narthex_native
+            from narthex_tools.app import main
+
+
+            def workers():
+                names = []
+                for task in os.listdir("/proc/self/task"):
+                    try:
+                        with open(f"/proc/self/task/{task}/comm", encoding="utf-8") as comm:
+                            names.append(comm.read().strip())
+                    except OSError:
+                        continue
+                return sorted(name for name in names if name.startswith("narthex-native"))
+
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    main(["version"])
+                except SystemExit:
+                    pass
+            before = workers()
+            narthex_native.shutdown()
+            deadline = time.monotonic() + 2.0
+            samples = []
+            while True:
+                samples.append(len(workers()))
+                if samples[-1] == 0 or time.monotonic() > deadline:
+                    break
+                time.sleep(0.02)
+            print("NARTHEX-WORKERS", json.dumps({"before": before, "samples": samples}))
+            """
+        )
+        done = script(source, cwd=ROOT, path=str(SRC))
+        assert done.returncode == 0, done.stderr
+        reported = [line for line in done.stdout.splitlines() if line.startswith("NARTHEX-WORKERS ")]
+        assert reported, done.stdout
+        answer = json.loads(reported[-1].removeprefix("NARTHEX-WORKERS "))
+        assert answer["before"], "the invocation did not run on the binding's own runtime"
+        assert answer["samples"][-1] == 0, f"the exit hook left a worker behind: {answer['samples']}"
 
     def test_the_console_main_executes_the_native_binding(self, monkeypatch: pytest.MonkeyPatch) -> None:
         import narthex_native

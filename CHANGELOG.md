@@ -52,6 +52,15 @@ open — so the entries below describe the development line, not a released
   a [Rust CLI how-to](docs/src/content/docs/how-to/rust-cli.mdx), and this
   changelog and migration guide on the docs site.
 
+### Fixed
+
+- **A command line no longer aborts while the interpreter shuts down.** The
+  native binding drives its futures on a Tokio runtime it owns and shuts that
+  runtime down from an `atexit` hook, with the GIL released, so no worker is
+  still entering Python when finalization begins. A process could previously
+  die of `PyGILState_Release: thread state ... must be current when releasing`
+  after the command had already answered, intermittently and only on Linux.
+
 ### Preserved
 
 - The Python public API (`narthex`) and the command, help, `--json`, and MCP
