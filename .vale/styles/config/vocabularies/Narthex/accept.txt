@@ -214,6 +214,8 @@ metacrate's
 minijinja
 narthex_core
 proptest
+qualname
+qualnames
 Renovate
 Renovate's
 rmcp
