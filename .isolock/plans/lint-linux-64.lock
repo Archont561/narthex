@@ -2,7 +2,7 @@
   "schema-version": 1,
   "profile": "lint",
   "platform": "linux-64",
-  "configuration-digest": "b905f00b909bac7bfd8e29dc3956cebda6441abadcfbf4ace61501726cda1961",
+  "configuration-digest": "1e12790877bdcbfefbc0d9298894f6e17f30d31b1ddd88c036e1c42cc24c7167",
   "specification": {
     "provider": "pixi",
     "platforms": [
@@ -53,8 +53,8 @@
     "commit": "5af09ecc2910f1d33480d2ba69ce513a8907870a"
   },
   "inputs": {
-    "pixi.lock": "3c78589733d4cd97699c1cc29aaf93c083598aecceb698d3dae886043cc2e846",
-    "pixi.toml": "4943d8508ba71985ecde4bc42765c8c29b8a60deb9a8640be6617a7f1c52ce0a"
+    "pixi.lock": "b4caa5f317005c5cf37aa543fab76a8b809fbfb2c0a9539afd9a6c70c1284a29",
+    "pixi.toml": "7e034894477ce688522ec64d601eb34520fdbbbe2130e828c2a5606c7af39c22"
   },
   "artifacts": [
     {
@@ -295,7 +295,7 @@
         "noarch": "python",
         "platform": "linux",
         "purls": [
-          "pkg:pypi/ast-serialize?source=compressed-mapping"
+          "pkg:pypi/ast-serialize?source=hash-mapping"
         ],
         "run_exports": {},
         "sha256": "4ad7663308296e177d07ff2c3441e70541c71054fd950677a610cd199d5f7721",
@@ -1004,7 +1004,7 @@
         "name": "cyclonedx-python-lib",
         "noarch": "python",
         "purls": [
-          "pkg:pypi/cyclonedx-python-lib?source=compressed-mapping"
+          "pkg:pypi/cyclonedx-python-lib?source=hash-mapping"
         ],
         "run_exports": {},
         "sha256": "c37714eb4185115e0023940efd1ea58089ea4af4a6f6542ee91cc3b282f3d674",
@@ -1544,7 +1544,7 @@
         "name": "googleapis-common-protos",
         "noarch": "python",
         "purls": [
-          "pkg:pypi/googleapis-common-protos?source=compressed-mapping"
+          "pkg:pypi/googleapis-common-protos?source=hash-mapping"
         ],
         "run_exports": {},
         "sha256": "3bdb01f8f077d761096289e62b16c0df86eca33ac23811e97c24fb64097f2ee0",
@@ -3447,6 +3447,47 @@
         "subdir": "linux-64",
         "timestamp": 1794823807688,
         "version": "3.0.4"
+      },
+      "integrity": null,
+      "destinations": []
+    },
+    {
+      "kind": "conda",
+      "name": "maturin",
+      "version": "1.17.3",
+      "platform": "linux-64",
+      "digest": "9acc6c387e635a0737b52f91557243761b38d2c6f3e31b743fc3184f345b27ca",
+      "filename": "maturin-1.17.3-py311h9fc2d8e_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/maturin-1.17.3-py311h9fc2d8e_0.conda",
+      "metadata": {
+        "arch": "x86_64",
+        "build": "py311h9fc2d8e_0",
+        "build_number": 0,
+        "constrains": [
+          "__glibc >=2.17"
+        ],
+        "depends": [
+          "python",
+          "tomli >=1.1.0",
+          "__glibc >=2.17,<3.0.a0",
+          "libgcc >=15",
+          "openssl >=3.5.10,<4.0a0"
+        ],
+        "license": "MIT",
+        "license_family": "MIT",
+        "md5": "9a468abcc2f4314c6ebc6c70703d89ec",
+        "name": "maturin",
+        "noarch": "python",
+        "platform": "linux",
+        "purls": [
+          "pkg:pypi/maturin?source=hash-mapping"
+        ],
+        "run_exports": {},
+        "sha256": "9acc6c387e635a0737b52f91557243761b38d2c6f3e31b743fc3184f345b27ca",
+        "size": 8750640,
+        "subdir": "linux-64",
+        "timestamp": 1798513839855,
+        "version": "1.17.3"
       },
       "integrity": null,
       "destinations": []
@@ -5402,7 +5443,7 @@
         "name": "rich-toolkit",
         "noarch": "python",
         "purls": [
-          "pkg:pypi/rich-toolkit?source=hash-mapping"
+          "pkg:pypi/rich-toolkit?source=compressed-mapping"
         ],
         "run_exports": {},
         "sha256": "42985c3469ef8db0aafea8828b456aeadbc6beeca040c3f85208c5c674a68bc8",

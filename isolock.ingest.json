@@ -3447,6 +3447,20 @@
     },
     {
       "registry": "conda",
+      "name": "maturin",
+      "version": "1.17.3",
+      "sha256": "9acc6c387e635a0737b52f91557243761b38d2c6f3e31b743fc3184f345b27ca",
+      "filename": "maturin-1.17.3-py311h9fc2d8e_0.conda",
+      "source": "https://prefix.dev/conda-forge/linux-64/maturin-1.17.3-py311h9fc2d8e_0.conda",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "conda",
       "name": "mdurl",
       "version": "0.1.2",
       "sha256": "78c1bbe1723449c52b7a9df1af2ee5f005209f67e40b6e1d3c7619127c43b1c7",
