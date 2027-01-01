@@ -7,7 +7,13 @@ and does not attempt to validate a multi-platform matrix.
 
 The smoke test is **hermetic**: each wheel and sdist pair is installed into a
 clean virtual environment created without ``--system-site-packages``, so no
-package is inherited from the outer Pixi environment. Dependencies are
+package is inherited from the outer Pixi environment.
+
+``--suite`` adds task-41's fourth criterion on top of the smoke test: the
+package's own test suite runs inside a virtual environment that holds only the
+installed wheels, so what passes is the artifact and not the checkout. A handful
+of modules inspect the source tree by path, which is why the checkout still has to
+be there -- but nothing they assert about imports can come from it. Dependencies are
 resolved normally (``--no-deps`` is not used), and the sdist rebuild relies on
 PEP 517 build isolation to provision its build backend -- Maturin for the
 runtime, setuptools for the tools -- from the declared ``[build-system]
@@ -223,10 +229,10 @@ def _clean_environment() -> dict[str, str]:
     return environment
 
 
-def _run(command: list[str], environment: Mapping[str, str], label: str) -> None:
+def _run(command: list[str], environment: Mapping[str, str], label: str, cwd: Path | None = None) -> None:
     """Run a smoke-test command and report captured output only when it fails."""
     try:
-        result = subprocess.run(command, check=False, capture_output=True, text=True, env=dict(environment))
+        result = subprocess.run(command, check=False, capture_output=True, text=True, env=dict(environment), cwd=cwd)
     except OSError as exc:
         raise DistributionArtifactError(f"{label} could not start: {exc}") from exc
     if result.returncode:
@@ -346,6 +352,92 @@ assert "open" in listed.out, listed.out
             )
 
 
+#: What the suite needs that the runtime wheel does not declare: the test harness.
+SUITE_REQUIREMENTS: tuple[str, ...] = (
+    "pytest",
+    "pytest-asyncio",
+    "pytest-bdd",
+    "hypothesis",
+    "jsonschema",
+    "pyyaml",
+)
+
+
+def suite_command(python: Path) -> list[str]:
+    """The command that runs the package suite against what a virtual environment holds.
+
+    ``-o pythonpath=`` is the whole point: ``packages/narthex/pyproject.toml`` puts
+    ``src`` on ``sys.path`` so the suite runs from a bare checkout, and that
+    setting would silently shadow the installed wheel with the source tree.
+    """
+    return [str(python), "-m", "pytest", "tests", "-q", "-o", "pythonpath=", "-p", "no:cacheprovider"]
+
+
+def run_installed_suite(artifacts: dict[str, dict[str, Path]], versions: Mapping[str, str]) -> None:
+    """Run the package suite from the installed wheels (task-41 AC#4).
+
+    The environment is the one the smoke test builds: a clean virtual environment
+    that has never seen the checkout, with the two wheels installed from
+    ``dist/`` and their extras on top. ``PYTHONPATH`` is cleared and the pytest
+    configuration's own ``pythonpath`` is overridden, so ``narthex`` and
+    ``narthex_native`` resolve to the wheel -- a suite that imports the source
+    tree would pass whether or not the artifact works.
+    """
+    with tempfile.TemporaryDirectory(prefix="narthex-installed-suite-") as temporary:
+        venv_path = Path(temporary) / "venv"
+        environment = _clean_environment()
+        _run([sys.executable, "-m", "venv", str(venv_path)], environment, "creating the installed-suite environment")
+        python = venv_path / ("Scripts" if os.name == "nt" else "bin") / ("python.exe" if os.name == "nt" else "python")
+        _run(
+            [
+                str(python),
+                "-m",
+                "pip",
+                "install",
+                "--quiet",
+                "--disable-pip-version-check",
+                f"{artifacts['narthex']['wheel']}[all]",
+                str(artifacts["narthex-tools"]["wheel"]),
+                *SUITE_REQUIREMENTS,
+            ],
+            environment,
+            "installing the wheels and the test harness",
+        )
+        environment["EXPECTED_NARTHEX_VERSION"] = versions["narthex"]
+        _run(
+            [str(python), "-c", _INSTALLED_PROBE],
+            environment,
+            "confirming the suite will import the installed runtime",
+        )
+        # From the package directory: that is where the pytest configuration lives,
+        # and running from the repository root would pick up the root configuration
+        # instead -- the one that puts the source trees on `sys.path`.
+        _run(
+            suite_command(python),
+            environment,
+            "running the suite against the installed wheels",
+            cwd=ROOT / "packages" / "narthex",
+        )
+
+
+#: Assert the interpreter the suite runs on has no route to the checkout.
+_INSTALLED_PROBE = """
+import os
+import sys
+from pathlib import Path
+
+import importlib.metadata
+import narthex
+import narthex_native
+
+prefix = Path(sys.prefix).resolve()
+for module in (narthex, narthex_native):
+    if not Path(module.__file__).resolve().is_relative_to(prefix):
+        raise SystemExit(f"{module.__name__} would be imported from {module.__file__}, not from the installed wheel")
+assert importlib.metadata.version("narthex") == os.environ["EXPECTED_NARTHEX_VERSION"]
+"""
+
+
 def smoke_test_artifacts(artifacts: dict[str, dict[str, Path]], versions: Mapping[str, str]) -> None:
     """Exercise both wheel distributions and both source distributions."""
     for kind in ("wheel", "sdist"):
@@ -362,6 +454,11 @@ def main() -> None:
     """Fail unless all four artifacts are consistent, installable, and runnable."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dist_dir", nargs="?", type=Path, default=ROOT / "dist")
+    parser.add_argument(
+        "--suite",
+        action="store_true",
+        help="also run the package suite against the installed wheels (task-41 AC#4)",
+    )
     args = parser.parse_args()
 
     try:
@@ -369,10 +466,14 @@ def main() -> None:
         versions = release_metadata.read_release_versions(ROOT)
         artifacts = inspect_artifacts(args.dist_dir, ROOT)
         smoke_test_artifacts(artifacts, versions)
+        if args.suite:
+            run_installed_suite(artifacts, versions)
     except (DistributionArtifactError, release_metadata.ReleaseMetadataError) as exc:
         raise SystemExit(str(exc)) from exc
 
     print("Validated and smoke-tested both wheels and both source distributions:")
+    if args.suite:
+        print("  and ran the package suite against the installed wheels")
     for distribution in release_metadata.DISTRIBUTIONS:
         for kind in ("wheel", "sdist"):
             print(f"  {distribution} {versions[distribution]} {kind}: {artifacts[distribution][kind].name}")
