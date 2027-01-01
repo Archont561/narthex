@@ -585,6 +585,35 @@ tags = ["release", "check", "artifacts", "python"]
 environment = "py"
 locked = true
 
+# Task-41 AC#4, on the machine the artifacts are built for: the package suite runs
+# against the installed wheels, in a virtual environment that has never seen the
+# checkout. It is a separate leg from `release-artifacts-check` because it needs
+# the channel -- the wheel is installed with its extras, and the test harness
+# comes from PyPI -- and the artifact check itself must not. The Linux x86-64
+# release scope is the whole matrix here (see decision-25's amendment and
+# TASK-41's scope note); other platforms have no toolchain in this repository.
+[tasks.release-artifacts-suite]
+command = "python -m narthex_repo.check_distributions dist --suite"
+env = { PYTHONPATH = "tools/src" }
+inputs = [
+  "tools/src/narthex_repo/check_distributions.py",
+  "tools/src/narthex_repo/_lib/release.py",
+  "packages/narthex/pyproject.toml",
+  "packages/narthex-tools/pyproject.toml",
+  "pixi.toml",
+  "Cargo.toml",
+  "crates/**/Cargo.toml",
+  "examples/**/Cargo.toml",
+  "crossgrain.toml",
+  "dist/**/*",
+]
+cache = false
+tags = ["release", "check", "artifacts", "python", "test"]
+
+[tasks.release-artifacts-suite.pixi]
+environment = "py"
+locked = true
+
 [tasks.release-changelog]
 command = "convco changelog --output RELEASE_NOTES.md"
 cache = false

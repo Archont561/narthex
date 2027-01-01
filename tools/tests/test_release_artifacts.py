@@ -13,6 +13,7 @@ from narthex_repo.check_distributions import (
     DistributionArtifactError,
     _check_release_platform,
     inspect_artifacts,
+    suite_command,
 )
 
 if TYPE_CHECKING:
@@ -144,3 +145,22 @@ def test_platform_scope_rejects_a_non_linux_platform_set(tmp_path: Path) -> None
 
     with pytest.raises(DistributionArtifactError, match="Linux-only"):
         _check_release_platform(tmp_path)
+
+
+def test_the_installed_suite_does_not_put_the_source_tree_on_the_path(tmp_path: Path) -> None:
+    """Task-41 AC#4: the run must import the wheel, so the ini's `pythonpath` is overridden.
+
+    ``packages/narthex/pyproject.toml`` puts ``src`` on ``sys.path`` so the suite
+    runs from a bare checkout. Left in place, that setting shadows the installed
+    wheel and the run would pass without the artifact working.
+    """
+    command = suite_command(tmp_path / "bin" / "python")
+
+    assert command[1:3] == ["-m", "pytest"]
+    assert command[command.index("-o") + 1] == "pythonpath="
+    assert "tests" in command
+
+
+def test_the_installed_suite_keeps_the_default_cache_off(tmp_path: Path) -> None:
+    """A wheel run leaves nothing behind in the checkout, so the cache plugin is disabled."""
+    assert "-p" in suite_command(tmp_path / "bin" / "python")

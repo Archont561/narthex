@@ -90,6 +90,12 @@ jobs:
         run: pixi run --locked -e py crossgrain run workflow-release-stage-artifacts
       - name: smoke-test all four release distributions
         run: pixi run --locked -e py crossgrain run release-artifacts-check
+      # Task-41 AC#4: the suite runs against the installed wheels, so a defect
+      # that only exists in the artifact -- a missing data file, a module the
+      # wheel drops -- fails here rather than in a user's first run. Linux x86-64
+      # is the release scope (decision-25's amendment, TASK-41's scope note).
+      - name: run the package suite against the installed wheels
+        run: pixi run --locked -e py crossgrain run release-artifacts-suite
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: dist
