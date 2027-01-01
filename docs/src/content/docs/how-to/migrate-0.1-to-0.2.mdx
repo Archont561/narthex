@@ -3,12 +3,12 @@ title: Migrate from 0.1 to 0.2
 description: What changed when the Narthex core moved to Rust, and how to upgrade from a 0.1 install.
 ---
 
-0.2 changes how Narthex is built, not what a Narthex app declares. The engine
+0.2 rebuilds Narthex; what a Narthex app declares stays the same. The engine
 moved from Python into a Rust workspace reached through PyO3, and the Python
 package now hosts that engine instead of being the engine. This guide is for
 anyone installing a released 0.1 and moving to the 0.2 line.
 
-The change is recorded by two decisions:
+Two decisions record the change:
 [decision-27](https://github.com/Archont561/narthex/blob/main/backlog/decisions/decision-27%20-%20narthex-is-Python-only-there-is-no-Rust-core.md)
 ("narthex is Python-only; there is no Rust core"), which measured the original
 Rust-port plan and dropped it, and
@@ -19,8 +19,8 @@ current direction. 0.2 supersedes 0.1; `v0.1.1` was never cut.
 > **Status.** The checkout is the 0.2.0 **development line**. The release is
 > not yet signed off — the wheel matrix, native launcher, and release smoke
 > tests tracked in the M6 milestone are still open. Install the version the
-> registry actually offers and read its notes; the steps below apply once a
-> 0.2 release is cut.
+> registry actually offers and read its notes; the steps below apply once the
+> 0.2 release ships.
 
 ## What changed
 
@@ -41,11 +41,11 @@ command. This is the release-readiness decision recorded in the M6 milestone.
 **A Rust authoring surface now exists.** Alongside the Python `narthex`
 package, Rust authors can build apps with the `narthex` crate and drive them
 with the `cargo-narthex` developer command. This is additive: existing Python
-apps do not have to touch it.
+apps can ignore it.
 
 ## What a 0.1 user must do to upgrade
 
-1. **Install the 0.2 distributions.** The two Python distributions are unchanged
+1. **Install the 0.2 distributions.** Neither Python distribution changed
    in role: install `narthex` for a runtime-only app, or `narthex-tools` for the
    developer command and scaffolding. Both now ship the native extension:
 
@@ -53,13 +53,13 @@ apps do not have to touch it.
    $ python -m pip install --upgrade narthex-tools
    ```
 
-   The native extension is built for the interpreter and platform you install
+   The native extension matches the interpreter and platform you install
    on. The supported interpreter range is Python 3.11 through 3.15; the
    compatibility matrix covers the supported platforms.
 
 2. **Reinstall in an editable checkout if you develop from source.** If you
-   installed 0.1 from a checkout in editable mode, reinstall so the new native
-   extension is built and linked:
+   installed 0.1 from a checkout in editable mode, reinstall so pip builds and links the new
+   native extension:
 
    ```console
    $ python -m pip install -e packages/narthex -e packages/narthex-tools
@@ -79,11 +79,11 @@ apps do not have to touch it.
    in the [Python API reference](../reference/api-reference.md) — is the
    supported way to reach the engine.
 
-No change to your command declarations is required. A 0.1 `App` with its
+Your command declarations need no change. A 0.1 `App` with its
 `@app.cmd` functions, `Option`/`Argument` inputs, hooks, renderers, and MCP
 exposure carries over unchanged.
 
-## What is preserved
+## What stays the same
 
 - **The Python public API.** The names a 0.1 app imports from `narthex` —
   `App`, `CommandGroup`, `Option`, `Argument`, `Field`, `Depends`, `AppContext`,
@@ -91,14 +91,14 @@ exposure carries over unchanged.
   See the [Python API reference](../reference/api-reference.md).
 - **One declaration, many surfaces.** A typed function still yields the
   command, its help, its `--json` machine surface, shell completion, and the
-  MCP tool an agent calls. Nothing is written twice, so nothing disagrees.
+  MCP tool an agent calls. Nothing appears twice, so nothing disagrees.
 - **The commands-only scope.** No HTTP surface exists yet (decision-26).
   The second surface remains MCP tools for agents.
 - **The IR contract.** The IR is still the cross-implementation contract, and
   the conformance goldens are still byte-exact. The
   [conformance matrix](https://github.com/Archont561/narthex/blob/main/conformance/feature-matrix.json)
-  records, feature by feature, what is shared between the Python and Rust
-  engines and what is owned on one side.
+  records, feature by feature, what the Python and Rust
+  engines share, and what one side owns.
 
 ## Where to go next
 
