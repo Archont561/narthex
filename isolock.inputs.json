@@ -648,10 +648,10 @@
     {
       "registry": "cargo",
       "name": "jiff",
-      "version": "1.1.1",
-      "sha256": "9d5393684dfd5427b4d4082e58d89fcbf1d7ed781ccb099fa4abd2274a77c2ec",
-      "filename": "jiff-1.1.1.crate",
-      "source": "https://static.crates.io/crates/jiff/jiff-1.1.1.crate",
+      "version": "1.2.0",
+      "sha256": "a0555a5f2ac759c253a55f129e234c771e6fc23d9c904f4ac86b58a6628f1318",
+      "filename": "jiff-1.2.0.crate",
+      "source": "https://static.crates.io/crates/jiff/jiff-1.2.0.crate",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -662,10 +662,10 @@
     {
       "registry": "cargo",
       "name": "jiff-core",
-      "version": "1.1.1",
-      "sha256": "b1f918f02a7e79250969f68b51dd20caaf737427f9d48d66067690338cbce62c",
-      "filename": "jiff-core-1.1.1.crate",
-      "source": "https://static.crates.io/crates/jiff-core/jiff-core-1.1.1.crate",
+      "version": "1.1.2",
+      "sha256": "5696afae4d60b0c721d361e00360451209d2319fcf23867ad0563e6931f04726",
+      "filename": "jiff-core-1.1.2.crate",
+      "source": "https://static.crates.io/crates/jiff-core/jiff-core-1.1.2.crate",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -676,10 +676,10 @@
     {
       "registry": "cargo",
       "name": "jiff-static",
-      "version": "1.1.1",
-      "sha256": "b59343d353d716f83000dd6cb7aad197cdb44001e4ada78d71f93d4e57bb851b",
-      "filename": "jiff-static-1.1.1.crate",
-      "source": "https://static.crates.io/crates/jiff-static/jiff-static-1.1.1.crate",
+      "version": "1.2.0",
+      "sha256": "d9a9558b2642928ea592329a003faa905f360fd458e4abf7d5e9b801c67d300b",
+      "filename": "jiff-static-1.2.0.crate",
+      "source": "https://static.crates.io/crates/jiff-static/jiff-static-1.2.0.crate",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -1544,10 +1544,10 @@
     {
       "registry": "cargo",
       "name": "thiserror",
-      "version": "2.0.28",
-      "sha256": "4dc5c747d4823c24c0773989248e657999da4f3e6eba09d54d797c5f3f74dced",
-      "filename": "thiserror-2.0.28.crate",
-      "source": "https://static.crates.io/crates/thiserror/thiserror-2.0.28.crate",
+      "version": "2.0.30",
+      "sha256": "e72bd5725cd8a3a56d81a92de131c7ee547b4197a9936e3002faa58f2ab4fbf9",
+      "filename": "thiserror-2.0.30.crate",
+      "source": "https://static.crates.io/crates/thiserror/thiserror-2.0.30.crate",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -1558,10 +1558,10 @@
     {
       "registry": "cargo",
       "name": "thiserror-impl",
-      "version": "2.0.28",
-      "sha256": "285a655135c72c8fd80c76908cedb9aeff76faef0b3dc113efee16578a50aa0d",
-      "filename": "thiserror-impl-2.0.28.crate",
-      "source": "https://static.crates.io/crates/thiserror-impl/thiserror-impl-2.0.28.crate",
+      "version": "2.0.30",
+      "sha256": "8ae202eebd806adbad2b4f062a93543f8994f95f6fb710b3a6a57b4b1a3f6b38",
+      "filename": "thiserror-impl-2.0.30.crate",
+      "source": "https://static.crates.io/crates/thiserror-impl/thiserror-impl-2.0.30.crate",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -4764,8 +4764,8 @@
     {
       "registry": "generic",
       "name": "cargo-lock",
-      "version": "290ccd60add9",
-      "sha256": "290ccd60add90dce8a95fa3c47ff3c28c9b48c540c03fa2738cf30800a20bb26",
+      "version": "dff2d820fd47",
+      "sha256": "dff2d820fd472a233a3d49f5372d63d517d070b6bb2ad411e54f0b270753a6ee",
       "filename": "Cargo.lock",
       "source": "file://Cargo.lock",
       "metadata": {
