@@ -231,6 +231,15 @@ RENDER_VALUES: list[tuple[str, Any]] = [
     ("bytes", b"hi"),
     ("bytes-utf8", "héllo".encode()),
     ("bytes-invalid", bytes([0xFF, 0x41])),
+    # Malformed tags (task-87): a single-key object whose `$`-key collides
+    # with a framework tag but whose value is not a valid tag value. The
+    # reference never tags a `$`-key of its own, so it renders each as the
+    # record it is; Rust must refuse the malformed tag the same way rather
+    # than panic or truncate.
+    ("bytes-not-array", {"$bytes": "not-an-array"}),
+    ("bytes-non-integer-element", {"$bytes": [1.5]}),
+    ("bytes-out-of-range", {"$bytes": [300]}),
+    ("float-unknown-name", {"$float": "seven"}),
     ("empty-list", []),
     ("list-scalars", [1, "a", None, True]),
     ("list-lists", [[1, 2], [3, 4]]),

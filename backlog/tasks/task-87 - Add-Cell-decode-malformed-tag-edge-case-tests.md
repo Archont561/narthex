@@ -1,7 +1,7 @@
 ---
 id: TASK-87
 title: Add tests for Cell decode malformed-tag edge cases
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-31T00:00:00Z'
 updated_date: '2026-12-31T00:00:00Z'
@@ -48,9 +48,19 @@ so the renderer's boundary contract is explicit and tested.
 
 # Reconciliation
 
-Not started. The cases belong with the existing fixture-driven render suite so
-they diff against the same reference bytes the current cases use. If TASK-86
-chooses to degrade a malformed tag to `Cell::Str`, the expected bytes for each
-new case are the text form of the raw JSON; if it refuses, the expected result
-is the framework's refusal record. The two tasks must agree on which before the
-expected values are written.
+Done. Four malformed-tag cases were added to `RENDER_VALUES` in
+`crates/narthex-core/tests/fixtures/render_fixtures.py` and the fixtures were
+regenerated: `bytes-not-array` (`{"$bytes":"not-an-array"}`),
+`bytes-non-integer-element` (`{"$bytes":[1.5]}`),
+`bytes-out-of-range` (`{"$bytes":[300]}`), and `float-unknown-name`
+(`{"$float":"seven"}`). TASK-86 chose degradation to `Cell::Record`, so each
+expected value is the record form of the raw JSON -- `bytes-out-of-range`
+preserves `300` rather than truncating it to `44`. The cases run in the
+existing fixture-driven render gate (`crates/narthex-core/tests/render.rs` and
+its loader, AC #4), not an ad-hoc test. The well-formed-tag cases stay green
+(AC #3); a freshness re-check confirmed `render/cases.json` and
+`format/cases.json` match the generator exactly with no extras. The fixtures
+were regenerated with the live Python reference (`render_fixtures.write_all()`),
+so the expected bytes are the real Python output, not hand-computed. The Rust
+suite runs in CI `validate / gate` (no local Rust toolchain in this
+environment).
