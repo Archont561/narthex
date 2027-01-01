@@ -103,9 +103,7 @@ def context(root: Path) -> Context:
         raise TypeError(f"{MATRIX} has no rows list")
     suites = {row["suite"] for row in rows if isinstance(row, dict) and isinstance(row.get("suite"), str)}
     scenario_ids = {
-        suite: _identifiers(root / suite, "cases", "scenarios")
-        for suite in sorted(suites)
-        if suite.endswith(".json") and (root / suite).is_file()
+        suite: _identifiers(root / suite, "cases", "scenarios") for suite in sorted(suites) if suite.endswith(".json") and (root / suite).is_file()
     }
     return Context(
         root=root,
@@ -132,10 +130,7 @@ def _closure_problems(where: Context, row: dict[str, Any]) -> list[str]:
         if status is None:
             return [f"{identifier}: closure.task {task} is not a task in {TASKS}"]
         if status == "Done":
-            return [
-                f"{identifier}: {task} is Done and the row is still {row.get('classification')}; "
-                f"move the row, or name the task that remains"
-            ]
+            return [f"{identifier}: {task} is Done and the row is still {row.get('classification')}; move the row, or name the task that remains"]
         return []
     if kind == "permanent":
         found: list[str] = []
@@ -187,9 +182,7 @@ def problems(where: Context) -> list[str]:
     document = where.document
     found: list[str] = []
     if document.get("schema_version") != SCHEMA_VERSION:
-        found.append(
-            f"schema_version is {document.get('schema_version')!r}; expected {SCHEMA_VERSION}"
-        )
+        found.append(f"schema_version is {document.get('schema_version')!r}; expected {SCHEMA_VERSION}")
     closure_decision = document.get("closure_decision")
     if not isinstance(closure_decision, str) or not (where.root / "backlog" / "decisions").is_dir():
         found.append("closure_decision must name the decision that governs the closure rules")
