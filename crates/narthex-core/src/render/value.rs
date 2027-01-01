@@ -5,8 +5,16 @@
 //! array a list -- with a tag for the typed leaves: ``$moment`` holds the
 //! raw ISO text so this side applies the ``Z`` rule itself, ``$duration``
 //! nanoseconds (Go's own representation), ``$decimal`` exact text,
-//! ``$float`` the three names JSON cannot hold, ``$bytes`` octets. The
-//! reference never tags a ``$``-key of its own, and neither does a fixture.
+//! ``$float`` the three names JSON cannot hold, ``$bytes`` octets.
+//!
+//! The tags are a convention on the values the framework itself writes, not
+//! a guarantee about every ``$``-key an object may carry: a command that
+//! returns a single-key object named ``$bytes`` or ``$float`` collides with
+//! the tag, and the decode path is the boundary where host-provided JSON
+//! enters. A malformed tag -- ``$bytes`` that is not an array of 0-255
+//! integers, or ``$float`` with an unknown name -- is refused by degrading
+//! the object to a record, the shape it had before the tag was read, rather
+//! than by panicking or silently truncating it (task-86).
 
 use serde_json::Value;
 
@@ -73,23 +81,38 @@ impl Cell {
                         }
                         "$float" => {
                             if let Some(name) = inner.as_str() {
+                                // An unknown name is not one of the three JSON
+                                // has no number for; degrade to a record rather
+                                // than panic (task-86).
                                 let value = match name {
-                                    "nan" => f64::NAN,
-                                    "inf" => f64::INFINITY,
-                                    "-inf" => f64::NEG_INFINITY,
-                                    other => panic!("no float named {other}"),
+                                    "nan" => Some(f64::NAN),
+                                    "inf" => Some(f64::INFINITY),
+                                    "-inf" => Some(f64::NEG_INFINITY),
+                                    _ => None,
                                 };
-                                return Cell::Float(value);
+                                if let Some(value) = value {
+                                    return Cell::Float(value);
+                                }
                             }
                         }
                         "$bytes" => {
-                            let octets = inner
-                                .as_array()
-                                .expect("$bytes holds octets")
-                                .iter()
-                                .map(|item| item.as_u64().expect("an octet") as u8)
-                                .collect();
-                            return Cell::Bytes(octets);
+                            // Octets are 0-255 integers; a non-array, a
+                            // non-integer element, or an out-of-range octet is
+                            // not a tag value. Refuse it by degrading to a
+                            // record rather than panicking or truncating the
+                            // out-of-range octet with `as u8` (task-86).
+                            if let Some(items) = inner.as_array() {
+                                let valid = items
+                                    .iter()
+                                    .all(|item| item.as_u64().is_some_and(|n| n <= 255));
+                                if valid {
+                                    let octets = items
+                                        .iter()
+                                        .map(|item| item.as_u64().expect("a valid octet") as u8)
+                                        .collect();
+                                    return Cell::Bytes(octets);
+                                }
+                            }
                         }
                         _ => {}
                     }
