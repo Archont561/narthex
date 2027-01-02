@@ -150,6 +150,7 @@ mod schema;
 /// scripts and the bodies that write them need nothing but the IR, so they are
 /// always compiled; the session adds the terminal editor and is behind
 /// `session`.
+pub mod settings;
 pub mod shell;
 
 pub use crate::app::{

@@ -453,6 +453,24 @@ pub trait Host: Send + Sync {
     fn environment(&self) -> std::collections::HashMap<String, String> {
         std::collections::HashMap::new()
     }
+
+    /// The directory this run is about: where a settings search starts, and what
+    /// `--set` and the config files are resolved against (task-95).
+    ///
+    /// The default is none, so a host that carries no working directory says so
+    /// rather than reaching for the process's own. Python reads `ctx.cwd`; this
+    /// is its counterpart.
+    fn working_directory(&self) -> Option<std::path::PathBuf> {
+        None
+    }
+
+    /// The `--set` overrides this run carries, as the walk read them: the last
+    /// layer of the settings order (task-95).
+    ///
+    /// The default is empty, which is what a run with no overrides carries.
+    fn overrides(&self) -> Map<String, Value> {
+        Map::new()
+    }
     /// Apply the root switches: never prompt, write no styles.
     fn configure(&self, no_input: bool, no_color: bool);
     /// Leave the terminal clean: stop the progress lines and flush.
