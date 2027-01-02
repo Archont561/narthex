@@ -65,6 +65,7 @@ depends = [
   "parity-profile",
   "invoices-parity",
   "agents-fixtures-check",
+  "tools-reference-check",
 ]
 cache = false
 tags = ["check", "ci"]
@@ -87,6 +88,23 @@ cache = false
 tags = ["check", "agents", "conformance"]
 
 [tasks.agents-fixtures-check.pixi]
+environment = "py"
+locked = true
+
+# `conformance/tools/reference.md` is the Python renderer's own bytes for
+# `reference.json`; the cursor starts at the package because its `conftest`
+# imports `tests.support` (task-97).
+[tasks.tools-reference-check]
+command = "python -c \"import subprocess, sys, pathlib; raise SystemExit(subprocess.run([sys.executable, '-m', 'pytest', 'tests/test_provenance.py', '-q'], cwd=str(pathlib.Path('packages') / 'narthex-tools'), check=False).returncode)\""
+inputs = [
+  "conformance/tools/*",
+  "packages/narthex-tools/src/narthex_tools/services/reference.py",
+  "packages/narthex-tools/tests/test_provenance.py",
+]
+cache = false
+tags = ["check", "provenance", "conformance"]
+
+[tasks.tools-reference-check.pixi]
 environment = "py"
 locked = true
 

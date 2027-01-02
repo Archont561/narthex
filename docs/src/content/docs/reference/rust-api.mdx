@@ -216,6 +216,25 @@ and the hint that names the arguments it does take. A client that pipelines its
 requests and closes at once loses nothing: the server answers each request
 before it reads the next.
 
+## Where a declaration is written
+
+A document names the file and line of every declaration it carries — a command,
+a hook, a renderer, a dependency — because a reader that reports provenance must
+not have to ask which face produced the document. The macros capture it at the
+declaration's own span, so `file!()` and `line!()` answer with the `fn`'s file
+and line rather than the attribute's or `run`'s; a declaration spelled by hand
+says where it lives with `declared_at`.
+
+```rust
+Command::new("add")
+    .summary("Add an entry.")
+    .declared_at("src/ledger.rs", 12)
+```
+
+`cargo narthex docs` renders it as ``Defined at `src/ledger.rs:12`.``, the
+sentence the Python face writes for the same document: the two agree on the
+bytes of the page, which is what `conformance/tools/reference.md` pins.
+
 ## The macros
 
 Behind the `macros` feature, `#[app]` + `#[commands]` + `#[command]` read the

@@ -1,10 +1,10 @@
 ---
 id: TASK-97
 title: Capture declaration provenance in the Rust macros
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T00:00:00Z'
-updated_date: '2026-12-31T00:00:00Z'
+updated_date: '2027-01-02T00:00:00Z'
 labels:
   - rust
   - core
@@ -48,9 +48,9 @@ reports a location must not have to ask which face produced it.
 <!-- AC:BEGIN -->
 - [x] #1 A Rust declaration carries where it was written, through the macros and through the builder, in the field the IR already defines for it
 - [x] #2 The builder accepts a location explicitly, so a declaration built by hand can supply one and a macro expansion supplies one by default
-- [ ] #3 The location survives into the emitted document and into whichever surface reports provenance -- help, a diagnostic, or the manifest -- byte for byte comparable with the Python face
+- [x] #3 The location survives into the emitted document and into whichever surface reports provenance -- help, a diagnostic, or the manifest -- byte for byte comparable with the Python face: the document carries it for every declaration kind, and `docs` renders `Defined at \`file:line\`.` from it in the Python face's own bytes (`conformance/tools/reference.md`, `crates/narthex-tools/tests/cli.rs::the_reference_says_where_a_command_is_declared`)
 - [x] #4 `source-locations` is removed from `conformance/known-differences.json`, or the entry stays with evidence that names what cannot be represented and why the ledger must keep it
-- [ ] #5 The fixtures that pin the IR are regenerated deliberately, and the goldens that change because of this are re-baselined in the same change rather than in a later one
+- [x] #5 The fixtures that pin the IR are regenerated deliberately, and the goldens that change because of this are re-baselined in the same change rather than in a later one: no existing fixture or golden pinned a macro-produced document, so none moved; the one pair this change adds (`conformance/tools/reference.json` and the Python renderer's `reference.md`) is checked by `tools-reference-check` in the gate
 - [x] #6 A trybuild or unit case proves the captured location is the declaration's, not the macro's own source or the call site of `run`
 <!-- AC:END -->
 
@@ -97,17 +97,49 @@ always available.
   faces carry it now -- but "the two programs cannot carry the same value", which is
   what a strip normalization is for. The reason text says so and cites the new test.
 
+## The rest of the declaration kinds
+
+The second half of the change takes the three kinds the first half left: a hook, a
+renderer and a dependency each carry the file and line they are written on.
+
+- `crates/narthex/src/app.rs`: `Depend` gains `file`/`line` and
+  `Depend::declared_at`; the builder gains `before_at`, `after_at`,
+  `before_plan_at`, `after_plan_at` and `renderer_at`, the twins of its unlocated
+  spellings, so a hand-built declaration supplies a location and a macro expansion
+  always does. `dependency()` and `hook()` fill the IR fields they used to hardcode
+  to `None`.
+- `crates/narthex-macros/src/lib.rs`: `#[before]`, `#[after]` (planned or not) and
+  `#[renderer("…")]` expand to the `_at` twins with `file!()`/`line!()` carrying
+  the `fn`'s span, and a `#[depend(provider)]` parameter's `Depend` gains
+  `.declared_at(...)` spanned on the provider name -- which is the line the
+  declaration is written on.
+- `crates/narthex/tests/macros.rs` gains
+  `every_declaration_carries_where_it_is_written`: a second macro app declares a
+  command with a dependency, two hooks and a renderer, and the test reads its own
+  source to assert each line is the `fn`'s.
+
+## #3's last clause, measured
+
+"Byte for byte comparable with the Python face" cannot mean two different
+programs naming the same path -- and it should not. What it can mean, and now
+does: the *rendering* of a document is one thing. `conformance/tools/reference.json`
+is one document (two commands, one with a declaration site and a dependency, one
+without), `conformance/tools/reference.md` is what
+`narthex_tools.services.reference.reference` writes for it, and
+`crates/narthex-tools/tests/cli.rs::the_reference_says_where_a_command_is_declared`
+holds `cargo narthex docs` to those bytes, `Defined at \`src/ledger.rs:12\`.` included.
+The same test then builds an app in process with `declared_at("src/hand.rs", 3)`,
+writes its manifest and renders it, so the location is shown to come from the
+declaration rather than from the fixture.
+
+`tools-reference-check` runs the Python halve of that comparison in the gate, so a
+stale golden fails the gate instead of only the package tests.
+
 ## What is left
 
-- #3's last clause, byte-comparable provenance, cannot hold across two different
-  programs; the document, the manifest, `cargo narthex explain` ("Defined at
-  `file:line`."), `routes`, `deps` and `doctor` all render the location for Rust now,
-  which is the observable half.
-- #5 needs no re-baseline and got none: no IR fixture or golden pins a
-  macro-produced document. The fixtures under `crates/narthex-core/tests/fixtures`
-  are parsed documents, `conformance/` is Python-produced, and the two comparisons
-  that do exercise a macro app were adjusted in this change.
-- The same location is still absent for `Hook`, `Renderer` and `Dependency`
-  declarations, and for the `#[app]` node itself. The harness strips those keys
-  anyway, so the gap is invisible to parity and shows only in a Rust `doctor` run;
-  the next increment should take them in one pass rather than one at a time.
+- The `#[app]` node itself carries no location, and does not: IR version 1 gives a
+  node no `file`/`line`, so recording one would be a contract change with both
+  writers and a regeneration behind it, not a missing capture. Recorded here
+  rather than guessed at.
+- Everything else this task asked for is in: all six criteria, with the surfaces
+  measured against the Python face's own bytes.
