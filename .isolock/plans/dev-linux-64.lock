@@ -2,7 +2,7 @@
   "schema-version": 1,
   "profile": "dev",
   "platform": "linux-64",
-  "configuration-digest": "262cf2163807c3d72f165214d1de5c95bdade9894c9894e20c1a1ce4c0089e76",
+  "configuration-digest": "9f8fa94297c6aafbb1a0b1b0ee4ffdff4582debd693c77545bac34c0767fe0ed",
   "specification": {
     "provider": "pixi",
     "platforms": [
@@ -56,10 +56,10 @@
     "kind": "git",
     "repository": "https://github.com/Archont561/narthex.git",
     "reference": "isolock/v1",
-    "commit": "9f1c428138b5631f04123e554355b428f279f595"
+    "commit": "65b2a1c89de784a3c485944f6ba6dff890df4f8c"
   },
   "inputs": {
-    "Cargo.lock": "8d446b291de4cdff96e616be81f31cc79308cdccd1deb942379b838edc651504",
+    "Cargo.lock": "4b4e25999980885415bf885500f3fc0b74add26425c729d1b2c2befc19b434a8",
     "pixi.lock": "b4caa5f317005c5cf37aa543fab76a8b809fbfb2c0a9539afd9a6c70c1284a29",
     "pixi.toml": "7e034894477ce688522ec64d601eb34520fdbbbe2130e828c2a5606c7af39c22"
   },
@@ -8657,9 +8657,9 @@
     }
   ],
   "cargo-payloads": {
-    "7142439dbd2ee261f8b447b23c23b9c4da365340a31d4d4c271c1af3f4b8c7cf": {
+    "e57598a47cd47ec0f07c28858683a24076bb3f85b166055f2e0548146b0a883d": {
       "schema-version": 1,
-      "lock-digest": "8d446b291de4cdff96e616be81f31cc79308cdccd1deb942379b838edc651504",
+      "lock-digest": "4b4e25999980885415bf885500f3fc0b74add26425c729d1b2c2befc19b434a8",
       "platform": "linux-64",
       "policy": {
         "cargo-version": "1.100.1",
