@@ -4862,8 +4862,8 @@
     {
       "registry": "generic",
       "name": "cargo-lock",
-      "version": "8d446b291de4",
-      "sha256": "8d446b291de4cdff96e616be81f31cc79308cdccd1deb942379b838edc651504",
+      "version": "4b4e25999980",
+      "sha256": "4b4e25999980885415bf885500f3fc0b74add26425c729d1b2c2befc19b434a8",
       "filename": "Cargo.lock",
       "source": "file://Cargo.lock",
       "metadata": {
