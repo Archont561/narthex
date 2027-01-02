@@ -65,6 +65,10 @@ CHANNELS = ("exit_code", "stdout", "stderr", "ledger")
 #: The ledger each run writes, compared as one more channel.
 LEDGER = "invoices.json"
 
+#: What each side's own directory reads as in a channel, so that a command
+#: naming the file it writes is compared below the directory, not above it.
+SIDE = "<cwd>"
+
 #: What the environment carries into both runs, and nothing else: an
 #: `INVOICE_TOKEN` left in a developer's shell must not reach a scenario that
 #: never asked for one.
@@ -247,15 +251,32 @@ def run_script(scenarios: Sequence[dict[str, Any]]) -> dict[str, dict[str, dict[
     return answers
 
 
+def _relocated(text: str | None, cwd: Path) -> str | None:
+    """One channel with the side's own directory replaced by ``SIDE``.
+
+    The two faces run in two directories of their own, so a command that names
+    the file it writes names a different path on each side without differing:
+    the directory is masked and everything below it is still compared byte for
+    byte. Two sides that name *different* files inside their own directories
+    still differ.
+    """
+    if text is None:
+        return None
+    for root in {str(cwd), str(cwd.resolve())}:
+        text = text.replace(root, SIDE)
+    return text
+
+
 def _observe(command: Sequence[str], *, cwd: Path, env: dict[str, str]) -> dict[str, str | None]:
     """One app's answer: the four channels, the ledger included when written."""
     code, out, err = _run(command, cwd=cwd, env=env)
     ledger = cwd / LEDGER
+    written = ledger.read_text(encoding="utf-8") if ledger.exists() else None
     return {
         "exit_code": code,
-        "stdout": out,
-        "stderr": err,
-        "ledger": ledger.read_text(encoding="utf-8") if ledger.exists() else None,
+        "stdout": _relocated(out, cwd),
+        "stderr": _relocated(err, cwd),
+        "ledger": _relocated(written, cwd),
     }
 
 

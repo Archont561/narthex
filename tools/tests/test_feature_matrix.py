@@ -106,16 +106,16 @@ def test_a_row_that_is_not_shared_must_say_who_closes_it() -> None:
 
 def test_a_task_that_is_done_with_its_row_unmoved_fails() -> None:
     statuses = dict(where().task_statuses)
-    statuses["TASK-95"] = "Done"
+    statuses["TASK-96"] = "Done"
     found = feature_matrix.problems(mutated(task_statuses=statuses))
-    assert any("TASK-95 is Done" in problem for problem in found), found
+    assert any("TASK-96 is Done" in problem for problem in found), found
 
 
 def test_a_closure_naming_a_task_that_does_not_exist_fails() -> None:
     statuses = dict(where().task_statuses)
-    statuses.pop("TASK-95")
+    statuses.pop("TASK-96")
     found = feature_matrix.problems(mutated(task_statuses=statuses))
-    assert any("TASK-95 is not a task" in problem for problem in found), found
+    assert any("TASK-96 is not a task" in problem for problem in found), found
 
 
 def test_a_permanent_closure_needs_a_reason_and_a_reference() -> None:

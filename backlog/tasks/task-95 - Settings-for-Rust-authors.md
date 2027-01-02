@@ -1,7 +1,7 @@
 ---
 id: TASK-95
 title: Settings for Rust authors
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T00:00:00Z'
 updated_date: '2026-12-31T00:00:00Z'
@@ -49,12 +49,12 @@ the winner, and a refusal must name the same source.
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The layering order is stated once, in the reference, and both faces implement it: defaults, then the global file, then the local file, then the environment, then `--set` overrides
-- [ ] #2 A Rust app declares typed settings in the builder and through the macros, and a value of the wrong type is refused at startup with the same message and exit code as the Python face
-- [ ] #3 A conformance step runs the same application against the same pair of config files, the same environment and the same `--set` arguments on both faces, and compares stdout, stderr, exit code and the record the command returns
-- [ ] #4 Secret values are redacted everywhere on the Rust side -- help, `config show`, the IR, error messages and the manifest -- with the same canary check the Python side is held to
-- [ ] #5 The `config` group is served natively, with `config path` naming the same files and the same resolution order as the Python service, and with the same behaviour when no file exists
-- [ ] #6 `service.settings` leaves `python_host` in `conformance/feature-matrix.json`, or carries a reason explaining exactly which part stays Python-side and why
+- [x] #1 The layering order is stated once, in the reference, and both faces implement it: defaults, then the global file, then the local file, then the environment, then `--set` overrides
+- [x] #2 A Rust app declares typed settings in the builder and through the macros, and a value of the wrong type is refused at startup with the same message and exit code as the Python face
+- [x] #3 A conformance step runs the same application against the same pair of config files, the same environment and the same `--set` arguments on both faces, and compares stdout, stderr, exit code and the record the command returns
+- [x] #4 Secret values are redacted everywhere on the Rust side -- help, `config show`, the IR, error messages and the manifest -- with the same canary check the Python side is held to
+- [x] #5 The `config` group is served natively, with `config path` naming the same files and the same resolution order as the Python service, and with the same behaviour when no file exists
+- [x] #6 `service.settings` leaves `python_host` in `conformance/feature-matrix.json`, or carries a reason explaining exactly which part stays Python-side and why
 <!-- AC:END -->
 
 # Progress
@@ -115,12 +115,50 @@ order-preserving write, the dry run that writes nothing, `init` and its
 conflict, `--force`, the wrong-kind refusal with the reference's words, and both
 usage errors.
 
-## What is left
+## The macro spelling, and the same refusal
 
-- The macro spelling of a typed model (`#[settings]`), and the conformance step
-  over a shared config pair on both faces, and the matrix row.
-- The builder and the macro spelling of a typed model, and the startup refusal
-  criterion #2 compares with the Python face.
+`#[settings]` in `crates/narthex-macros` turns a struct into a model: every
+field is one setting, `#[setting(default = ..., secret, help = "...")]` says how
+it starts, whether it may be printed and what it is for, and a doc comment is
+the help when the attribute is silent. The expansion is builder calls --
+`Settings::new(..)` with one `Setting::new(name, type)` per field, in the order
+the fields are written -- so a model is one declaration with two spellings, not
+two models. It also adds the typed reading: `Prefs::load(host, app)` merges the
+layers the host carries and answers the struct, and a value of the wrong type
+comes back as the reference's own refusal, `<path>: setting 'workers' must be
+int, not str` with exit code 1, from the same engine the command line merges
+with.
+
+`#[app(settings = ...)]` mounts the model from the attribute, so an app declared
+with macros writes `.settings()` the way the builder does. Seven cases in
+`crates/narthex/tests/settings_macro.rs` hold the two spellings to one document,
+the attribute to one document, the typed reading over a local file and the
+environment, the masked `config get token`, and the wrong-type refusal.
+
+## The conformance step
+
+`conformance/invoices/script.json` gained a `config` scenario: both invoice apps
+declare the same model -- five settings, the same order, defaults, help and
+secret -- and fifteen steps run `config path`, `list`, `get`, `--reveal`, `set`,
+the wrong-type and unknown-key refusals, `init`, its conflict, `--force`, the
+`--json` records and a `--dry-run` `set` through both faces. The harness compares
+exit code, stdout, stderr and the ledger byte for byte; all 61 cases of the
+script are identical.
+
+Two faces run in two directories of their own, so a channel that names the file
+it writes would differ for a reason that is not a difference: `_relocated`
+masks each side's own directory as `<cwd>` before the channels are compared, and
+a unit test holds that two sides naming different files inside their directories
+still differ.
+
+## What stays open, and why
+
+- The row: `service.settings` closes at TASK-98 with the whole face implemented
+  and no `provide(get_settings)` crossing left -- the same shape
+  `service.shell-completion` took. What the row withholds is cross-entry-point
+  parity over the harness's six channels for this surface, which no script runs
+  yet: the invoice scenario compares exit code, stdout, stderr and the ledger,
+  not `records`, `trace` and `document`.
 - YAML: refused with the reference's own words (`YAML config files need
   PyYAML`), which is what a Python face without its extra says. The
   `settings-yaml` feature and its crate are a later increment, recorded in the

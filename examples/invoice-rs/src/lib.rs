@@ -21,6 +21,7 @@
 
 #![allow(clippy::result_large_err)]
 
+pub mod settings;
 pub mod store;
 
 use std::path::PathBuf;
@@ -41,6 +42,7 @@ pub const MODULE: &str = "invoice";
     name = "invoice",
     help = "Keep a small ledger of invoices.",
     output = "rich",
+    settings = crate::settings::prefs(),
     commands
 )]
 pub struct Invoices;

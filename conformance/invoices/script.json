@@ -77,6 +77,26 @@
         { "argv": ["pay", "1"] },
         { "argv": ["show", "1"] }
       ]
+    },
+    {
+      "name": "config",
+      "steps": [
+        { "argv": ["config", "path"] },
+        { "argv": ["config", "list"] },
+        { "argv": ["config", "get", "workers"] },
+        { "argv": ["config", "get", "token"] },
+        { "argv": ["config", "get", "token", "--reveal"] },
+        { "argv": ["config", "set", "workers=8"] },
+        { "argv": ["config", "list"] },
+        { "argv": ["config", "get", "currency"], "env": { "INVOICE_CURRENCY": "USD" } },
+        { "argv": ["--set", "workers=16", "config", "get", "workers"] },
+        { "argv": ["config", "set", "workers=many"] },
+        { "argv": ["config", "set", "nope=1"] },
+        { "argv": ["config", "init"] },
+        { "argv": ["config", "init", "--force"] },
+        { "argv": ["--json", "config", "list"] },
+        { "argv": ["--dry-run", "config", "set", "workers=32"] }
+      ]
     }
   ]
 }

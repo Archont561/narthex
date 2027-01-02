@@ -15,7 +15,7 @@ with a [`std::process::ExitCode`]. This page is the Rust mirror of the
 program that ran, and the outputs are the real ones.
 
 - [App](#app) · [Commands](#commands) · [Inputs](#inputs) · [Providers and context](#providers-and-context)
-- [Hooks](#hooks) · [Renderers](#renderers) · [The macros](#the-macros)
+- [Hooks](#hooks) · [Renderers](#renderers) · [Settings](#settings) · [The macros](#the-macros)
 - [Declarative macros](#declarative-macros) · [The Host and the runner](#the-host-and-the-runner) · [Errors](#errors)
 
 Import from `narthex`. With `default-features = false` the library surface (IR,
@@ -73,6 +73,7 @@ assert_eq!(report.records, vec![json!({ "greeting": "hello" })]);
 | `.provider(depend, body)` | register a body that satisfies a `Depend` |
 | `.converter(type_name, convert)` | register a custom parameter type's conversion |
 | `.renderer(name, module, qualname, body)` | register a function as the text view of one record |
+| `.settings(model)` | declare the app's typed settings; the app then mounts the `config` group |
 | `.before(...)` / `.after(...)` / `.before_plan(...)` / `.after_plan(...)` | a hook around every command |
 | `.build()` | the `App` the runner runs |
 | `app.document()` / `app.convert(...)` | the IR as data: every command, input, hook, and renderer |
@@ -143,6 +144,42 @@ location the same way it reports a command's.
 of one record shape, the Rust mirror of Python's `@app.renderer(Shape)`. A
 renderer may return custom text or delegate to a template through the context;
 native renderers are not adapters and do not belong in an adapters layer.
+
+## Settings
+
+`.settings(model)` declares the app's settings model, and an app that declares
+one mounts the `config` group — `path`, `list`, `get`, `set` and `init` — the
+same group the Python service mounts, byte for byte. The model is a
+`Settings` of typed `Setting`s built by hand or declared from a struct with
+`#[settings]`: each field is one setting, `#[setting(default = ..., secret,
+help = "...")]` says how it starts, whether it may be printed and what it is
+for. The layers, low to high, are the model's defaults, the global file, the
+local file, the environment (`MYAPP_<KEY>`) and `--set key=value`, and the host
+answers the facts the files do not: its environment, its working directory and
+the run's overrides.
+
+```rust
+use narthex::settings;
+
+#[settings(format = "toml")]
+pub struct Prefs {
+    #[setting(default = false, help = "Verbose logging")]
+    pub debug: bool,
+    #[setting(default = 4)]
+    pub workers: i64,
+    #[setting(default = "", secret)]
+    pub token: String,
+}
+
+let model = Prefs::settings();
+assert_eq!(model.fields[1].name, "workers");
+assert_eq!(model.fields[2].secret, true);
+```
+
+`#[app(settings = Prefs::settings())]` mounts the same model from the
+attribute. A value of the wrong type is refused with the reference's own words
+— `<path>: setting 'workers' must be int, not str` — and with the reference's
+exit code, because both faces merge through one engine.
 
 ## The macros
 
