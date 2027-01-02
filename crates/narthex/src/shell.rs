@@ -20,7 +20,7 @@
 
 use std::collections::HashMap;
 
-use narthex_core::host::{Host, LineSource, Sink};
+use narthex_core::host::{Host, LineSource};
 use rustyline::DefaultEditor;
 use rustyline::error::ReadlineError;
 
@@ -36,7 +36,7 @@ const LEAVES: [&str; 2] = ["exit", "quit"];
 pub fn session(host: &Native<'_>, env: &HashMap<String, String>) -> i32 {
     let editing = host.stdin().is_some_and(LineSource::editing);
     let prompt = if editing {
-        format!("{}> ", host.app().name())
+        format!("{}> ", name(host))
     } else {
         String::new()
     };
@@ -48,7 +48,7 @@ pub fn session(host: &Native<'_>, env: &HashMap<String, String>) -> i32 {
         let argv = match words(&line) {
             Ok(argv) => argv,
             Err(message) => {
-                let refusal = format!("{}: {message}\n", host.app().name());
+                let refusal = format!("{}: {message}\n", name(host));
                 host.stderr().write(refusal.as_bytes());
                 host.stderr().flush();
                 continue;
@@ -63,6 +63,11 @@ pub fn session(host: &Native<'_>, env: &HashMap<String, String>) -> i32 {
         run_with(host, &Line { argv: &argv, env });
     }
     0
+}
+
+/// The app's name: what a prompt and a refusal are prefixed with.
+fn name(host: &Native<'_>) -> String {
+    host.app().document().node.name.clone()
 }
 
 /// One line from the terminal editor, or from the host's source.
