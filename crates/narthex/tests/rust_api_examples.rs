@@ -126,7 +126,7 @@ fn settings() {
 
     let model = Prefs::settings();
     assert_eq!(model.fields[1].name, "workers");
-    assert_eq!(model.fields[2].secret, true);
+    assert!(model.fields[2].secret);
 }
 
 #[test]
