@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "nix",
+  "version": "0.31.4",
+  "sha256": "2bc81ce8148d3b4f3274da811f11cdd824ae661ee4ef732cdb229825cf5be7f7",
+  "filename": "nix-0.31.4.crate",
+  "source": "https://static.crates.io/crates/nix/nix-0.31.4.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

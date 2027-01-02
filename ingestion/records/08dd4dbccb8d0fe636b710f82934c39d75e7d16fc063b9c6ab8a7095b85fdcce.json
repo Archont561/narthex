@@ -1,0 +1,14 @@
+{
+  "registry": "cargo",
+  "name": "error-code",
+  "version": "3.4.1",
+  "sha256": "95ed5e28ad74ffc073f621053b6e5e3e71a105add6990d4a060a455a52a53057",
+  "filename": "error-code-3.4.1.crate",
+  "source": "https://static.crates.io/crates/error-code/error-code-3.4.1.crate",
+  "metadata": {
+    "filename": null,
+    "subdir": null,
+    "registry_metadata": null,
+    "requires_python": null
+  }
+}

@@ -2555,6 +2555,42 @@
       "version": "2.0.31",
       "registry": "Cargo",
       "digest": "297f3dfdf5dc109245ee931890ac18b1c6f7402c64f9d30f011c9130f85afe1e"
+    },
+    {
+      "name": "clipboard-win",
+      "version": "5.5.1",
+      "registry": "Cargo",
+      "digest": "6972a9d60fcd316c19fb3fd476a164a844692b6941f705552e4787a66217f44c"
+    },
+    {
+      "name": "error-code",
+      "version": "3.4.1",
+      "registry": "Cargo",
+      "digest": "95ed5e28ad74ffc073f621053b6e5e3e71a105add6990d4a060a455a52a53057"
+    },
+    {
+      "name": "nix",
+      "version": "0.31.4",
+      "registry": "Cargo",
+      "digest": "2bc81ce8148d3b4f3274da811f11cdd824ae661ee4ef732cdb229825cf5be7f7"
+    },
+    {
+      "name": "rustyline",
+      "version": "19.0.0",
+      "registry": "Cargo",
+      "digest": "56e1d6bd81c2d5feafd2419138df9183c45a10a492c4e873b8b0acb8eb2b549e"
+    },
+    {
+      "name": "unicode-segmentation",
+      "version": "1.14.0",
+      "registry": "Cargo",
+      "digest": "8d309bcbf7a8c8c9b320728bfe9b8c49c0f177e26fd5bff47528db4cb7df8ddc"
+    },
+    {
+      "name": "utf8parse",
+      "version": "0.2.2",
+      "registry": "Cargo",
+      "digest": "06abde3611657adf66d383f00b093d7faecc7fa57071cce2578660c9f1010821"
     }
   ],
   "artifact_metadata": [
@@ -5110,6 +5146,42 @@
     },
     {
       "filename": "thiserror-impl-2.0.31.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "clipboard-win-5.5.1.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "error-code-3.4.1.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "nix-0.31.4.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "rustyline-19.0.0.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "unicode-segmentation-1.14.0.crate",
+      "subdir": null,
+      "registry_metadata": null,
+      "requires_python": null
+    },
+    {
+      "filename": "utf8parse-0.2.2.crate",
       "subdir": null,
       "registry_metadata": null,
       "requires_python": null
