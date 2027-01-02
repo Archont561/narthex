@@ -64,9 +64,34 @@ depends = [
   "parity-check",
   "parity-profile",
   "invoices-parity",
+  "agents-fixtures-check",
 ]
 cache = false
 tags = ["check", "ci"]
+
+[tasks.agents-fixtures]
+command = "python -m narthex_repo.agents_fixtures"
+env = { PYTHONPATH = "tools/src" }
+cache = false
+tags = ["agents", "writes"]
+
+[tasks.agents-fixtures.pixi]
+environment = "py"
+locked = true
+
+[tasks.agents-fixtures-check]
+command = "python -m narthex_repo.agents_fixtures --check"
+env = { PYTHONPATH = "tools/src" }
+inputs = [
+  "conformance/agents/*",
+  "tools/src/narthex_repo/agents_fixtures.py",
+]
+cache = false
+tags = ["check", "agents", "conformance"]
+
+[tasks.agents-fixtures-check.pixi]
+environment = "py"
+locked = true
 
 [tasks.repo-alint]
 command = "alint check"

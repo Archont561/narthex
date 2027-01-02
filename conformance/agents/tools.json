@@ -1,0 +1,114 @@
+[
+  {
+    "name": "demo_greet",
+    "description": "Say hello.\n\nA longer description.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "times": {
+          "type": "integer",
+          "description": "How often",
+          "default": 1
+        },
+        "dry_run": {
+          "type": "boolean",
+          "description": "Run the command's plan steps without their bodies."
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "demo_bare",
+    "description": "demo_bare",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dry_run": {
+          "type": "boolean",
+          "description": "Run the command's plan steps without their bodies."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "demo_deploy",
+    "description": "Deploy it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "enum": [
+            "dev",
+            "prod"
+          ],
+          "type": "string",
+          "description": "Where to deploy"
+        },
+        "token": {
+          "type": "string",
+          "description": "The token",
+          "default": ""
+        },
+        "dry_run": {
+          "type": "boolean",
+          "description": "Run the command's plan steps without their bodies."
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "demo_count",
+    "description": "Count things.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "n": {
+          "type": "integer"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Tags to attach"
+        },
+        "dry_run": {
+          "type": "boolean",
+          "description": "Run the command's plan steps without their bodies."
+        }
+      },
+      "required": [
+        "n"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "demo_report_forced",
+    "description": "Force the report.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dry_run": {
+          "type": "boolean",
+          "description": "Run the command's plan steps without their bodies."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  }
+]

@@ -1,10 +1,10 @@
 ---
 id: TASK-96
 title: Agents and MCP for Rust apps
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-31T00:00:00Z'
-updated_date: '2026-12-31T00:00:00Z'
+updated_date: '2027-01-02T00:00:00Z'
 labels:
   - rust
   - api
@@ -58,6 +58,70 @@ task makes and records.
 - [ ] #7 The transport does not lose answers to pipelined requests when the client closes its side, which means the drain the Python transport implements has a native equivalent or a recorded reason why the Rust SDK makes it unnecessary
 - [ ] #8 `service.agents-mcp` leaves `python_host` in `conformance/feature-matrix.json`, or carries a reason naming the part that stays Python-side
 <!-- AC:END -->
+
+# Progress
+
+## The projection, from one declaration
+
+`crates/narthex-core/src/agents/` is the reference's `narthex/agents/` read
+from the IR instead of from a live tree. `exposure` walks the document into
+`Target`s — the words that reach a command and the groups above them — and
+applies the reference's order: a built-in command is never exposed, the
+command's own `mcp=` wins, then the nearest group's, then the app's
+`expose=[...]`, which narrows exposure to the first word after the app's name.
+`problems` refuses the two declarations the reference refuses: two tools joined
+to one name (`agents mcp: two tools would be named 'demo_report_forced'`) and an
+exposed command that needs a secret input (the reference's sentence, byte for
+byte).
+
+`tool` projects `tools/list` from the declaration: the name is the path with
+underscores, the description is the summary and the long description, and the
+input schema is the JSON Schema of each input plus the `dry_run` switch. An
+enumeration is its choices, a sequence an array of its items, a mapping an
+object, and a type the vocabulary does not name `{}` rather than something
+untrue.
+
+`skill` renders the skill document the template renders: the frontmatter, the
+heading, every exposed command with its inputs in tree order, the root flags
+from `help::global_flags` — the one table help uses — and the settings.
+[`Policy`] carries what the document cannot: the server's name and the app's
+own narrowing.
+
+## The fixtures, and what measures them
+
+`conformance/agents/` holds three files the reference produced from one
+declaration (`surface.json`, `tools.json`, `skill.md`), written by
+`python -m narthex_repo.agents_fixtures` (`crossgrain run agents-fixtures`) and
+checked by `agents-fixtures-check` in the gate. The declared surface is
+deliberate: a hidden group with a command that opts back in, a hidden group with
+nothing opted back in, an enumeration with a description, a sequence with a
+factory default, a secret input with a default, a command with no summary, and a
+settings model with one secret.
+
+`crates/narthex-core/tests/agents.rs` reads `surface.json`. projects the tools
+and the document, and compares byte for byte; it also holds the exposure rule,
+the narrowing, both refusals, and that no built-in word (`agents`, `config`,
+`shell`) ever becomes a tool. The fixtures carry no locations, so regenerating
+them after an edit of the generator cannot fail for a reason that is not a
+difference.
+
+## What is left
+
+- The facade: an `Agent` a Rust app declares, and the `agents` group it mounts
+  (`agents skill` first, then `agents mcp`).
+- The server: `agents mcp` over stdio from a Rust binary, the tool calls
+  through the pipeline, console output on the server's stderr, tool errors for
+  refused input, and progress notifications only when the client asks.
+- The drain, or the recorded reason the Rust transport does not need one.
+- The conformance step for `tools/list` and `tools/call` on both faces, and the
+  matrix row.
+- One known gap this slice records rather than guesses: the IR carries one
+  `default` field, so an input whose default is `null` and an input with a
+  `default_factory` are indistinguishable, and the projection treats both as
+  "no default" (the reference omits the default for the factory and writes
+  `null` for the other). Closing it means an input-level flag in the IR, with
+  both writers and `demo.json` regenerated -- a change to the contract, not to
+  this projection.
 
 # Notes
 
