@@ -23,6 +23,7 @@ from typing import Any
 from narthex import App, AppContext, Argument, Depends, Option, Outcome, Plan, Secret
 
 from .services.store import STATES, Invoice, Store
+from .settings import settings
 
 #: Where the invoices live unless ``--file`` says otherwise.
 DEFAULT_FILE = Path("invoices.json")
@@ -36,6 +37,7 @@ def get_store() -> Store:
 app: App[AppContext[Any]] = App(
     "invoice",
     help="Keep a small ledger of invoices.",
+    settings=settings,
     #: Templates searched before the framework's own: what `summary` is rendered with.
     templates=(Path(__file__).parent / "templates",),
 )

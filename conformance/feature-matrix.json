@@ -196,15 +196,18 @@
       "classification": "python_host",
       "closure": {
         "kind": "task",
-        "task": "TASK-95"
+        "task": "TASK-98"
       },
-      "python_owner": "narthex.settings and HostAdapter model loading",
-      "rust_owner": "IR declarations only; non-Python hosts are refused rather than silently running without a model",
-      "host_spi": "provide(get_settings), Cx options and origins",
+      "python_owner": "the reference both faces are held to: narthex.settings, its dataclass model and narthex.settings.commands",
+      "rust_owner": "the whole face: the model and its layers in narthex-core's settings engine, the config group the app mounts when it declares a model (narthex/src/settings.rs), the typed reading a #[settings] struct adds, and the layers the host answers -- environment, working directory and the run's --set map",
+      "host_spi": "none: the group is answered by the app that mounts it, and every layer but the files comes from the Host trait (environment(), working_directory(), overrides()), so a Rust binary asks no Python for any of it. The row waits on TASK-98, not on a missing implementation: conformance/invoices/script.json's config scenario runs one model through both faces and compares exit code, stdout, stderr and the ledger, and what is still unmeasured is cross-entry-point parity over the harness's six channels for this surface -- records, trace and document included -- plus YAML files, which both faces refuse with YAML config files need PyYAML until the settings-yaml increment",
       "evidence": [
-        "packages/narthex/features/core/config.feature",
-        "packages/narthex/features/core/config.feature",
-        "crates/narthex-core/src/pipeline/mod.rs"
+        "conformance/invoices/script.json",
+        "crates/narthex/tests/config.rs",
+        "crates/narthex/tests/settings_macro.rs",
+        "crates/narthex-core/src/settings.rs",
+        "packages/narthex/src/narthex/settings/__init__.py",
+        "packages/narthex/features/core/config.feature"
       ]
     },
     {

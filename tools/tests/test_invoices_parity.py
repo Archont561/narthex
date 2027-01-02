@@ -43,6 +43,17 @@ def differences(tmp_path: Path, payload: dict[str, Any]) -> Path:
     return path
 
 
+def test_a_channel_naming_its_own_directory_is_compared_below_it(tmp_path: Path) -> None:
+    """The two faces run in two directories; the file each names is still compared."""
+    left, right = tmp_path / "python", tmp_path / "rust"
+    left.mkdir()
+    right.mkdir()
+    written = invoices_parity._relocated(f"set workers in {left}/invoice.toml\n", left)
+    other = invoices_parity._relocated(f"set workers in {right}/invoice.toml\n", right)
+    assert written == other == "set workers in <cwd>/invoice.toml\n"
+    assert invoices_parity._relocated(None, left) is None
+
+
 def test_a_matching_step_is_no_reason_to_fail() -> None:
     report = invoices_parity.compare({"ledger#0": {"python": answer("0", "ok\n"), "rust": answer("0", "ok\n")}}, [])
     assert report["summary"]["differing"] == []

@@ -14,10 +14,12 @@
 //! map -- and the engine in [`narthex_core::settings`] does the merging, so the
 //! two faces agree on the winner and on every refusal.
 //!
-//! `Settings` is the model: [`Settings::new`] names it, [`Settings::format`]
-//! and [`Settings::global_path`] say where the files are, and
-//! [`Settings::setting`] declares one typed setting at a time. The macro in
-//! `narthex-macros` writes the same chain from a struct.
+//! `Settings` is the model: [`Settings::new`](crate::settings::Settings::new)
+//! names it, [`format`](crate::settings::Settings::format) and
+//! [`global_path`](crate::settings::Settings::global_path) say where the files
+//! are, and [`setting`](crate::settings::Settings::setting) declares one typed
+//! setting at a time. The `#[settings]` macro in `narthex-macros` writes the
+//! same chain from a struct.
 
 use std::path::PathBuf;
 

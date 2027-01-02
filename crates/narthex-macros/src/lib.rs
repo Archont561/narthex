@@ -91,14 +91,16 @@ enum Kind {
 // ---------------------------------------------------------------------------
 
 /// What `#[app(...)]` carries: the name the app is declared under, the
-/// optional version and help line, and whether a `#[commands] impl`
-/// block contributes the commands.
+/// optional version and help line, the `#[settings]` model it mounts the
+/// `config` group of, and whether a `#[commands] impl` block contributes
+/// the commands.
 struct AppArguments {
     name: Option<LitStr>,
     version: Option<Expr>,
     help: Option<LitStr>,
     output: Option<LitStr>,
     on_build: Option<Expr>,
+    settings: Option<Expr>,
     with_commands: bool,
 }
 
@@ -122,6 +124,7 @@ impl AppArguments {
             help: None,
             output: None,
             on_build: None,
+            settings: None,
             with_commands: false,
         };
         for argument in arguments {
@@ -137,6 +140,11 @@ impl AppArguments {
                         parsed.help = Some(lit_string(&named.value)?);
                     } else if named.path.is_ident("output") {
                         parsed.output = Some(lit_string(&named.value)?);
+                    } else if named.path.is_ident("settings") {
+                        // The `#[settings]` model the app mounts the `config`
+                        // group of: `settings = Prefs::settings()`, or any
+                        // expression that answers one (task-95).
+                        parsed.settings = Some(named.value);
                     } else if named.path.is_ident("on_build") {
                         // A composition root can register the assembled
                         // document without hand-writing `Application`.
@@ -205,6 +213,9 @@ pub fn app(attribute: TokenStream, item: TokenStream) -> TokenStream {
             }
         };
         builder = quote!(#builder.output(#layout));
+    }
+    if let Some(settings) = &arguments.settings {
+        builder = quote!(#builder.settings(#settings));
     }
     let builder = if arguments.with_commands {
         quote!(<Self as ::narthex::Commands>::commands(#builder))
@@ -1360,6 +1371,299 @@ pub fn derive_schema(item: TokenStream) -> TokenStream {
                             )?,
                         },
                     )*
+                })
+            }
+        }
+    }
+    .into()
+}
+
+// ---------------------------------------------------------------------------
+// #[settings]
+// ---------------------------------------------------------------------------
+
+/// What `#[settings(...)]` carries: the model's name, its file format and the
+/// file the `global` scope reads.
+struct SettingsArguments {
+    name: Option<LitStr>,
+    format: Option<LitStr>,
+    global: Option<LitStr>,
+}
+
+/// The raw `#[settings(...)]` argument list, as `syn::parse` reads it.
+struct SettingsAttribute(Punctuated<Meta, Token![,]>);
+
+impl syn::parse::Parse for SettingsAttribute {
+    fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
+        Punctuated::<Meta, Token![,]>::parse_terminated(input).map(SettingsAttribute)
+    }
+}
+
+impl SettingsArguments {
+    fn parse(attribute: TokenStream) -> Result<Self, Error> {
+        let arguments = syn::parse::<SettingsAttribute>(attribute)?.0;
+        let mut parsed = SettingsArguments {
+            name: None,
+            format: None,
+            global: None,
+        };
+        for argument in arguments {
+            match argument {
+                Meta::NameValue(named) => {
+                    if named.path.is_ident("name") {
+                        parsed.name = Some(lit_string(&named.value)?);
+                    } else if named.path.is_ident("format") {
+                        parsed.format = Some(lit_string(&named.value)?);
+                    } else if named.path.is_ident("global") {
+                        parsed.global = Some(lit_string(&named.value)?);
+                    } else {
+                        return Err(unknown_argument(&named.path));
+                    }
+                }
+                Meta::Path(path) => {
+                    return Err(Error::new(
+                        path.span(),
+                        "expected `name = \"...\"`, `format = \"...\"` or `global = \"...\"`",
+                    ));
+                }
+                Meta::List(list) => return Err(unknown_argument(&list.path)),
+            }
+        }
+        Ok(parsed)
+    }
+}
+
+/// What one `#[setting(...)]` field carries: its initial value, whether it is
+/// secret, and what it is for.
+#[derive(Default)]
+struct FieldArguments {
+    default: Option<Expr>,
+    secret: bool,
+    help: Option<LitStr>,
+}
+
+impl FieldArguments {
+    fn parse(attribute: &Attribute) -> Result<Self, Error> {
+        let mut parsed = FieldArguments::default();
+        let arguments = attribute
+            .parse_args_with(Punctuated::<Meta, Token![,]>::parse_terminated)
+            .unwrap_or_default();
+        for argument in arguments {
+            match argument {
+                Meta::NameValue(named) if named.path.is_ident("default") => {
+                    parsed.default = Some(named.value);
+                }
+                Meta::NameValue(named) if named.path.is_ident("help") => {
+                    parsed.help = Some(lit_string(&named.value)?);
+                }
+                Meta::Path(path) if path.is_ident("secret") => parsed.secret = true,
+                other => {
+                    return Err(Error::new(
+                        other.span(),
+                        "a `#[setting]` takes `default = ...`, `secret` or `help = \"...\"`",
+                    ));
+                }
+            }
+        }
+        Ok(parsed)
+    }
+}
+
+/// The IR type text of a setting's Rust type: `bool`, an integer, a float, a
+/// string, a path, or a `Vec` of one of those.
+fn setting_type(ty: &Type) -> Result<String, Error> {
+    let Type::Path(path) = ty else {
+        return Err(Error::new(
+            ty.span(),
+            "a setting is owned: `String`, not `&str`",
+        ));
+    };
+    let Some(segment) = path.path.segments.last() else {
+        return Err(Error::new(ty.span(), "a setting needs a type"));
+    };
+    let name = segment.ident.to_string();
+    let text = match name.as_str() {
+        "bool" => "bool".to_string(),
+        "i8" | "i16" | "i32" | "i64" | "isize" | "u8" | "u16" | "u32" | "u64" | "usize" => {
+            "int".to_string()
+        }
+        "f32" | "f64" => "float".to_string(),
+        "String" | "str" => "str".to_string(),
+        "PathBuf" | "Path" => "Path".to_string(),
+        "Vec" => {
+            let PathArguments::AngleBracketed(arguments) = &segment.arguments else {
+                return Err(Error::new(
+                    ty.span(),
+                    "`Vec` needs its item type: `Vec<String>`",
+                ));
+            };
+            let Some(syn::GenericArgument::Type(item)) = arguments.args.first() else {
+                return Err(Error::new(ty.span(), "`Vec` needs a type, not a lifetime"));
+            };
+            format!("list[{}]", setting_type(item)?)
+        }
+        other => {
+            return Err(Error::new(
+                ty.span(),
+                format!(
+                    "`{other}` is not a settings type; a setting is `bool`, an integer, a float, \
+                     `String`, `PathBuf` or a `Vec` of one of those"
+                ),
+            ));
+        }
+    };
+    Ok(text)
+}
+
+/// The first line of a field's doc comment: what the setting is for, unless
+/// `help` says it another way.
+fn doc_help(attributes: &[Attribute]) -> Option<String> {
+    for attribute in attributes {
+        if !attribute.path().is_ident("doc") {
+            continue;
+        }
+        let Meta::NameValue(named) = &attribute.meta else {
+            continue;
+        };
+        let Expr::Lit(ExprLit {
+            lit: Lit::Str(text),
+            ..
+        }) = &named.value
+        else {
+            continue;
+        };
+        let line = text.value().trim().to_string();
+        if !line.is_empty() {
+            return Some(line);
+        }
+    }
+    None
+}
+
+/// `#[settings]`: a struct becomes the typed settings model of an app.
+///
+/// Every field is one setting, in the order it is declared: `#[setting(default
+/// = ..., secret, help = "...")]` says how it starts, whether it may be
+/// printed, and what it is for (a doc comment is the help when the attribute
+/// says nothing). The expansion is builder calls -- `Settings::new(..)` with one
+/// `Setting::new(name, type)` per field -- so the same model can be spelled by
+/// hand, and `#[settings]` adds the typed reading of it: `load(host, app)` is
+/// the merged model as this struct.
+#[proc_macro_attribute]
+pub fn settings(attribute: TokenStream, item: TokenStream) -> TokenStream {
+    let arguments = match SettingsArguments::parse(attribute) {
+        Ok(arguments) => arguments,
+        Err(error) => return error.to_compile_error().into(),
+    };
+    let mut structure = parse_macro_input!(item as ItemStruct);
+    if !structure.generics.params.is_empty() || structure.generics.where_clause.is_some() {
+        return refuse("a settings model takes no generics", structure.ident.span());
+    }
+    let Fields::Named(fields) = &mut structure.fields else {
+        return refuse(
+            "a settings model has named fields: one setting each",
+            structure.ident.span(),
+        );
+    };
+
+    let mut declarations = Vec::with_capacity(fields.named.len());
+    let mut readers = Vec::with_capacity(fields.named.len());
+    for field in fields.named.iter_mut() {
+        let Some(ident) = field.ident.clone() else {
+            continue;
+        };
+        let Some(kind) = take_attr(&mut field.attrs, "setting") else {
+            return refuse(
+                format!("`{ident}` needs a `#[setting(...)]`: every field is a setting"),
+                ident.span(),
+            );
+        };
+        let declared = match FieldArguments::parse(&kind) {
+            Ok(declared) => declared,
+            Err(error) => return error.to_compile_error().into(),
+        };
+        let text = match setting_type(&field.ty) {
+            Ok(text) => text,
+            Err(error) => return error.to_compile_error().into(),
+        };
+        let name = ident.to_string();
+        let help = match declared.help {
+            Some(help) => Some(help),
+            None => doc_help(&field.attrs).map(|text| LitStr::new(&text, ident.span())),
+        };
+        let mut chain = quote!(::narthex::settings::Setting::new(#name, #text));
+        if let Some(default) = &declared.default {
+            chain = quote! { #chain.default(::narthex::serde_json::json!(#default)) };
+        }
+        if declared.secret {
+            chain = quote! { #chain.secret() };
+        }
+        if let Some(help) = help {
+            chain = quote! { #chain.help(#help) };
+        }
+        let setting = quote! { .setting(#chain) };
+        declarations.push(setting);
+        readers.push(quote! {
+            #ident: match merged.get(#name) {
+                Some(value) => ::narthex::serde_json::from_value(value.clone()).map_err(|error| {
+                    ::narthex::failures::Failure::internal(format!(
+                        "setting {:?} cannot be read as {}: {}",
+                        #name, #text, error,
+                    ))
+                })?,
+                None => return Err(::narthex::failures::Failure::internal(format!(
+                    "missing required setting {:?}",
+                    #name,
+                ))),
+            },
+        });
+    }
+
+    let ident = &structure.ident;
+    let name = match arguments.name {
+        Some(name) => quote!(#name),
+        None => {
+            let default = ident.to_string();
+            quote!(#default)
+        }
+    };
+    let format = match arguments.format {
+        Some(format) => quote!(.format(#format)),
+        None => quote!(.format("toml")),
+    };
+    let global = match arguments.global {
+        Some(global) => quote!(.global_path(#global)),
+        None => quote!(),
+    };
+    quote! {
+        #structure
+
+        impl #ident {
+            /// The model this struct declares: one setting per field, in the
+            /// order they are written.
+            pub fn settings() -> ::narthex::settings::Settings {
+                ::narthex::settings::Settings::new(#name)
+                    #format
+                    #global
+                    #(#declarations)*
+            }
+
+            /// The merged model, read as this struct: the same layers in the
+            /// same order the command line reads, and the same refusals.
+            pub fn load(
+                host: &dyn ::narthex::host::Host,
+                app: &str,
+            ) -> ::std::result::Result<Self, ::narthex::failures::Failure> {
+                let merged = Self::settings().merge(
+                    app,
+                    &host.environment(),
+                    &host
+                        .working_directory()
+                        .unwrap_or_else(|| ::std::path::PathBuf::from(".")),
+                    &host.overrides(),
+                )?;
+                Ok(Self {
+                    #(#readers)*
                 })
             }
         }
