@@ -25,7 +25,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -133,17 +133,12 @@ def formatted(text: str) -> str:
     rustfmt = shutil.which("rustfmt")
     if rustfmt is None:
         raise Missing("rustfmt is not on PATH: the examples cannot be formatted")
-    done = subprocess.run(  # noqa: S603 -- the arguments are the generator's own
-        [rustfmt, "--edition", EDITION, "--emit", "stdout", "--quiet"],
-        input=text,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=120,
-    )
+    arguments = [rustfmt, "--edition", EDITION, "--emit", "stdout", "--quiet"]
+    options: dict[str, Any] = {"input": text, "capture_output": True, "text": True, "check": False, "timeout": 120}
+    done = subprocess.run(arguments, **options)  # noqa: S603 -- the arguments are the generator's own
     if done.returncode != 0:
         raise Failed(f"rustfmt refused the generated examples:\n{done.stderr[-2000:]}")
-    return done.stdout
+    return str(done.stdout)
 
 
 def write(root: Path = REPOSITORY) -> int:

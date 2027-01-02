@@ -20,31 +20,37 @@ from narthex_repo import rust_api_examples
 if TYPE_CHECKING:
     from pathlib import Path
 
-PAGE = """# The page
-
-## App
-
-```rust
-let one = 1;
-```
-
-## Where a declaration is written
-
-```rust
-let two = 2;
-let three = 3;
-```
-
-## The macros
-
-```rust
-let four = 4;
-```
-
-```rust
-let five = 5;
-```
-"""
+PAGE = (
+    "\n".join(
+        [
+            "# The page",
+            "",
+            "## App",
+            "",
+            "```rust",
+            "let one = 1;",
+            "```",
+            "",
+            "## Where a declaration is written",
+            "",
+            "```rust",
+            "let two = 2;",
+            "let three = 3;",
+            "```",
+            "",
+            "## The macros",
+            "",
+            "```rust",
+            "let four = 4;",
+            "```",
+            "",
+            "```rust",
+            "let five = 5;",
+            "```",
+        ]
+    )
+    + "\n"
+)
 
 
 def test_every_fence_becomes_one_test_named_after_its_heading(tmp_path: Path) -> None:
