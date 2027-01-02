@@ -181,6 +181,34 @@ attribute. A value of the wrong type is refused with the reference's own words
 — `<path>: setting 'workers' must be int, not str` — and with the reference's
 exit code, because both faces merge through one engine.
 
+## Agents
+
+`.agent(Agent::new())` declares the app's agent surface, and an app that
+declares one mounts the `agents` group — `skill` and `mcp` — the same group the
+Python `Agent()` mounts, byte for byte. What is exposed follows the tree:
+a command is a tool unless something hides it, a command's own `mcp=` wins over
+the nearest group's, and the group itself is never a tool.
+
+```rust
+use narthex::agents::Agent;
+
+App::builder("demo")
+    .agent(Agent::new().named("demo").expose(["greet", "deploy"]))
+    .command(Command::new("greet").summary("Say hello."))
+    .command(Command::new("secret").summary("Hidden.").mcp(false))
+    .command(
+        Command::new("wipe")
+            .summary("Delete everything.")
+            .mcp(true),
+    )
+```
+
+`<app> agents skill` prints the document an agent reads: the app's name and
+help, every exposed command with its inputs, the global flags and the settings.
+The projection is the reference's own engine, projected from the IR both faces
+write, so the two documents are the same bytes rather than two readings of one
+tree. `<app> agents mcp` serves the same tools over stdio.
+
 ## The macros
 
 Behind the `macros` feature, `#[app]` + `#[commands]` + `#[command]` read the

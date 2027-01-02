@@ -105,10 +105,33 @@ the narrowing, both refusals, and that no built-in word (`agents`, `config`,
 them after an edit of the generator cannot fail for a reason that is not a
 difference.
 
+## The facade a Rust app declares
+
+`crates/narthex/src/agents.rs` is the reference's `narthex/agents/commands.py`
+from the builder's side. `.agent(Agent::new())` on the builder declares the
+surface and mounts the group between `config` and `shell`, which is where the
+reference mounts it; `.named(...)` and `.expose([...])` are `Agent(name=...,
+expose=[...])`. Exposure is declared on the tree the way Python declares it:
+`Builder::mcp(false)` on a group and `Command::mcp(true)` on a command inside
+it, and the IR carries both -- a new field on each, written by the facade so
+`narthex-core` reads one shape from either face.
+
+The group's two commands keep the reference's `module`, `qualname`, `builtin`,
+`context`, `returns` and `depends` exactly, including `get_host` crossing as
+`Host` with its qualname, so `surface.json` and a Rust binary's document are the
+same file. `skill` answers from an `Archive` -- an `Arc<OnceLock<Node>>` the
+assembly fills once the tree is walked, because the group is mounted before
+that walk. `narthex.agents.service:get_agent` joins the host's
+`SERVICE_PROVIDERS`, the way the shell, host and settings providers did.
+
+`crates/narthex/tests/agents.rs` declares the fixture app with the builder and
+compares, without a Python process: the `agents` group's IR node, the mount
+order, `tools/list` (the committed `tools.json`), the skill document byte for
+byte (the committed `skill.md`) and the tool names. That is the whole of AC#1
+and AC#3 for a Rust-rooted app.
+
 ## What is left
 
-- The facade: an `Agent` a Rust app declares, and the `agents` group it mounts
-  (`agents skill` first, then `agents mcp`).
 - The server: `agents mcp` over stdio from a Rust binary, the tool calls
   through the pipeline, console output on the server's stderr, tool errors for
   refused input, and progress notifications only when the client asks.

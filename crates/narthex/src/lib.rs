@@ -141,15 +141,16 @@ pub use narthex_core::*;
 #[cfg(feature = "macros")]
 pub use narthex_macros::*;
 
+/// The `shell` group: the completion scripts and the session (task-94). The
+/// scripts and the bodies that write them need nothing but the IR, so they are
+/// always compiled; the session adds the terminal editor and is behind
+/// `session`.
+pub mod agents;
 mod app;
 #[cfg(feature = "cli")]
 mod cli;
 mod macros;
 mod schema;
-/// The `shell` group: the completion scripts and the session (task-94). The
-/// scripts and the bodies that write them need nothing but the IR, so they are
-/// always compiled; the session adds the terminal editor and is behind
-/// `session`.
 pub mod settings;
 pub mod shell;
 
