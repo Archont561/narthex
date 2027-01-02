@@ -73,7 +73,9 @@ external_allow = ["proc-macro2", "quote", "syn"]
 name = "runtime"
 crates = ["narthex"]
 may_depend_on = ["core", "macros"]
-external_allow = ["cliclack"]
+# `cliclack` prompts, and `rustyline` edits the line a session reads (task-94,
+# doc-32 §2): both are the terminal side of the runtime, which owns it alone.
+external_allow = ["cliclack", "rustyline"]
 
 [[layer]]
 name = "python"

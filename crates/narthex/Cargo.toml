@@ -20,6 +20,7 @@ all-features = true
 narthex-core = { workspace = true }
 narthex-macros = { workspace = true, optional = true }
 cliclack = { workspace = true, optional = true }
+rustyline = { workspace = true, optional = true }
 
 [dev-dependencies]
 # Binary-level tests for the `narthex` [[bin]] (task-68; clifacet-proven,
@@ -36,6 +37,10 @@ assert_cmd = { workspace = true }
 default = ["cli", "macros"]
 cli = ["dep:cliclack"]
 macros = ["dep:narthex-macros"]
+# The session behind `myapp shell` (task-94): it reads a line and runs it, and
+# a reader that edits its line needs the terminal library doc-32 §2 names.
+# Implies `cli`, which is where the runner the session drives lives.
+session = ["cli", "dep:rustyline"]
 
 [[example]]
 name = "smoke"

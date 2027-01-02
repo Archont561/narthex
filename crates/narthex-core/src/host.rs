@@ -16,6 +16,7 @@
 //! language — the contract is what `narthex-py`'s Python host implements
 //! and what its tests prove.
 
+use std::collections::VecDeque;
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
@@ -35,6 +36,51 @@ pub trait Sink: Send + Sync {
     fn write(&self, bytes: &[u8]);
     /// Flush what has been written.
     fn flush(&self);
+}
+
+/// Where a session reads its lines: the input half of a host's streams.
+///
+/// The output half is [`Sink`], and a host answers [`Host::stdin`] with `None`
+/// unless it opens a session, so a host that never does gains nothing to
+/// implement (task-94).
+pub trait LineSource: Send + Sync {
+    /// One line without its terminator, or `None` at the end of input.
+    fn read_line(&self, prompt: &str) -> Option<String>;
+
+    /// True when a person is typing at a terminal: a session shows its prompt
+    /// and edits the line, rather than running what a pipe already wrote.
+    fn editing(&self) -> bool {
+        false
+    }
+}
+
+/// A source that answers from a script: the lines a test hands over, in order,
+/// and then the end of input.
+#[derive(Default)]
+pub struct ScriptSource {
+    lines: Mutex<VecDeque<String>>,
+}
+
+impl ScriptSource {
+    /// One source over the given lines.
+    pub fn new<I, S>(lines: I) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<String>,
+    {
+        Self {
+            lines: Mutex::new(lines.into_iter().map(Into::into).collect()),
+        }
+    }
+}
+
+impl LineSource for ScriptSource {
+    fn read_line(&self, _prompt: &str) -> Option<String> {
+        self.lines
+            .lock()
+            .expect("the script is not poisoned")
+            .pop_front()
+    }
 }
 
 /// A sink that collects everything written to it: the buffer a test or a
@@ -390,6 +436,14 @@ pub trait Host: Send + Sync {
     fn stderr(&self) -> &dyn Sink;
     /// The terminal facts of this run.
     fn capabilities(&self) -> Capabilities;
+
+    /// Where a session reads its lines, when this host opens one (task-94).
+    ///
+    /// The default says the host has no session, so no existing host changes
+    /// behaviour by not implementing it.
+    fn stdin(&self) -> Option<&dyn LineSource> {
+        None
+    }
     /// Apply the root switches: never prompt, write no styles.
     fn configure(&self, no_input: bool, no_color: bool);
     /// Leave the terminal clean: stop the progress lines and flush.
