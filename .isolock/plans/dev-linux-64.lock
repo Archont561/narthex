@@ -2,7 +2,7 @@
   "schema-version": 1,
   "profile": "dev",
   "platform": "linux-64",
-  "configuration-digest": "9f8fa94297c6aafbb1a0b1b0ee4ffdff4582debd693c77545bac34c0767fe0ed",
+  "configuration-digest": "b6517c57bf213577fa4be18a2af4718109d08fa8f02975cc6c467f9092895925",
   "specification": {
     "provider": "pixi",
     "platforms": [
@@ -59,7 +59,7 @@
     "commit": "65b2a1c89de784a3c485944f6ba6dff890df4f8c"
   },
   "inputs": {
-    "Cargo.lock": "4b4e25999980885415bf885500f3fc0b74add26425c729d1b2c2befc19b434a8",
+    "Cargo.lock": "c39306d5cba389aab2fc91dab00c81915f6eb3524b135e5fd12b3595bcf15393",
     "pixi.lock": "b4caa5f317005c5cf37aa543fab76a8b809fbfb2c0a9539afd9a6c70c1284a29",
     "pixi.toml": "7e034894477ce688522ec64d601eb34520fdbbbe2130e828c2a5606c7af39c22"
   },
@@ -1435,10 +1435,10 @@
     {
       "kind": "cargo",
       "name": "thiserror",
-      "version": "2.0.31",
+      "version": "2.0.32",
       "platform": "linux-64",
-      "digest": "57fbff919f794f6ba95147b59dae8081ef492bc1074df2c8b37ce353e448a76c",
-      "filename": "thiserror-2.0.31.crate",
+      "digest": "9e8694ddce8283bcba300341399ee0ec1700ca7765170f9b03f85e5ec829a35c",
+      "filename": "thiserror-2.0.32.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -1447,10 +1447,10 @@
     {
       "kind": "cargo",
       "name": "thiserror-impl",
-      "version": "2.0.31",
+      "version": "2.0.32",
       "platform": "linux-64",
-      "digest": "297f3dfdf5dc109245ee931890ac18b1c6f7402c64f9d30f011c9130f85afe1e",
-      "filename": "thiserror-impl-2.0.31.crate",
+      "digest": "dfb610aeb9fc84e5366be6490386efb0ea1525a3a194ddb143c6b2bfe6478a79",
+      "filename": "thiserror-impl-2.0.32.crate",
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "metadata": null,
       "integrity": null,
@@ -8657,9 +8657,9 @@
     }
   ],
   "cargo-payloads": {
-    "e57598a47cd47ec0f07c28858683a24076bb3f85b166055f2e0548146b0a883d": {
+    "786e5f5e4e4777531367c3c9c11a6c5199b99e3ecdb1bade81300583f7836591": {
       "schema-version": 1,
-      "lock-digest": "4b4e25999980885415bf885500f3fc0b74add26425c729d1b2c2befc19b434a8",
+      "lock-digest": "c39306d5cba389aab2fc91dab00c81915f6eb3524b135e5fd12b3595bcf15393",
       "platform": "linux-64",
       "policy": {
         "cargo-version": "1.100.1",
