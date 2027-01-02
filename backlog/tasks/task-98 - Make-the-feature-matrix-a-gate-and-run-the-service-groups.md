@@ -94,8 +94,8 @@ exists to stop doing by accident.
 gaps before it found its own answer.
 
 - `conformance/invoices/script.json` carries an eighth scenario, `services`, ten
-  steps: `shell completion` for each of the four shells the group names (bash,
-  zsh, fish, powershell), `shell` reading two piped lines, `config path` with no
+  steps: `shell completion` for each of the four shells the group names (`bash`,
+  `zsh`, `fish`, `powershell`), `shell` reading two piped lines, `config path` with no
   file and again after one is planted, `config get` and `config list` reading
   it, and one `agents mcp` exchange over stdio -- `initialize`, its
   `notifications/initialized`, then `tools/call` for `invoice_total`.
