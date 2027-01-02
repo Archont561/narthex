@@ -109,7 +109,7 @@ def closing_task() -> str:
     for row in where().document["rows"]:
         closure = row.get("closure") or {}
         if closure.get("kind") == "task":
-            return closure["task"]
+            return str(closure["task"])
     raise AssertionError("no row waits on a task")
 
 
