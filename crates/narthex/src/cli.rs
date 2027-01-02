@@ -133,12 +133,14 @@ pub fn run_with(host: &Native<'_>, line: &Line<'_>) -> Report {
 }
 
 /// The providers a Rust binary answers itself, by having nothing to inject:
-/// the shell service and the host, which the reference hands to a body as
-/// objects and this host hands to it as streams (task-94).
-const SERVICE_PROVIDERS: [&str; 3] = [
+/// the shell service, the host, the settings model and the agent surface,
+/// which the reference hands to a body as objects and this host hands to it
+/// as streams and plain values (task-94, task-95, task-96).
+const SERVICE_PROVIDERS: [&str; 4] = [
     "narthex.shell.service:get_shell",
     "narthex.runtime.context:get_host",
     "narthex.settings:get_settings",
+    "narthex.agents.service:get_agent",
 ];
 
 /// This process's own stdin as a session's line source: what a run that

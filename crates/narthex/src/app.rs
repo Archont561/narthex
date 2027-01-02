@@ -160,6 +160,9 @@ pub struct App {
     /// The settings model this app declared, when it declared one (task-95):
     /// the host serves the `config` group from it.
     settings: Option<crate::settings::Settings>,
+    /// The agent surface this app declared, when it declared one (task-96):
+    /// the host serves the `agents` group from it.
+    agent: Option<crate::agents::Agent>,
 }
 
 impl App {
@@ -180,6 +183,8 @@ impl App {
             converters: HashMap::new(),
             layout: Layout::default(),
             settings: None,
+            agent: None,
+            mcp: None,
         }
     }
 
@@ -202,12 +207,19 @@ impl App {
             converters: HashMap::new(),
             layout: Layout::default(),
             settings: None,
+            agent: None,
+            mcp: None,
         }
     }
 
     /// The settings model this app declared, when it declared one.
     pub fn settings(&self) -> Option<&crate::settings::Settings> {
         self.settings.as_ref()
+    }
+
+    /// The agent surface this app declared, when it declared one.
+    pub fn agent(&self) -> Option<&crate::agents::Agent> {
+        self.agent.as_ref()
     }
 
     /// The document of this app: the manifest `--help` answers from and
@@ -310,6 +322,12 @@ pub struct Builder {
     /// The settings model of this node: a root's own, and what mounts the
     /// `config` group beside the `shell` one (task-95).
     settings: Option<crate::settings::Settings>,
+    /// The agent surface of this node (task-96): whether it mounts the
+    /// `agents` group, and what that group is told about itself.
+    agent: Option<crate::agents::Agent>,
+    /// Whether an agent may call this node's own commands: the author's own
+    /// `mcp=`, which a group carries and its children inherit (task-96).
+    mcp: Option<bool>,
 }
 
 impl Builder {
@@ -343,6 +361,21 @@ impl Builder {
     /// cannot, because settings belong to the app that loads them.
     pub fn settings(mut self, settings: crate::settings::Settings) -> Self {
         self.settings = Some(settings);
+        self
+    }
+
+    /// Declare the agent surface: what an agent may call, and the `agents`
+    /// group that serves it (task-96).
+    pub fn agent(mut self, agent: crate::agents::Agent) -> Self {
+        self.agent = Some(agent);
+        self
+    }
+
+    /// Whether an agent may call this group's commands. A group that says
+    /// nothing is closed; the commands inside it inherit the answer unless
+    /// they give their own (task-96).
+    pub fn mcp(mut self, exposed: bool) -> Self {
+        self.mcp = Some(exposed);
         self
     }
 
@@ -496,12 +529,16 @@ impl Builder {
         // on every root, appended after the author's own sub-apps. Its
         // bodies belong to the host that owns the session — the group's
         // IR is here so the document and the help it renders match.
+        let archive: crate::agents::Archive = std::sync::Arc::new(std::sync::OnceLock::new());
         if self.kind == "app" {
             // The settings group mounts before the shell one, which is the
-            // order the reference writes.
+            // order the reference writes; the agent group sits between them.
             if let Some(settings) = self.settings.clone() {
                 self.apps
                     .push(crate::settings::group(&self.name.clone(), &settings));
+            }
+            if let Some(agent) = self.agent.clone() {
+                self.apps.push(crate::agents::group(&archive, &agent));
             }
             self.apps.push(shell(&self.name.clone()));
         }
@@ -512,6 +549,7 @@ impl Builder {
         let mut converters = HashMap::new();
         let mut input_converters = HashMap::new();
         let settings = self.settings.clone();
+        let agent = self.agent.clone();
         let mut node = self.node(
             &[],
             &[],
@@ -526,6 +564,9 @@ impl Builder {
         if node.settings.is_some() {
             node.settings = Some(settings.as_ref().map(crate::settings::Settings::to_ir));
         }
+        // The agent group answers from the finished document: the walk is what
+        // it projects, and it is only complete now.
+        let _ = archive.set(node.clone());
         App {
             document: Document {
                 ir: model::IR_VERSION,
@@ -538,6 +579,7 @@ impl Builder {
             version,
             layout,
             settings,
+            agent,
         }
     }
 
@@ -567,6 +609,8 @@ impl Builder {
             renderers,
             converters: own_converters,
             settings: _,
+            agent: _,
+            mcp: self_mcp,
         } = self;
 
         for (type_name, converter) in own_converters {
@@ -668,7 +712,7 @@ impl Builder {
             name,
             full: Some(Full {
                 help,
-                mcp: if group { Some(false) } else { None },
+                mcp: self_mcp.or(if group { Some(false) } else { None }),
                 hooks,
                 renderers: declared,
                 command: own,
@@ -733,7 +777,7 @@ fn descriptor(command: Command, bodies: &mut HashMap<String, Entry>) -> Descript
             r#type: None,
             qualnames: Vec::new(),
         }),
-        mcp: None,
+        mcp: command.mcp,
         builtin: command.builtin,
         context: command.context,
         params: command.params.into_iter().map(input).collect(),
@@ -765,6 +809,7 @@ pub(crate) fn command_ir_ref(command: &Command) -> Value {
         body: None,
         hosted: None,
         session: false,
+        mcp: command.mcp,
     };
     let mut bodies = HashMap::new();
     descriptor(declaration, &mut bodies).to_value()
@@ -855,6 +900,9 @@ pub struct Command {
     body: Option<Body>,
     hosted: Option<Hosted>,
     session: bool,
+    /// Whether an agent may call this command: the author's own `mcp=`, which
+    /// wins over the nearest group's (task-96).
+    mcp: Option<bool>,
 }
 
 impl Command {
@@ -864,6 +912,14 @@ impl Command {
             name: name.into(),
             ..Command::default()
         }
+    }
+
+    /// Whether an agent may call this command: the author's own answer, which
+    /// wins over the nearest group's (task-96). `false` keeps a command the
+    /// group would otherwise expose out of the surface.
+    pub fn mcp(mut self, exposed: bool) -> Self {
+        self.mcp = Some(exposed);
+        self
     }
 
     /// The one line under the command's name in help.
@@ -1313,6 +1369,7 @@ fn shell(app: &str) -> Builder {
         hooks: Vec::new(),
         commands: crate::shell::command::commands(app),
         default_command: Some(crate::shell::command::repl()),
+        agent: None,
         apps: Vec::new(),
         providers: Vec::new(),
         renderers: Vec::new(),
@@ -1320,5 +1377,6 @@ fn shell(app: &str) -> Builder {
         // A service group never declares settings of its own: the app that
         // mounts it owns the model.
         settings: None,
+        mcp: None,
     }
 }
