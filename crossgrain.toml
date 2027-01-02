@@ -70,7 +70,7 @@ cache = false
 tags = ["check", "ci"]
 
 [tasks.agents-fixtures]
-command = "python -m narthex_repo.agents_fixtures"
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.agents_fixtures import main; raise SystemExit(main())\""
 env = { PYTHONPATH = "tools/src" }
 cache = false
 tags = ["agents", "writes"]
@@ -80,7 +80,7 @@ environment = "py"
 locked = true
 
 [tasks.agents-fixtures-check]
-command = "python -m narthex_repo.agents_fixtures --check"
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.agents_fixtures import main; raise SystemExit(main(['--check']))\""
 env = { PYTHONPATH = "tools/src" }
 inputs = ["conformance/agents/*", "tools/src/narthex_repo/agents_fixtures.py"]
 cache = false
