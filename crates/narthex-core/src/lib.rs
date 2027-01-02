@@ -13,6 +13,10 @@
 /// The IR document: its shapes, its strict reader, its writer, its v0 types (task-30).
 pub mod ir;
 
+/// The agent surface: which commands an agent may call, what a tool
+/// looks like and what the skill document says (task-96).
+pub mod agents;
+
 /// Tokenizing and binding: the argv grammar in Rust (task-31).
 pub mod argv;
 

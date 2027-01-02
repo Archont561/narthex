@@ -1,0 +1,1096 @@
+{
+  "ir": 1,
+  "kind": "app",
+  "name": "demo",
+  "help": "A demo app.",
+  "mcp": null,
+  "hooks": [],
+  "renderers": [],
+  "command": null,
+  "commands": [
+    {
+      "kind": "command",
+      "name": "greet",
+      "command": {
+        "kind": "command",
+        "name": "greet",
+        "summary": "Say hello.",
+        "description": "A longer description.",
+        "returns": {
+          "kind": "return",
+          "type": "str",
+          "qualnames": []
+        },
+        "mcp": null,
+        "builtin": false,
+        "context": false,
+        "params": [
+          {
+            "kind": "input",
+            "name": "name",
+            "type": "str",
+            "positional": true,
+            "flag": null,
+            "required": true,
+            "default": null,
+            "choices": null,
+            "help": null,
+            "prompt": null,
+            "secret": false,
+            "env": null,
+            "declared": "plain",
+            "variadic": false
+          },
+          {
+            "kind": "input",
+            "name": "times",
+            "type": "int",
+            "positional": false,
+            "flag": "--times",
+            "required": false,
+            "default": 1,
+            "choices": null,
+            "help": "How often",
+            "prompt": null,
+            "secret": false,
+            "env": null,
+            "declared": "Field",
+            "variadic": false
+          }
+        ],
+        "depends": [],
+        "module": "narthex_repo.agents_fixtures",
+        "qualname": "greet",
+        "problems": []
+      }
+    },
+    {
+      "kind": "command",
+      "name": "bare",
+      "command": {
+        "kind": "command",
+        "name": "bare",
+        "summary": "",
+        "description": "",
+        "returns": {
+          "kind": "return",
+          "type": "str",
+          "qualnames": []
+        },
+        "mcp": null,
+        "builtin": false,
+        "context": false,
+        "params": [],
+        "depends": [],
+        "module": "narthex_repo.agents_fixtures",
+        "qualname": "bare",
+        "problems": []
+      }
+    },
+    {
+      "kind": "command",
+      "name": "deploy",
+      "command": {
+        "kind": "command",
+        "name": "deploy",
+        "summary": "Deploy it.",
+        "description": "",
+        "returns": {
+          "kind": "return",
+          "type": "str",
+          "qualnames": []
+        },
+        "mcp": null,
+        "builtin": false,
+        "context": false,
+        "params": [
+          {
+            "kind": "input",
+            "name": "target",
+            "type": "Literal['dev', 'prod']",
+            "positional": false,
+            "flag": "--target",
+            "required": true,
+            "default": null,
+            "choices": [
+              "dev",
+              "prod"
+            ],
+            "help": "Where to deploy",
+            "prompt": null,
+            "secret": false,
+            "env": null,
+            "declared": "Field",
+            "variadic": false
+          },
+          {
+            "kind": "input",
+            "name": "token",
+            "type": "str",
+            "positional": false,
+            "flag": "--token",
+            "required": false,
+            "default": "",
+            "choices": null,
+            "help": "The token",
+            "prompt": null,
+            "secret": true,
+            "env": null,
+            "declared": "Field",
+            "variadic": false
+          }
+        ],
+        "depends": [],
+        "module": "narthex_repo.agents_fixtures",
+        "qualname": "deploy",
+        "problems": []
+      }
+    },
+    {
+      "kind": "command",
+      "name": "count",
+      "command": {
+        "kind": "command",
+        "name": "count",
+        "summary": "Count things.",
+        "description": "",
+        "returns": {
+          "kind": "return",
+          "type": "int",
+          "qualnames": []
+        },
+        "mcp": null,
+        "builtin": false,
+        "context": false,
+        "params": [
+          {
+            "kind": "input",
+            "name": "n",
+            "type": "int",
+            "positional": true,
+            "flag": null,
+            "required": true,
+            "default": null,
+            "choices": null,
+            "help": null,
+            "prompt": null,
+            "secret": false,
+            "env": null,
+            "declared": "plain",
+            "variadic": false
+          },
+          {
+            "kind": "input",
+            "name": "tags",
+            "type": "list[str]",
+            "positional": false,
+            "flag": "--tags",
+            "required": false,
+            "default": null,
+            "choices": null,
+            "help": "Tags to attach",
+            "prompt": null,
+            "secret": false,
+            "env": null,
+            "declared": "Field",
+            "variadic": false
+          }
+        ],
+        "depends": [],
+        "module": "narthex_repo.agents_fixtures",
+        "qualname": "count",
+        "problems": []
+      }
+    }
+  ],
+  "apps": [
+    {
+      "kind": "group",
+      "name": "report",
+      "help": "",
+      "mcp": false,
+      "hooks": [],
+      "renderers": [],
+      "command": null,
+      "commands": [
+        {
+          "kind": "command",
+          "name": "summary",
+          "command": {
+            "kind": "command",
+            "name": "summary",
+            "summary": "Summarise the report.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "str",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": false,
+            "context": false,
+            "params": [],
+            "depends": [],
+            "module": "narthex_repo.agents_fixtures",
+            "qualname": "summary",
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "forced",
+          "command": {
+            "kind": "command",
+            "name": "forced",
+            "summary": "Force the report.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "str",
+              "qualnames": []
+            },
+            "mcp": true,
+            "builtin": false,
+            "context": false,
+            "params": [],
+            "depends": [],
+            "module": "narthex_repo.agents_fixtures",
+            "qualname": "forced",
+            "problems": []
+          }
+        }
+      ],
+      "apps": [],
+      "problems": []
+    },
+    {
+      "kind": "group",
+      "name": "admin",
+      "help": "",
+      "mcp": false,
+      "hooks": [],
+      "renderers": [],
+      "command": null,
+      "commands": [
+        {
+          "kind": "command",
+          "name": "wipe",
+          "command": {
+            "kind": "command",
+            "name": "wipe",
+            "summary": "Delete everything.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "str",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": false,
+            "context": false,
+            "params": [],
+            "depends": [],
+            "module": "narthex_repo.agents_fixtures",
+            "qualname": "wipe",
+            "problems": []
+          }
+        }
+      ],
+      "apps": [],
+      "problems": []
+    },
+    {
+      "kind": "group",
+      "name": "config",
+      "help": "Read and write the settings files.",
+      "mcp": false,
+      "hooks": [],
+      "renderers": [],
+      "command": null,
+      "commands": [
+        {
+          "kind": "command",
+          "name": "path",
+          "command": {
+            "kind": "command",
+            "name": "path",
+            "summary": "Show which config files are in use.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "dict[str, Any]",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_settings",
+                "module": "narthex.settings",
+                "qualname": "get_settings",
+                "returns": {
+                  "kind": "return",
+                  "type": "Settings[Any]",
+                  "qualnames": []
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.settings.commands",
+            "qualname": "config_group.<locals>.show_path",
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "list",
+          "command": {
+            "kind": "command",
+            "name": "list",
+            "summary": "List every setting with its value and where it comes from.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "list[dict[str, Any]]",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "reveal",
+                "type": "bool",
+                "positional": false,
+                "flag": "--reveal",
+                "required": false,
+                "default": false,
+                "choices": null,
+                "help": "Show secret values",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Field",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_settings",
+                "module": "narthex.settings",
+                "qualname": "get_settings",
+                "returns": {
+                  "kind": "return",
+                  "type": "Settings[Any]",
+                  "qualnames": []
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.settings.commands",
+            "qualname": "config_group.<locals>.list_settings",
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "get",
+          "command": {
+            "kind": "command",
+            "name": "get",
+            "summary": "Print one setting.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "Any",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "key",
+                "type": "str",
+                "positional": true,
+                "flag": null,
+                "required": true,
+                "default": null,
+                "choices": null,
+                "help": null,
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "plain",
+                "variadic": false
+              },
+              {
+                "kind": "input",
+                "name": "reveal",
+                "type": "bool",
+                "positional": false,
+                "flag": "--reveal",
+                "required": false,
+                "default": false,
+                "choices": null,
+                "help": "Show a secret value",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Field",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_settings",
+                "module": "narthex.settings",
+                "qualname": "get_settings",
+                "returns": {
+                  "kind": "return",
+                  "type": "Settings[Any]",
+                  "qualnames": []
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.settings.commands",
+            "qualname": "config_group.<locals>.get_setting",
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "set",
+          "command": {
+            "kind": "command",
+            "name": "set",
+            "summary": "Set one setting in a config file.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "dict[str, Any]",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "assignment",
+                "type": "str",
+                "positional": true,
+                "flag": null,
+                "required": true,
+                "default": null,
+                "choices": null,
+                "help": null,
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "plain",
+                "variadic": false
+              },
+              {
+                "kind": "input",
+                "name": "scope",
+                "type": "Literal['local', 'global']",
+                "positional": false,
+                "flag": "--scope",
+                "required": false,
+                "default": "local",
+                "choices": [
+                  "local",
+                  "global"
+                ],
+                "help": "Which file to write",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Field",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_settings",
+                "module": "narthex.settings",
+                "qualname": "get_settings",
+                "returns": {
+                  "kind": "return",
+                  "type": "Settings[Any]",
+                  "qualnames": []
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.settings.commands",
+            "qualname": "config_group.<locals>.set_setting",
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "init",
+          "command": {
+            "kind": "command",
+            "name": "init",
+            "summary": "Write a config file with the current values; secrets are left empty.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "dict[str, Any]",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "scope",
+                "type": "Literal['local', 'global']",
+                "positional": false,
+                "flag": "--scope",
+                "required": false,
+                "default": "local",
+                "choices": [
+                  "local",
+                  "global"
+                ],
+                "help": "Which file to create",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Field",
+                "variadic": false
+              },
+              {
+                "kind": "input",
+                "name": "force",
+                "type": "bool",
+                "positional": false,
+                "flag": "--force",
+                "required": false,
+                "default": false,
+                "choices": null,
+                "help": "Overwrite an existing file",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Field",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_settings",
+                "module": "narthex.settings",
+                "qualname": "get_settings",
+                "returns": {
+                  "kind": "return",
+                  "type": "Settings[Any]",
+                  "qualnames": []
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.settings.commands",
+            "qualname": "config_group.<locals>.init_file",
+            "problems": []
+          }
+        }
+      ],
+      "apps": [],
+      "problems": []
+    },
+    {
+      "kind": "group",
+      "name": "agents",
+      "help": "What an agent sees of this app: the skill document and the MCP server.",
+      "mcp": false,
+      "hooks": [],
+      "renderers": [],
+      "command": null,
+      "commands": [
+        {
+          "kind": "command",
+          "name": "mcp",
+          "command": {
+            "kind": "command",
+            "name": "mcp",
+            "summary": "Serve the exposed commands as MCP tools over stdio.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": null,
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_agent",
+                "module": "narthex.agents.service",
+                "qualname": "get_agent",
+                "returns": {
+                  "kind": "return",
+                  "type": "AgentPort",
+                  "qualnames": [
+                    "narthex.agents.ports.AgentPort"
+                  ]
+                },
+                "use_cache": true
+              },
+              {
+                "kind": "dependency",
+                "name": "get_host",
+                "module": "narthex.runtime.context",
+                "qualname": "get_host",
+                "returns": {
+                  "kind": "return",
+                  "type": "Host",
+                  "qualnames": [
+                    "narthex.runtime.ports.Host"
+                  ]
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.agents.commands",
+            "qualname": "agents_group.<locals>.mcp",
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "skill",
+          "command": {
+            "kind": "command",
+            "name": "skill",
+            "summary": "Print the skill document: every exposed command, for an agent to read.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "str",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_agent",
+                "module": "narthex.agents.service",
+                "qualname": "get_agent",
+                "returns": {
+                  "kind": "return",
+                  "type": "AgentPort",
+                  "qualnames": [
+                    "narthex.agents.ports.AgentPort"
+                  ]
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.agents.commands",
+            "qualname": "agents_group.<locals>.skill",
+            "problems": []
+          }
+        }
+      ],
+      "apps": [],
+      "problems": []
+    },
+    {
+      "kind": "group",
+      "name": "shell",
+      "help": "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.",
+      "mcp": false,
+      "hooks": [],
+      "renderers": [],
+      "command": {
+        "kind": "command",
+        "name": "shell",
+        "summary": "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.",
+        "description": "With no sub-command this starts a session: one command line per line,\nwith the same parsing, prompts, hooks and output as on the command\nline. TAB completes from the command tree; ``exit``, ``quit`` or\nCtrl-D leaves it; Ctrl-C drops the line being typed, or stops the\ncommand that is running. Piped lines run as a script, without a\nprompt.",
+        "returns": {
+          "kind": "return",
+          "type": null,
+          "qualnames": []
+        },
+        "mcp": null,
+        "builtin": true,
+        "context": true,
+        "params": [],
+        "depends": [
+          {
+            "kind": "dependency",
+            "name": "get_shell",
+            "module": "narthex.shell.service",
+            "qualname": "get_shell",
+            "returns": {
+              "kind": "return",
+              "type": "ShellPort",
+              "qualnames": [
+                "narthex.shell.ports.ShellPort"
+              ]
+            },
+            "use_cache": true
+          },
+          {
+            "kind": "dependency",
+            "name": "get_host",
+            "module": "narthex.runtime.context",
+            "qualname": "get_host",
+            "returns": {
+              "kind": "return",
+              "type": "Host",
+              "qualnames": [
+                "narthex.runtime.ports.Host"
+              ]
+            },
+            "use_cache": true
+          }
+        ],
+        "module": "narthex.shell.commands",
+        "qualname": "shell_group.<locals>.repl",
+        "problems": []
+      },
+      "commands": [
+        {
+          "kind": "command",
+          "name": "completion",
+          "command": {
+            "kind": "command",
+            "name": "completion",
+            "summary": "Print the completion script for a shell: bash, zsh, fish or powershell.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "str",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "shell",
+                "type": "ShellKind",
+                "positional": true,
+                "flag": null,
+                "required": true,
+                "default": null,
+                "choices": [
+                  "bash",
+                  "zsh",
+                  "fish",
+                  "powershell"
+                ],
+                "help": null,
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Argument",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_shell",
+                "module": "narthex.shell.service",
+                "qualname": "get_shell",
+                "returns": {
+                  "kind": "return",
+                  "type": "ShellPort",
+                  "qualnames": [
+                    "narthex.shell.ports.ShellPort"
+                  ]
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.shell.commands",
+            "qualname": "_completion_commands.<locals>.completion",
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "completions",
+          "command": {
+            "kind": "command",
+            "name": "completions",
+            "summary": "Write every shell's completion script and a README to a directory.",
+            "description": "The README says where each shell loads its script from. ``shell\ninstall <shell>`` writes one script there; this is for shipping them.",
+            "returns": {
+              "kind": "return",
+              "type": "dict[str, Any]",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "directory",
+                "type": "str",
+                "positional": true,
+                "flag": null,
+                "required": true,
+                "default": null,
+                "choices": null,
+                "help": null,
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Argument",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_shell",
+                "module": "narthex.shell.service",
+                "qualname": "get_shell",
+                "returns": {
+                  "kind": "return",
+                  "type": "ShellPort",
+                  "qualnames": [
+                    "narthex.shell.ports.ShellPort"
+                  ]
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.shell.commands",
+            "qualname": "_completion_commands.<locals>.completions",
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "install",
+          "command": {
+            "kind": "command",
+            "name": "install",
+            "summary": "Write the completion script where the shell will find it.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "dict[str, Any]",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "shell",
+                "type": "ShellKind",
+                "positional": false,
+                "flag": "--shell",
+                "required": false,
+                "default": null,
+                "choices": [
+                  "bash",
+                  "zsh",
+                  "fish",
+                  "powershell"
+                ],
+                "help": "bash, zsh, fish or powershell; $SHELL by default",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Option",
+                "variadic": false
+              },
+              {
+                "kind": "input",
+                "name": "path",
+                "type": "str | None",
+                "positional": false,
+                "flag": "--path",
+                "required": false,
+                "default": null,
+                "choices": null,
+                "help": "Where to write the script; the shell's own place by default",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Option",
+                "variadic": false
+              },
+              {
+                "kind": "input",
+                "name": "force",
+                "type": "bool",
+                "positional": false,
+                "flag": "--force",
+                "required": false,
+                "default": false,
+                "choices": null,
+                "help": "Overwrite an existing file",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Option",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_shell",
+                "module": "narthex.shell.service",
+                "qualname": "get_shell",
+                "returns": {
+                  "kind": "return",
+                  "type": "ShellPort",
+                  "qualnames": [
+                    "narthex.shell.ports.ShellPort"
+                  ]
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.shell.commands",
+            "qualname": "shell_group.<locals>.install",
+            "problems": []
+          }
+        },
+        {
+          "kind": "command",
+          "name": "uninstall",
+          "command": {
+            "kind": "command",
+            "name": "uninstall",
+            "summary": "Remove the completion script.",
+            "description": "",
+            "returns": {
+              "kind": "return",
+              "type": "dict[str, Any]",
+              "qualnames": []
+            },
+            "mcp": null,
+            "builtin": true,
+            "context": true,
+            "params": [
+              {
+                "kind": "input",
+                "name": "shell",
+                "type": "ShellKind",
+                "positional": false,
+                "flag": "--shell",
+                "required": false,
+                "default": null,
+                "choices": [
+                  "bash",
+                  "zsh",
+                  "fish",
+                  "powershell"
+                ],
+                "help": "bash, zsh, fish or powershell; $SHELL by default",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Option",
+                "variadic": false
+              },
+              {
+                "kind": "input",
+                "name": "path",
+                "type": "str | None",
+                "positional": false,
+                "flag": "--path",
+                "required": false,
+                "default": null,
+                "choices": null,
+                "help": "Where the script is; the shell's own place by default",
+                "prompt": null,
+                "secret": false,
+                "env": null,
+                "declared": "Option",
+                "variadic": false
+              }
+            ],
+            "depends": [
+              {
+                "kind": "dependency",
+                "name": "get_shell",
+                "module": "narthex.shell.service",
+                "qualname": "get_shell",
+                "returns": {
+                  "kind": "return",
+                  "type": "ShellPort",
+                  "qualnames": [
+                    "narthex.shell.ports.ShellPort"
+                  ]
+                },
+                "use_cache": true
+              }
+            ],
+            "module": "narthex.shell.commands",
+            "qualname": "shell_group.<locals>.uninstall",
+            "problems": []
+          }
+        }
+      ],
+      "apps": [],
+      "problems": []
+    }
+  ],
+  "problems": [],
+  "settings": {
+    "kind": "settings",
+    "name": "Prefs",
+    "format": "toml",
+    "fields": [
+      {
+        "kind": "setting",
+        "name": "token",
+        "type": "str",
+        "default": "",
+        "secret": true,
+        "help": "API token"
+      },
+      {
+        "kind": "setting",
+        "name": "region",
+        "type": "str",
+        "default": "eu",
+        "secret": false,
+        "help": "Where the work runs"
+      },
+      {
+        "kind": "setting",
+        "name": "verbose",
+        "type": "bool",
+        "default": false,
+        "secret": false,
+        "help": null
+      }
+    ]
+  }
+}

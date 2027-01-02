@@ -110,6 +110,13 @@ impl Context {
 }
 
 /// The root flags as help shows them: spellings and descriptions, in the
+/// order `core/vocabulary.py` declares them. The agent surface's skill
+/// document lists the same rows (task-96), from the one table.
+pub fn global_flags() -> Vec<FlagRow> {
+    globals()
+}
+
+/// The root flags as help shows them: spellings and descriptions, in the
 /// order `core/vocabulary.py` declares them.
 fn globals() -> Vec<FlagRow> {
     [
