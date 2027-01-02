@@ -425,3 +425,67 @@ fn manifest_check_detects_a_stale_stored_document() {
     assert!(String::from_utf8_lossy(&output.stderr).contains("the manifest is stale"));
     let _ = std::fs::remove_dir_all(directory);
 }
+
+/// AC#3 of TASK-97: a declaration's location reaches the surface a reader sees,
+/// and the sentence it is reported in is the Python face's, byte for byte.
+///
+/// `conformance/tools/reference.json` is one document and `reference.md` is what
+/// the Python reference renderer writes for it; the Rust `docs` command is held
+/// to those bytes. The second half proves the location came from the
+/// declaration rather than from the fixture: the same app built in process,
+/// with `declared_at` naming its own source, renders that sentence too.
+#[test]
+fn the_reference_says_where_a_command_is_declared() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .expect("the repository root");
+    let fixture = root.join("conformance/tools/reference.json");
+    let output = run(&[
+        "docs",
+        "--target",
+        fixture.to_str().expect("UTF-8 fixture"),
+        "--path",
+        root.to_str().expect("UTF-8 root"),
+    ]);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let rendered = String::from_utf8(output.stdout).expect("the reference is UTF-8");
+    let expected = std::fs::read_to_string(root.join("conformance/tools/reference.md"))
+        .expect("the Python face's rendering");
+    assert_eq!(rendered, expected, "the two faces' bytes");
+    assert!(rendered.contains("Defined at `src/ledger.rs:12`."));
+
+    let directory = temporary_directory("declared");
+    let app = narthex::App::builder("hand")
+        .command(
+            narthex::Command::new("add")
+                .summary("Add an entry.")
+                .declared_at("src/hand.rs", 3)
+                .located("hand", "add"),
+        )
+        .build();
+    let manifest = directory.join("hand.json");
+    std::fs::write(&manifest, app.document().to_manifest()).expect("write the document");
+    let output = run(&[
+        "docs",
+        "--target",
+        manifest.to_str().expect("UTF-8 manifest"),
+        "--path",
+        directory.to_str().expect("UTF-8 path"),
+    ]);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let rendered = String::from_utf8(output.stdout).expect("the reference is UTF-8");
+    assert!(
+        rendered.contains("Defined at `src/hand.rs:3`."),
+        "the declaration's own location, in the document and on the page: {rendered}"
+    );
+    let _ = std::fs::remove_dir_all(directory);
+}

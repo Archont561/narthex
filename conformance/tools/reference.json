@@ -1,0 +1,111 @@
+{
+  "ir": 1,
+  "kind": "app",
+  "name": "ledger",
+  "help": "Keep a ledger.",
+  "mcp": null,
+  "hooks": [],
+  "renderers": [],
+  "command": null,
+  "commands": [
+    {
+      "kind": "command",
+      "name": "add",
+      "command": {
+        "kind": "command",
+        "name": "add",
+        "summary": "Add an entry.",
+        "description": "",
+        "returns": {
+          "kind": "return",
+          "type": "str",
+          "qualnames": []
+        },
+        "mcp": null,
+        "builtin": false,
+        "context": false,
+        "params": [
+          {
+            "kind": "input",
+            "name": "amount",
+            "type": "int",
+            "positional": true,
+            "flag": null,
+            "required": true,
+            "default": null,
+            "choices": null,
+            "help": null,
+            "prompt": null,
+            "secret": false,
+            "env": null,
+            "declared": "plain",
+            "variadic": false
+          },
+          {
+            "kind": "input",
+            "name": "memo",
+            "type": "str",
+            "positional": false,
+            "flag": "--memo",
+            "required": false,
+            "default": "",
+            "choices": null,
+            "help": "What it was for",
+            "prompt": null,
+            "secret": false,
+            "env": null,
+            "declared": "Field",
+            "variadic": false
+          }
+        ],
+        "depends": [
+          {
+            "kind": "dependency",
+            "name": "get_store",
+            "module": "ledger.store",
+            "qualname": "get_store",
+            "file": "src/ledger.rs",
+            "line": 7,
+            "returns": {
+              "kind": "return",
+              "type": "Store",
+              "qualnames": []
+            },
+            "use_cache": true
+          }
+        ],
+        "module": "ledger.commands",
+        "qualname": "add",
+        "file": "src/ledger.rs",
+        "line": 12,
+        "problems": []
+      }
+    },
+    {
+      "kind": "command",
+      "name": "list",
+      "command": {
+        "kind": "command",
+        "name": "list",
+        "summary": "List the entries.",
+        "description": "Every entry, oldest first.",
+        "returns": {
+          "kind": "return",
+          "type": "list[str]",
+          "qualnames": []
+        },
+        "mcp": null,
+        "builtin": false,
+        "context": false,
+        "params": [],
+        "depends": [],
+        "module": "ledger.commands",
+        "qualname": "list",
+        "problems": []
+      }
+    }
+  ],
+  "apps": [],
+  "problems": [],
+  "settings": null
+}
