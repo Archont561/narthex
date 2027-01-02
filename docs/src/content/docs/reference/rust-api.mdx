@@ -207,7 +207,14 @@ App::builder("demo")
 help, every exposed command with its inputs, the global flags and the settings.
 The projection is the reference's own engine, projected from the IR both faces
 write, so the two documents are the same bytes rather than two readings of one
-tree. `<app> agents mcp` serves the same tools over stdio.
+tree. `<app> agents mcp` serves the same tools over stdio: `initialize`,
+`tools/list` and `tools/call`, one JSON-RPC object per line. A call runs the
+command through the same engine as the command line, its records are the tool's
+result, anything the run prints is the server's stderr, and a refusal is a tool
+error with the reference's own words -- `unknown argument 'nope' for demo_greet`
+and the hint that names the arguments it does take. A client that pipelines its
+requests and closes at once loses nothing: the server answers each request
+before it reads the next.
 
 ## The macros
 

@@ -1,0 +1,233 @@
+{
+  "1": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "capabilities": {
+        "tools": {
+          "listChanged": false
+        }
+      },
+      "instructions": "A demo app.",
+      "protocolVersion": "2025-06-18",
+      "serverInfo": {
+        "name": "demo",
+        "version": "0.0.0"
+      }
+    }
+  },
+  "2": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+      "tools": [
+        {
+          "description": "Say hello.\n\nA longer description.",
+          "inputSchema": {
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "times": {
+                "type": "integer",
+                "description": "How often",
+                "default": 1
+              },
+              "dry_run": {
+                "type": "boolean",
+                "description": "Run the command's plan steps without their bodies."
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object",
+            "additionalProperties": false
+          },
+          "name": "demo_greet"
+        },
+        {
+          "description": "demo_bare",
+          "inputSchema": {
+            "properties": {
+              "dry_run": {
+                "type": "boolean",
+                "description": "Run the command's plan steps without their bodies."
+              }
+            },
+            "required": [],
+            "type": "object",
+            "additionalProperties": false
+          },
+          "name": "demo_bare"
+        },
+        {
+          "description": "Deploy it.",
+          "inputSchema": {
+            "properties": {
+              "target": {
+                "enum": [
+                  "dev",
+                  "prod"
+                ],
+                "type": "string",
+                "description": "Where to deploy"
+              },
+              "token": {
+                "type": "string",
+                "description": "The token",
+                "default": ""
+              },
+              "dry_run": {
+                "type": "boolean",
+                "description": "Run the command's plan steps without their bodies."
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "type": "object",
+            "additionalProperties": false
+          },
+          "name": "demo_deploy"
+        },
+        {
+          "description": "Count things.",
+          "inputSchema": {
+            "properties": {
+              "n": {
+                "type": "integer"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Tags to attach"
+              },
+              "dry_run": {
+                "type": "boolean",
+                "description": "Run the command's plan steps without their bodies."
+              }
+            },
+            "required": [
+              "n"
+            ],
+            "type": "object",
+            "additionalProperties": false
+          },
+          "name": "demo_count"
+        },
+        {
+          "description": "Force the report.",
+          "inputSchema": {
+            "properties": {
+              "dry_run": {
+                "type": "boolean",
+                "description": "Run the command's plan steps without their bodies."
+              }
+            },
+            "required": [],
+            "type": "object",
+            "additionalProperties": false
+          },
+          "name": "demo_report_forced"
+        }
+      ]
+    }
+  },
+  "3": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+      "content": [
+        {
+          "text": "\"Hello Ada\"",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "structuredContent": {
+        "result": "Hello Ada"
+      }
+    }
+  },
+  "4": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+      "content": [
+        {
+          "text": "\"bare\"",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "structuredContent": {
+        "result": "bare"
+      }
+    }
+  },
+  "5": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "error": {
+      "code": -32602,
+      "message": "unknown tool 'demo_nope'"
+    }
+  },
+  "6": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "result": {
+      "content": [
+        {
+          "text": "unknown argument 'nope' for demo_greet",
+          "type": "text"
+        }
+      ],
+      "isError": true,
+      "structuredContent": {
+        "error": {
+          "kind": "usage",
+          "code": "UsageError",
+          "message": "unknown argument 'nope' for demo_greet",
+          "exit_code": 2,
+          "hint": "known arguments: dry_run, name, times"
+        }
+      }
+    }
+  },
+  "7": {
+    "jsonrpc": "2.0",
+    "id": 7,
+    "result": {
+      "content": [
+        {
+          "text": "\"deployed to dev\"",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "structuredContent": {
+        "result": "deployed to dev"
+      }
+    }
+  },
+  "8": {
+    "jsonrpc": "2.0",
+    "id": 8,
+    "result": {
+      "content": [
+        {
+          "text": "2",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "structuredContent": {
+        "result": 2
+      }
+    }
+  }
+}

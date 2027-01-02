@@ -127,17 +127,62 @@ that walk. `narthex.agents.service:get_agent` joins the host's
 `crates/narthex/tests/agents.rs` declares the fixture app with the builder and
 compares, without a Python process: the `agents` group's IR node, the mount
 order, `tools/list` (the committed `tools.json`), the skill document byte for
-byte (the committed `skill.md`) and the tool names. That is the whole of AC#1
-and AC#3 for a Rust-rooted app.
+byte (the committed `skill.md`), the tool names, every answer of the protocol
+(the committed `protocol.json`, by id) and that a command's console output lands
+in the server's log rather than on the client's stream. That is the whole of
+AC#1, AC#3 and AC#4 for a Rust-rooted app.
+
+## The server
+
+`crates/narthex/src/agents/server.rs` answers `agents mcp`: one JSON-RPC object
+per line on the host's own streams, `initialize`, `ping`, `tools/list` and
+`tools/call`, with the reference's answer shapes. A tool call is one
+`pipeline::run_bound` over the command the tool names, on a host that has no
+terminal -- `interactive` false, width 80, no colour -- and writes everything a
+run writes to the server's stderr while the records become the tool's result.
+The refusals are the reference's: `unknown tool 'demo_nope'` is a JSON-RPC
+error, an unknown argument is a tool error carrying `unknown argument 'nope'
+for demo_greet` and the `known arguments: ...` hint.
+
+**Framing, and why not `rmcp`.** The workspace declares `rmcp` with `server` and
+`transport-io`, and `narthex-core` keeps it behind its `mcp` feature, but the
+lock this build is made against carries it without an edge from the facade, and
+regenerating that lock is not possible offline here. The protocol this server
+has to get right is four methods, and the two facts that are subtle -- the order
+the answers leave in, and what happens when the client closes -- are exactly the
+ones a hand-written loop makes obvious. Recorded as the choice the acceptance
+criterion asks for rather than left implicit.
+
+**The drain.** The reference's `Draining` exists because the Python SDK stops
+the moment its input ends, so a client that pipelines `printf ... | myapp agents
+mcp` would lose the answers to requests the server had already read. This loop
+reads one line, answers it, and only then reads the next: at the end of input
+there is never a request in hand and never an answer owed, so there is nothing
+to hold back. The fixture proves it: the scripted client writes every request
+and closes its side at once, and `protocol.json` holds all eight answers.
+
+**Progress.** The fixture client passes `_meta.progressToken` on one call, and
+the reference emits no `notifications/progress` for any of these commands; the
+Rust face emits none either, so the two agree message for message on what the
+surface pins. What neither can show is a command that reports progress while it
+runs: the reference gets those events from its engine, the Rust core has no
+progress hook on the `Host` trait yet, so a long command that reported progress
+in Python would report nothing here. Recorded rather than claimed; closing it
+means an event from the plan steps in `narthex-core`, which is a core change
+this task does not need to serve the tools it exposes.
 
 ## What is left
 
-- The server: `agents mcp` over stdio from a Rust binary, the tool calls
-  through the pipeline, console output on the server's stderr, tool errors for
-  refused input, and progress notifications only when the client asks.
-- The drain, or the recorded reason the Rust transport does not need one.
-- The conformance step for `tools/list` and `tools/call` on both faces, and the
-  matrix row.
+Everything this task asked for is here: the surface a Rust app declares, the
+group it mounts, the stdio server, the fixtures that hold both faces to one
+answer, the matrix row (`service.agents-mcp`: the Rust face owns the service,
+closure TASK-98, because the harness's six channels have not run over this
+surface) and `docs/src/content/docs/reference/rust-api.mdx`'s `## Agents`.
+
+Two things are recorded rather than claimed:
+
+- Progress: the agreement is measured for the commands the surface pins, and a
+  command that reported progress mid-run would report nothing here (above).
 - One known gap this slice records rather than guesses: the IR carries one
   `default` field, so an input whose default is `null` and an input with a
   `default_factory` are indistinguishable, and the projection treats both as

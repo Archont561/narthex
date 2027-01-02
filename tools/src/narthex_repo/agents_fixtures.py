@@ -12,7 +12,10 @@ the committed files and the reference disagree.
 
 from __future__ import annotations
 
+import asyncio
+import io
 import json
+import os
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -20,6 +23,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from narthex import Agent, App, CommandGroup, Field, Settings
 from narthex.agents.exposure import exposed, walk
+from narthex.agents.mcp import McpServer
 from narthex.agents.tool import tool_definition
 
 if TYPE_CHECKING:
@@ -29,7 +33,47 @@ if TYPE_CHECKING:
 ROOT = Path(__file__).resolve().parents[3] / "conformance" / "agents"
 
 #: The names the fixture writes, and what each one holds.
-NAMES = ("surface.json", "tools.json", "skill.md")
+NAMES = ("surface.json", "tools.json", "skill.md", "protocol.json")
+
+#: What a client asks the server, in the order a client that pipelines asks it.
+#: Two successes, a group's opt-in, an unknown tool, an unknown argument, a
+#: secret input answered by its default and a factory default: the answers a
+#: client compares without a person in the loop.
+REQUESTS: tuple[dict[str, Any], ...] = (
+    {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {},
+            "clientInfo": {"name": "fixtures", "version": "1"},
+        },
+    },
+    {"jsonrpc": "2.0", "method": "notifications/initialized"},
+    {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+    {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "tools/call",
+        "params": {"name": "demo_greet", "arguments": {"name": "Ada"}, "_meta": {"progressToken": "p1"}},
+    },
+    {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "demo_bare", "arguments": {}}},
+    {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "demo_nope", "arguments": {}}},
+    {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "tools/call",
+        "params": {"name": "demo_greet", "arguments": {"name": "Ada", "nope": 1}},
+    },
+    {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "tools/call",
+        "params": {"name": "demo_deploy", "arguments": {"target": "dev"}},
+    },
+    {"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "demo_count", "arguments": {"n": 2}}},
+)
 
 
 @dataclass(frozen=True)
@@ -137,6 +181,72 @@ def _without_provenance(value: Any) -> Any:
     return value
 
 
+def answers(root: App[Any] | None = None) -> dict[str, Any]:
+    """Every answer the reference's server gives to :data:`REQUESTS`, keyed by id.
+
+    The client pipelines its requests and closes its side at once, which is the
+    shape the drain exists for: every request read is answered before the input
+    ends. The answers are keyed by id rather than kept in arrival order because
+    the SDK runs the calls concurrently, so the order the answers are *written*
+    is the order they finish -- the server's contract is that each one arrives,
+    not the order it arrives in.
+    """
+    declared = app() if root is None else root
+    agent = declared.agent
+    if agent is None:  # pragma: no cover - the fixture app declares one
+        raise RuntimeError("agents-fixtures: the fixture app declares no agent")
+    server = McpServer(declared, agent, stderr=io.StringIO(), env={}, cwd=Path.cwd())
+    return _drive(server)
+
+
+async def _serve(server: McpServer, stdin: Any, stdout: Any) -> None:
+    """Serve until the scripted client has closed its side."""
+    await server.serve(stdin=stdin, stdout=stdout)
+
+
+def _drive(server: McpServer) -> dict[str, Any]:
+    """Hand every request to the server over a pair of pipes, and read the answers."""
+
+    async def run() -> str:
+        read_fd, write_fd = os.pipe()
+        out_read, out_write = os.pipe()
+        stdin = io.TextIOWrapper(io.FileIO(read_fd, "r"), encoding="utf-8", newline="\n")
+        stdout = io.TextIOWrapper(
+            io.FileIO(out_write, "w"), encoding="utf-8", newline="\n", write_through=True
+        )
+        task = asyncio.create_task(_serve(server, stdin, stdout))
+        for request in REQUESTS:
+            os.write(write_fd, (json.dumps(request) + "\n").encode("utf-8"))
+        os.close(write_fd)  # the client closes at once: nothing may be lost
+        os.set_blocking(out_read, False)
+        collected = b""
+        for _ in range(600):
+            await asyncio.sleep(0.01)
+            try:
+                chunk = os.read(out_read, 65536)
+            except BlockingIOError:
+                chunk = b""
+            collected += chunk
+            if task.done() and not chunk:
+                break
+        try:
+            collected += os.read(out_read, 65536)
+        except BlockingIOError:
+            pass
+        await task
+        return collected.decode("utf-8")
+
+    written = asyncio.run(run())
+    keyed: dict[str, Any] = {}
+    for line in written.splitlines():
+        if not line.strip():
+            continue
+        message = json.loads(line)
+        if "id" in message:
+            keyed[str(message["id"])] = message
+    return dict(sorted(keyed.items(), key=lambda item: int(item[0])))
+
+
 def documents() -> dict[str, str]:
     """Every fixture file, as the reference writes it now."""
     root = app()
@@ -147,6 +257,7 @@ def documents() -> dict[str, str]:
         "surface.json": json.dumps(_without_provenance(root.document()), indent=2, ensure_ascii=False) + "\n",
         "tools.json": json.dumps(tools(root), indent=2, ensure_ascii=False) + "\n",
         "skill.md": agent.skill(root),
+        "protocol.json": json.dumps(answers(root), indent=2, ensure_ascii=False) + "\n",
     }
 
 
