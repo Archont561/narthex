@@ -66,6 +66,7 @@ depends = [
   "invoices-parity",
   "agents-fixtures-check",
   "tools-reference-check",
+  "rust-api-examples-check",
 ]
 cache = false
 tags = ["check", "ci"]
@@ -79,6 +80,27 @@ tags = ["agents", "writes"]
 [tasks.agents-fixtures.pixi]
 environment = "py"
 locked = true
+
+[tasks.rust-api-examples]
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.rust_api_examples import main; raise SystemExit(main())\""
+env = { PYTHONPATH = "tools/src" }
+inputs = [
+  "docs/src/content/docs/reference/rust-api.mdx",
+  "tools/src/narthex_repo/rust_api_examples.py",
+]
+cache = false
+tags = ["docs", "writes", "rust"]
+
+[tasks.rust-api-examples-check]
+command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.rust_api_examples import main; raise SystemExit(main(['--check']))\""
+env = { PYTHONPATH = "tools/src" }
+inputs = [
+  "docs/src/content/docs/reference/rust-api.mdx",
+  "crates/narthex/tests/rust_api_examples.rs",
+  "tools/src/narthex_repo/rust_api_examples.py",
+]
+cache = false
+tags = ["check", "docs", "rust"]
 
 [tasks.agents-fixtures-check]
 command = "python -c \"import sys, pathlib; sys.path.insert(0, str(pathlib.Path('tools/src'))); from narthex_repo.agents_fixtures import main; raise SystemExit(main(['--check']))\""

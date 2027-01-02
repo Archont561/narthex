@@ -86,16 +86,30 @@ answers `Result<Value, Failure>`; `#[command(plan)]` injects a leading `Plan`
 parameter for commands that declare writes.
 
 ```rust
-use narthex::failures::Failure;
-use narthex::serde_json::{json, Value};
-use narthex::{Command, Param};
+use std::collections::HashMap;
 
-let add = Command::new("add")
+use narthex::failures::Failure;
+use narthex::host::BufferSink;
+use narthex::serde_json::{json, Value};
+use narthex::{App, Command, Line, Native, Param, run_with};
+
+let command = Command::new("add")
     .summary("Add one thing.")
     .param(Param::argument("title").r#type("str").help("What there is to do."))
-    .handler(module_path!(), "add", |_args| async {
-        Ok::<Value, Failure>(json!({ "added": "one thing" }))
+    .handler(module_path!(), "add", |args| async move {
+        Ok::<Value, Failure>(json!({ "added": args["title"].clone() }))
     });
+let app = App::builder("todo").command(command).build();
+
+let out = BufferSink::new();
+let err = BufferSink::new();
+let host = Native::new(&app, &out, &err);
+let argv = vec!["add".to_string(), "milk".to_string()];
+let env = HashMap::new();
+let report = run_with(&host, &Line { argv: &argv, env: &env });
+
+assert_eq!(report.exit_code, 0, "{}", err.text());
+assert_eq!(report.records, vec![json!({ "added": "milk" })]);
 ```
 
 | `Command` method | What it does |
@@ -116,10 +130,22 @@ Both chain configuration: `.r#type(...)`, `.help(...)`, `.default(...)`,
 sets. `Param::field(name)` declares an output field.
 
 ```rust
-use narthex::{Param};
+use narthex::{App, Command, Param};
 
-let name = Param::argument("name").r#type("str").help("Who to greet");
-let loud = Param::option("loud").r#type("bool").default(false);
+let app = App::builder("greet")
+    .command(
+        Command::new("hello")
+            .param(Param::argument("name").r#type("str").help("Who to greet"))
+            .param(Param::option("loud").r#type("bool").default(false)),
+    )
+    .build();
+
+// A param is IR as soon as it is declared: the type, the help line and the
+// default the run would answer are all in the declaration.
+let document = app.document().to_value();
+let params = &document["commands"][0]["command"]["params"];
+assert_eq!(params[0]["type"], "str");
+assert_eq!(params[1]["default"], false);
 ```
 
 ## Providers and context
@@ -194,8 +220,9 @@ command and the input it cannot fill.
 
 ```rust
 use narthex::agents::Agent;
+use narthex::{App, Command};
 
-App::builder("demo")
+let app = App::builder("demo")
     .agent(Agent::new().named("demo").expose(["greet", "deploy"]))
     .command(Command::new("greet").summary("Say hello."))
     .command(Command::new("secret").summary("Hidden.").mcp(false))
@@ -204,6 +231,20 @@ App::builder("demo")
             .summary("Delete everything.")
             .mcp(true),
     )
+    .build();
+
+// The `agents` group is mounted by the declaration, not by hand.
+let mounts: Vec<&str> = app
+    .document()
+    .node
+    .full
+    .as_ref()
+    .expect("the app builds")
+    .apps
+    .iter()
+    .map(|node| node.name.as_str())
+    .collect();
+assert_eq!(mounts, ["agents", "shell"]);
 ```
 
 `<app> agents skill` prints the document an agent reads: the app's name and
@@ -229,9 +270,20 @@ and line rather than the attribute's or `run`'s; a declaration spelled by hand
 says where it lives with `declared_at`.
 
 ```rust
-Command::new("add")
-    .summary("Add an entry.")
-    .declared_at("src/ledger.rs", 12)
+use narthex::{App, Command};
+
+let app = App::builder("ledger")
+    .command(
+        Command::new("add")
+            .summary("Add an entry.")
+            .declared_at("src/ledger.rs", 12),
+    )
+    .build();
+
+// The location is part of the declaration, so the document carries it.
+let command = &app.document().to_value()["commands"][0]["command"];
+assert_eq!(command["file"], "src/ledger.rs");
+assert_eq!(command["line"], 12);
 ```
 
 `cargo narthex docs` renders it as ``Defined at `src/ledger.rs:12`.``, the
@@ -280,9 +332,33 @@ The runner entry is a one-liner: `narthex::run::<MyApp>()` returns the process's
 ```rust
 use std::process::ExitCode;
 
-fn main() -> ExitCode {
-    narthex::run::<invoice_rs::Invoices>()
+use narthex::failures::Failure;
+use narthex::serde_json::{json, Value};
+use narthex::{Application, app, commands};
+
+#[app(name = "demo", version = "1.0.0", help = "A demo.", commands)]
+struct Runner;
+
+#[commands]
+impl Runner {
+    /// Say hello.
+    #[command]
+    async fn hello(&self) -> Result<Value, Failure> {
+        Ok(json!({ "greeting": "hello" }))
+    }
 }
+
+/// What the binary's `main` is: one line, and the process's own status.
+fn main() -> ExitCode {
+    narthex::run::<Runner>()
+}
+
+// The entry is never called here -- a test binary is not a command line --
+// but the document it would run is the one the declaration built.
+assert_eq!(
+    <Runner as Application>::app().document().node.name,
+    "demo"
+);
 ```
 
 ## Declarative macros

@@ -4,7 +4,7 @@ title: Publish docs.rs metadata and reach reference parity
 status: In Progress
 assignee: []
 created_date: '2026-12-31T00:00:00Z'
-updated_date: '2026-12-31T00:00:00Z'
+updated_date: '2027-01-02T00:00:00Z'
 labels:
   - rust
   - docs
@@ -42,7 +42,7 @@ should not have to change manuals.
 - [x] #1 Each published crate carries `[package.metadata.docs.rs]` with the features its documentation needs, so a docs.rs build covers the surface rather than the default guess, and `all-features` or an explicit list is a recorded choice
 - [ ] #2 A docs.rs build of the published versions succeeds, and the build is verified rather than assumed -- a link to the built page for the release the milestone targets
 - [ ] #3 `rust-api.mdx` covers the builder, the macros, the `Host` trait and the service groups to the depth of the Python reference: every public item a Rust author can reach from `narthex`, `narthex-core` and `narthex-tools` has an entry with a signature and a runnable example
-- [ ] #4 Doc examples are compiled by the workspace's own tests -- `cargo test --doc` or an equivalent leg -- so an example cannot rot into a snippet that does not build
+- [x] #4 Doc examples are compiled by the workspace's own tests -- `cargo test --doc` or an equivalent leg -- so an example cannot rot into a snippet that does not build
 - [ ] #5 `narthex-tools` documents `cargo narthex` the way the Python reference documents the `narthex` console script: the same fifteen commands, the same options, the same exit codes
 - [ ] #6 The docs gate (`docs:check`, markdown and links) stays green, and the Rust pages are reachable from the docs navigation rather than orphaned
 <!-- AC:END -->
@@ -69,3 +69,38 @@ ships as a wheel, so docs.rs never builds it.
 Criterion #2 waits for the publication this milestone's entry ticket names.
 Criteria #3 to #6 are the writing: the reference depth, compiled doc examples,
 the `cargo narthex` page and the navigation.
+**Criterion #4 is done, and #6 is measured.** The page's examples are no longer
+only on the page.
+
+- `tools/src/narthex_repo/rust_api_examples.py` lifts every ```rust fence out of
+  `docs/src/content/docs/reference/rust-api.mdx` and writes
+  `crates/narthex/tests/rust_api_examples.rs`: one `#[test]` per fence, named
+  after the heading it sits under. The file is formatted with `rustfmt` before it
+  is written, so `cargo fmt --check` has nothing to say about a generated file,
+  and the check formats the expected text the same way rather than comparing a
+  file with a template.
+- The leg that runs them is the workspace's own: `cargo test --workspace` already
+  collects `crates/narthex/tests/`, so an example that stops compiling, or stops
+  answering what it asserts, fails `rust-test` rather than sitting on the page.
+  `crossgrain run rust-api-examples` rewrites the file and the new
+  `rust-api-examples-check` gate fails when the page and the file disagree; both
+  are named in `check-deps`, so the gate is what keeps them together.
+- All eight fences were rewritten to be complete programs rather than fragments
+  -- a command declaration assembled into an app and run with `run_with`, a
+  settings model read back through its fields, an agent surface checked by the
+  group it mounts, a location read out of the document. Their tests are
+  `app`, `commands`, `inputs`, `settings`, `agents`,
+  `where_a_declaration_is_written`, `the_macros` and `the_macros_2`.
+- `tools/tests/test_rust_api_examples.py` pins the extraction and both answers:
+  the heading a test is named for, the numbering of a second fence under one
+  heading, the feature gate on the generated file, and the drift in each
+  direction -- a missing file, a page that moved, a page that does not parse, a
+  machine without `rustfmt`.
+- #6 was checked rather than assumed: `docs/src/content/docs/reference/meta.json`
+  lists `toolchain`, `api-reference`, `rust-api` and `python-api`, and a walk of
+  the docs tree finds no page or directory outside a `meta.json` nav. The new
+  page material stays inside `rust-api.mdx`, so nothing is orphaned by it.
+
+What is left of this task is the writing: #3 (the reference depth, which the
+machinery above now checks as it lands) and #5 (the `cargo narthex` page at the
+depth of the Python console reference). #2 stays blocked on publication.
