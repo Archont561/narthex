@@ -29,7 +29,7 @@ use std::sync::Arc;
 use narthex_core::argv::ConversionType;
 use narthex_core::failures::Failure;
 use narthex_core::host::{
-    BoxFuture, Function, FunctionKind, ParamNeed, Plan, Provided, ProviderParam,
+    BoxFuture, Function, FunctionKind, Host, ParamNeed, Plan, Provided, ProviderParam,
 };
 use narthex_core::ir::model::{
     self, Dependency, Descriptor, Document, Full, Hook, Input, Mount, Node, Renderer, Return,
@@ -85,6 +85,19 @@ where
     Box::new(move |plan, args| -> Answer { Box::pin(body(plan, args)) })
 }
 
+/// A body that needs the host it runs on: the streams, which a plain body
+/// cannot reach. The future borrows the host for the call's own lifetime.
+#[cfg_attr(not(feature = "cli"), allow(dead_code))]
+pub(crate) type Hosted = Box<
+    dyn for<'host> Fn(
+            &'host dyn Host,
+            Plan,
+            Map<String, Value>,
+        ) -> BoxFuture<'host, Result<Value, Failure>>
+        + Send
+        + Sync,
+>;
+
 /// One registered body: a `call` body, or a provider's plan plus run.
 /// The `cli` host reads these fields; without it they remain stored with the
 /// assembled application for hosts that use the library surface directly.
@@ -97,6 +110,14 @@ pub(crate) enum Entry {
         needs: Vec<ProviderParam>,
         run: Produces,
     },
+    /// A body the `cli` host answers itself, because it needs the streams:
+    /// `<app> shell install` says what to do with the script it wrote, and
+    /// only a host holds the stdout that goes to (task-94).
+    Hosted(Hosted),
+    /// The session behind `<app> shell`, which reads its lines from a
+    /// [`LineSource`](narthex_core::host::LineSource): a stream no body can
+    /// be handed (task-94).
+    Session,
 }
 
 /// What a macro's expansion implements: the app, assembled with the
@@ -452,7 +473,7 @@ impl Builder {
         // bodies belong to the host that owns the session — the group's
         // IR is here so the document and the help it renders match.
         if self.kind == "app" {
-            self.apps.push(shell());
+            self.apps.push(shell(&self.name.clone()));
         }
         let version = self.version.take();
         let layout = self.layout;
@@ -649,13 +670,19 @@ fn conversion_name(type_text: &str, item: bool) -> String {
 fn descriptor(command: Command, bodies: &mut HashMap<String, Entry>) -> Descriptor {
     let module = command.module;
     let qualname = command.qualname;
+    let key = format!(
+        "{}:{}",
+        module.as_deref().unwrap_or_default(),
+        qualname.as_deref().unwrap_or_default()
+    );
     if let Some(body) = command.body {
-        let key = format!(
-            "{}:{}",
-            module.as_deref().unwrap_or_default(),
-            qualname.as_deref().unwrap_or_default()
-        );
-        bodies.insert(key, Entry::Function(body));
+        bodies.insert(key.clone(), Entry::Function(body));
+    }
+    if let Some(body) = command.hosted {
+        bodies.insert(key.clone(), Entry::Hosted(body));
+    }
+    if command.session {
+        bodies.insert(key, Entry::Session);
     }
     Descriptor {
         kind: "command".to_string(),
@@ -697,6 +724,8 @@ pub(crate) fn command_ir_ref(command: &Command) -> Value {
         file: command.file.clone(),
         line: command.line,
         body: None,
+        hosted: None,
+        session: false,
     };
     let mut bodies = HashMap::new();
     descriptor(declaration, &mut bodies).to_value()
@@ -767,8 +796,9 @@ fn hook(module: &str, qualname: &str, when: &str) -> Hook {
 /// One command: its description, its inputs, and the body that runs.
 ///
 /// A command without a body is declared the same way — `.located` names
-/// where the body lives for a host that owns it elsewhere (the built-in
-/// `shell` commands cross to the Python service).
+/// where the body lives for a host that owns it elsewhere. `.hosted` is the
+/// Rust host answering itself with the streams in hand, and `.session` is the
+/// one body that is a stream rather than a call: `<app> shell` (task-94).
 #[derive(Default)]
 pub struct Command {
     name: String,
@@ -784,6 +814,8 @@ pub struct Command {
     file: Option<String>,
     line: Option<i64>,
     body: Option<Body>,
+    hosted: Option<Hosted>,
+    session: bool,
 }
 
 impl Command {
@@ -871,6 +903,35 @@ impl Command {
         self.module = Some(module.to_string());
         self.qualname = Some(qualname.to_string());
         self.body = Some(planned(body));
+        self
+    }
+
+    /// The body this host files under the name the command already carries,
+    /// when the body needs the streams: the reference's `ctx.console` and
+    /// `ctx.host` (task-94).
+    ///
+    /// The declaration is untouched -- a service group's `module` and
+    /// `qualname` are the reference's, because the manifest both faces write
+    /// has to read the same -- and what changes is who answers the crossing.
+    pub fn answered<F>(mut self, body: F) -> Self
+    where
+        F: for<'host> Fn(
+                &'host dyn Host,
+                Plan,
+                Map<String, Value>,
+            ) -> BoxFuture<'host, Result<Value, Failure>>
+            + Send
+            + Sync
+            + 'static,
+    {
+        self.hosted = Some(Box::new(body));
+        self
+    }
+
+    /// A command whose body is the host's own session: `<app> shell` reads
+    /// its lines from the host's line source, so only the host can run it.
+    pub fn runs_session(mut self) -> Self {
+        self.session = true;
         self
     }
 
@@ -1191,115 +1252,28 @@ impl Provider {
     }
 }
 
-/// The `shell` service group every app has: the interactive session and
-/// the completion scripts, declared as the reference declares them and
-/// mounted on every root the way Python mounts the service. Its bodies
-/// belong to the host that owns the session — this is the group's IR, so
-/// the document and the help it renders match.
-fn shell() -> Builder {
-    let get_shell = || {
-        Depend::new("get_shell", "narthex.shell.service", "get_shell")
-            .returns("ShellPort", &["narthex.shell.ports.ShellPort"])
-    };
-    let get_host = || {
-        Depend::new("get_host", "narthex.runtime.context", "get_host")
-            .returns("Host", &["narthex.runtime.ports.Host"])
-    };
-    let shell_kind = || {
-        Param::argument("shell")
-            .r#type("ShellKind")
-            .choices(["bash", "zsh", "fish", "powershell"])
-    };
-    let shell_flag = || {
-        Param::option("shell")
-            .r#type("ShellKind")
-            .choices(["bash", "zsh", "fish", "powershell"])
-            .help("bash, zsh, fish or powershell; $SHELL by default")
-    };
-
+/// The `shell` service group every app has: the interactive session and the
+/// completion scripts, declared as the reference declares them and mounted on
+/// every root the way Python mounts the service.
+///
+/// The bodies are this host's own (task-94): [`crate::shell`] renders the
+/// scripts from the same templates the Python service renders, and the
+/// session reads its lines from the host's line source. The group is the one
+/// place a Rust app serves a service instead of declaring it.
+fn shell(app: &str) -> Builder {
     Builder {
         kind: "group",
         name: "shell".to_string(),
-        help: "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell."
-            .to_string(),
+        help:
+            "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell."
+                .to_string(),
         version: None,
         // A service group is never a root, so the layout is the default and
         // never read.
         layout: Layout::default(),
         hooks: Vec::new(),
-        commands: vec![
-            Command::new("completion")
-                .summary("Print the completion script for a shell: bash, zsh, fish or powershell.")
-                .returns("str", &[])
-                .builtin()
-                .context()
-                .param(shell_kind())
-                .depend(get_shell())
-                .located("narthex.shell.commands", "_completion_commands.<locals>.completion"),
-            Command::new("completions")
-                .summary("Write every shell's completion script and a README to a directory.")
-                .description(
-                    "The README says where each shell loads its script from. ``shell\n\
-                     install <shell>`` writes one script there; this is for shipping them.",
-                )
-                .returns("dict[str, Any]", &[])
-                .builtin()
-                .context()
-                .param(Param::argument("directory"))
-                .depend(get_shell())
-                .located("narthex.shell.commands", "_completion_commands.<locals>.completions"),
-            Command::new("install")
-                .summary("Write the completion script where the shell will find it.")
-                .returns("dict[str, Any]", &[])
-                .builtin()
-                .context()
-                .param(shell_flag())
-                .param(
-                    Param::option("path")
-                        .r#type("str | None")
-                        .help("Where to write the script; the shell's own place by default"),
-                )
-                .param(
-                    Param::option("force")
-                        .r#type("bool")
-                        .default(false)
-                        .help("Overwrite an existing file"),
-                )
-                .depend(get_shell())
-                .located("narthex.shell.commands", "shell_group.<locals>.install"),
-            Command::new("uninstall")
-                .summary("Remove the completion script.")
-                .returns("dict[str, Any]", &[])
-                .builtin()
-                .context()
-                .param(shell_flag())
-                .param(
-                    Param::option("path")
-                        .r#type("str | None")
-                        .help("Where the script is; the shell's own place by default"),
-                )
-                .depend(get_shell())
-                .located("narthex.shell.commands", "shell_group.<locals>.uninstall"),
-        ],
-        default_command: Some(
-            Command::new("shell")
-                .summary(
-                    "An interactive session, and the completion scripts for bash, zsh, fish and PowerShell.",
-                )
-                .description(
-                    "With no sub-command this starts a session: one command line per line,\n\
-                     with the same parsing, prompts, hooks and output as on the command\n\
-                     line. TAB completes from the command tree; ``exit``, ``quit`` or\n\
-                     Ctrl-D leaves it; Ctrl-C drops the line being typed, or stops the\n\
-                     command that is running. Piped lines run as a script, without a\n\
-                     prompt.",
-                )
-                .builtin()
-                .context()
-                .depend(get_shell())
-                .depend(get_host())
-                .located("narthex.shell.commands", "shell_group.<locals>.repl"),
-        ),
+        commands: crate::shell::command::commands(app),
+        default_command: Some(crate::shell::command::repl()),
         apps: Vec::new(),
         providers: Vec::new(),
         renderers: Vec::new(),

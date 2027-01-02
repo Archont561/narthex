@@ -22,8 +22,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use narthex_core::failures::Failure;
 use narthex_core::host::{
-    BoxFuture, Capabilities, Cx, Function, Host, LineSource, PromptKind, Provision, Provisioned,
-    Question, Sink,
+    BoxFuture, Capabilities, Cx, Function, Host, LineSource, PromptKind, Provided, Provision,
+    Provisioned, Question, Sink,
 };
 use narthex_core::ir::model::Input;
 use narthex_core::pipeline::{self, Config, Executor, Report, ThreadExecutor};
@@ -86,8 +86,11 @@ pub fn run_with_args<A: Application>(argv: &[String]) -> ExitCode {
     let out = Stdout;
     let err = Stderr;
     let stdin = Stdin;
-    let host = Native::new(&app, &out, &err).terminal().input(&stdin);
     let env: HashMap<String, String> = std::env::vars().collect();
+    let host = Native::new(&app, &out, &err)
+        .terminal()
+        .input(&stdin)
+        .environ(&env);
     let report = run_with(&host, &Line { argv, env: &env });
     // The taxonomy's statuses all fit a byte; a status outside the
     // range a process can exit with becomes the failure it stands for.
@@ -107,6 +110,14 @@ pub fn run_with(host: &Native<'_>, line: &Line<'_>) -> Report {
     };
     ThreadExecutor.block_on(pipeline::run(host.app.document(), &config, host))
 }
+
+/// The providers a Rust binary answers itself, by having nothing to inject:
+/// the shell service and the host, which the reference hands to a body as
+/// objects and this host hands to it as streams (task-94).
+const SERVICE_PROVIDERS: [&str; 2] = [
+    "narthex.shell.service:get_shell",
+    "narthex.runtime.context:get_host",
+];
 
 /// This process's own stdin as a session's line source: what a run that
 /// brought no source of its own reads from.
@@ -142,6 +153,7 @@ pub struct Native<'a> {
     stderr: &'a dyn Sink,
     caps: Capabilities,
     stdin: Option<&'a dyn LineSource>,
+    env: Option<&'a HashMap<String, String>>,
     no_input: AtomicBool,
     no_color: AtomicBool,
     answer: Option<Answerer>,
@@ -160,6 +172,7 @@ impl<'a> Native<'a> {
             stderr,
             caps: Capabilities::default(),
             stdin: None,
+            env: None,
             no_input: AtomicBool::new(false),
             no_color: AtomicBool::new(false),
             answer: None,
@@ -184,6 +197,14 @@ impl<'a> Native<'a> {
     /// session, which is what every host but the process's own wants.
     pub fn input(mut self, source: &'a dyn LineSource) -> Self {
         self.stdin = Some(source);
+        self
+    }
+
+    /// The environment this run reads values from: the caller's, which is the
+    /// one the binder filled its inputs from. Without one the host answers
+    /// with the process's own, which is what the process entry passes.
+    pub fn environ(mut self, env: &'a HashMap<String, String>) -> Self {
+        self.env = Some(env);
         self
     }
 
@@ -239,6 +260,12 @@ impl Host for Native<'_> {
         self.stdin
     }
 
+    fn environment(&self) -> HashMap<String, String> {
+        self.env
+            .cloned()
+            .unwrap_or_else(|| std::env::vars().collect())
+    }
+
     fn capabilities(&self) -> Capabilities {
         let mut caps = self.caps;
         caps.interactive = caps.interactive && !self.no_input.load(Ordering::SeqCst);
@@ -281,6 +308,25 @@ impl Host for Native<'_> {
         Box::pin(async move {
             match entry {
                 Some(Entry::Function(body)) => body(plan, args).await,
+                // A body that needs this host's streams: `shell completions`,
+                // `shell install`, `shell uninstall` (task-94).
+                Some(Entry::Hosted(body)) => return body(self, plan, args).await,
+                // The session: it reads its lines from the host's source and
+                // runs each one through this same pipeline (task-94).
+                Some(Entry::Session) => {
+                    #[cfg(feature = "session")]
+                    {
+                        let env = self.environment();
+                        crate::shell::session(self, &env);
+                        Ok(Value::Null)
+                    }
+                    #[cfg(not(feature = "session"))]
+                    {
+                        return Err(Failure::internal(
+                            "shell needs the `session` feature of narthex".to_string(),
+                        ));
+                    }
+                }
                 Some(Entry::Provider { .. }) => Err(Failure::internal(format!(
                     "{key} is a provider, not a call"
                 ))),
@@ -305,6 +351,19 @@ impl Host for Native<'_> {
             Provision::Plan => None,
         };
         Box::pin(async move {
+            // A service the Rust host answers itself has nothing to inject:
+            // the group's two providers resolve to nothing rather than fail
+            // the run (task-94). The bodies read what they need from the host.
+            if SERVICE_PROVIDERS.contains(&key.as_str()) {
+                return Ok(if plan {
+                    Provisioned::Needs(Vec::new())
+                } else {
+                    Provisioned::Ready(Provided {
+                        value: Value::Null,
+                        disposer: None,
+                    })
+                });
+            }
             match entry {
                 Some(Entry::Provider { needs, run }) => {
                     if plan {
@@ -313,7 +372,7 @@ impl Host for Native<'_> {
                     let arguments = arguments.unwrap_or_default();
                     Ok(Provisioned::Ready(run(arguments).await?))
                 }
-                Some(Entry::Function(_)) => {
+                Some(Entry::Function(_) | Entry::Hosted(_) | Entry::Session) => {
                     Err(Failure::internal(format!("{key} is not a provider")))
                 }
                 None => Err(Failure::internal(format!("no provider body for {key}"))),
