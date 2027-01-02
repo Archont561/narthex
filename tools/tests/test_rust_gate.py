@@ -48,6 +48,9 @@ def test_features_test_every_non_default_mode_with_the_committed_lock() -> None:
         ("--no-default-features",),
         ("--no-default-features", "--features", "cli"),
         ("--no-default-features", "--features", "macros"),
+        # TASK-94's session: the modes are the crate's feature boundary, so a
+        # mode the facade declares is a mode the gate builds.
+        ("--no-default-features", "--features", "session"),
     )
 
 
