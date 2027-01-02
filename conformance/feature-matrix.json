@@ -215,13 +215,14 @@
         "kind": "task",
         "task": "TASK-94"
       },
-      "python_owner": "narthex.shell and the Python __complete entry",
-      "rust_owner": "IR declarations; no second Python completion implementation is claimed",
-      "host_spi": "ask for interactive questions; completion remains Python-owned",
+      "python_owner": "the reference the Rust host is held to: narthex.shell and the Python __complete entry",
+      "rust_owner": "the group itself -- completion, completions, install, uninstall and the session, from the reference's own templates",
+      "host_spi": "none for the group, which the host that mounts it answers; the engine's __complete entry is what stays Python-side",
       "evidence": [
+        "conformance/shell/scripts.json",
+        "crates/narthex/tests/shell_scripts.rs",
         "packages/narthex/tests/shell/test_complete.py",
-        "packages/narthex/features/shell/completion.feature",
-        "packages/narthex/src/narthex/runtime/native.py"
+        "packages/narthex/features/shell/completion.feature"
       ]
     },
     {

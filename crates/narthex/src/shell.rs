@@ -1,30 +1,37 @@
-//! The session behind `<app> shell` (task-94): one command line per line.
+//! The `shell` group in Rust (task-94): the completion scripts, the scripts
+//! that install them, and the session behind `<app> shell`.
 //!
-//! The reference is `narthex/shell/session.py`. Each line is split the way a
-//! shell splits it and then runs as its own invocation, so it gets the same
-//! parsing, prompts, hooks, dependencies and output a line typed on the command
-//! line gets. `exit` and `quit` leave, unless the app declares a command by
-//! that name, and so does the end of input.
+//! The reference is `packages/narthex/src/narthex/shell/`, and the face is the
+//! same in both: `shell completion <shell>` prints one script, `shell
+//! completions <directory>` writes all of them and a README, `shell install`
+//! and `shell uninstall` put one script where the shell loads it, and `shell`
+//! with no sub-command reads command lines until `exit`, `quit` or the end of
+//! input.
 //!
-//! The line comes from the host's [`LineSource`] when the host gave one, and
-//! from a terminal editor when that source says a person is typing -- the two
-//! cases the reference separates as "piped lines run as a script, with no
-//! prompt" and "`input()`, so arrow keys walk the session's history and TAB
-//! completes from the command tree". `rustyline` is the editor, with default
-//! features off so no file-backed history (`home`, `fd-lock`) rides along into
-//! a session that lasts one run (doc-32 §2).
+//! Two things decide the shape. A completion script is compared by a shell,
+//! not by a reader, so [`kind`] and [`script`] render the reference's own
+//! templates byte for byte and `conformance/shell/scripts.json` holds the
+//! bytes the Python service prints. And a session is a stream, so its lines
+//! come from the host's [`LineSource`] rather than from the process's stdin:
+//! piped lines run as a script with no prompt, and a person gets a terminal
+//! editor, which is the reference's two cases as one seam.
 //!
-//! What the session does not own yet is the prompt of a terminal whose stdout
-//! is not one, and TAB completion inside the session; both arrive with the rest
-//! of TASK-94, beside the completion scripts that answer from the same cursor.
+//! The session lives behind the `session` feature, because it is the one part
+//! that needs a terminal editor (`rustyline`, default features off: no file
+//! backed history rides along into a session that lasts one run, doc-32 §2).
 
 use std::collections::HashMap;
 
 use narthex_core::host::{Host, LineSource};
-use rustyline::DefaultEditor;
-use rustyline::error::ReadlineError;
 
 use crate::cli::{Line, Native, run_with};
+
+pub(crate) mod command;
+pub(crate) mod script;
+
+pub mod kind;
+
+pub use kind::Kind;
 
 /// The words that leave the session, unless the app declares them itself.
 const LEAVES: [&str; 2] = ["exit", "quit"];
@@ -33,6 +40,7 @@ const LEAVES: [&str; 2] = ["exit", "quit"];
 ///
 /// A command that fails or is refused does not end the session: the reference
 /// reports it and goes on reading, which is what a prompt is for.
+#[cfg(feature = "session")]
 pub fn session(host: &Native<'_>, env: &HashMap<String, String>) -> i32 {
     let editing = host.stdin().is_some_and(LineSource::editing);
     let prompt = if editing {
@@ -41,10 +49,7 @@ pub fn session(host: &Native<'_>, env: &HashMap<String, String>) -> i32 {
         String::new()
     };
     let mut editor = if editing { terminal() } else { None };
-    loop {
-        let Some(line) = read(host, editor.as_mut(), &prompt) else {
-            break;
-        };
+    while let Some(line) = read(host, editor.as_mut(), &prompt) {
         let argv = match words(&line) {
             Ok(argv) => argv,
             Err(message) => {
@@ -66,12 +71,19 @@ pub fn session(host: &Native<'_>, env: &HashMap<String, String>) -> i32 {
 }
 
 /// The app's name: what a prompt and a refusal are prefixed with.
-fn name(host: &Native<'_>) -> String {
+pub(crate) fn name(host: &Native<'_>) -> String {
     host.app().document().node.name.clone()
 }
 
 /// One line from the terminal editor, or from the host's source.
-fn read(host: &Native<'_>, editor: Option<&mut DefaultEditor>, prompt: &str) -> Option<String> {
+#[cfg(feature = "session")]
+fn read(
+    host: &Native<'_>,
+    editor: Option<&mut rustyline::DefaultEditor>,
+    prompt: &str,
+) -> Option<String> {
+    use rustyline::error::ReadlineError;
+
     if let Some(editor) = editor {
         return match editor.readline(prompt) {
             Ok(line) => Some(line),
@@ -93,8 +105,19 @@ fn read(host: &Native<'_>, editor: Option<&mut DefaultEditor>, prompt: &str) -> 
 ///
 /// A terminal that cannot be opened is not a reason to stop reading: the
 /// session falls back to the source the host gave it.
-fn terminal() -> Option<DefaultEditor> {
-    DefaultEditor::new().ok()
+#[cfg(feature = "session")]
+fn terminal() -> Option<rustyline::DefaultEditor> {
+    rustyline::DefaultEditor::new().ok()
+}
+
+/// The README of a directory of completion scripts, built over a fixed
+/// environment: the unit test's view of [`kind::readme`].
+#[cfg(test)]
+fn readme_for_tests(app: &str) -> String {
+    let home = std::path::Path::new("/home/ada");
+    let mut env = HashMap::new();
+    env.insert("HOME".to_string(), home.display().to_string());
+    kind::readme(app, &env, home)
 }
 
 /// True when the word leaves the session rather than running a command.
@@ -173,6 +196,7 @@ fn words(line: &str) -> Result<Vec<String>, String> {
 
 #[cfg(test)]
 mod tests {
+    use super::readme_for_tests;
     use super::words;
 
     #[test]
@@ -202,5 +226,20 @@ mod tests {
             words("greet 'Ada").expect_err("unclosed"),
             "No closing quotation"
         );
+    }
+
+    #[test]
+    fn the_readme_names_every_script_and_where_it_goes() {
+        let readme = readme_for_tests("myapp");
+        assert!(
+            readme.starts_with(
+                "# Shell completion for myapp\n\nGenerated by `myapp shell completions <dir>`."
+            ),
+            "{readme}"
+        );
+        for shell in ["bash", "zsh", "fish", "powershell"] {
+            assert!(readme.contains(&format!("## {shell}: `")), "{readme}");
+        }
+        assert!(readme.ends_with(". <dir>/myapp.ps1`\n"), "{readme}");
     }
 }

@@ -444,6 +444,15 @@ pub trait Host: Send + Sync {
     fn stdin(&self) -> Option<&dyn LineSource> {
         None
     }
+
+    /// The environment this run reads values from: what `$HOME`, `$SHELL` and
+    /// the like name for a command that answers from them (task-94).
+    ///
+    /// The default is empty, so a host that carries no environment says so
+    /// rather than reaching for the process's own.
+    fn environment(&self) -> std::collections::HashMap<String, String> {
+        std::collections::HashMap::new()
+    }
     /// Apply the root switches: never prompt, write no styles.
     fn configure(&self, no_input: bool, no_color: bool);
     /// Leave the terminal clean: stop the progress lines and flush.
