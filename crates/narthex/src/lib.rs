@@ -17,10 +17,11 @@
 //! remains available, while the
 //! runner and attribute macros are both omitted. Enable only `cli` or only
 //! `macros` by name when a consumer needs one mode without the defaults.
-//! `session` is the fourth mode and implies `cli`: it adds [`shell::session`],
+//! `session` is the fourth mode and implies `cli`: it adds the session module,
 //! the reader behind `<app> shell`, and with it the line editor that mode needs
 //! (doc-32 §2). Default off, because an embedder that never opens a session
-//! should not carry a terminal library.
+//! should not carry a terminal library; the link names the module only where
+//! the feature is on, which is why it is not a link.
 //!
 //! # The builder
 //!

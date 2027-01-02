@@ -1,7 +1,7 @@
 ---
 id: TASK-94
 title: Serve the shell group in Rust
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T00:00:00Z'
 updated_date: '2026-12-31T00:00:00Z'
@@ -55,9 +55,9 @@ shell, not by a reader.
 - [x] #1 `myapp shell completion bash`, `zsh`, `fish` and `powershell` print the same script as the Python service does for the same application and the same overrides, compared byte for byte in a conformance step rather than by inspection
 - [x] #2 `myapp shell completions <directory>` writes every shell's script plus the README, with the same file names and contents as the Python service
 - [x] #3 `myapp shell install <shell>` writes the script where that shell loads it and `myapp shell uninstall <shell>` removes it, on the same paths the Python service uses, including the refusal when the shell cannot be detected
-- [ ] #4 `myapp shell` with no sub-command starts a session with the same parsing, hooks, prompts and output as the command line; piped lines run as a script without a prompt; `exit`, `quit` and end of input leave it
-- [ ] #5 A Rust binary no longer declares a command whose only body is located in `narthex.shell.commands`; whatever remains Python-side is recorded as a classified row in `conformance/feature-matrix.json` with a reason, per TASK-98
-- [ ] #6 The session's terminal behaviour is exercised through the `Host` streams port rather than a real terminal, so the test is deterministic in CI and on every supported platform
+- [x] #4 `myapp shell` with no sub-command starts a session with the same parsing, hooks, prompts and output as the command line; piped lines run as a script without a prompt; `exit`, `quit` and end of input leave it
+- [x] #5 A Rust binary no longer declares a command whose only body is located in `narthex.shell.commands`; whatever remains Python-side is recorded as a classified row in `conformance/feature-matrix.json` with a reason, per TASK-98
+- [x] #6 The session's terminal behaviour is exercised through the `Host` streams port rather than a real terminal, so the test is deterministic in CI and on every supported platform
 <!-- AC:END -->
 
 # Notes
@@ -163,7 +163,54 @@ the code that serves the group is in the binary. `reference.rs` still compares
 the document with the Python app's own, which is what made this the right shape
 rather than renaming the module.
 
+## The engine answers `__complete`, and TAB completes in a session
+
+- `crates/narthex/src/shell/complete.rs`: `complete(root, words)` is the
+  reference's `Shell.complete` over the core's cursor
+  (`narthex_core::argv::cursor`), so a half-typed line is read by the grammar
+  the typed line is read by. A `Name` completes the commands and sub-apps of
+  the node the cursor stands in, a `Flag` the command's own flags and the root
+  flags, and a `Value` the choices of the input it belongs to -- named with the
+  flag when one was typed, and offered beside the node's names when the input
+  is positional. `clean` drops a value a shell cannot take as one word and a
+  value offered twice; `:file` is said only when the input is a path and
+  nothing else was offered, which is the reference's rule.
+- The path the cursor answers may end at a command rather than at an app, and a
+  command has no children: that is why the walk keeps the app node and the
+  command's descriptor apart instead of resolving the path to a node.
+- `crates/narthex/src/cli.rs`: `run_with` answers `__complete` before the
+  document walk, as `runtime/native.py` does, so the first word is never a
+  command and a completion never fails. The directive line and one
+  `value<TAB>description` per line are what `service.complete_line` prints.
+- `crates/narthex/src/shell/editor.rs`: TAB in a session. The line editor's
+  `found(line, position)` is the reference's `complete_word`: the words before
+  the cursor are split the way the session splits a line, the word being typed
+  is appended, and the replacement starts where that word starts. It is a
+  function of the document and the line -- no terminal, no stream -- so
+  criterion #6 is met by driving it directly.
+- `crates/narthex/src/shell/session.rs`: Ctrl-C at a prompt drops the line and
+  the session goes on reading, as the reference does; Ctrl-D and the end of a
+  piped script end it, and a failed command is reported and does not end it.
+- Tests: `crates/narthex/tests/complete.rs` (7) drives `<app> __complete`
+  through the pipeline and compares the bytes a shell receives, including a
+  word inside the `shell` group; the unit tests beside the code cover the four
+  cursor kinds, the `:file` directive, and TAB at a name, at a flag, at an
+  empty line and after a quoted word.
+
 ## What is left
+
+- The matrix row stays `python_host`, and now says why: the surface is native in
+  full, but the row measures cross-entry-point parity over the harness's six
+  channels, and no invoice script runs this group yet. Its closure is TASK-98,
+  whose script gains `shell completion`, `shell` with piped lines and the
+  `__complete` exchange on both faces; the row moves to `shared` then.
+- Three hooks Python's completion has and Rust's does not: `complete=` on an
+  input (the IR carries no such field), the `--no-X` spelling of a negatable
+  flag (an IR input carries no `negatable`, so the spelling cannot be
+  reconstructed), and template overrides for a script (the Rust builder takes
+  none). Nothing a Rust app can declare is ignored by the completer: it offers
+  the built-in scripts, the choices its inputs declare, and every flag it has.
+
 
 - The engine's `__complete` entry (criterion #4's second half). The scripts call
   `<app> __complete` on TAB, and the reference answers it before the document

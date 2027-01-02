@@ -17,6 +17,8 @@ use narthex_core::host::{Host, LineSource};
 
 use crate::cli::{Line, Native, run_with};
 
+use super::editor::Tree;
+
 /// The words that leave the session, unless the app declares them itself.
 const LEAVES: [&str; 2] = ["exit", "quit"];
 
@@ -32,8 +34,19 @@ pub fn session(host: &Native<'_>, env: &HashMap<String, String>) -> i32 {
     } else {
         String::new()
     };
-    let mut editor = if editing { terminal() } else { None };
-    while let Some(line) = read(host, editor.as_mut(), &prompt) {
+    let mut editor = if editing {
+        terminal(&host.app().document().node)
+    } else {
+        None
+    };
+    loop {
+        let line = match read(host, editor.as_mut(), &prompt) {
+            Reading::Line(line) => line,
+            // Ctrl-C at a prompt drops the line being typed, as the reference
+            // does, and the session goes on reading.
+            Reading::Interrupted => continue,
+            Reading::Ended => break,
+        };
         let argv = match words(&line) {
             Ok(argv) => argv,
             Err(message) => {
@@ -59,40 +72,59 @@ fn name(host: &Native<'_>) -> String {
     host.app().document().node.name.clone()
 }
 
+/// What one read answered: a line, an interrupt that drops the line, or the
+/// end of input.
+#[cfg(feature = "session")]
+enum Reading {
+    /// The line the person typed, or the next line of the script.
+    Line(String),
+    /// Ctrl-C: the line is dropped and the session keeps reading.
+    Interrupted,
+    /// Ctrl-D, and the end of a piped script.
+    Ended,
+}
+
 /// One line from the terminal editor, or from the host's source.
 #[cfg(feature = "session")]
-fn read(
-    host: &Native<'_>,
-    editor: Option<&mut rustyline::DefaultEditor>,
-    prompt: &str,
-) -> Option<String> {
+fn read(host: &Native<'_>, editor: Option<&mut Editor>, prompt: &str) -> Reading {
     use rustyline::error::ReadlineError;
 
     if let Some(editor) = editor {
         return match editor.readline(prompt) {
-            Ok(line) => Some(line),
-            // Ctrl-D and Ctrl-C both end the read; at a prompt the reference
-            // only drops the line, which is what leaving the read does here.
-            Err(ReadlineError::Eof | ReadlineError::Interrupted) => None,
+            Ok(line) => Reading::Line(line),
+            Err(ReadlineError::Interrupted) => Reading::Interrupted,
+            Err(ReadlineError::Eof) => Reading::Ended,
             Err(error) => {
                 let refusal = format!("{error}\n");
                 host.stderr().write(refusal.as_bytes());
                 host.stderr().flush();
-                None
+                Reading::Ended
             }
         };
     }
-    host.stdin().and_then(|source| source.read_line(prompt))
+    match host.stdin().and_then(|source| source.read_line(prompt)) {
+        Some(line) => Reading::Line(line),
+        None => Reading::Ended,
+    }
 }
 
-/// The terminal editor, when this process can open one.
+/// The terminal editor the session reads with, when this process can open one.
 ///
 /// A terminal that cannot be opened is not a reason to stop reading: the
-/// session falls back to the source the host gave it.
+/// session falls back to the source the host gave it. The editor completes
+/// from the same document the command line binds against, so TAB offers what
+/// `<app> __complete` would print (task-94).
 #[cfg(feature = "session")]
-fn terminal() -> Option<rustyline::DefaultEditor> {
-    rustyline::DefaultEditor::new().ok()
+fn terminal(page: &narthex_core::ir::model::Node) -> Option<Editor> {
+    let mut editor = Editor::new().ok()?;
+    editor.set_helper(Some(Tree::new(page.clone())));
+    Some(editor)
 }
+
+/// The line editor the session reads with: `readline`'s counterpart, and the
+/// one type that carries the completer.
+#[cfg(feature = "session")]
+type Editor = rustyline::Editor<Tree, rustyline::history::DefaultHistory>;
 
 /// True when the word leaves the session rather than running a command.
 fn leaves(host: &Native<'_>, word: &str) -> bool {
@@ -112,8 +144,7 @@ fn leaves(host: &Native<'_>, word: &str) -> bool {
 /// reference: whitespace separates words, single quotes are literal, double
 /// quotes keep whitespace, and a backslash escapes the next character outside
 /// single quotes.
-#[cfg_attr(not(feature = "session"), allow(dead_code))]
-fn words(line: &str) -> Result<Vec<String>, String> {
+pub(super) fn words(line: &str) -> Result<Vec<String>, String> {
     let mut argv: Vec<String> = Vec::new();
     let mut word = String::new();
     let mut started = false;

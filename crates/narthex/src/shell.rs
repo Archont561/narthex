@@ -9,10 +9,10 @@
 //! input.
 //!
 //! Two things decide the shape. A completion script is compared by a shell,
-//! not by a reader, so [`kind`] and [`script`] render the reference's own
+//! not by a reader, so `kind` and `script` render the reference's own
 //! templates byte for byte and `conformance/shell/scripts.json` holds the
 //! bytes the Python service prints. And a session is a stream, so its lines
-//! come from the host's [`LineSource`] rather than from the process's stdin:
+//! come from the host's line source rather than from the process's stdin:
 //! piped lines run as a script with no prompt, and a person gets a terminal
 //! editor, which is the reference's two cases as one seam.
 //!
@@ -21,6 +21,9 @@
 //! backed history rides along into a session that lasts one run, doc-32 §2).
 
 pub(crate) mod command;
+pub mod complete;
+#[cfg(feature = "session")]
+mod editor;
 pub(crate) mod script;
 #[cfg(feature = "session")]
 mod session;
