@@ -654,7 +654,12 @@ impl DependSpec {
         if self.fresh {
             expression = quote!(#expression.fresh());
         }
-        expression
+        // Where the dependency is declared: the provider name's own span, so
+        // the IR says what a Python `Depends(...)` says beside it (task-97).
+        let span = self.name.span();
+        let file = quote_spanned!(span=> file!());
+        let line = quote_spanned!(span=> line!());
+        quote!(#expression.declared_at(#file, #line))
     }
 }
 
@@ -1067,23 +1072,28 @@ fn declare_body(
         BodyDeclaration::Before { planned: true } | BodyDeclaration::After { planned: true }
     );
     let call = body_call(function, planned)?;
-    let qualname = LitStr::new(&function.sig.ident.to_string(), function.sig.ident.span());
+    let span = function.sig.ident.span();
+    let qualname = LitStr::new(&function.sig.ident.to_string(), span);
+    // The declaration's own file and line, not this crate's: the built-in
+    // macros answer with the span they are expanded under (task-97).
+    let file = quote_spanned!(span=> file!());
+    let line = quote_spanned!(span=> line!());
     let (method, arguments) = match declaration {
         BodyDeclaration::Before { planned: false } => (
-            "before",
-            quote!(#module, #qualname, |__args| async move { #call }),
+            "before_at",
+            quote!(#module, #qualname, #file, #line, |__args| async move { #call }),
         ),
         BodyDeclaration::Before { planned: true } => (
-            "before_plan",
-            quote!(#module, #qualname, |__plan, __args| async move { #call }),
+            "before_plan_at",
+            quote!(#module, #qualname, #file, #line, |__plan, __args| async move { #call }),
         ),
         BodyDeclaration::After { planned: false } => (
-            "after",
-            quote!(#module, #qualname, |__args| async move { #call }),
+            "after_at",
+            quote!(#module, #qualname, #file, #line, |__args| async move { #call }),
         ),
         BodyDeclaration::After { planned: true } => (
-            "after_plan",
-            quote!(#module, #qualname, |__plan, __args| async move { #call }),
+            "after_plan_at",
+            quote!(#module, #qualname, #file, #line, |__plan, __args| async move { #call }),
         ),
         BodyDeclaration::Provider => (
             "provider",
@@ -1094,8 +1104,8 @@ fn declare_body(
             ),
         ),
         BodyDeclaration::Renderer(name) => (
-            "renderer",
-            quote!(#name, #module, #qualname, |__args| async move { #call }),
+            "renderer_at",
+            quote!(#name, #module, #qualname, #file, #line, |__args| async move { #call }),
         ),
     };
     Ok(BodyExpansion {

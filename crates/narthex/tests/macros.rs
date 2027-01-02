@@ -144,6 +144,109 @@ fn builder_demo() -> App {
         .build()
 }
 
+/// The line of this file that `prefix` starts on: what a captured location has
+/// to name, read from the source rather than guessed.
+fn declared_line(prefix: &str) -> i64 {
+    let source = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .and_then(Path::parent)
+        .expect("the workspace root")
+        .join(file!());
+    let text = std::fs::read_to_string(&source).expect("the test's own source");
+    text.lines()
+        .position(|text| text.trim_start().starts_with(prefix))
+        .map(|index| index as i64 + 1)
+        .expect("the declaration in the source")
+}
+
+/// A second app declared with the macros: one command that depends on a
+/// provider, and the three declaration kinds that are not commands -- a before
+/// hook, an after hook and a renderer. Kept apart from [`MacroDemo`] so the
+/// byte comparison with its builder spelling stays a comparison of one app.
+#[app(name = "provenance", commands)]
+struct ProvenanceDemo;
+
+#[commands]
+impl ProvenanceDemo {
+    /// Run it.
+    #[command(returns = "str")]
+    async fn grep(&self, #[depend(get_store)] store: String) -> Result<Value, Failure> {
+        Ok(json!({ "store": store }))
+    }
+
+    #[before]
+    async fn audit(
+        &self,
+        _args: narthex::serde_json::Map<String, Value>,
+    ) -> Result<Value, Failure> {
+        Ok(Value::Null)
+    }
+
+    #[after]
+    async fn settle(
+        &self,
+        _args: narthex::serde_json::Map<String, Value>,
+    ) -> Result<Value, Failure> {
+        Ok(Value::Null)
+    }
+
+    #[renderer("Filter")]
+    async fn draw(&self, _args: narthex::serde_json::Map<String, Value>) -> Result<Value, Failure> {
+        Ok(Value::String("drawn".to_string()))
+    }
+}
+
+/// AC#1, AC#2 and AC#6 for the declarations that are not commands: a hook, a
+/// renderer and a dependency each carry the file and the line they are written
+/// on, captured at the declaration and not at the macro or at `app()`.
+#[test]
+fn every_declaration_carries_where_it_is_written() {
+    guarded("provenance-kinds", || {
+        let document = <ProvenanceDemo as Application>::app().document().to_value();
+        let file = file!();
+
+        let hooks = document["hooks"].as_array().expect("the document's hooks");
+        assert_eq!(hooks.len(), 2, "a before hook and an after hook");
+        for (hook, prefix) in hooks.iter().zip(["async fn audit(", "async fn settle("]) {
+            assert_eq!(hook["file"].as_str(), Some(file), "{}'s file", hook["name"]);
+            assert_eq!(
+                hook["line"].as_i64(),
+                Some(declared_line(prefix)),
+                "{}'s line",
+                hook["name"]
+            );
+        }
+
+        let renderers = document["renderers"]
+            .as_array()
+            .expect("the document's renderers");
+        assert_eq!(renderers.len(), 1);
+        assert_eq!(renderers[0]["file"].as_str(), Some(file));
+        assert_eq!(
+            renderers[0]["line"].as_i64(),
+            Some(declared_line("async fn draw("))
+        );
+
+        let grep = document["commands"]
+            .as_array()
+            .expect("the document's commands")
+            .iter()
+            .find(|entry| entry["command"]["name"] == json!("grep"))
+            .expect("the grep command");
+        let depends = grep["command"]["depends"]
+            .as_array()
+            .expect("the command's dependencies");
+        assert_eq!(depends.len(), 1);
+        assert_eq!(depends[0]["name"], json!("get_store"));
+        assert_eq!(depends[0]["file"].as_str(), Some(file));
+        assert_eq!(
+            depends[0]["line"].as_i64(),
+            Some(declared_line("async fn grep(")),
+            "the provider name's line, which is the declaration's"
+        );
+    });
+}
+
 /// AC#1, AC#2 and AC#6: the macro records where the command is written --
 /// the file this test is in, and the line `async fn show(` starts on: not the
 /// line of the `#[command]` attribute above it, and not the call site of
@@ -166,17 +269,7 @@ fn the_macro_records_where_the_command_is_declared() {
             "the declaration's own file, not the macro's"
         );
         let line = command["line"].as_i64().expect("the declaration's line");
-        let source = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .parent()
-            .and_then(Path::parent)
-            .expect("the workspace root")
-            .join(file!());
-        let text = std::fs::read_to_string(&source).expect("the test's own source");
-        let declared = text
-            .lines()
-            .position(|text| text.trim_start().starts_with("async fn show("))
-            .map(|index| index as i64 + 1)
-            .expect("the declaration in the source");
+        let declared = declared_line("async fn show(");
         if line != declared {
             announce(&format!(
                 "task-97 provenance: line {line}, the declaration is on {declared}"
