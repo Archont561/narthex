@@ -489,3 +489,90 @@ fn the_reference_says_where_a_command_is_declared() {
     );
     let _ = std::fs::remove_dir_all(directory);
 }
+
+/// AC#5 of TASK-99: the `cargo narthex` page is the command set, measured
+/// against the command set.
+///
+/// The page a Rust author reads (`docs/src/content/docs/reference/cargo-narthex.mdx`)
+/// and the binary are two descriptions of one app. This test holds them to each
+/// other in both directions: every command the binary declares has a heading on
+/// the page and every heading names a command the binary has, each command's own
+/// options appear on the page, and the exit-code table carries the statuses the
+/// framework can answer with.
+#[test]
+fn the_page_documents_the_command_set_it_describes() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .expect("the repository root");
+    let page =
+        std::fs::read_to_string(root.join("docs/src/content/docs/reference/cargo-narthex.mdx"))
+            .expect("the cargo narthex page");
+
+    let listed = run(&["commands"]);
+    assert!(
+        listed.status.success(),
+        "{}",
+        String::from_utf8_lossy(&listed.stderr)
+    );
+    let paths: Vec<String> = String::from_utf8(listed.stdout)
+        .expect("the command list is UTF-8")
+        .lines()
+        .map(|line| line.trim().trim_start_matches("narthex ").to_string())
+        .filter(|path| !path.is_empty())
+        .collect();
+    assert_eq!(paths.len(), 20, "the toolkit's commands: {paths:?}");
+
+    for path in &paths {
+        // A top-level command gets a section of its own; the group's
+        // sub-commands are rows in the group's table.
+        let wanted = if path.contains(' ') {
+            format!("`cargo narthex {path}")
+        } else {
+            // A top-level command's heading names its argument after the name.
+            format!("### `cargo narthex {path}")
+        };
+        assert!(page.contains(&wanted), "the page omits {path}");
+
+        let help = run(&[path.split(' ').next().expect("a command name"), "--help"]);
+        let text = String::from_utf8_lossy(&help.stdout).to_string();
+        for line in text.lines().filter(|line| line.starts_with("  -")) {
+            let flags: Vec<&str> = line
+                .split_whitespace()
+                .filter(|word| word.starts_with('-'))
+                .collect();
+            for flag in flags {
+                let flag = flag.trim_end_matches(',');
+                // `--force, --no-force` spells the pair once on the page, and
+                // the negative half is the positive half's other name.
+                let named = page.contains(&format!("`{flag}`"))
+                    || page.contains(flag)
+                    || flag
+                        .strip_prefix("--no-")
+                        .is_some_and(|positive| page.contains(&format!("--{positive}")));
+                assert!(named, "the page omits {flag} of {path}");
+            }
+        }
+    }
+
+    // Nothing on the page may name a command the binary does not have.
+    for line in page.lines() {
+        let Some(heading) = line.strip_prefix("### `cargo narthex ") else {
+            continue;
+        };
+        let name = heading.split_whitespace().next().unwrap_or_default();
+        let name = name.trim_end_matches('`');
+        assert!(
+            paths.iter().any(|path| path == name),
+            "the page documents {name}, which the binary does not have"
+        );
+    }
+
+    // The statuses the framework answers with, each in the table.
+    for code in ["0", "1", "2", "3", "4", "5", "130", "141"] {
+        assert!(
+            page.contains(&format!("| {code} |")),
+            "the exit-code table omits {code}"
+        );
+    }
+}

@@ -1,0 +1,460 @@
+---
+title: The cargo narthex command
+description: The Rust developer command, command by command.
+---
+
+The `narthex-tools` crate ships the `cargo-narthex` binary. Cargo finds a
+`cargo-<name>` binary on `PATH` and runs it as `cargo <name>`, so a Rust author
+writes `cargo narthex check`. The binary never spells Cargo's half of that,
+which is why every usage line on this page reads `usage: narthex …`: the app
+behind this command line carries the name `narthex`.
+
+The Python developer-tools distribution owns the `narthex` command name, so the
+Rust crates ship no `narthex` executable of their own. Both commands drive one
+engine over one representation: contract 1, the document `narthex::App` writes.
+The [toolchain page](./toolchain.mdx) puts the two faces side by side; this page
+is the Rust one at depth.
+
+## Invocation
+
+```console
+$ cargo install narthex-tools
+$ cargo narthex --help
+```
+
+From a checkout of the repository the same binary runs without installing:
+
+```console
+$ cargo run -p narthex-tools -- --help
+```
+
+`--help` lists the fifteen commands of the toolkit and the sub-apps it mounts;
+`cargo narthex <command> --help` lists one command's arguments and options.
+
+## What a target is
+
+Most commands read an app rather than run one — `check`, `commands`, `ir`,
+`docs`, `routes`, `deps`, `explain`, `manifest`, `clients` and `doctor`. A
+target is either a contract-1 IR JSON file, a directory that holds one, or a
+`Cargo.toml`, in which case the toolkit inspects that file's directory. It
+looks in a directory for `narthex.json`, `target/narthex.json` and
+`.narthex/narthex.json`, in that order. `--target` names the target and
+defaults to `.`; `--path` names the directory a relative `--target` resolves
+against, and defaults to `.` too.
+
+Two target options appear on almost every command below, and they mean this
+pair each time:
+
+| Option | Default | Help |
+| --- | --- | --- |
+| `--target TARGET` | `.` | The native IR JSON file or project directory |
+| `--path PATH` | `.` | The project directory to inspect |
+
+A target that is not there is a not-found failure, and it says so with a hint
+rather than a traceback:
+
+```console
+$ cargo narthex check --target ./nowhere
+narthex
+  error: no native IR found for './nowhere'
+  hint: pass an IR JSON file, or a project directory containing narthex.json
+```
+
+Inside a checkout of `narthex-tools` itself, a target of `.` answers with the
+toolkit's own declaration when no manifest exists yet. Outside that checkout
+the fallback never applies, so a user project never stands in for something
+else.
+
+## Global options
+
+Every command answers to these, whatever its own options are:
+
+| Option | What it does |
+| --- | --- |
+| `-h`, `--help` | Show this help and exit. |
+| `--json` | Write records as NDJSON, one JSON document per line. |
+| `--table` | Lay records out as a table even when stdout is not a terminal. |
+| `--dry-run` | Run a command's plan steps without their bodies. |
+| `--no-input` | Never prompt; a missing input is an error. |
+| `-y`, `--yes` | Answer every confirmation with yes. |
+| `--set KEY=VALUE` | Override one setting, as often as needed. |
+| `--debug` | Print a traceback when a command fails. |
+| `--no-color` | Write no ANSI styles. |
+| `--version` | Print the version of the app and exit. |
+
+`--dry-run` acts on the two commands that carry a plan — `new` and `add` — and
+does nothing elsewhere. `--json`, `--table`, `--no-color` and the two input options are
+the engine's, so they mean on this command line what they mean on any app's.
+
+## Exit codes
+
+The statuses are the framework's, and the Python `narthex` command returns the
+same numbers for the same reasons:
+
+| Code | Meaning |
+| --- | --- |
+| 0 | The command ran. `--help` and `--version` also exit 0. |
+| 1 | A bug, or declarations that do not build a command tree. |
+| 2 | Usage: a line that does not parse, a missing required input, a value a type refuses. |
+| 3 | Refused: a gate said no. |
+| 4 | Not found: something the command needs does not exist. |
+| 5 | Conflict: the state does not allow the operation. |
+| 130 | Interrupted. |
+| 141 | Closed pipe: the reader went away. |
+
+A failure prints the app's name, the message, and a hint when the failure has
+one, in the shape the example above shows. `--debug` adds the traceback.
+
+## Commands
+
+### `cargo narthex version`
+
+Prints the installed version of narthex — the crate's, not the app's. It has no
+options of its own.
+
+```console
+$ cargo narthex version
+0.2.0
+```
+
+### `cargo narthex new NAME`
+
+Writes a new native Rust command-line application: a `Cargo.toml`, a `src` tree
+with a command module, a `README.md`, a `.gitignore` and an `narthex.json` the
+toolchain commands can then read. The project lands in `./NAME` unless
+`--directory` says otherwise.
+
+| Option | Default | Help |
+| --- | --- | --- |
+| `--directory DIRECTORY` | `./NAME` | Where to write the project |
+| `--package PACKAGE` | `NAME` | The Rust crate name; dashes become underscores |
+| `--force` | off | Overwrite files that already exist |
+
+The command carries a plan, so `--dry-run` answers with the write it would
+perform:
+
+```console
+$ cargo narthex new demo --dry-run
+would write 7 file(s) under /tmp/demo
+name	demo
+package	demo
+directory	/tmp/demo
+files	.gitignore, Cargo.toml, README.md, narthex.json, src/commands/mod.rs, src/lib.rs, src/main.rs
+```
+
+Without `--dry-run` it writes those files; without `--force` it refuses to
+overwrite one that is already there. The command needs `NAME`, and leaving it
+out is a usage error: `narthex error: missing <name>`.
+
+### `cargo narthex add PATH`
+
+Adds one command module to a project that `new` wrote: it writes the module for
+`PATH` (a path as users type it, `users/search`), registers it, and refreshes
+the native IR. It carries a plan, so `--dry-run` states the write without doing
+it.
+
+| Option | Default | Help |
+| --- | --- | --- |
+| `--package PACKAGE` | — | The Rust crate or source package |
+| `--force` | off | Overwrite files that already exist |
+
+The command needs `PATH`: `narthex error: missing <path>` exits 2.
+
+### `cargo narthex check`
+
+Checks a native app and its project without running it. The check reads the
+document strictly, counts every declared command and input, and files each
+finding under the rule that raised it: `problem` for a declaration the framework
+recorded, `root-name` for a name a command line cannot type, `docstring` and
+`input-help` for a declaration a reader cannot read, `field-in-handler` for a
+parameter that fills nothing, `secret-on-the-command-line` for a secret that a
+line could carry, `required-untyped` for an input with neither a type nor a
+default, `layout-missing` for a Cargo project with no `src/main.rs` or
+`src/lib.rs`, and `manifest-stale` for a committed `narthex.json` that no longer
+matches the code. It has no options beyond the target pair.
+
+```console
+$ cargo narthex check
+narthex: ok, 20 command(s), 48 input(s)
+```
+
+A report with findings still prints, and exits 1:
+
+```console
+$ cargo narthex check --json
+{"app":"narthex","ok":true,"commands":20,"params":48,"findings":[]}
+```
+
+A target that is not there exits 4; a document that does not parse exits 1, and
+the message names the file and the reader's complaint.
+
+### `cargo narthex commands`
+
+Lists every command path of a native app, one path per line, in the order the
+tree declares them.
+
+```console
+$ cargo narthex commands
+narthex version
+narthex add
+narthex check
+…
+narthex shell completion
+narthex shell completions
+narthex shell install
+narthex shell uninstall
+```
+
+`--json` writes the same paths as one JSON array.
+
+### `cargo narthex routes`
+
+Prints the resolved command tree as a table: the path, the command's own name,
+its flags, its summary, the module that declares it, the file and line the
+declaration names, and whether it carries the HTTP marker.
+
+```console
+$ cargo narthex routes
+path	command	flags	summary	module	file	line	has_http
+narthex, version	version		The installed version of narthex.	cargo_narthex::app	crates/narthex-tools/src/app.rs	34	false
+narthex, add	add	<path>, --package <package>, --force	Add one command module to a Rust project.	cargo_narthex::commands	crates/narthex-tools/src/app.rs	42	false
+```
+
+Where the Python face reads provenance off a function object, this one reads it
+out of the IR, because the IR is what the macros wrote it into.
+
+### `cargo narthex deps`
+
+Prints the dependency graph: one record per command and resolved dependency,
+with the module that provides it, what it returns, and whether the run caches
+it.
+
+| Option | Default | Help |
+| --- | --- | --- |
+| `--why WHY` | — | Show only commands that ask for this dependency |
+
+```console
+$ cargo narthex deps --why get_shell
+command	name	module	returns	cached	file	line
+shell	get_shell	narthex.shell.service	ShellPort	true	0
+shell completion	get_shell	narthex.shell.service	ShellPort	true	0
+```
+
+A dependency the app declares but nothing resolves is the framework's refusal,
+not a row: the declaration never builds.
+
+### `cargo narthex explain -- LINE`
+
+Explains how a command line would resolve without running the handler: the path
+it lands on, the summary, the inputs it would fill, the dependencies it would
+inject, whether anything ran, and the values it would carry.
+
+```console
+$ cargo narthex explain -- shell completion bash
+path	narthex, shell, completion
+summary	Print the completion script for a shell: bash, zsh, fish or powershell.
+inputs	name=shell, flag=null, type=ShellKind, required=true, default=null
+depends	get_shell
+called	true
+args	shell completion bash
+values	shell=bash
+```
+
+`LINE` is variadic, and `--` keeps the explained words out of this command's
+own options. A line that does not parse is a usage error, exits 2:
+`narthex error: unknown command 'nope' under narthex`.
+
+### `cargo narthex ir`
+
+Prints the app's contract-1 IR as JSON: the document the macros built, in the
+form every other reader of the contract reads.
+
+| Option | Default | Help |
+| --- | --- | --- |
+| `--strict` | off | Check the native IR strictly |
+
+```console
+$ cargo narthex ir
+{
+  "ir": 1,
+  "kind": "app",
+  "name": "narthex",
+  "help": "Build command-line tools: check one, start one, run one.",
+```
+
+`--strict` fails on anything the lenient reader tolerates, which is what a
+manifest commit wants. Redirecting this output is how a project writes the
+`narthex.json` the other commands then read.
+
+### `cargo narthex manifest`
+
+Writes the app's IR to `narthex.json`, or compares the file with the declaration
+instead of writing it.
+
+| Option | Default | Help |
+| --- | --- | --- |
+| `--check` | off | Compare the file with the current IR instead of writing it |
+| `--format FORMAT` | `narthex` | The document to write: `narthex` or `opencli` |
+| `--strict` | off | Check the native IR strictly |
+
+A `--check` that finds drift exits 5, names the line that differs, and says what
+to do:
+
+```console
+$ cargo narthex manifest --check
+narthex
+  error: the manifest is stale: line 1 was '{"ir": 1, …}', the code says '{
+  hint: run cargo narthex manifest to write it
+```
+
+### `cargo narthex docs`
+
+Renders the app's Markdown command reference from its IR — the bytes the Python
+renderer writes for the same document, which `conformance/tools/reference.md`
+pins against this command's own output. It goes to stdout, or to `--out`.
+
+| Option | Default | Help |
+| --- | --- | --- |
+| `--out OUT` | stdout | Write the reference here instead of to stdout |
+
+```console
+$ cargo narthex docs --out REFERENCE.md
+wrote /tmp/ledger/REFERENCE.md
+```
+
+### `cargo narthex clients`
+
+Writes a typed client for the app, from the app's own manifest, in Python,
+TypeScript or Rust.
+
+| Option | Default | Help |
+| --- | --- | --- |
+| `--lang LANG` | `python` | Target language: `python`, `typescript` or `rust` |
+| `--out OUT` | `.` | Directory to write the client into |
+| `--force` | off | Overwrite files that already exist |
+
+```console
+$ cargo narthex clients --lang typescript --out build
+wrote /tmp/ledger/build/client.ts
+```
+
+The client is one file per language: `client.py`, `client.ts`, `client.rs`. A
+language that is not one of the three is a conflict, exits 5, and lists the
+choices: `narthex error: unknown target language 'cobol'` with the hint `choose
+one of python, rust, typescript`.
+
+### `cargo narthex doctor`
+
+Says what the Rust toolchain found: whether `rustc` and `cargo` are on `PATH`,
+and which narthex the command is running.
+
+| Option | Default | Help |
+| --- | --- | --- |
+| `--target TARGET` | — | Also inspect a native IR target |
+
+```console
+$ cargo narthex doctor
+check	found	what
+rustc	found	the Rust compiler
+cargo	found	the Rust build tool
+narthex	0.2.0	cargo-narthex
+narthex-core	0.2.0	the portable Rust core
+```
+
+The report names a missing tool as `missing; install …`, and the command still
+exits 0: a report that found gaps is still a report.
+
+### `cargo narthex run TARGET`
+
+Runs one command of a native app in a child process and exits with that app's
+own status, so the code the app would have returned is the code the toolchain
+returns.
+
+| Option | Default | Help |
+| --- | --- | --- |
+| `--args ARGS` | — | The command line to run, as one shell-like string |
+
+`TARGET` is the app's executable or its project directory; for a directory, an
+`narthex-runner` override wins, and otherwise the toolkit looks for the package
+name under `target/debug` and `target/release`. `--args` splits on the shell's own
+rules, so a quoted argument stays one argument.
+
+```console
+$ cargo narthex run ./target/debug/ledger --args "add 12 --memo milk"
+```
+
+An executable that is not there exits 4, with the hint to build it: `build the
+Rust application with cargo build, or pass its executable`.
+
+### `cargo narthex test`
+
+Runs the current Rust project's suite — `cargo test --quiet` in `--path` — and
+says so when it passes.
+
+| Option | Default | Help |
+| --- | --- | --- |
+| `--args ARGS` | — | Arguments to pass to `cargo test` |
+
+```console
+$ cargo narthex test --args "--workspace"
+the project's suite passed
+```
+
+The status is Cargo's own: 0 when the suite passes, the failing code otherwise,
+so a CI step needs no translation. Without Cargo on `PATH` the command refuses
+instead of failing: `cargo is not installed, so there is no Rust suite to run`,
+with the hint to install Rust.
+
+## The shell sub-app
+
+The toolkit mounts the same `shell` group every narthex app mounts, so a session,
+the completion scripts and their installation come with the command.
+
+### `cargo narthex shell`
+
+With no sub-command this starts an interactive session: one command line per
+line, with the same parsing, prompts, hooks and output as on the command line
+itself. TAB completes from the command tree; `exit`, `quit` and Ctrl-D leave;
+Ctrl-C drops the line you are typing, or stops whatever is running. Piped
+lines run as a script, without a prompt.
+
+```console
+$ printf 'version\nexit\n' | cargo narthex shell
+0.2.0
+```
+
+The group's other commands:
+
+| Command | What it does |
+| --- | --- |
+| `cargo narthex shell completion SHELL` | Prints the completion script for `bash`, `zsh`, `fish` or `powershell`. |
+| `cargo narthex shell completions DIRECTORY` | Writes every shell's script and a README to a directory. |
+| `cargo narthex shell install` | Writes the completion script where the shell will find it. |
+| `cargo narthex shell uninstall` | Removes the completion script. |
+
+`completion` takes the shell as an argument, from the four it supports;
+`completions` takes the directory. `install` and `uninstall` take `--shell`
+(defaulting to `$SHELL`) and `--path` (the file's place, defaulting to the
+shell's own), and `install` also takes `--force`.
+
+## Output and safety options
+
+Records — the rows of `routes`, `deps`, `explain` and `doctor` — lay out as a
+table when stdout is a terminal, and as tab-separated fields otherwise, so a
+pipeline can cut columns without the tool knowing. `--table` forces the table
+form anyway. `--json` writes the records as one JSON document instead of lines:
+an array for `routes`, `deps`, `doctor` and `commands`, and one object for
+`check` and `explain`. `commands` is one path per line in every other form.
+
+`--dry-run` answers a planned command with the writes it would perform;
+`--no-input` turns a missing input into an error instead of a prompt, and `-y`
+answers confirmations with yes; `--debug` prints the traceback a failure would
+otherwise summarise; `--no-color` writes no styles at all, for a log.
+
+## Where the two faces meet
+
+Everything on this page reads or writes contract 1. This command checks,
+explains, documents and turns into a client the same `narthex.json` the Python
+command reads, and a declaration in either language renders the same page. The [Rust API reference](./rust-api.mdx)
+is the authoring surface behind the document, and the
+[toolchain page](./toolchain.mdx) is the command set of both faces in one table.
