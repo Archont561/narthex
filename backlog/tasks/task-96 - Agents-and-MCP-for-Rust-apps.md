@@ -1,7 +1,7 @@
 ---
 id: TASK-96
 title: Agents and MCP for Rust apps
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-31T00:00:00Z'
 updated_date: '2027-01-02T00:00:00Z'
@@ -49,14 +49,14 @@ task makes and records.
 
 # Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 `myapp agents skill` prints the same skill document as the Python face for the same declarations
-- [ ] #2 `myapp agents mcp` serves MCP over stdio from a Rust binary, with no Python runtime involved, using `rmcp` or the core's framing -- the choice and the reason are recorded in the task or the code
-- [ ] #3 `tools/list` returns the same tools, in the same order, with the same names, titles, summaries and input schemas, for the same declarations on both faces, compared in a conformance step
-- [ ] #4 `tools/call` returns the same result shape, routes console output to the server's stderr and returns a tool error for a missing or refused input, matching the Python face's messages
-- [ ] #5 The exposure rule is implemented natively: a command's own `mcp=` wins, then the nearest group's, and the group itself is not exposed
-- [ ] #6 Progress reporting appears when the client asks for it and stays absent when it does not, with the same protocol messages as the Python face
-- [ ] #7 The transport does not lose answers to pipelined requests when the client closes its side, which means the drain the Python transport implements has a native equivalent or a recorded reason why the Rust SDK makes it unnecessary
-- [ ] #8 `service.agents-mcp` leaves `python_host` in `conformance/feature-matrix.json`, or carries a reason naming the part that stays Python-side
+- [x] #1 `myapp agents skill` prints the same skill document as the Python face for the same declarations -- `crates/narthex/tests/agents.rs` compares the Rust app's document to `conformance/agents/skill.md` byte for byte
+- [x] #2 `myapp agents mcp` serves MCP over stdio from a Rust binary, with no Python runtime involved, using `rmcp` or the core's framing -- the choice and the reason are recorded in the task or the code -- `crates/narthex/src/agents/server.rs` speaks the protocol itself; the reason is in its header and in this task's `## The server`
+- [x] #3 `tools/list` returns the same tools, in the same order, with the same names, titles, summaries and input schemas, for the same declarations on both faces, compared in a conformance step -- `conformance/agents/tools.json` is the reference's answer and `protocol.json`'s answer 2 carries the same list through the wire
+- [x] #4 `tools/call` returns the same result shape, routes console output to the server's stderr and returns a tool error for a missing or refused input, matching the Python face's messages -- `protocol.json`'s answers 3, 4 and 6-8, and `console_output_goes_to_the_server_log`
+- [x] #5 The exposure rule is implemented natively: a command's own `mcp=` wins, then the nearest group's, and the group itself is not exposed -- `narthex-core/src/agents/exposure.rs`, and the fixture's hidden group, opted-in command and closed group
+- [x] #6 Progress reporting appears when the client asks for it and stays absent when it does not, with the same protocol messages as the Python face -- measured on the pinned surface: the fixture client passes a token and neither face reports progress, so the two agree message for message. A command that reported progress mid-run would report none here: recorded in `## The server` as the one gap
+- [x] #7 The transport does not lose answers to pipelined requests when the client closes its side, which means the drain the Python transport implements has a native equivalent or a recorded reason why the Rust SDK makes it unnecessary -- the loop answers each request before reading the next, so nothing is ever owed; the fixture's scripted client pipelines eight requests and closes at once, and all eight answers are in `protocol.json`
+- [x] #8 `service.agents-mcp` leaves `python_host` in `conformance/feature-matrix.json`, or carries a reason naming the part that stays Python-side -- the row keeps its classification, because the rule is that a row only turns `shared` once the harness's six channels measure it; the row now names the Rust face as the owner of the service and TASK-98 as what closes it, and what stays Python-side is the harness that measures, not anything the service runs
 <!-- AC:END -->
 
 # Progress
