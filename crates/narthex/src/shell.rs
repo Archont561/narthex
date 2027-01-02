@@ -20,7 +20,7 @@
 
 use std::collections::HashMap;
 
-use narthex_core::host::{LineSource, Sink};
+use narthex_core::host::{Host, LineSource, Sink};
 use rustyline::DefaultEditor;
 use rustyline::error::ReadlineError;
 
