@@ -146,9 +146,9 @@ mod cli;
 mod macros;
 mod schema;
 /// The `shell` group: the completion scripts and the session (task-94). The
-/// scripts need nothing but the IR, so they ride with `cli`; the session adds
-/// the terminal editor and is behind `session`.
-#[cfg(feature = "cli")]
+/// scripts and the bodies that write them need nothing but the IR, so they are
+/// always compiled; the session adds the terminal editor and is behind
+/// `session`.
 pub mod shell;
 
 pub use crate::app::{
