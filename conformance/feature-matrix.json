@@ -213,14 +213,15 @@
       "classification": "python_host",
       "closure": {
         "kind": "task",
-        "task": "TASK-94"
+        "task": "TASK-98"
       },
-      "python_owner": "the reference the Rust host is held to: narthex.shell and the Python __complete entry",
-      "rust_owner": "the group itself -- completion, completions, install, uninstall and the session, from the reference's own templates",
-      "host_spi": "none for the group, which the host that mounts it answers; the engine's __complete entry is what stays Python-side",
+      "python_owner": "the reference both faces are held to: narthex.shell, its templates and its __complete entry",
+      "rust_owner": "the whole face, answered by the host that mounts the group: completion, completions, install, uninstall, the session, and the engine's own __complete entry over narthex-core's cursor",
+      "host_spi": "none: the group is answered by the app that mounts it and completion by narthex_core::argv::cursor, so a Rust binary asks no Python for either. The row waits on TASK-98, not on a missing implementation: what is still unmeasured is cross-entry-point parity over the harness's six channels, which no script has run for this group",
       "evidence": [
         "conformance/shell/scripts.json",
         "crates/narthex/tests/shell_scripts.rs",
+        "crates/narthex/tests/complete.rs",
         "packages/narthex/tests/shell/test_complete.py",
         "packages/narthex/features/shell/completion.feature"
       ]

@@ -102,6 +102,22 @@ pub fn run_with_args<A: Application>(argv: &[String]) -> ExitCode {
 /// facts and answers. The `Report` is the exit status and the records —
 /// what Python's `drive` answers with.
 pub fn run_with(host: &Native<'_>, line: &Line<'_>) -> Report {
+    // The first word the shell writes is the shell's, not a command's: `<app>
+    // __complete <words...>` asks what a half-typed line completes to, and the
+    // reference answers it before the document walk rather than as a command
+    // (task-94). A completion is never a failure, so this always succeeds.
+    if line.argv.first().map(String::as_str) == Some("__complete") {
+        let code = crate::shell::complete::line(
+            host,
+            &host.app().document().node,
+            line.argv.get(1..).unwrap_or(&[]),
+        );
+        return Report {
+            exit_code: code,
+            records: Vec::new(),
+            failure: None,
+        };
+    }
     let config = Config {
         argv: line.argv,
         env: line.env,
