@@ -82,10 +82,7 @@ locked = true
 [tasks.agents-fixtures-check]
 command = "python -m narthex_repo.agents_fixtures --check"
 env = { PYTHONPATH = "tools/src" }
-inputs = [
-  "conformance/agents/*",
-  "tools/src/narthex_repo/agents_fixtures.py",
-]
+inputs = ["conformance/agents/*", "tools/src/narthex_repo/agents_fixtures.py"]
 cache = false
 tags = ["check", "agents", "conformance"]
 
