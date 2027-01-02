@@ -18,10 +18,11 @@
 use std::sync::{Arc, OnceLock};
 
 use narthex_core::failures::Failure;
-use narthex_core::ir::model::Node;
 use narthex_core::serde_json::Value;
 
 pub use narthex_core::agents::Policy;
+
+pub mod server;
 
 use crate::Depend;
 use crate::app::{App, Builder, Command};
@@ -95,12 +96,22 @@ impl Agent {
     }
 }
 
+/// What the group answers from: the finished document, and the app's version
+/// for the handshake.
+#[derive(Debug, Clone)]
+pub struct Surface {
+    /// The app's own document: what both commands project from.
+    pub document: narthex_core::ir::model::Document,
+    /// What the app declared as its version, if anything.
+    pub version: Option<String>,
+}
+
 /// The document the group answers from, filled once the root's tree is walked.
 ///
 /// The skill document is a projection of the whole app, and the group is
 /// mounted before that walk, so the group keeps a handle the assembly fills in
 /// afterwards instead of a clone of a tree that is not finished yet.
-pub type Archive = Arc<OnceLock<Node>>;
+pub type Archive = Arc<OnceLock<Surface>>;
 
 /// `agents skill`: print the skill document, every exposed command on it.
 fn skill(archive: Archive, policy: Policy) -> Command {
@@ -115,11 +126,12 @@ fn skill(archive: Archive, policy: Policy) -> Command {
             let archive = archive.clone();
             let policy = policy.clone();
             Box::pin(async move {
-                let node = archive
+                let surface = archive
                     .get()
                     .ok_or_else(|| Failure::internal("agents skill needs the app's document"))?;
                 Ok::<Value, Failure>(Value::String(narthex_core::agents::skill_document(
-                    node, &policy,
+                    &surface.document.node,
+                    &policy,
                 )))
             })
         })
@@ -127,10 +139,9 @@ fn skill(archive: Archive, policy: Policy) -> Command {
 
 /// `agents mcp`: serve the exposed commands as MCP tools over stdio.
 ///
-/// The declaration is the reference's; the body answers the refusal until the
-/// server lands, so an app that mounts the group is honest about what this
-/// build can serve rather than handing a client a stream nothing reads.
-fn mcp() -> Command {
+/// The declaration is the reference's and so is the behaviour: the protocol is
+/// answered on the host's own streams, one message in and one answer out.
+fn mcp(archive: Archive, policy: Policy) -> Command {
     Command::new("mcp")
         .summary("Serve the exposed commands as MCP tools over stdio.")
         .context()
@@ -138,14 +149,16 @@ fn mcp() -> Command {
         .depend(get_agent())
         .depend(get_host())
         .located(MODULE, SERVE_MCP)
-        .answered(move |_host, _plan, _args| {
+        .answered(move |host, _plan, _args| {
+            let archive = archive.clone();
+            let policy = policy.clone();
             Box::pin(async move {
-                Err::<Value, Failure>(
-                    Failure::internal(
-                        "agents mcp is not served by this build: the stdio transport has not landed",
-                    )
-                    .with_hint("TASK-96 serves it from a Rust binary"),
-                )
+                let surface = archive
+                    .get()
+                    .ok_or_else(|| Failure::internal("agents mcp needs the app's document"))?;
+                server::Server::new(&surface.document, &policy, surface.version.clone())
+                    .serve(host)?;
+                Ok::<Value, Failure>(Value::Null)
             })
         })
 }
@@ -154,6 +167,6 @@ fn mcp() -> Command {
 pub(crate) fn group(archive: &Archive, agent: &Agent) -> Builder {
     App::group("agents")
         .help(AGENTS_HELP)
-        .command(mcp())
+        .command(mcp(archive.clone(), agent.policy().clone()))
         .command(skill(archive.clone(), agent.policy().clone()))
 }

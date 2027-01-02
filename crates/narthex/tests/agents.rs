@@ -17,7 +17,7 @@ use std::collections::HashMap;
 
 use narthex::agents::Agent;
 use narthex::failures::Failure;
-use narthex::host::BufferSink;
+use narthex::host::{BufferSink, ScriptSource};
 use narthex::serde_json::{Value, json};
 use narthex::settings::{Setting, Settings};
 use narthex::{App, Command, Line, Native, Param, run_with};
@@ -90,8 +90,12 @@ fn app() -> App {
                         .default(1)
                         .help("How often"),
                 )
-                .handler(MODULE, "greet", |_args| async {
-                    Ok::<Value, Failure>(json!("Hello"))
+                .handler(MODULE, "greet", |args| async move {
+                    let name = args["name"].as_str().unwrap_or_default().to_string();
+                    let times = args.get("times").and_then(Value::as_i64).unwrap_or(1);
+                    let one = format!("Hello {name}");
+                    let said = (0..times).map(|_| one.clone()).collect::<Vec<_>>();
+                    Ok::<Value, Failure>(json!(said.join(" ")))
                 }),
         )
         .command(
@@ -120,8 +124,9 @@ fn app() -> App {
                         .secret()
                         .help("The token"),
                 )
-                .handler(MODULE, "deploy", |_args| async {
-                    Ok::<Value, Failure>(json!("deployed"))
+                .handler(MODULE, "deploy", |args| async move {
+                    let target = args["target"].as_str().unwrap_or_default().to_string();
+                    Ok::<Value, Failure>(json!(format!("deployed to {target}")))
                 }),
         )
         .command(
@@ -135,8 +140,8 @@ fn app() -> App {
                         .required(false)
                         .help("Tags to attach"),
                 )
-                .handler(MODULE, "count", |_args| async {
-                    Ok::<Value, Failure>(json!(0))
+                .handler(MODULE, "count", |args| async move {
+                    Ok::<Value, Failure>(args["n"].clone())
                 }),
         )
         .include(
@@ -274,9 +279,144 @@ fn the_group_is_not_exposed_to_agents() {
     );
 }
 
+/// The requests the fixture client pipelines, as lines of the protocol: the
+/// same order, the same bodies, as `agents_fixtures.py` declares them.
+fn requests() -> Vec<String> {
+    [
+        json!({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": "2025-06-18",
+                "capabilities": {},
+                "clientInfo": {"name": "fixtures", "version": "1"},
+            },
+        }),
+        json!({"jsonrpc": "2.0", "method": "notifications/initialized"}),
+        json!({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}),
+        json!({
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+                "name": "demo_greet",
+                "arguments": {"name": "Ada"},
+                "_meta": {"progressToken": "p1"},
+            },
+        }),
+        json!({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "demo_bare", "arguments": {}}}),
+        json!({"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "demo_nope", "arguments": {}}}),
+        json!({
+            "jsonrpc": "2.0",
+            "id": 6,
+            "method": "tools/call",
+            "params": {"name": "demo_greet", "arguments": {"name": "Ada", "nope": 1}},
+        }),
+        json!({
+            "jsonrpc": "2.0",
+            "id": 7,
+            "method": "tools/call",
+            "params": {"name": "demo_deploy", "arguments": {"target": "dev"}},
+        }),
+        json!({"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "demo_count", "arguments": {"n": 2}}}),
+    ]
+    .iter()
+    .map(|request| request.to_string())
+    .collect()
+}
+
 #[test]
-fn mcp_refuses_until_the_server_lands() {
+fn the_protocol_answers_are_the_reference_answers() {
     let declared = app();
-    let (status, _) = run(&declared, &["agents", "mcp"]);
-    assert_ne!(status, 0);
+    let out = BufferSink::new();
+    let err = BufferSink::new();
+    let env = HashMap::new();
+    let source = ScriptSource::new(requests());
+    let host = Native::new(&declared, &out, &err)
+        .environ(&env)
+        .input(&source);
+    let words = ["agents".to_string(), "mcp".to_string()];
+    let report = run_with(
+        &host,
+        &Line {
+            argv: &words,
+            env: &env,
+        },
+    );
+    assert_eq!(report.exit_code, 0, "the server left: {:?}", report.failure);
+    let written = out.text();
+    let mut ids: Vec<i64> = Vec::new();
+    let mut answers = narthex::serde_json::Map::new();
+    for line in written.lines().filter(|line| !line.trim().is_empty()) {
+        let message: Value = narthex::serde_json::from_str(line).expect("one JSON-RPC message");
+        let id = message["id"].as_i64().expect("an answer has an id");
+        ids.push(id);
+        answers.insert(id.to_string(), message);
+    }
+    // Every request is answered, in the order the client asked: the drain the
+    // reference's transport needs is what this loop has by construction. The
+    // reference's own arrival order is the order its concurrent calls finish,
+    // which is why the fixture keys its answers by id instead.
+    assert_eq!(ids, [1, 2, 3, 4, 5, 6, 7, 8]);
+    let reference = fixture_json("protocol.json");
+    for (id, answer) in &answers {
+        assert_eq!(*answer, reference[id], "answer {id}");
+    }
+    assert_eq!(answers.len(), reference.as_object().expect("answers").len());
+}
+
+#[test]
+fn console_output_goes_to_the_server_log() {
+    // A command that only writes: what a body prints is the server's log, not
+    // the client's stream, which carries the protocol and nothing else.
+    let declared = App::builder("loud")
+        .agent(Agent::new())
+        .command(
+            Command::new("shout")
+                .summary("Shout.")
+                .returns("str", &[])
+                .answered(|host, _plan, _args| {
+                    Box::pin(async move {
+                        host.stderr().write(b"a shout\n");
+                        host.stderr().flush();
+                        Ok::<Value, Failure>(json!("shouted"))
+                    })
+                }),
+        )
+        .build();
+    let out = BufferSink::new();
+    let err = BufferSink::new();
+    let env = HashMap::new();
+    let source = ScriptSource::new([
+        json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "loud_shout", "arguments": {}}}).to_string(),
+    ]);
+    let host = Native::new(&declared, &out, &err)
+        .environ(&env)
+        .input(&source);
+    let words = ["agents".to_string(), "mcp".to_string()];
+    let report = run_with(
+        &host,
+        &Line {
+            argv: &words,
+            env: &env,
+        },
+    );
+    assert_eq!(report.exit_code, 0, "the server left: {:?}", report.failure);
+    let written = out.text();
+    let answered: Vec<Value> = written
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .map(|line| narthex::serde_json::from_str(line).expect("one JSON-RPC message"))
+        .collect();
+    assert_eq!(
+        answered.len(),
+        1,
+        "one answer, and no console line: {written}"
+    );
+    assert_eq!(
+        answered[0]["result"]["structuredContent"]["result"],
+        json!("shouted")
+    );
+    assert_eq!(err.text(), "a shout\n");
 }

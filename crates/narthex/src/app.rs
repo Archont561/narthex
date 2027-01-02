@@ -566,13 +566,17 @@ impl Builder {
         }
         // The agent group answers from the finished document: the walk is what
         // it projects, and it is only complete now.
-        let _ = archive.set(node.clone());
+        let document = Document {
+            ir: model::IR_VERSION,
+            node,
+            defs: None,
+        };
+        let _ = archive.set(crate::agents::Surface {
+            document: document.clone(),
+            version: version.clone(),
+        });
         App {
-            document: Document {
-                ir: model::IR_VERSION,
-                node,
-                defs: None,
-            },
+            document,
             bodies,
             converters,
             input_converters,

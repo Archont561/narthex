@@ -104,18 +104,29 @@ def test_a_row_that_is_not_shared_must_say_who_closes_it() -> None:
     assert any("service.settings: a row that is not shared must carry a closure" in problem for problem in found)
 
 
+def closing_task() -> str:
+    """The task the first row that waits on one names, whatever it is called."""
+    for row in where().document["rows"]:
+        closure = row.get("closure") or {}
+        if closure.get("kind") == "task":
+            return closure["task"]
+    raise AssertionError("no row waits on a task")
+
+
 def test_a_task_that_is_done_with_its_row_unmoved_fails() -> None:
+    task = closing_task()
     statuses = dict(where().task_statuses)
-    statuses["TASK-96"] = "Done"
+    statuses[task] = "Done"
     found = feature_matrix.problems(mutated(task_statuses=statuses))
-    assert any("TASK-96 is Done" in problem for problem in found), found
+    assert any(f"{task} is Done" in problem for problem in found), found
 
 
 def test_a_closure_naming_a_task_that_does_not_exist_fails() -> None:
+    task = closing_task()
     statuses = dict(where().task_statuses)
-    statuses.pop("TASK-96")
+    statuses.pop(task)
     found = feature_matrix.problems(mutated(task_statuses=statuses))
-    assert any("TASK-96 is not a task" in problem for problem in found), found
+    assert any(f"{task} is not a task" in problem for problem in found), found
 
 
 def test_a_permanent_closure_needs_a_reason_and_a_reference() -> None:

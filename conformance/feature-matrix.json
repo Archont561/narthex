@@ -235,12 +235,18 @@
       "classification": "python_host",
       "closure": {
         "kind": "task",
-        "task": "TASK-96"
+        "task": "TASK-98"
       },
-      "python_owner": "narthex.agents and the Python MCP transport",
-      "rust_owner": "IR/MCP declarations only",
-      "host_spi": "provide(get_agent) for agent dependencies; stdio remains Python-owned",
+      "python_owner": "the reference both faces are held to: narthex.agents -- exposure, tool, skill, mcp, transport -- and the Python MCP transport",
+      "rust_owner": "the whole face: the projection in narthex-core's agents engine, the group a Rust app mounts when it declares an Agent (narthex/src/agents.rs), and the stdio server it answers with (narthex/src/agents/server.rs) -- hand-framed JSON-RPC rather than rmcp, because the answer order and the drain are what a loop of one line in, one answer out makes plain",
+      "host_spi": "provide(get_agent) resolves to nothing, as the shell, host and settings providers do: the group reads the surface from the Agent the app declared. A tool call is one pipeline run over the command the tool names, the records are the tool's result and console output is the server's stderr, so no Python is asked for any of it. What is still unmeasured is the harness's six channels for this surface: conformance/agents/protocol.json compares the answers by id, which is a byte comparison of the protocol and not a cross-entry-point run",
       "evidence": [
+        "conformance/agents/surface.json",
+        "conformance/agents/tools.json",
+        "conformance/agents/skill.md",
+        "conformance/agents/protocol.json",
+        "crates/narthex-core/tests/agents.rs",
+        "crates/narthex/tests/agents.rs",
         "packages/narthex/features/agents/mcp.feature",
         "packages/narthex/features/agents/exposure.feature",
         "packages/narthex/src/narthex/agents/mcp.py"

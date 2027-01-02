@@ -37,3 +37,10 @@ def test_the_surface_carries_no_locations() -> None:
     for key in agents_fixtures.LOCATIONS:
         assert f'"{key}"' not in surface, key
     assert '"module": "__main__"' not in surface, "the module name is the package's, however it was loaded"
+
+
+def test_the_protocol_fixture_answers_every_request() -> None:
+    """The client pipelines its requests and closes at once: nothing may be lost."""
+    answers = agents_fixtures.answers()
+    asked = sorted(str(request["id"]) for request in agents_fixtures.REQUESTS if "id" in request)
+    assert list(answers) == asked
