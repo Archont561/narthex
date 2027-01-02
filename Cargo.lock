@@ -543,6 +543,7 @@ dependencies = [
  "proptest",
  "rmcp",
  "serde_json",
+ "toml_edit",
 ]
 
 [[package]]
