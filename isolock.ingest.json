@@ -269,6 +269,20 @@
     },
     {
       "registry": "cargo",
+      "name": "clipboard-win",
+      "version": "5.5.1",
+      "sha256": "6972a9d60fcd316c19fb3fd476a164a844692b6941f705552e4787a66217f44c",
+      "filename": "clipboard-win-5.5.1.crate",
+      "source": "https://static.crates.io/crates/clipboard-win/clipboard-win-5.5.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
       "name": "console",
       "version": "0.16.8",
       "sha256": "dd750a4de70c5061be919fd94fc5a79d6edb134ca5c1b18e0826c8de9e4f72f3",
@@ -372,6 +386,20 @@
       "sha256": "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776",
       "filename": "errno-0.3.15.crate",
       "source": "https://static.crates.io/crates/errno/errno-0.3.15.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "error-code",
+      "version": "3.4.1",
+      "sha256": "95ed5e28ad74ffc073f621053b6e5e3e71a105add6990d4a060a455a52a53057",
+      "filename": "error-code-3.4.1.crate",
+      "source": "https://static.crates.io/crates/error-code/error-code-3.4.1.crate",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -764,6 +792,20 @@
       "sha256": "2cdc282e00476816b4c0672d24e3cbf09caf9fef4916d8910fd9ffcefaebdc0b",
       "filename": "mio-1.2.6.crate",
       "source": "https://static.crates.io/crates/mio/mio-1.2.6.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "nix",
+      "version": "0.31.4",
+      "sha256": "2bc81ce8148d3b4f3274da811f11cdd824ae661ee4ef732cdb229825cf5be7f7",
+      "filename": "nix-0.31.4.crate",
+      "source": "https://static.crates.io/crates/nix/nix-0.31.4.crate",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -1240,6 +1282,20 @@
       "sha256": "cc6bf79ff24e648f6da1f8d1f011e9cac26491b619e6b9280f2b47f1774e6ee2",
       "filename": "rusty-fork-0.3.1.crate",
       "source": "https://static.crates.io/crates/rusty-fork/rusty-fork-0.3.1.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "rustyline",
+      "version": "19.0.0",
+      "sha256": "56e1d6bd81c2d5feafd2419138df9183c45a10a492c4e873b8b0acb8eb2b549e",
+      "filename": "rustyline-19.0.0.crate",
+      "source": "https://static.crates.io/crates/rustyline/rustyline-19.0.0.crate",
       "metadata": {
         "filename": null,
         "subdir": null,
@@ -1809,6 +1865,20 @@
     },
     {
       "registry": "cargo",
+      "name": "unicode-segmentation",
+      "version": "1.14.0",
+      "sha256": "8d309bcbf7a8c8c9b320728bfe9b8c49c0f177e26fd5bff47528db4cb7df8ddc",
+      "filename": "unicode-segmentation-1.14.0.crate",
+      "source": "https://static.crates.io/crates/unicode-segmentation/unicode-segmentation-1.14.0.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
       "name": "unicode-width",
       "version": "0.2.3",
       "sha256": "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557",
@@ -1828,6 +1898,20 @@
       "sha256": "81e544489bf3d8ef66c953931f56617f423cd4b5494be343d9b9d3dda037b9a3",
       "filename": "unit-prefix-0.5.2.crate",
       "source": "https://static.crates.io/crates/unit-prefix/unit-prefix-0.5.2.crate",
+      "metadata": {
+        "filename": null,
+        "subdir": null,
+        "registry_metadata": null,
+        "requires_python": null
+      }
+    },
+    {
+      "registry": "cargo",
+      "name": "utf8parse",
+      "version": "0.2.2",
+      "sha256": "06abde3611657adf66d383f00b093d7faecc7fa57071cce2578660c9f1010821",
+      "filename": "utf8parse-0.2.2.crate",
+      "source": "https://static.crates.io/crates/utf8parse/utf8parse-0.2.2.crate",
       "metadata": {
         "filename": null,
         "subdir": null,
