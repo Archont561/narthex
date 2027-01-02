@@ -428,6 +428,41 @@ impl Builder {
         self
     }
 
+    /// A renderer declared at `file:line` (task-97); the twin of
+    /// [`Builder::renderer`].
+    pub fn renderer_at<F, Fut>(
+        mut self,
+        name: &str,
+        module: &str,
+        qualname: &str,
+        file: &str,
+        line: u32,
+        body: F,
+    ) -> Self
+    where
+        F: Fn(Map<String, Value>) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
+    {
+        self.renderers.push(Registered {
+            renderer: Renderer {
+                kind: "renderer".to_string(),
+                name: name.to_string(),
+                module: Some(module.to_string()),
+                qualname: Some(qualname.to_string()),
+                file: Some(file.to_string()),
+                line: Some(i64::from(line)),
+                source: None,
+                returns: Return {
+                    kind: "return".to_string(),
+                    r#type: Some("str".to_string()),
+                    qualnames: Vec::new(),
+                },
+            },
+            body: plain(body),
+        });
+        self
+    }
+
     /// A before hook: from the root app inwards, before any input is
     /// asked for. The body is filed under `module:qualname` — the names
     /// the IR carries and the crossing looks the body up by.
@@ -437,7 +472,7 @@ impl Builder {
         Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
     {
         self.hooks.push(Hooked {
-            hook: hook(module, qualname, "before"),
+            hook: hook(module, qualname, "before", None),
             body: plain(body),
         });
         self
@@ -451,7 +486,7 @@ impl Builder {
         Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
     {
         self.hooks.push(Hooked {
-            hook: hook(module, qualname, "after"),
+            hook: hook(module, qualname, "after", None),
             body: plain(body),
         });
         self
@@ -466,7 +501,7 @@ impl Builder {
         Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
     {
         self.hooks.push(Hooked {
-            hook: hook(module, qualname, "before"),
+            hook: hook(module, qualname, "before", None),
             body: planned(body),
         });
         self
@@ -479,7 +514,91 @@ impl Builder {
         Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
     {
         self.hooks.push(Hooked {
-            hook: hook(module, qualname, "after"),
+            hook: hook(module, qualname, "after", None),
+            body: planned(body),
+        });
+        self
+    }
+
+    /// A before hook declared at `file:line` (task-97): what a macro expansion
+    /// calls, so the IR names where the hook is written the way a command's
+    /// does. `before` is the same declaration for a caller that builds by hand.
+    pub fn before_at<F, Fut>(
+        mut self,
+        module: &str,
+        qualname: &str,
+        file: &str,
+        line: u32,
+        body: F,
+    ) -> Self
+    where
+        F: Fn(Map<String, Value>) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
+    {
+        self.hooks.push(Hooked {
+            hook: hook(module, qualname, "before", Some((file, line))),
+            body: plain(body),
+        });
+        self
+    }
+
+    /// An after hook declared at `file:line`; the twin of [`Builder::after`].
+    pub fn after_at<F, Fut>(
+        mut self,
+        module: &str,
+        qualname: &str,
+        file: &str,
+        line: u32,
+        body: F,
+    ) -> Self
+    where
+        F: Fn(Map<String, Value>) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
+    {
+        self.hooks.push(Hooked {
+            hook: hook(module, qualname, "after", Some((file, line))),
+            body: plain(body),
+        });
+        self
+    }
+
+    /// A planned before hook declared at `file:line`; the twin of
+    /// [`Builder::before_plan`].
+    pub fn before_plan_at<F, Fut>(
+        mut self,
+        module: &str,
+        qualname: &str,
+        file: &str,
+        line: u32,
+        body: F,
+    ) -> Self
+    where
+        F: Fn(Plan, Map<String, Value>) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
+    {
+        self.hooks.push(Hooked {
+            hook: hook(module, qualname, "before", Some((file, line))),
+            body: planned(body),
+        });
+        self
+    }
+
+    /// A planned after hook declared at `file:line`; the twin of
+    /// [`Builder::after_plan`].
+    pub fn after_plan_at<F, Fut>(
+        mut self,
+        module: &str,
+        qualname: &str,
+        file: &str,
+        line: u32,
+        body: F,
+    ) -> Self
+    where
+        F: Fn(Plan, Map<String, Value>) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<Value, Failure>> + Send + 'static,
+    {
+        self.hooks.push(Hooked {
+            hook: hook(module, qualname, "after", Some((file, line))),
             body: planned(body),
         });
         self
@@ -851,8 +970,8 @@ fn dependency(depend: Depend) -> Dependency {
         name: depend.name,
         module: Some(depend.module),
         qualname: Some(depend.qualname),
-        file: None,
-        line: None,
+        file: depend.file,
+        line: depend.line,
         returns: depend.returns.unwrap_or(Return {
             kind: "return".to_string(),
             r#type: None,
@@ -863,14 +982,14 @@ fn dependency(depend: Depend) -> Dependency {
 }
 
 /// One hook's IR: the names the crossing looks the body up by.
-fn hook(module: &str, qualname: &str, when: &str) -> Hook {
+fn hook(module: &str, qualname: &str, when: &str, at: Option<(&str, u32)>) -> Hook {
     Hook {
         kind: "hook".to_string(),
         name: qualname.to_string(),
         module: Some(module.to_string()),
         qualname: Some(qualname.to_string()),
-        file: None,
-        line: None,
+        file: at.map(|(file, _)| file.to_string()),
+        line: at.map(|(_, line)| i64::from(line)),
         source: None,
         returns: Return {
             kind: "return".to_string(),
@@ -1241,6 +1360,10 @@ pub struct Depend {
     qualname: String,
     returns: Option<Return>,
     use_cache: bool,
+    /// Where the provider is declared (task-97): the file and line a macro
+    /// expansion captured, or what a hand-built declaration supplied.
+    file: Option<String>,
+    line: Option<i64>,
 }
 
 impl Depend {
@@ -1255,9 +1378,22 @@ impl Depend {
             name: name.into(),
             module: module.into(),
             qualname: qualname.into(),
+            file: None,
+            line: None,
             returns: None,
             use_cache: true,
         }
+    }
+
+    /// Where the provider is declared (task-97): the file and line the
+    /// declaration is written at, which the IR carries beside the names. The
+    /// attribute macros pass the provider's own span; a hand-built dependency
+    /// passes what it knows.
+    #[must_use]
+    pub fn declared_at(mut self, file: impl Into<String>, line: u32) -> Self {
+        self.file = Some(file.into());
+        self.line = Some(i64::from(line));
+        self
     }
 
     /// What the provider answers with: its type name and the models it
