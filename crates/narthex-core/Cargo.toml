@@ -22,10 +22,15 @@ all-features = true
 # `preserve_order`, so the manifest round-trips byte for byte -- keys in the
 # order the Python writer puts them, two-space JSON, one final newline.
 serde_json = { workspace = true }
-# `toml_edit` (settings, doc-31 §3) and `terminal_size` (help width,
-# doc-32 §2) join this list the moment their code lands -- a dependency
-# nothing reads is a warning the gate counts, and the seam is the
-# workspace's, not this crate's.
+# The settings files (doc-31 §3, task-95): `toml_edit` reads a TOML config file
+# with the line a value failed on, in the workspace's own parse-only feature
+# set, so the Rust face reads what the reference's `tomllib` reads. Why this is
+# in the airlock: `Cargo.lock` carried it as an unused workspace dependency
+# before this edge existed, so the edge adds no package and no feature.
+toml_edit = { workspace = true }
+# `terminal_size` (help width, doc-32 §2) joins this list the moment its code
+# lands -- a dependency nothing reads is a warning the gate counts, and the
+# seam is the workspace's, not this crate's.
 # The MCP server loop (doc-32 §2), gated so the base engine stays as small
 # as doc-12's lesson demands; the `mcp` feature below is the gate.
 rmcp = { workspace = true, optional = true }

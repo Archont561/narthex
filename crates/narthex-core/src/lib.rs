@@ -24,6 +24,8 @@ pub mod host;
 pub mod pipeline;
 /// Rendering: a value as the bytes an app asked for, with the canonical formatters of decision-10 (task-33).
 pub mod render;
+/// Settings: one model, layered from defaults, files, the environment and `--set` (task-95).
+pub mod settings;
 
 /// JSON, as the IR and the crossings spell it (strata: the `python`
 /// layer takes no registry crates of its own, so it reaches the IR's

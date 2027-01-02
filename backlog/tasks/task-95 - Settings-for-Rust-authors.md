@@ -1,7 +1,7 @@
 ---
 id: TASK-95
 title: Settings for Rust authors
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-31T00:00:00Z'
 updated_date: '2026-12-31T00:00:00Z'
@@ -56,6 +56,48 @@ the winner, and a refusal must name the same source.
 - [ ] #5 The `config` group is served natively, with `config path` naming the same files and the same resolution order as the Python service, and with the same behaviour when no file exists
 - [ ] #6 `service.settings` leaves `python_host` in `conformance/feature-matrix.json`, or carries a reason explaining exactly which part stays Python-side and why
 <!-- AC:END -->
+
+# Progress
+
+## The layering, in the engine
+
+`crates/narthex-core/src/settings.rs` is the reference's
+`narthex/settings/__init__.py` as a value model: `Settings` (a model, its
+format, its global file, its settings) and `Setting` (a type, a default, a
+secret flag, a help text), with `merge` applying the layers in the order the
+reference states -- defaults, the global file, the local file, the environment,
+`--set` -- and answering which layer won for every key. `discover` walks from
+the working directory to the project root with the reference's three names and
+its refusal when one directory holds two; `read` parses TOML with the
+workspace's `toml_edit`; `write` renders values by the reference's own rules
+(a string is JSON-quoted with DEL escaped, a float is Python's `repr`);
+`from_file` and `from_text` are the two conversions with the reference's
+messages, and `mask` is the secret rule.
+
+Every message is the reference's, byte for byte, including
+`missing required setting 'api'` with the hint that names all three ways to set
+it, `two config files in <dir>: demo.toml and config.toml`, and
+`<path>: setting 'workers' must be int, not str`. Fourteen unit tests hold the
+order, the empty-variable rule, discovery, both refusals, masking, the written
+file and the float spelling.
+
+`toml_edit` becomes a dependency of `narthex-core` with no new package and no
+new feature: the workspace already carried it as an unused dependency, so the
+airlock's package set and `deny.toml` do not move -- only the edge does, which
+`Cargo.lock` records in one line.
+
+## What is left
+
+- The `config` group as a Rust body: `path`, `list`, `get`, `set`, `init` with
+  the reference's declarations (`narthex.settings.commands`,
+  `config_group.<locals>.*`), answered by the host the way `shell` is, plus the
+  `Host` facts they need -- the working directory and the run's `--set` map.
+- The builder and the macro spelling of a typed model, and the startup refusal
+  criterion #2 compares with the Python face.
+- YAML: refused with the reference's own words (`YAML config files need
+  PyYAML`), which is what a Python face without its extra says. The
+  `settings-yaml` feature and its crate are a later increment, recorded in the
+  matrix row rather than claimed.
 
 # Notes
 
