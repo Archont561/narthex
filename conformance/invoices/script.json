@@ -97,6 +97,24 @@
         { "argv": ["--json", "config", "list"] },
         { "argv": ["--dry-run", "config", "set", "workers=32"] }
       ]
+    },
+    {
+      "name": "services",
+      "steps": [
+        { "argv": ["shell", "completion", "bash"] },
+        { "argv": ["shell", "completion", "zsh"] },
+        { "argv": ["shell", "completion", "fish"] },
+        { "argv": ["shell", "completion", "powershell"] },
+        { "argv": ["shell"], "stdin": "total\nlist\n" },
+        { "argv": ["config", "path"] },
+        { "argv": ["config", "path"], "files": { "invoice.toml": "workers = 8\n" } },
+        { "argv": ["config", "get", "workers"] },
+        { "argv": ["config", "list"] },
+        {
+          "argv": ["agents", "mcp"],
+          "stdin": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},\"clientInfo\":{\"name\":\"parity\",\"version\":\"1\"}}}\n{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"invoice_total\",\"arguments\":{}}}\n"
+        }
+      ]
     }
   ]
 }

@@ -7,6 +7,13 @@ so every step of ``conformance/invoices/script.json`` is run through both -- eac
 in directories of its own -- and the four channels a command owns are compared:
 the exit code, the two streams, and the ledger file the run left behind.
 
+A step may also say what the run starts from: ``files`` are written inside the
+side's own directory before it (a config file the walk up is meant to find), and
+``stdin`` is what a session or a server reads, with a closed input for a step
+that names none. That is what lets the service groups be steps rather than a
+claim: a completion script, a piped session, a config file present or absent,
+and an MCP exchange over stdio (TASK-98).
+
 What the Rust facade cannot express yet is not skipped quietly.
 ``conformance/invoices/known-differences.json`` names one step and channel per
 entry with its reason and the task that closes it, and the harness fails on an
@@ -96,6 +103,13 @@ def load_script(path: Path = SCRIPT) -> list[dict[str, Any]]:
         for step in steps:
             if not isinstance(step.get("argv"), list) or not step["argv"]:
                 raise Failed(f"{path}: {scenario['name']} has a step without argv")
+            if "stdin" in step and not isinstance(step["stdin"], str):
+                raise Failed(f"{path}: {scenario['name']} has a step whose stdin is not text")
+            files = step.get("files")
+            if files is not None and (
+                not isinstance(files, dict) or not all(isinstance(name, str) and isinstance(body, str) for name, body in files.items())
+            ):
+                raise Failed(f"{path}: {scenario['name']} has a step whose files are not name/text pairs")
     return scenarios
 
 
@@ -199,9 +213,28 @@ def _environment(overrides: dict[str, str], ledger: Path, python_path: str | Non
     return env
 
 
-def _run(command: Sequence[str], *, cwd: Path, env: dict[str, str]) -> tuple[str, str, str]:
-    """One command line: its exit code, its stdout and its stderr, all as text."""
-    options: dict[str, Any] = {"cwd": cwd, "env": env, "capture_output": True, "text": True, "check": False, "timeout": 300}
+def _run(
+    command: Sequence[str],
+    *,
+    cwd: Path,
+    env: dict[str, str],
+    stdin: str | None = None,
+) -> tuple[str, str, str]:
+    """One command line: its exit code, its stdout and its stderr, all as text.
+
+    ``stdin`` is what a session or a server reads: a step that names none gets a
+    closed input, so a command that reads a line sees the end of the script
+    rather than a terminal the harness does not have.
+    """
+    options: dict[str, Any] = {
+        "cwd": cwd,
+        "env": env,
+        "capture_output": True,
+        "text": True,
+        "check": False,
+        "timeout": 300,
+        "input": stdin if stdin is not None else "",
+    }
     done = subprocess.run(list(command), **options)  # noqa: S603 -- the arguments are the harness's own
     return str(done.returncode), done.stdout, done.stderr
 
@@ -241,11 +274,15 @@ def run_script(scenarios: Sequence[dict[str, Any]]) -> dict[str, dict[str, dict[
                         [sys.executable, "-m", PYTHON_MODULE, *[str(word) for word in step["argv"]]],
                         cwd=sides["python"],
                         env=_environment(env, sides["python"] / LEDGER, python_path),
+                        stdin=step.get("stdin"),
+                        files=step.get("files"),
                     ),
                     "rust": _observe(
                         [str(RUST_BINARY), *[str(word) for word in step["argv"]]],
                         cwd=sides["rust"],
                         env=_environment(env, sides["rust"] / LEDGER),
+                        stdin=step.get("stdin"),
+                        files=step.get("files"),
                     ),
                 }
     return answers
@@ -267,9 +304,33 @@ def _relocated(text: str | None, cwd: Path) -> str | None:
     return text
 
 
-def _observe(command: Sequence[str], *, cwd: Path, env: dict[str, str]) -> dict[str, str | None]:
+def _plant(cwd: Path, files: dict[str, str]) -> None:
+    """Write the files a step says the run starts from, inside the side's own directory.
+
+    A step that needs a config file present says so in the script; the file is
+    written before that step and stays for the ones after it, so a scenario can
+    ask what an app answers *with* a file and then without one.
+    """
+    for name, body in files.items():
+        target = (cwd / name).resolve()
+        if not target.is_relative_to(cwd.resolve()):
+            raise Failed(f"a step's file {name!r} points outside the run's directory")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(body, encoding="utf-8")
+
+
+def _observe(
+    command: Sequence[str],
+    *,
+    cwd: Path,
+    env: dict[str, str],
+    stdin: str | None = None,
+    files: dict[str, str] | None = None,
+) -> dict[str, str | None]:
     """One app's answer: the four channels, the ledger included when written."""
-    code, out, err = _run(command, cwd=cwd, env=env)
+    if files:
+        _plant(cwd, files)
+    code, out, err = _run(command, cwd=cwd, env=env, stdin=stdin)
     ledger = cwd / LEDGER
     written = ledger.read_text(encoding="utf-8") if ledger.exists() else None
     return {
