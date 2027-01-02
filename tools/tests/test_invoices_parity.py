@@ -147,3 +147,58 @@ def test_the_script_is_what_the_harness_reads(tmp_path: Path) -> None:
         invoices_parity.load_script(script(tmp_path, {"scenarios": []}))
     with pytest.raises(invoices_parity.Failed, match="without argv"):
         invoices_parity.load_script(script(tmp_path, {"scenarios": [{"name": "only", "steps": [{}]}]}))
+
+
+def test_a_step_whose_stdin_is_not_text_is_refused(tmp_path: Path) -> None:
+    """A step that names what a session reads names text, or the loader stops."""
+    path = script(tmp_path, {"scenarios": [{"name": "only", "steps": [{"argv": ["shell"], "stdin": ["list"]}]}]})
+    with pytest.raises(invoices_parity.Failed, match="stdin is not text"):
+        invoices_parity.load_script(path)
+
+
+def test_a_step_whose_files_are_not_name_text_pairs_is_refused(tmp_path: Path) -> None:
+    """A step that plants files plants text under names, or the loader stops."""
+    path = script(
+        tmp_path,
+        {"scenarios": [{"name": "only", "steps": [{"argv": ["config", "path"], "files": {"invoice.toml": 8}}]}]},
+    )
+    with pytest.raises(invoices_parity.Failed, match="files are not name/text pairs"):
+        invoices_parity.load_script(path)
+
+
+def test_a_planted_file_lands_below_the_sides_own_directory(tmp_path: Path) -> None:
+    """What a step starts from is written inside the side, and nothing walks out of it."""
+    room = tmp_path / "rust"
+    room.mkdir()
+    invoices_parity._plant(room, {"invoice.toml": "workers = 8\n", "nested/prefs.toml": "a = 1\n"})
+    assert (room / "invoice.toml").read_text(encoding="utf-8") == "workers = 8\n"
+    assert (room / "nested" / "prefs.toml").is_file()
+    with pytest.raises(invoices_parity.Failed, match="outside the run's directory"):
+        invoices_parity._plant(room, {"../escape.toml": "a = 1\n"})
+
+
+def test_the_script_runs_the_service_groups_on_both_faces() -> None:
+    """TASK-98: the three service groups are steps, not a promise (AC#3)."""
+    scenarios = {scenario["name"]: scenario["steps"] for scenario in invoices_parity.load_script()}
+    services = scenarios["services"]
+    words = [step["argv"] for step in services]
+    shells = {argv[-1] for argv in words if argv[:2] == ["shell", "completion"]}
+    assert shells == {"bash", "zsh", "fish", "powershell"}
+    # `shell` reads piped lines: a session with no terminal is a script.
+    assert any(argv == ["shell"] and "stdin" in step for argv, step in zip(words, services, strict=True))
+    # `config path` with a file of the step's own and without one: the walk
+    # up finds what was planted, and the answer names it.
+    paths = [step for step in services if step["argv"] == ["config", "path"]]
+    assert len(paths) == 2
+    assert any("files" in step for step in paths)
+    assert any("files" not in step for step in paths)
+    # One stdio exchange, spoken the way a client speaks it: the handshake,
+    # its notification, then a call.
+    exchange = [step for step in services if step["argv"] == ["agents", "mcp"]]
+    assert len(exchange) == 1
+    lines = exchange[0]["stdin"].splitlines()
+    assert [json.loads(line)["method"] for line in lines] == [
+        "initialize",
+        "notifications/initialized",
+        "tools/call",
+    ]
