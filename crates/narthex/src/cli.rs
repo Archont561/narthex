@@ -322,9 +322,9 @@ impl Host for Native<'_> {
                     }
                     #[cfg(not(feature = "session"))]
                     {
-                        return Err(Failure::internal(
+                        Err(Failure::internal(
                             "shell needs the `session` feature of narthex".to_string(),
-                        ));
+                        ))
                     }
                 }
                 Some(Entry::Provider { .. }) => Err(Failure::internal(format!(
