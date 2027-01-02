@@ -70,18 +70,11 @@ fn the_session_runs_scripted_lines_until_the_end_of_input() {
         &["greet Ada", "", r#"greet "Grace Hopper""#, "greet Alan"],
     );
     assert_eq!(code, 0, "{err}");
-    let records: Vec<Value> = out
-        .lines()
-        .filter(|line| !line.trim().is_empty())
-        .map(|line| narthex::serde_json::from_str(line).expect("a record per line"))
-        .collect();
+    let records: Vec<&str> = out.lines().filter(|line| !line.trim().is_empty()).collect();
     assert_eq!(
         records,
-        vec![
-            json!({ "hello": "Ada" }),
-            json!({ "hello": "Grace Hopper" })
-        ],
-        "each line ran once, blank lines ran nothing: {out}"
+        ["hello\tAda", "hello\tGrace Hopper", "hello\tAlan"],
+        "each line ran once, a blank line ran nothing, and the quoted argument kept its space: {out}"
     );
     assert_eq!(err, "", "a script is read without a prompt");
 }
