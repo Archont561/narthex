@@ -24,4 +24,6 @@ path = "src/main.rs"
 [dependencies]
 # The public facade and nothing else from the workspace -- the same seam
 # `crates/narthex-tools` sits behind (task-68 AC#1).
-narthex = { workspace = true }
+# `session` is what `<app> shell` runs its lines behind (task-94): the
+# reference app answers piped lines, so this one does too (task-98).
+narthex = { workspace = true, features = ["session"] }

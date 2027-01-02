@@ -101,6 +101,7 @@ struct AppArguments {
     output: Option<LitStr>,
     on_build: Option<Expr>,
     settings: Option<Expr>,
+    agent: bool,
     with_commands: bool,
 }
 
@@ -125,6 +126,7 @@ impl AppArguments {
             output: None,
             on_build: None,
             settings: None,
+            agent: false,
             with_commands: false,
         };
         for argument in arguments {
@@ -154,6 +156,9 @@ impl AppArguments {
                     }
                 }
                 Meta::Path(path) if path.is_ident("commands") => parsed.with_commands = true,
+                // The agent surface: what an agent sees of the app, and the
+                // `agents` group that serves it (task-96, task-98).
+                Meta::Path(path) if path.is_ident("agent") => parsed.agent = true,
                 Meta::Path(path) if path.is_ident("name") => {
                     return Err(Error::new(path.span(), "expected `name = \"...\"`"));
                 }
@@ -217,6 +222,9 @@ pub fn app(attribute: TokenStream, item: TokenStream) -> TokenStream {
     if let Some(settings) = &arguments.settings {
         builder = quote!(#builder.settings(#settings));
     }
+    if arguments.agent {
+        builder = quote!(#builder.agent(::narthex::agents::Agent::new()));
+    }
     let builder = if arguments.with_commands {
         quote!(<Self as ::narthex::Commands>::commands(#builder))
     } else {
@@ -269,6 +277,7 @@ fn declare_command(
     let mut returns_qualnames: Option<Expr> = None;
     let mut command_module: Option<LitStr> = None;
     let mut planned = false;
+    let mut mcp: Option<LitBool> = None;
     if !matches!(attribute.meta, Meta::Path(_)) {
         attribute.parse_nested_meta(|meta| {
             if meta.path.is_ident("name") {
@@ -288,6 +297,11 @@ fn declare_command(
                 Ok(())
             } else if meta.path.is_ident("module") {
                 command_module = Some(meta.value()?.parse()?);
+                Ok(())
+            } else if meta.path.is_ident("mcp") {
+                // Whether an agent may call this command: the author's own
+                // answer, which wins over the group's (task-96, task-98).
+                mcp = Some(meta.value()?.parse()?);
                 Ok(())
             } else if meta.path.is_ident("plan") {
                 planned = true;
@@ -427,6 +441,9 @@ fn declare_command(
             .map(|qualnames| quote!(#qualnames))
             .unwrap_or_else(|| quote!(&[]));
         command = quote!(#command.returns(#returns, #qualnames));
+    }
+    if let Some(mcp) = &mcp {
+        command = quote!(#command.mcp(#mcp));
     }
     for parameter in &parameters {
         if parameter.depend.is_some() {

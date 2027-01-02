@@ -420,3 +420,90 @@ fn console_output_goes_to_the_server_log() {
     );
     assert_eq!(err.text(), "a shout\n");
 }
+
+/// An app whose exposed command needs a required secret cannot be served: a
+/// client has no way to hand it one, so the reference refuses the tree at
+/// startup rather than publishing a tool nothing can satisfy -- and so does
+/// this face, in the reference's own words (task-98).
+#[test]
+fn an_exposed_required_secret_refuses_the_app_at_startup() {
+    let declared = App::builder("demo")
+        .help("A demo app.")
+        .agent(Agent::new())
+        .command(
+            Command::new("whoami")
+                .summary("Who the token says you are.")
+                .returns("str", &[])
+                .param(Param::option("token").secret().required(true))
+                .handler("demo", "whoami", |_| async {
+                    Ok::<Value, Failure>(json!("demo"))
+                }),
+        )
+        .build();
+    let node = &declared.document().node;
+    // The tree does not build: what it carries is its problems and nothing
+    // else, which is the shape the pipeline reports as a startup failure.
+    assert!(node.full.is_none());
+    assert_eq!(
+        node.problems
+            .iter()
+            .map(|problem| problem.message.as_str())
+            .collect::<Vec<_>>(),
+        [
+            "agents mcp: demo whoami needs the secret input 'token' and cannot be exposed; add mcp=False to the command or give the input a default"
+        ]
+    );
+    // Nothing runs: the command is never reached, and the failure is the one
+    // the declaration earned.
+    let out = BufferSink::new();
+    let err = BufferSink::new();
+    let env = HashMap::new();
+    let host = Native::new(&declared, &out, &err).environ(&env);
+    let argv = vec!["whoami".to_string()];
+    let report = run_with(
+        &host,
+        &Line {
+            argv: &argv,
+            env: &env,
+        },
+    );
+    assert_eq!(report.exit_code, 1);
+    assert!(report.records.is_empty());
+    let text = out.text() + &err.text();
+    assert!(text.contains("startup failed"), "{text}");
+    assert!(text.contains("needs the secret input 'token'"), "{text}");
+}
+
+/// The command's own answer wins: `mcp(false)` keeps a command off the surface
+/// even when it needs a secret, and the app that says so builds and serves
+/// (task-98).
+#[test]
+fn a_command_that_hides_itself_keeps_the_app_buildable() {
+    let declared = App::builder("demo")
+        .help("A demo app.")
+        .agent(Agent::new())
+        .command(
+            Command::new("whoami")
+                .summary("Who the token says you are.")
+                .returns("str", &[])
+                .mcp(false)
+                .param(Param::option("token").secret().required(true))
+                .handler("demo", "whoami", |_| async {
+                    Ok::<Value, Failure>(json!("demo"))
+                }),
+        )
+        .build();
+    let document = declared.document();
+    assert!(document.node.full.is_some());
+    assert!(document.node.problems.is_empty());
+    let policy = declared
+        .agent()
+        .expect("the app declares an agent")
+        .policy();
+    let names: Vec<String> =
+        narthex_core::agents::exposure::exposed_targets(&document.node, policy)
+            .iter()
+            .map(narthex_core::agents::tool_name)
+            .collect();
+    assert!(names.is_empty(), "{names:?}");
+}

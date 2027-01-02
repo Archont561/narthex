@@ -43,6 +43,7 @@ pub const MODULE: &str = "invoice";
     help = "Keep a small ledger of invoices.",
     output = "rich",
     settings = crate::settings::prefs(),
+    agent,
     commands
 )]
 pub struct Invoices;
@@ -282,7 +283,10 @@ impl Invoices {
 
     /// Who the token says you are.
     // The token never appears in the output — only how long it is.
-    #[command(returns = "dict[str, str]")]
+    // An agent has no way to hand a command a required secret, so this one is
+    // not on the agent surface: `mcp = false` is the answer, not a defaulted
+    // token (task-98).
+    #[command(mcp = false, returns = "dict[str, str]")]
     async fn whoami(
         &self,
         #[option(

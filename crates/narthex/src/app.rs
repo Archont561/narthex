@@ -32,7 +32,8 @@ use narthex_core::host::{
     BoxFuture, Function, FunctionKind, Host, ParamNeed, Plan, Provided, ProviderParam,
 };
 use narthex_core::ir::model::{
-    self, Dependency, Descriptor, Document, Full, Hook, Input, Mount, Node, Renderer, Return,
+    self, Dependency, Descriptor, Document, Full, Hook, Input, Mount, Node, Problem, Renderer,
+    Return,
 };
 use narthex_core::render::Layout;
 use narthex_core::serde_json::{Map, Value};
@@ -682,6 +683,30 @@ impl Builder {
         // for a root that declared none.
         if node.settings.is_some() {
             node.settings = Some(settings.as_ref().map(crate::settings::Settings::to_ir));
+        }
+        // The agent surface is a declaration of the tree, and its errors are
+        // the tree's (task-98): an exposed command that needs a required
+        // secret, or two tools with one name, refuse the app at startup the
+        // way `App.tree()` raises them in the reference. A tree that already
+        // does not build keeps its own problems -- the reference raises those
+        // before it ever reads the surface.
+        if node.full.is_some()
+            && let Some(agent) = &agent
+        {
+            let errors = narthex_core::agents::problems(&node, agent.policy());
+            if !errors.is_empty() {
+                node.full = None;
+                node.problems = errors
+                    .into_iter()
+                    .map(|message| Problem {
+                        kind: "problem".to_string(),
+                        path: Vec::new(),
+                        message,
+                        file: None,
+                        line: None,
+                    })
+                    .collect();
+            }
         }
         // The agent group answers from the finished document: the walk is what
         // it projects, and it is only complete now.
