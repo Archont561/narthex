@@ -104,9 +104,9 @@ renderer and a dependency each carry the file and line they are written on.
 
 - `crates/narthex/src/app.rs`: `Depend` gains `file`/`line` and
   `Depend::declared_at`; the builder gains `before_at`, `after_at`,
-  `before_plan_at`, `after_plan_at` and `renderer_at`, the twins of its unlocated
-  spellings, so a hand-built declaration supplies a location and a macro expansion
-  always does. `dependency()` and `hook()` fill the IR fields they used to hardcode
+  `before_plan_at`, `after_plan_at` and `renderer_at`, the twins of the spellings
+  that take no location, so a hand-built declaration supplies one and a macro
+  expansion always does. `dependency()` and `hook()` fill the IR fields they used to hardcode
   to `None`.
 - `crates/narthex-macros/src/lib.rs`: `#[before]`, `#[after]` (planned or not) and
   `#[renderer("…")]` expand to the `_at` twins with `file!()`/`line!()` carrying
@@ -132,7 +132,7 @@ The same test then builds an app in process with `declared_at("src/hand.rs", 3)`
 writes its manifest and renders it, so the location is shown to come from the
 declaration rather than from the fixture.
 
-`tools-reference-check` runs the Python halve of that comparison in the gate, so a
+`tools-reference-check` runs the Python half of that comparison in the gate, so a
 stale golden fails the gate instead of only the package tests.
 
 ## What is left
