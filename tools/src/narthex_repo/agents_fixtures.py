@@ -13,6 +13,7 @@ the committed files and the reference disagree.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import io
 import json
 import os
@@ -211,9 +212,7 @@ def _drive(server: McpServer) -> dict[str, Any]:
         read_fd, write_fd = os.pipe()
         out_read, out_write = os.pipe()
         stdin = io.TextIOWrapper(io.FileIO(read_fd, "r"), encoding="utf-8", newline="\n")
-        stdout = io.TextIOWrapper(
-            io.FileIO(out_write, "w"), encoding="utf-8", newline="\n", write_through=True
-        )
+        stdout = io.TextIOWrapper(io.FileIO(out_write, "w"), encoding="utf-8", newline="\n", write_through=True)
         task = asyncio.create_task(_serve(server, stdin, stdout))
         for request in REQUESTS:
             os.write(write_fd, (json.dumps(request) + "\n").encode("utf-8"))
@@ -229,10 +228,8 @@ def _drive(server: McpServer) -> dict[str, Any]:
             collected += chunk
             if task.done() and not chunk:
                 break
-        try:
+        with contextlib.suppress(BlockingIOError):
             collected += os.read(out_read, 65536)
-        except BlockingIOError:
-            pass
         await task
         return collected.decode("utf-8")
 
