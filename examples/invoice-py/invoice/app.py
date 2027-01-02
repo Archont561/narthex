@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from narthex import App, AppContext, Argument, Depends, Option, Outcome, Plan, Secret
+from narthex import Agent, App, AppContext, Argument, Depends, Option, Outcome, Plan, Secret
 
 from .services.store import STATES, Invoice, Store
 from .settings import settings
@@ -38,6 +38,8 @@ app: App[AppContext[Any]] = App(
     "invoice",
     help="Keep a small ledger of invoices.",
     settings=settings,
+    #: What an agent sees of this app: `invoice agents skill` and `invoice agents mcp`.
+    agent=Agent(),
     #: Templates searched before the framework's own: what `summary` is rendered with.
     templates=(Path(__file__).parent / "templates",),
 )
@@ -166,7 +168,9 @@ def report(*, store: Store = Depends(get_store)) -> list[dict[str, Any]]:
     return [{"customer": row.customer, "count": row.count, "amount": row.amount} for row in _by_customer(store.all())]
 
 
-@app.cmd
+#: An agent has no way to hand a command a required secret, so this one is not
+#: on the agent surface: `mcp=False` is the answer, not a defaulted token.
+@app.cmd(mcp=False)
 def whoami(*, token: Secret[str] = Option(env="INVOICE_TOKEN", help="The API token.")) -> dict[str, str]:
     """Who the token says you are. The token never appears in the output, and never on the command line."""
     return {"user": "demo", "token_length": str(len(token.expose()))}

@@ -187,7 +187,10 @@ exit code, because both faces merge through one engine.
 declares one mounts the `agents` group — `skill` and `mcp` — the same group the
 Python `Agent()` mounts, byte for byte. What is exposed follows the tree:
 a command is a tool unless something hides it, a command's own `mcp=` wins over
-the nearest group's, and the group itself is never a tool.
+the nearest group's, and the group itself is never a tool. The one command that
+cannot be a tool is the one that needs a required secret: a client has no way to
+hand it one, so an app that exposes one is refused at startup, in the words that
+say which command and which input.
 
 ```rust
 use narthex::agents::Agent;
@@ -241,7 +244,9 @@ Behind the `macros` feature, `#[app]` + `#[commands]` + `#[command]` read the
 same declarations off a function's signature: `#[argument]` and `#[option]` mark
 the inputs, the doc comment becomes the summary (its first line) and the
 description (the rest), and the `#[command(plan)]` form injects a leading
-`Plan` parameter. `#[depend]` declares provider injection, and the `#[before]`,
+`Plan` parameter. `#[command(mcp = false)]` is the builder's `.mcp(false)`
+written where the handler is, and `agent` in the `#[app]` list is
+`.agent(Agent::new())`: the service groups are declared, not mounted by hand. `#[depend]` declares provider injection, and the `#[before]`,
 `#[after]`, `#[provider]`, and `#[renderer]` marks declare the app-level bodies
 in the same block. The `Schema` derive gives a custom parameter type its name in
 the IR. An expansion is builder calls, so both spellings of one app serialise to

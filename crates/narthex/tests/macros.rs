@@ -415,3 +415,58 @@ fn planned_commands_have_the_builder_ir() {
         );
     });
 }
+
+/// An app that declares an agent surface with the macro: `agent` on `#[app]`
+/// mounts the group, and `mcp = false` on a handler keeps that one command off
+/// it -- the builder's `Command::mcp(false)`, spelled where the command is
+/// written (task-98).
+#[app(name = "demo", help = "A demo.", agent, commands)]
+struct AgentDemo;
+
+#[commands]
+impl AgentDemo {
+    /// An open command.
+    #[command]
+    async fn open(&self) -> Result<Value, Failure> {
+        Ok(json!("open"))
+    }
+
+    /// Who the token says you are.
+    // A required secret cannot be handed to a tool, so this one is not on
+    // the surface: `mcp = false` is the answer, not a defaulted token.
+    #[command(mcp = false)]
+    async fn whoami(
+        &self,
+        #[option(secret, required = true)] token: String,
+    ) -> Result<Value, Failure> {
+        Ok(json!(token.len()))
+    }
+}
+
+#[test]
+fn a_command_can_keep_itself_off_the_agent_surface() {
+    guarded("agent surface", || {
+        let app = <AgentDemo as Application>::app();
+        let document = app.document();
+        // The app builds: the one command that needs a secret said so itself.
+        assert!(document.node.full.is_some());
+        let mine = document
+            .node
+            .full
+            .as_ref()
+            .expect("the app builds")
+            .commands
+            .iter()
+            .find(|mount| mount.name == "whoami")
+            .expect("the command is declared");
+        assert_eq!(mine.command.mcp, Some(false));
+        // And the projection agrees with the declaration: one tool, `open`.
+        let policy = app.agent().expect("the app declares an agent").policy();
+        let names: Vec<String> =
+            narthex_core::agents::exposure::exposed_targets(&document.node, policy)
+                .iter()
+                .map(narthex_core::agents::tool_name)
+                .collect();
+        assert_eq!(names, ["demo_open"]);
+    });
+}
