@@ -157,6 +157,9 @@ pub struct App {
     input_converters: HashMap<(Vec<String>, String), Converter>,
     version: Option<String>,
     layout: Layout,
+    /// The settings model this app declared, when it declared one (task-95):
+    /// the host serves the `config` group from it.
+    settings: Option<crate::settings::Settings>,
 }
 
 impl App {
@@ -176,6 +179,7 @@ impl App {
             renderers: Vec::new(),
             converters: HashMap::new(),
             layout: Layout::default(),
+            settings: None,
         }
     }
 
@@ -197,7 +201,13 @@ impl App {
             renderers: Vec::new(),
             converters: HashMap::new(),
             layout: Layout::default(),
+            settings: None,
         }
+    }
+
+    /// The settings model this app declared, when it declared one.
+    pub fn settings(&self) -> Option<&crate::settings::Settings> {
+        self.settings.as_ref()
     }
 
     /// The document of this app: the manifest `--help` answers from and
@@ -297,6 +307,9 @@ pub struct Builder {
     renderers: Vec<Registered>,
     /// Type-name converters shared by the assembled application.
     converters: HashMap<String, Converter>,
+    /// The settings model of this node: a root's own, and what mounts the
+    /// `config` group beside the `shell` one (task-95).
+    settings: Option<crate::settings::Settings>,
 }
 
 impl Builder {
@@ -319,6 +332,17 @@ impl Builder {
     /// The node's help: the line under its name in the parent's list.
     pub fn help(mut self, help: impl Into<String>) -> Self {
         self.help = help.into();
+        self
+    }
+
+    /// Declare this app's settings: the typed model, how its files are read,
+    /// and the `config` group that reads and writes them (task-95).
+    ///
+    /// A root that declares settings carries them in its IR and mounts
+    /// `<app> config`, the way the reference mounts the service; a group
+    /// cannot, because settings belong to the app that loads them.
+    pub fn settings(mut self, settings: crate::settings::Settings) -> Self {
+        self.settings = Some(settings);
         self
     }
 
@@ -473,6 +497,12 @@ impl Builder {
         // bodies belong to the host that owns the session — the group's
         // IR is here so the document and the help it renders match.
         if self.kind == "app" {
+            // The settings group mounts before the shell one, which is the
+            // order the reference writes.
+            if let Some(settings) = self.settings.clone() {
+                self.apps
+                    .push(crate::settings::group(&self.name.clone(), &settings));
+            }
             self.apps.push(shell(&self.name.clone()));
         }
         let version = self.version.take();
@@ -481,7 +511,8 @@ impl Builder {
         let mut bodies = HashMap::new();
         let mut converters = HashMap::new();
         let mut input_converters = HashMap::new();
-        let node = self.node(
+        let settings = self.settings.clone();
+        let mut node = self.node(
             &[],
             &[],
             &mut bodies,
@@ -489,6 +520,12 @@ impl Builder {
             &mut input_converters,
             &root_path,
         );
+        // The settings body is the root's own (task-95): a declared model is
+        // what the document carries, and the null the reference writes stays
+        // for a root that declared none.
+        if node.settings.is_some() {
+            node.settings = Some(settings.as_ref().map(crate::settings::Settings::to_ir));
+        }
         App {
             document: Document {
                 ir: model::IR_VERSION,
@@ -500,6 +537,7 @@ impl Builder {
             input_converters,
             version,
             layout,
+            settings,
         }
     }
 
@@ -528,6 +566,7 @@ impl Builder {
             providers,
             renderers,
             converters: own_converters,
+            settings: _,
         } = self;
 
         for (type_name, converter) in own_converters {
@@ -1278,5 +1317,8 @@ fn shell(app: &str) -> Builder {
         providers: Vec::new(),
         renderers: Vec::new(),
         converters: HashMap::new(),
+        // A service group never declares settings of its own: the app that
+        // mounts it owns the model.
+        settings: None,
     }
 }

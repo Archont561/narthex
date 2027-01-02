@@ -16,9 +16,10 @@
 
 use std::collections::HashMap;
 use std::io::{IsTerminal, Write};
+use std::path::PathBuf;
 use std::process::ExitCode;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 
 use narthex_core::failures::Failure;
 use narthex_core::host::{
@@ -102,6 +103,10 @@ pub fn run_with_args<A: Application>(argv: &[String]) -> ExitCode {
 /// facts and answers. The `Report` is the exit status and the records —
 /// what Python's `drive` answers with.
 pub fn run_with(host: &Native<'_>, line: &Line<'_>) -> Report {
+    // The `--set` map belongs to this line, not to the host: a session's next
+    // line may carry its own, so it is settled before anything reads it
+    // (task-95).
+    host.set_overrides(narthex_core::argv::options_in(line.argv).overrides);
     // The first word the shell writes is the shell's, not a command's: `<app>
     // __complete <words...>` asks what a half-typed line completes to, and the
     // reference answers it before the document walk rather than as a command
@@ -130,9 +135,10 @@ pub fn run_with(host: &Native<'_>, line: &Line<'_>) -> Report {
 /// The providers a Rust binary answers itself, by having nothing to inject:
 /// the shell service and the host, which the reference hands to a body as
 /// objects and this host hands to it as streams (task-94).
-const SERVICE_PROVIDERS: [&str; 2] = [
+const SERVICE_PROVIDERS: [&str; 3] = [
     "narthex.shell.service:get_shell",
     "narthex.runtime.context:get_host",
+    "narthex.settings:get_settings",
 ];
 
 /// This process's own stdin as a session's line source: what a run that
@@ -170,6 +176,10 @@ pub struct Native<'a> {
     caps: Capabilities,
     stdin: Option<&'a dyn LineSource>,
     env: Option<&'a HashMap<String, String>>,
+    cwd: Option<PathBuf>,
+    // The `--set` map of the run in progress: the settings stage's last layer,
+    // written before the walk and read by the `config` bodies (task-95).
+    overrides: Mutex<Map<String, Value>>,
     no_input: AtomicBool,
     no_color: AtomicBool,
     answer: Option<Answerer>,
@@ -189,6 +199,8 @@ impl<'a> Native<'a> {
             caps: Capabilities::default(),
             stdin: None,
             env: None,
+            cwd: None,
+            overrides: Mutex::new(Map::new()),
             no_input: AtomicBool::new(false),
             no_color: AtomicBool::new(false),
             answer: None,
@@ -219,6 +231,21 @@ impl<'a> Native<'a> {
     /// The environment this run reads values from: the caller's, which is the
     /// one the binder filled its inputs from. Without one the host answers
     /// with the process's own, which is what the process entry passes.
+    /// The directory this run is about: where the settings search starts and
+    /// what a config file beside it is named after (task-95). The process's own
+    /// working directory when it is not given.
+    pub fn cwd(mut self, cwd: impl Into<PathBuf>) -> Self {
+        self.cwd = Some(cwd.into());
+        self
+    }
+
+    /// The `--set` overrides of the run being made.
+    fn set_overrides(&self, overrides: Map<String, Value>) {
+        if let Ok(mut held) = self.overrides.lock() {
+            *held = overrides;
+        }
+    }
+
     pub fn environ(mut self, env: &'a HashMap<String, String>) -> Self {
         self.env = Some(env);
         self
@@ -280,6 +307,24 @@ impl Host for Native<'_> {
         self.env
             .cloned()
             .unwrap_or_else(|| std::env::vars().collect())
+    }
+
+    fn working_directory(&self) -> Option<PathBuf> {
+        self.cwd.clone().or_else(|| std::env::current_dir().ok())
+    }
+
+    fn overrides(&self) -> Map<String, Value> {
+        self.overrides
+            .lock()
+            .map(|held| held.clone())
+            .unwrap_or_default()
+    }
+
+    fn settings_in_host(&self) -> bool {
+        // The app declared a model and this host serves it: the `config` group's
+        // bodies merge the layers themselves, so the core's refusal for a
+        // document that carries settings does not apply (task-95).
+        self.app.settings().is_some()
     }
 
     fn capabilities(&self) -> Capabilities {

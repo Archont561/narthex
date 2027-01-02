@@ -86,12 +86,39 @@ new feature: the workspace already carried it as an unused dependency, so the
 airlock's package set and `deny.toml` do not move -- only the edge does, which
 `Cargo.lock` records in one line.
 
+## The `config` group, answered by the host
+
+`crates/narthex/src/settings.rs` declares the group the reference declares, byte
+for byte: module `narthex.settings.commands`, the five commands filed under
+`config_group.<locals>.show_path|list_settings|get_setting|set_setting|init_file`,
+the same summaries, the same `--reveal`, `--scope` and `--force` fields (declared
+`Field`, not `Option`, because that is what the reference writes), the same
+`Literal['local', 'global']` choices and the same `get_settings` dependency --
+which the native host resolves to nothing, as it resolves the shell's two.
+
+The app that owns the group is `config`, mounted on a root that declared a model
+and mounted before `shell`, which is the order the reference writes; `mcp` is
+false, so no agent is ever offered it. Each body merges through the engine with
+the host's facts: `Host::working_directory` and `Host::overrides` are the two
+crossings this task added, and `cli::run_with` settles the run's `--set` map
+from the line before anything reads it, so a session's next line carries its own.
+
+`App::builder(..).settings(model)` is the builder spelling, and
+`App::settings()` is what the host serves the group from. A document that
+carries settings no longer trips the core's refusal, because
+`Native::settings_in_host` now answers true when the app declared a model.
+
+Fifteen cases in `crates/narthex/tests/config.rs` drive the five commands
+through the pipeline: the document's shape and mount order, `path` with and
+without a file, `list` with every layer and the mask, `--reveal`, `set` and its
+order-preserving write, the dry run that writes nothing, `init` and its
+conflict, `--force`, the wrong-kind refusal with the reference's words, and both
+usage errors.
+
 ## What is left
 
-- The `config` group as a Rust body: `path`, `list`, `get`, `set`, `init` with
-  the reference's declarations (`narthex.settings.commands`,
-  `config_group.<locals>.*`), answered by the host the way `shell` is, plus the
-  `Host` facts they need -- the working directory and the run's `--set` map.
+- The macro spelling of a typed model (`#[settings]`), and the conformance step
+  over a shared config pair on both faces, and the matrix row.
 - The builder and the macro spelling of a typed model, and the startup refusal
   criterion #2 compares with the Python face.
 - YAML: refused with the reference's own words (`YAML config files need
