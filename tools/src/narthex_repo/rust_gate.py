@@ -43,6 +43,7 @@ FEATURE_MATRIX: tuple[tuple[str, ...], ...] = (
     ("--no-default-features",),
     ("--no-default-features", "--features", "cli"),
     ("--no-default-features", "--features", "macros"),
+    ("--no-default-features", "--features", "session"),
 )
 
 #: Every leg ``main`` accepts: the simple ones plus the composed ones.

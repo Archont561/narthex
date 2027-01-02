@@ -45,6 +45,10 @@ pyo3-async-runtimes = { version = "0.30" }
 # Unicode line-breaking feature off: its ICU closure carries Unicode-3.0
 # licenses, which are not part of this workspace's dependency policy.
 cliclack = { version = "0.5", default-features = false }
+# TASK-94's session (doc-32 §2): line editing with in-session history and
+# TAB completion, which has no std equivalent. Default features off, so the
+# file-backed history (`home`, `fd-lock`) does not ride along.
+rustyline = { version = "19.0.0", default-features = false }
 # Compose path components without hand-written `PathBuf::from(...).join(...)`
 # chains in the native tools.
 path_macro = "1.0"

@@ -22,7 +22,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use narthex_core::failures::Failure;
 use narthex_core::host::{
-    BoxFuture, Capabilities, Cx, Function, Host, PromptKind, Provision, Provisioned, Question, Sink,
+    BoxFuture, Capabilities, Cx, Function, Host, LineSource, PromptKind, Provision, Provisioned,
+    Question, Sink,
 };
 use narthex_core::ir::model::Input;
 use narthex_core::pipeline::{self, Config, Executor, Report, ThreadExecutor};
@@ -84,7 +85,8 @@ pub fn run_with_args<A: Application>(argv: &[String]) -> ExitCode {
     let app = A::app();
     let out = Stdout;
     let err = Stderr;
-    let host = Native::new(&app, &out, &err).terminal();
+    let stdin = Stdin;
+    let host = Native::new(&app, &out, &err).terminal().input(&stdin);
     let env: HashMap<String, String> = std::env::vars().collect();
     let report = run_with(&host, &Line { argv, env: &env });
     // The taxonomy's statuses all fit a byte; a status outside the
@@ -106,6 +108,31 @@ pub fn run_with(host: &Native<'_>, line: &Line<'_>) -> Report {
     ThreadExecutor.block_on(pipeline::run(host.app.document(), &config, host))
 }
 
+/// This process's own stdin as a session's line source: what a run that
+/// brought no source of its own reads from.
+struct Stdin;
+
+impl LineSource for Stdin {
+    fn read_line(&self, prompt: &str) -> Option<String> {
+        use std::io::BufRead;
+
+        if !prompt.is_empty() {
+            let mut err = std::io::stderr();
+            let _ = err.write_all(prompt.as_bytes());
+            let _ = err.flush();
+        }
+        let mut line = String::new();
+        match std::io::stdin().lock().read_line(&mut line) {
+            Ok(0) | Err(_) => None,
+            Ok(_) => Some(line.trim_end_matches(['\n', '\r']).to_string()),
+        }
+    }
+
+    fn editing(&self) -> bool {
+        std::io::stdin().is_terminal()
+    }
+}
+
 /// The Rust-native host: the bodies an [`App`] registered, behind the
 /// three crossings, over the streams and terminal facts a caller gives
 /// it. Buffers for a test, the process's own stdio for [`run`].
@@ -114,6 +141,7 @@ pub struct Native<'a> {
     stdout: &'a dyn Sink,
     stderr: &'a dyn Sink,
     caps: Capabilities,
+    stdin: Option<&'a dyn LineSource>,
     no_input: AtomicBool,
     no_color: AtomicBool,
     answer: Option<Answerer>,
@@ -131,6 +159,7 @@ impl<'a> Native<'a> {
             stdout,
             stderr,
             caps: Capabilities::default(),
+            stdin: None,
             no_input: AtomicBool::new(false),
             no_color: AtomicBool::new(false),
             answer: None,
@@ -142,6 +171,19 @@ impl<'a> Native<'a> {
     /// whether a person can be asked.
     pub fn caps(mut self, caps: Capabilities) -> Self {
         self.caps = caps;
+        self
+    }
+
+    /// The app this host answers for.
+    pub fn app(&self) -> &'a App {
+        self.app
+    }
+
+    /// Where a session reads its lines: the input half of the same seam the
+    /// sinks give the output half (task-94). Without one a host has no
+    /// session, which is what every host but the process's own wants.
+    pub fn input(mut self, source: &'a dyn LineSource) -> Self {
+        self.stdin = Some(source);
         self
     }
 
@@ -191,6 +233,10 @@ impl Host for Native<'_> {
 
     fn stderr(&self) -> &dyn Sink {
         self.stderr
+    }
+
+    fn stdin(&self) -> Option<&dyn LineSource> {
+        self.stdin
     }
 
     fn capabilities(&self) -> Capabilities {

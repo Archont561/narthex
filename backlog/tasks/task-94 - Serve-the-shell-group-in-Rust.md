@@ -1,7 +1,7 @@
 ---
 id: TASK-94
 title: Serve the shell group in Rust
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-31T00:00:00Z'
 updated_date: '2026-12-31T00:00:00Z'
@@ -92,3 +92,45 @@ the plan and the ingest pins, and `isolock.yml` publishes the payloads for the
 
 Templates stay `format!`-built until they outgrow it; `minijinja` is doc-32's
 fallback for that day, not a starting point.
+
+# Progress
+
+**The session's substrate is in**, with the one crate this milestone adds, and
+the airlock round trip is the reason it lands first: `rustyline` cannot resolve
+against a frozen vendor closure, so the dependency has to be published before
+the code that reads it can be built offline.
+
+- `crates/narthex-core/src/host.rs`: `Host` gains `stdin`, answering the new
+  `LineSource` trait -- the input half of the streams `Sink` gives the output
+  half (criterion #6's shape: the session reads the port, never `std::io::stdin`
+  directly). `ScriptSource` is the scripted implementation a test drives, and the
+  default `None` leaves every existing host unchanged.
+- `crates/narthex/src/shell.rs`: the session itself -- one line per invocation
+  through the same `run_with` a typed command goes through, `exit`/`quit` unless
+  the app declares them, end of input, a blank line running nothing, and a line
+  that will not split reported without ending the read. The line is split the way
+  `shlex.split` splits it in the reference: whitespace, literal single quotes,
+  double quotes keeping whitespace, backslash escapes outside single quotes.
+- `crates/narthex/src/cli.rs`: `Native::input` gives the host its source,
+  `Native::app` the app the prompt names, and the process entry hands the session
+  this process's own stdin, editing when stdin is a terminal.
+- `crates/narthex/tests/session.rs`: five contracts through `ScriptSource` and
+  buffer sinks, one of them asserting that a session line and a typed line write
+  the same record.
+- The airlock: `rustyline` 19 with default features off (doc-32 §2), behind a
+  `session` feature that implies `cli`; `strata.toml`'s runtime layer allows it;
+  `rust_gate`'s feature matrix gains the fourth mode so CI actually builds and
+  tests it.
+
+## What is left
+
+- The completion scripts are the half that needs no crate (criteria #1 and #2):
+  `completion` for each shell and `completions` for a directory, compared byte for
+  byte against `narthex/shell/templates/`.
+- `shell install` / `uninstall` with the paths and the refusal (#3).
+- The prompt of a terminal whose stdout is not one, and TAB completion inside the
+  session bound to `narthex-core`'s cursor API (#4's second half).
+- The IR: the group's four commands still carry `.located("narthex.shell.commands",
+  ...)`, so the document stays byte-identical to the Python face and parity stays
+  green while the bodies arrive. Registering the native body under the declared
+  key, and the matrix row that follows, is the last step (#5).
