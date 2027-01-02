@@ -1,4 +1,10 @@
 {
   "title": "Reference",
-  "pages": ["toolchain", "api-reference", "rust-api", "python-api"]
+  "pages": [
+    "toolchain",
+    "cargo-narthex",
+    "api-reference",
+    "rust-api",
+    "python-api"
+  ]
 }

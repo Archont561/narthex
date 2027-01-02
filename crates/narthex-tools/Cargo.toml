@@ -41,7 +41,10 @@ path = "src/main.rs"
 [dependencies]
 # The facade supplies the builder/runner and re-exports the signature macros,
 # so this consumer needs only the public `narthex` workspace dependency.
-narthex = { workspace = true, features = ["cli", "macros"] }
+# `session` is what the `shell` group this crate mounts is for: a toolkit that
+# lists `shell` and answers 'the session feature is off' would be listing a
+# command it cannot run.
+narthex = { workspace = true, features = ["cli", "macros", "session"] }
 path_macro = { workspace = true }
 
 [dev-dependencies]

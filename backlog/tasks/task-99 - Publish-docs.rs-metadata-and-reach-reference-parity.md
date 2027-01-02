@@ -43,7 +43,7 @@ should not have to change manuals.
 - [ ] #2 A docs.rs build of the published versions succeeds, and the build is verified rather than assumed -- a link to the built page for the release the milestone targets
 - [ ] #3 `rust-api.mdx` covers the builder, the macros, the `Host` trait and the service groups to the depth of the Python reference: every public item a Rust author can reach from `narthex`, `narthex-core` and `narthex-tools` has an entry with a signature and a runnable example
 - [x] #4 Doc examples are compiled by the workspace's own tests -- `cargo test --doc` or an equivalent leg -- so an example cannot rot into a snippet that does not build
-- [ ] #5 `narthex-tools` documents `cargo narthex` the way the Python reference documents the `narthex` console script: the same fifteen commands, the same options, the same exit codes
+- [x] #5 `narthex-tools` documents `cargo narthex` the way the Python reference documents the `narthex` console script: the same fifteen commands, the same options, the same exit codes
 - [ ] #6 The docs gate (`docs:check`, markdown and links) stays green, and the Rust pages are reachable from the docs navigation rather than orphaned
 <!-- AC:END -->
 
@@ -104,3 +104,34 @@ only on the page.
 What is left of this task is the writing: #3 (the reference depth, which the
 machinery above now checks as it lands) and #5 (the `cargo narthex` page at the
 depth of the Python console reference). #2 stays blocked on publication.
+**Criterion #5 is done.** `docs/src/content/docs/reference/cargo-narthex.mdx` is
+the Rust command one command at a time, and `reference/meta.json` puts it beside
+the toolchain page in the nav.
+
+- The page carries what a reference needs and an overview cannot: the
+  invocation from a registry install and from a checkout, what a target is and
+  how `--target` and `--path` resolve (an IR JSON file, a `Cargo.toml`, or one of
+  three manifest locations inside a directory), the ten global options, the
+  status table the framework answers with (`0`, `1`, `2`, `3`, `4`, `5`, `130`,
+  `141`), and one section per command with its synopsis, its own options and
+  defaults, what it prints, and the statuses it exits with.
+- Every claim came off the binary rather than out of the declaration: the
+  transcripts are runs of `target/debug/cargo-narthex` against the toolkit's own
+  dogfood target, so `check`'s `narthex: ok, 20 command(s), 48 input(s)`, the
+  `manifest --check` drift at exit 5, `explain`'s key/value report, `new
+  --dry-run`'s seven files, the `clients` refusal for an unknown language and
+  `run`'s not-found at exit 4 are the tool's own words and statuses.
+- `crates/narthex-tools/tests/cli.rs` holds the page and the binary to each
+  other: every command the binary declares needs its heading (or its row, for
+  `shell`'s sub-commands), every heading must name a command the binary has,
+  every option each command's own `--help` prints must appear on the page, and
+  the status table must carry all eight codes. The page cannot drift from the
+  command set without a failing test.
+- The work found a hole worth fixing: the crate built `narthex` with `cli` and
+  `macros` only, so the `shell` group it mounts answered `shell needs the
+  session feature of narthex`. The toolkit now enables `session`, and the page's
+  piped `version` transcript is a real session rather than a command that
+  refuses.
+
+What remains of TASK-99 is #3, the reference depth of `rust-api.mdx`; #2 stays
+blocked on publication.
