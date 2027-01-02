@@ -210,13 +210,3 @@ rather than renaming the module.
   reconstructed), and template overrides for a script (the Rust builder takes
   none). Nothing a Rust app can declare is ignored by the completer: it offers
   the built-in scripts, the choices its inputs declare, and every flag it has.
-
-
-- The engine's `__complete` entry (criterion #4's second half). The scripts call
-  `<app> __complete` on TAB, and the reference answers it before the document
-  walk rather than declaring it; the Rust entry has no such interception yet, so
-  an installed script completes nothing. `narthex-core/src/argv/cursor.rs` is the
-  half that exists; the shell's TAB binding is the other.
-- The matrix row. `service.shell-completion` stays `python_host` with TASK-94 as
-  its closure because of exactly that entry: the group is native and the
-  completion entry is not, and the row moves when it is.
